@@ -243,6 +243,7 @@ const Polity = (() => {
       const k=s.all[b.killer];
       if(!k||k.dead||s.cfg.truceBloodLock!==0&&!b.kin.some(id=>s.all[id]&&!s.all[id].dead)){b.done=true;continue}
       if(s.frame>b.until&&!b.defaulted){
+        if(typeof Registro!=='undefined'&&Registro.guaranteeBlood?.(s,b,k))continue;
         if(s.cfg.truceBloodLock===0)b.done=true;else b.defaulted=true;
         if(k&&!k.dead){for(const id of b.kin){const x=s.all[id];if(x)Social.grudge(x,k.id,.8)}
           if(b.group>=0&&b.kgroup>=0&&b.group!==b.kgroup){const key=Social.key2(b.group,b.kgroup);s.feuds.set(key,(s.feuds.get(key)||0)+1.2)}}
