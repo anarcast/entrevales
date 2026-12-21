@@ -127,6 +127,7 @@ const Ferraria = (() => {
     if(t.kind==='buildsmithy'){
       const stone=have(a,'s')>=1;if(have(a,'w')<(stone?4:7))return 0;
       if(smithies(s).some(x=>dist(x,t.site)<160))return 0;
+      if(typeof Estado!=='undefined'&&Estado.permit&&!Estado.permit(s,a,t.site,'smithy'))return 0;
       if(stone){s.acc.input.w+=E.use(a,'w',4);s.acc.input.s+=E.use(a,'s',1)}else s.acc.input.w+=E.use(a,'w',7);
       const o={id:F(s).serial++,uid:'F'+F(s).serial,kind:'smithy',x:round(t.site.x),y:round(t.site.y),owner:a.id,group:a.group,built:true,integrity:1,born:s.frame,open:(a.solidarity??.5)>.3,
         users:new Map([[a.id,s.frame]]),fees:0,smelted:0,forged:0,dead:false,claims:new Map(),guards:new Set(),crew:0};
