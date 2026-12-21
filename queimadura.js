@@ -51,7 +51,7 @@ const Queimadura = (() => {
   function burnGranary(s, culprit, target, accel = 0) {
     if (s.cfg.burnInjury === 0 || !target?.stock) return 0;
     const frac = accel >= .5 ? 1 : .35 + .5 * accel; let lost = 0;
-    for (const k of Object.keys(target.stock)) { const x = (target.stock[k] || 0) * frac; if (x > 0) { target.stock[k] -= x; lost += x } }
+    for (const k of Object.keys(target.stock)) { const x = (target.stock[k] || 0) * frac; if (x > 0) { target.stock[k] -= x; lost += x; if (s.acc?.lost) s.acc.lost[k] = (s.acc.lost[k] || 0) + x } }
     tally(s, 'granaryBurned'); tally(s, 'granaryBurnedAmt', lost);
     if (s.acc) s.acc.burned = (s.acc.burned || 0) + lost;
     s.emit('fire', culprit?.id ?? null, 'Um celeiro ardeu' + (accel >= .5 ? ' em chamas altas, sem salvar nada.' : '.'), 2, target.x, target.y);
