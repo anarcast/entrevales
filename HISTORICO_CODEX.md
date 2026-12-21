@@ -264,3 +264,5 @@ Claude encontrou parâmetros pouco sensíveis, ações raras e fluxos zerados. C
 - Claude 2 (21/12): investigacao do pay com refinado: sem defeito (bem injetado decaiu e agente nao quis construir); teste direto Works.finish ok (0,714 talhada paga 1 pedra).
 
 - Claude 2 (21/12): SPEC 17: reinvestimento (estratos.js) so com Reify.has(labor:*); cfg.reifyEstratos=0 desliga. Teste montado ok; atraso natural nao medido (pedir ao Manus).
+
+- Claude 2 (21/12): SPEC 6/7: moeda.js (so leitura): cobertura, entesouro, velocidade, corrida das marcas. Sem politica monetaria (nao existe base de circulacao); medicao longa e do Manus.
