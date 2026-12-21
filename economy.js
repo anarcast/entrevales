@@ -1506,6 +1506,7 @@ const Economy = (() => {
       a.detail='Descansou um pouco sem dormir. Fôlego em '+Math.round(a.stamina??100)+'%.';
     }else if(t.kind==='sleep'){
       a.detail=obj?.kind==='fund'?'Dormiu no abrigo coletivo do fundo '+(obj.id+1)+'.':'Dormiu no abrigo.';
+      if(a.lodge&&obj&&typeof Urbano!=='undefined')Urbano.lodged(s,a,obj);
       if(a.adult===false&&s.agents.some(b=>b.adult&&dist(b,a)<40))a.protectedNow=true;
     }
     if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});

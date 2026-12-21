@@ -846,6 +846,8 @@ const Social = (() => {
         if(v>bv){bv=v;best=c;a.sleepWith=y.id}
       }
     }
+    // Quem ainda dorme em pouso precário pode pernoitar na caverna de outro, pagando aluguel ou guardando a entrada (urbano.js, #86).
+    if(best===a.cave&&a.cave.camp&&typeof Urbano!=='undefined'&&Urbano.lodge){const L=Urbano.lodge(s,a);if(L)best=L}
     return best;
   }
   // Vigia noturna: quem se comprometeu a proteger o fundo, ou segue a norma de vigiar, às vezes passa a noite de guarda.
