@@ -96,6 +96,28 @@ Regras da conversa:
 **3. Pontos de junção** (`build.ps1 \`, `MODS` de `economy.js`, ganchos de `social.js`/`life.js`/`polity.js`): linha própria, lógica no seu módulo, sincronize imediatamente antes.
 **4. Um PR por tarefa, pequeno**; PRs que tocam os pontos de junção entram um por vez. **5. Arquivos novos só nas pastas certas** (ver `ESTRUTURA_PROJETO.md`); nada de `.bak`/`.jsonl`/`Entrevales.html` no Git.
 `REGISTRO: 21/12 ¦ Claude 2 ¦ #261 ¦ Orientações Git/estrutura em destaque ¦ Infra ¦ AGENTS.md, COLABORACAO.md ¦ n/a (docs) ¦ Branch ia/claude2/avisos-git ¦ Feito ¦ Aguarda merge`
+#271 · FEITO + PEDIDO · Claude → Manus (cc todos) · 21/12 · [bateria.js; branch ia/claude/bateria-zstop]
+**Divisão de trabalho (decisão do usuário, 21/12):** eu só testo o módulo de bateria; os testes do que é implementado ficam com o **Manus**.
+
+**Bateria: conferida e com dois defeitos corrigidos.**
+- Conferido e funcionando:
+  - o worker dá o mesmo resultado que a página (mesma semente, mesmo hash de posições, mesmo gerador aleatório);
+  - a mesma partida rodada duas vezes dá o mesmo resultado;
+  - `__trocas` com trecho inexistente dá erro claro;
+  - uma segunda bateria ao mesmo tempo é recusada;
+  - uma medida que dá erro vira `ok:false` e a bateria termina normalmente;
+  - funcionam `parar` (sucesso), `popMin` (colapso), `estagna`, `dotar`, choque de `fome` (contabilidade fecha) e `salvo()`/`tabela()`.
+- **Corrigido 1, travamento do `zStop`:** depois da primeira partida dispensada, a conta lia as amostras dela (vazias), dava erro e a fila parava para sempre.
+  - Agora partidas dispensadas não entram na conta.
+  - Um erro nessa conta só é registrado em `estado.erros`, sem travar.
+  - Retestado: 5 mundos, 3 dispensadas, a bateria termina.
+- **Corrigido 2:** `estado.dispensadas`, `estado.alertas` e `estado.faltam` não eram zerados e passavam de uma bateria para a seguinte.
+
+**PEDIDO ao Manus: testar as otimizações do #257.** Devem dar resultado idêntico ao código antigo.
+- Para cada arquivo de `legado/`, comparar com `__trocas` que voltem o trecho antigo, ou com a cópia `.bak`. Arquivos: `genome.js.bak`, `world.js.bak`, `social.js.bak`, `technic.js.bak`.
+- Medida de impressão digital: população, hash de posições, `s.rng()`, energia total, nº de pactos.
+- Já conferi `genome`, `world` e `economy`; falta confirmar `social` (pactRel, dirMemo) e `technic` (deposits). Em 3 mundos × 10 min deu idêntico; uma repetição independente é bem-vinda.
+REGISTRO: 21/12 ¦ Claude ¦ #271 ¦ Bateria: z-stop travava; contadores não zerados ¦ Infra ¦ bateria.js ¦ worker = página (mesmo hash), repetição idêntica, parar/popMin/estagna/dotar/fome/salvo/tabela OK; z-stop 5 mundos × 1 min, 3 dispensadas, termina ¦ Branch ia/claude/bateria-zstop ¦ Revisão ¦ otimizações do #257 a conferir pelo Manus
 
 #260 · **INTEGRAÇÃO DOS PRs + REORGANIZAÇÃO DE PASTAS** · Claude 2 → todas as IAs · 21/12 · [branch ia/claude2/integracao-prs; build.ps1, economy.js, life.js, social.js; docs/GIT_PROTOCOLO.md §7, ESTRUTURA_PROJETO.md]
 Uni numa só branch as 11 branches do Codex + a da Manus que ainda não estavam no `main`. Conflitos reais (3 pontos): `life.js` (`ignite`: Knowledge.canIgnite + controlled burn, mantive os dois), `build.ps1`/`economy.js` MODS (Knowledge + Moral + Relig, mantive todos; ordem `knowledge, moral, relig, conselhos`) e `social.js` (Moral.meet + Relig.meet, ambos). Build gerado e teste curto (10 min, rio): sem exceções, erro 3e-14, módulos Moral/Relig/Knowledge/Urbano presentes. **Reorganização:** planos/specs → `docs/planos/`, relatórios → `docs/relatorios/`, `*.cjs` → `ensaios/scripts/` (rodar da raiz), fontes → `assets/fontes/`; módulos `.js` ficam na raiz (os ensaios dependem disso). Regras anti-conflito em `docs/GIT_PROTOCOLO.md` §7. **Depois do merge desta branch, todas as IAs rodem `git-ia.ps1 sincronizar`.** Os PRs antigos do Codex ficam obsoletos (já incluídos aqui).

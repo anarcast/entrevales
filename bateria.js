@@ -134,9 +134,11 @@ const Bateria = (() => {
     // Z-stop: antes de iniciar uma partida de variante ≠ 'base', compara as já concluídas dessa variante com a base (última amostra de
     // cada partida). Com ≥ minimo partidas de cada lado e |Z| < minZ em todas as chaves observadas, a variante é dispensada.
     const zs = op.zStop ? { minZ: 2, minimo: 3, base: 'base', ...op.zStop } : null;
-    const dispensa = variante => {
+    const dispensa = variante => { try { return dispensa0(variante) } catch (e) { estado.erros.push("z-stop: " + e); return false } };
+    const dispensa0 = variante => {
       if (!zs || variante === zs.base) return false;
-      const fin = v => res.filter(r => r && r.ok && r.variante === v).map(r => r.amostras[r.amostras.length - 1]);
+      // Só partidas que de fato rodaram (as dispensadas não têm amostras; lê-las travava a fila).
+      const fin = v => res.filter(r => r && r.ok && !r.dispensada && r.amostras.length && r.variante === v).map(r => r.amostras[r.amostras.length - 1]);
       const B = fin(zs.base), V = fin(variante);
       if (B.length < zs.minimo || V.length < zs.minimo) return false;
       const ks = (zs.chaves || Object.keys(B[0]).filter(k => k !== 't' && typeof B[0][k] === 'number'));
@@ -149,7 +151,8 @@ const Bateria = (() => {
       return true;
     };
     const res = new Array(fila.length);
-    Object.assign(estado, { rodando: true, feitas: 0, total: fila.length, segundos: 0, erros: [], inicio: Date.now() });
+    // Zera também os contadores opcionais, para não herdar números da bateria anterior.
+    Object.assign(estado, { rodando: true, feitas: 0, total: fila.length, segundos: 0, erros: [], inicio: Date.now(), faltam: undefined, alertas: 0, dispensadas: 0 });
     return new Promise(fim => {
       let livres = 0, vivos = 0;
       // Cada worker serve a uma versão do motor; se não há mais partidas dessa versão, é trocado por um da próxima.
