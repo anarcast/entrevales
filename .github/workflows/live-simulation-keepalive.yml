@@ -17,4 +17,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check the single simulation service
-        run: curl --fail --silent --show-error --max-time 25 https://entrevales-single-simulation.onrender.com/health
+        run: curl --fail --silent --show-error --max-time 25 https://entrevales-single-simulation-ih5k.onrender.com/health

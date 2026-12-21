@@ -6,7 +6,7 @@ O serviço descrito em [`render.yaml`](../../render.yaml) executa um único moto
 
 1. Entre no Render com a conta que tem acesso ao repositório `anarcast/entrevales`.
 2. Crie um **Blueprint** e selecione esse repositório e a branch `main`; o Render lê o `render.yaml` da raiz.
-3. Confirme a criação do serviço gratuito `entrevales-single-simulation` e espere o primeiro deploy ficar disponível em `https://entrevales-single-simulation.onrender.com`.
+3. Confirme a criação do serviço gratuito `entrevales-single-simulation-ih5k` e espere o primeiro deploy ficar disponível em `https://entrevales-single-simulation-ih5k.onrender.com`.
 4. Confira `/health` (deve retornar `healthy: true` e, depois da inicialização, `ready: true`) e abra a raiz para acompanhar a simulação.
 
 O serviço tem uma instância e `autoDeployTrigger: commit`, então um commit incorporado em `main` inicia deploy novo e reinicia a simulação. A workflow `live-simulation-keepalive.yml` consulta `/health` a cada dez minutos para reduzir o tempo em suspensão no plano grátis.
