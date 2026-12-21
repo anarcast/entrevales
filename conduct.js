@@ -110,6 +110,33 @@ const Conduct = (() => {
   const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl'];
   for(const k of PRACTICE)if(typeof Social!=='undefined'&&!Social.RULES[k])Social.RULES[k]={label:()=>NORMS[k].label};
   // ---------- Notícias ----------
+  // ADICO de 7 campos (SPEC §10): Attribute=actorRole, Deontic=verb, aIm=act, Condition=cond, Or else=orElse, mais proof (como a quebra se prova) e excuse
+  // (força maior). Cláusula sem esses campos se comporta como antes. cfg.adico=0 desliga; cfg.adicoExcuse=1 (padrão 0) deriva a escusa de fome para
+  // proibições de tomar, sem campo escrito: quem está faminto e sem comida não é tratado como infrator.
+  // excuse: 'fome' (energia baixa e sem comida), 'perigo' (ameaça perto), 'doenca'. proof: 'testemunha' (só vale se alguém desperto viu), 'registro' (sempre vale).
+  const hungry=(s,a)=>a.energy<35&&s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock)<1;
+  function excused(s,a,c){
+    if(s.cfg.adico===0)return false;
+    let ex=c.excuse;
+    if(!ex&&s.cfg.adicoExcuse===1&&c.verb==='not'&&['raid','gather','hunt','slaughter'].includes(c.act))ex='fome';
+    if(!ex)return false;
+    return ex==='fome'?hungry(s,a):ex==='perigo'?(a.danger||0)>.5:ex==='doenca'?!!(a.ills&&Object.keys(a.ills).length):false;
+  }
+  function proven(s,a,c,place){
+    if(s.cfg.adico===0||c.proof!=='testemunha')return true;
+    return s.agents.some(b=>b!==a&&!b.dead&&b.task?.kind!=='sleep'&&dist(b,place)<170);
+  }
+  // Or else em 4 níveis: 1 reputação (já ocorre), 2 multa em comida ao parceiro, 3 rompe o pacto, 4 rancor forte do parceiro.
+  function orElse(s,a,c,p,partner){
+    const o=c.orElse;if(s.cfg.adico===0||!o||typeof o!=='object')return;
+    const t=s.tot??={};t.adicoOrElse=(t.adicoOrElse||0)+1;
+    if(o.tier>=2&&partner){
+      let due=o.fine??.3;
+      for(const k of s.econ.FOOD){if(due<=1e-9)break;const n=s.econ.give(a,partner,k,Math.min(due,a.stock[k]||0));due-=n;t.adicoFine=(t.adicoFine||0)+n}
+    }
+    if(o.tier>=3&&p)p.until=Math.min(p.until,s.frame/FPM);
+    if(o.tier>=4&&partner)Social.grudge(partner,a.id,1);
+  }
   function witness(s,actor,victim,kind,place,extra=''){
     const fact={kind,actor:actor.id,victim:victim?.id??null,frame:s.frame,x:place.x,y:place.y,extra};
     for(const b of s.agents){
@@ -400,6 +427,8 @@ const Conduct = (() => {
       if(c.verb==='not'){
         if(!condActive(s,a,c,it.ctx))continue;
         if(c.actorRole&&!Social.role(a,c.actorRole))continue;
+        if(excused(s,a,c)){const t=s.tot??={};t.adicoExcused=(t.adicoExcused||0)+1;continue}
+        if(!proven(s,a,c,t.site||a)){const t=s.tot??={};t.adicoUnproven=(t.adicoUnproven||0)+1;continue}
         s.acc.violations++;
         const victimId=ownerId(s,t.site),victim=victimId!=null?s.all[victimId]:it.partner||null;
         if(it.ctx.pact){
@@ -409,6 +438,7 @@ const Conduct = (() => {
         }else if(it.ctx.rule){Social.tally(s,a,false,it.ctx.rule)}
         if(typeof Polity!=='undefined')Polity.offense(s,a,victim,t.site||a,{conduct:true});
         witness(s,a,victim,'breach',t.site,ACTS[c.act]);
+        orElse(s,a,c,it.ctx.pact,it.partner);
       }else if(got>0&&condActive(s,a,c,it.ctx)){
         if(it.ctx.pact){
           const p=it.ctx.pact;p.last[it.ctx.side]=s.frame;Social.settleClause(p,it.ctx.side,c,a.id,true,c.once?1:.5);
