@@ -58,11 +58,19 @@ const Creds = (() => {
     }
   }
   function init(s){state(s)}
+  function bias(s,a,action){
+    if(s.cfg.creds===0)return 0;
+    const b=a?.instBelief?.['cred:poverty'];if(!b||b.s<.25)return 0;
+    const strength=b.s*(b.trust||.5);
+    if(action==='claimself')return -.16*strength;
+    if(action==='claimgroup'||action==='contribute'||action==='fund')return .05*strength;
+    return 0;
+  }
   function minute(s){
     if(s.cfg.creds===0)return;
     const C=state(s);watchSacra(s);feastCred(s,C);monumentCred(s,C);povertyCred(s,C);martyrCred(s,C);
   }
   function summary(s){const C=state(s);return {records:C.records,martyrs:C.martyrs,feasts:C.feasts.size,monuments:C.monuments.size}}
-  return {init,minute,summary,believe};
+  return {init,minute,summary,believe,bias};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Creds',ordem:140,mod:Creds});
