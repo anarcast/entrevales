@@ -1,5 +1,5 @@
 const Editor = (() => {
-  const sections = ['Território', 'Natureza', 'Trabalho', 'Sociedade', 'Normas', 'Vida e cultura', 'Grupos','Perfis e partida'];
+  const sections = ['Território', 'Natureza', 'Trabalho', 'Sociedade', 'Normas', 'Vida e cultura', 'Grupos','Perfis e partida','Código JSON'];
   const labels = {
     action:{deposit:'Contribuir para o fundo local',give:'Partilhar produção com o vizinho mais pobre',aid:'Socorrer quem está sem comida',guard:'Vigiar o fundo local',tribute:'Entregar parte da produção à liderança do grupo',rent:'Repassar parte do que se extrai de recurso alheio',respect:'Não usar recursos protegidos por outra pessoa',boycott:'Boicotar trapaceiros',report:'Contar aos outros quem trapaceou',honor:'Aceitar e honrar marcas de crédito',build:'Ajudar a construir o fundo comum e o abrigo coletivo',ritual:'Reunir-se ao entardecer e oferecer conchas',burn:'Queimar oferendas no fogo',nofire:'Não atear fogo à mata',care:'Dar comida a quem cria os filhos que tem com você',exclusive:'Quem está unido não se deita com outros',endogamy:'Não se unir a gente de fora do grupo',peace:'Não atacar gente do próprio grupo',
       noassault:'Não agredir gente do próprio grupo',nosteal:'Não roubar abrigos nem pessoas do próprio grupo',nooutgroupraid:'Não saquear pessoas de fora do grupo',nooutgroupassault:'Não agredir pessoas de fora do grupo',nofundraid:'Não saquear fundos comuns',
@@ -45,9 +45,13 @@ const Editor = (() => {
   #editor .econd>*{flex:1 1 96px;width:auto!important}
   #editor .econd>select:first-child{flex:2.2 1 190px}
   #editor .econd>button{flex:0 0 auto;padding:4px 10px}
+  #editor .ecode{display:grid;gap:10px}
+  #editor .ecode textarea{display:block;width:100%;min-height:42vh;resize:vertical;padding:12px;border:1px solid #625e69;border-radius:8px;background:#191820;color:#f1efdf;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+  #editor .ecode-actions{display:flex;gap:8px;flex-wrap:wrap}
+  #editor .ecode-status{min-height:1.5em;color:var(--gold)}
   </style>`;
   function open(s) {
-    const cfg = Object.assign(defaults(),JSON.parse(JSON.stringify(s.cfg)));
+    let cfg = Object.assign(defaults(),JSON.parse(JSON.stringify(s.cfg)));
     cfg.terms ??= [];
     cfg.groups = (cfg.groups ?? []).map(g=>({...g,name:g.name||'',share:+g.share||0,culture:Array.isArray(g.culture)?g.culture.slice(0,6):Life.TRAITS.map(()=>Math.round(Math.random()*100)/100),terms:g.terms||[]}));
     cfg.profiles??=[];cfg.spawns??=[];
@@ -62,18 +66,66 @@ const Editor = (() => {
       const v=Math.round(100*(cfg[list][i][key]??.5));
       return '<label>'+label+' (%)<input type="number" min="0" max="100" value="'+v+'" data-dist="'+list+'" data-index="'+i+'" data-prop="'+key+'"></label>';
     }
-    function allocationError(){
+    function allocationError(source=cfg){
       const sum=rows=>rows.reduce((n,r)=>n+r.share,0);
-      if(sum(cfg.profiles)>1.000001||sum(cfg.spawns)>1.000001)return 'O total de perfis e o total de pontos devem ficar, cada um, em até 100%.';
-      for(const k of ['profile','group'])for(const [i,row] of cfg[k+'s'].entries()){
-        if(sum(cfg.spawns.filter(sp=>sp[k]===i))>row.share+.000001)return 'A parcela reservada nos pontos ultrapassa a disponível para '+(row.name||(k==='group'?'grupo ':'perfil ')+(i+1))+'.';
+      if(sum(source.profiles)>1.000001||sum(source.spawns)>1.000001)return 'O total de perfis e o total de pontos devem ficar, cada um, em até 100%.';
+      for(const k of ['profile','group'])for(const [i,row] of source[k+'s'].entries()){
+        if(sum(source.spawns.filter(sp=>sp[k]===i))>row.share+.000001)return 'A parcela reservada nos pontos ultrapassa a disponível para '+(row.name||(k==='group'?'grupo ':'perfil ')+(i+1))+'.';
       }
       return '';
     }
     function detach(key,i){
       for(const sp of cfg.spawns)if(sp[key]>=i)sp[key]=sp[key]===i?-1:sp[key]-1;
     }
-    let tab=0, activePreset='';
+    const isObject=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+    function parseConfigCode(text){
+      let input;
+      try{input=JSON.parse(text)}catch(error){throw new Error('JSON inválido: '+error.message)}
+      if(!isObject(input))throw new Error('Cole um objeto JSON com a configuração inicial.')
+      const next=Object.assign(defaults(),input);
+      if(typeof next.seed!=='string'||!next.seed.trim())throw new Error('A semente precisa ser um texto não vazio.')
+      if(!Number.isInteger(next.population)||next.population<2||next.population>120)throw new Error('"population" precisa ser um inteiro de 2 a 120.')
+      if(!Number.isInteger(next.funds)||next.funds<1||next.funds>10)throw new Error('"funds" precisa ser um inteiro de 1 a 10.')
+      if(!Number.isFinite(next.mapSize)||next.mapSize<1||next.mapSize>4)throw new Error('"mapSize" precisa estar entre 1 e 4.')
+      for(const key of ['terms','groups','profiles','spawns'])if(!Array.isArray(next[key]))throw new Error('"'+key+'" precisa ser uma lista.')
+      for(const key of ['terms','groups','profiles','spawns'])if(!Array.isArray(next[key]))throw new Error('"'+key+'" precisa ser uma lista.')
+      const checkRules=(rows,label)=>{if(rows.some(rule=>!isObject(rule)||typeof rule.action!=='string'))throw new Error('Cada '+label+' precisa ser um objeto com "action" em texto.');if(rows.some(rule=>!Object.prototype.hasOwnProperty.call(Social.RULES,rule.action)))throw new Error('Há uma norma desconhecida em '+label+'. Confira o nome em "action".')};
+      checkRules(next.terms,'norma');
+      next.groups=next.groups.map((group,i)=>{
+        if(!isObject(group))throw new Error('O grupo '+(i+1)+' precisa ser um objeto.')
+        const culture=group.culture??Life.TRAITS.map(()=>.5),terms=group.terms??[];
+        if(!Array.isArray(culture)||culture.length!==6||culture.some(value=>!Number.isFinite(value)||value<0||value>1))throw new Error('A cultura do grupo '+(i+1)+' precisa ter seis valores entre 0 e 1.')
+        if(!Array.isArray(terms))throw new Error('As normas do grupo '+(i+1)+' precisam ser uma lista.')
+        checkRules(terms,'norma do grupo');
+        return {...group,name:group.name||'',share:group.share??0,culture,terms};
+      });
+      next.profiles=next.profiles.map((profile,i)=>{
+        if(!isObject(profile))throw new Error('O perfil '+(i+1)+' precisa ser um objeto.')
+        const normalized={...profile,name:profile.name||'',share:profile.share??0};
+        for(const key of Object.keys(traits))normalized[key]=profile[key]??.5;
+        return normalized;
+      });
+      next.spawns=next.spawns.map(point=>isObject(point)?{...point,x:point.x??.5,y:point.y??.5,share:point.share??0,profile:point.profile??-1,group:point.group??-1}:point);
+      for(const group of next.groups)if(!Number.isFinite(group.share)||group.share<0||group.share>1)throw new Error('A parcela de cada grupo precisa estar entre 0 e 1.')
+      for(const profile of next.profiles){
+        if(!Number.isFinite(profile.share)||profile.share<0||profile.share>1)throw new Error('A parcela de cada perfil precisa estar entre 0 e 1.')
+        for(const key of Object.keys(traits))if(!Number.isFinite(profile[key])||profile[key]<0||profile[key]>1)throw new Error('O traço "'+key+'" do perfil precisa estar entre 0 e 1.')
+      }
+      for(const [i,point] of next.spawns.entries()){
+        if(!isObject(point))throw new Error('O ponto '+(i+1)+' precisa ser um objeto.')
+        for(const key of ['x','y','share'])if(!Number.isFinite(point[key])||point[key]<0||point[key]>1)throw new Error('"'+key+'" do ponto '+(i+1)+' precisa estar entre 0 e 1.')
+        for(const key of ['profile','group'])if(!Number.isInteger(point[key])||point[key]<-1||point[key]>=(key==='profile'?next.profiles:next.groups).length)throw new Error('"'+key+'" do ponto '+(i+1)+' precisa ser -1 ou o índice de um '+(key==='profile'?'perfil':'grupo')+' existente.')
+      }
+      const allocation=allocationError(next);if(allocation)throw new Error(allocation)
+      return next;
+    }
+    function applyConfigCode(){
+      let next;
+      try{next=parseConfigCode(configCode)}catch(error){configMessage=error.message;return false}
+      cfg=next;activePreset='';for(const rule of cfg.terms)if(rule.fund>=cfg.funds)rule.fund=-1;migrate();configCode=JSON.stringify(cfg,null,2);configDirty=false;
+      configMessage='Configuração válida e aplicada ao formulário.';return true;
+    }
+    let tab=0, activePreset='', configCode=JSON.stringify(cfg,null,2), configDirty=false, configMessage='';
     const body=openModal('Nova simulação',css+'<div id="editor"></div>',780);
     const el=body.querySelector('#editor');
     const title=(name,info)=>`<h2>${name}</h2><p>${info}</p>`;
@@ -205,6 +257,8 @@ const Editor = (() => {
           '</div>'+adaptation('spawns',i)+'<button data-drop="spawns" data-i="'+i+'">Remover ponto</button></div>').join('')+
           '<button class="secondary" data-do="spawn">Adicionar ponto</button><p role="alert" id="allocation"></p>';
       }
+      if(tab===8)return title('Configuração inicial em JSON','Cole um objeto JSON completo. Ele preserva parâmetros da simulação, normas, grupos, perfis e pontos de partida. O conteúdo é tratado como dados: nenhum JavaScript é executado.')+
+        '<div class="ecode"><label for="econfig-code">Código do cenário</label><textarea id="econfig-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="econfig-status"></textarea><div class="ecode-actions"><button class="secondary" data-do="sync-code">Gerar JSON dos valores do formulário</button><button class="secondary" data-do="apply-code">Validar e aplicar</button></div><p class="ecode-status" id="econfig-status" role="status" aria-live="polite"></p><small>seed é texto; population, funds e mapSize respeitam os limites do formulário. Normas usam action. Grupos e perfis têm share de 0 a 1; spawns usam x/y de 0 a 1 e referenciam profile/group por índice, ou -1 para distribuição geral.</small></div>';
       if(tab===6){
         const total=cfg.groups.reduce((v,g)=>v+g.share,0);
         return title('Grupos iniciais','Divida parte dos habitantes em grupos de partida, vizinhos entre si, com cultura e normas próprias. A soma não pode passar de 100%. Quem fica de fora começa sem grupo. Os grupos não são fixos: podem crescer, se fundir, se dividir ou se dissolver.')+
@@ -229,10 +283,12 @@ const Editor = (() => {
       if(tab===0)el.querySelector('#eseed').value=cfg.seed;
       if(tab===0)el.querySelector('#epreset').value=activePreset;
       if(tab===7)el.querySelector('#allocation').textContent=allocationError();
+      if(tab===8){el.querySelector('#econfig-code').value=configCode;el.querySelector('#econfig-status').textContent=configMessage}
       if(activePreset&&(tab===4||tab===6)){for(const control of el.querySelectorAll('input,select,button'))if(!control.dataset.tab&&control.dataset.do!=='launch')control.disabled=true;const heading=el.querySelector('#editor>h2');const note=document.createElement('p');note.className='preset-note';note.textContent='Estas regras e grupos pertencem ao preset. Escolha outro cenário para substituí-los.';heading?.after(note)}
     }
     el.oninput=e=>{
       const t=e.target,k=t.dataset.key;
+      if(t.id==='econfig-code'){configCode=t.value;configDirty=true;configMessage='';const status=el.querySelector('#econfig-status');if(status)status.textContent='';return}
       if(t.dataset.dist){
         const prop=t.dataset.prop;
         const row=cfg[t.dataset.dist][+t.dataset.index],value=Math.min(100,Math.max(0,+t.value))/100;
@@ -408,11 +464,14 @@ const Editor = (() => {
       const invalid=el.querySelector('input:invalid');if(invalid){invalid.reportValidity();return}
       for(const r of cfg.terms)if(r.fund>=cfg.funds)r.fund=-1;
       if(b.dataset.do==='launch'){
+        if(tab===8){configCode=el.querySelector('#econfig-code').value;if(!applyConfigCode()){render();return}}
         if(allocationError()){tab=7;render();el.querySelector('#allocation').scrollIntoView();return}
         migrate();
         launch(cfg);return;
       }
-      if(b.dataset.tab!==undefined)tab=+b.dataset.tab;
+      if(b.dataset.do==='sync-code'){configCode=JSON.stringify(cfg,null,2);configDirty=false;configMessage='JSON atualizado com os valores atuais do formulário.';render();return}
+      if(b.dataset.do==='apply-code'){configCode=el.querySelector('#econfig-code').value;if(!applyConfigCode()){render();return}render();return}
+      if(b.dataset.tab!==undefined){const nextTab=+b.dataset.tab;if(tab===8)configCode=el.querySelector('#econfig-code').value;if(nextTab===8&&!configDirty){configCode=JSON.stringify(cfg,null,2);configMessage=''}tab=nextTab}
       if(b.dataset.gremove!==undefined){detach('group',+b.dataset.gremove);cfg.groups.splice(+b.dataset.gremove,1)}
       if(b.dataset.drop){if(b.dataset.drop==='profiles')detach('profile',+b.dataset.i);cfg[b.dataset.drop].splice(+b.dataset.i,1)}
       if(b.dataset.do==='profile')cfg.profiles.push({name:'Perfil '+(cfg.profiles.length+1),share:0,...Object.fromEntries(Object.keys(traits).map(k=>[k,.5]))});
