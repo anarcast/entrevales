@@ -1239,7 +1239,7 @@ const Social = (() => {
     X=X||pactRel(s,me,peer);
     if(X.costK!=null)cost*=X.costK;
     // Horizonte: quem olha mais longe dá mais valor ao que o pacto devolve depois.
-    return (X.trust*benefit*1.15*scale)*X.pat+X.bond+.22*X.willingness*me.solidarity*s.cfg.altruism*help-cost-X.cheat;
+    return (X.trust*benefit*1.15*scale)*X.pat*(1-.5*(me.behavior5D?.discountRate||0))+X.bond+.22*X.willingness*me.solidarity*s.cfg.altruism*help-cost-X.cheat;
   }
 
   // ---------- Desenhos de pacto ----------
@@ -1945,10 +1945,15 @@ const Social = (() => {
     const memory=a.experience?.get(b.id);
     const incentive=traits ? .4*(traits.loyal-traits.fraud)+.25*(traits.coop-.5)
       +(ruleObj?0:.5*traits.copy*((memory?.rate??.5)-.5)):0;
-    const joint=.12+.3*strength;
+    const joint=.12+.3*strength,prefs=a.behavior5D||{};
+    const inGroup=1-.25*(prefs.parochialism||0)*(a.group>=0&&a.group===b.group?0:1);
     return (me,peer)=>{
       const ret=y?(peer?joint:-.12*(1-strength)):.07*strength;
-      return (peer?receipt:0)+(me?ret+altruism+incentive-x.outlay:-(stake+punish)*(peer||!y?1:.64));
+      const own=(peer?receipt:0)+(me?ret+altruism+incentive-x.outlay:-(stake+punish*(1+.5*(prefs.strongReciprocity||0)))*(peer||!y?1:.64));
+      const counterpart=peer?(y?.12-x.outlay:0):(me?-.12:0);
+      const inequity=own<counterpart?(prefs.inequityAlpha||0)*(counterpart-own):(prefs.inequityBeta||0)*(own-counterpart);
+      const adjusted=own-inequity,risk=prefs.riskAversion||0;
+      return (Math.sign(adjusted)*Math.sqrt(Math.abs(adjusted))*risk+adjusted*(1-risk))*inGroup;
     };
   }
   function resolve(s,a,b,x,y,seq,ruleObj=null){
