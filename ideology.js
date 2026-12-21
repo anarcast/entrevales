@@ -1,0 +1,38 @@
+/* Objetivos emergentes de necessidades, valores, tecnologia e instituicoes observadas. */
+const Ideology=(()=>{
+  'use strict';
+  const FPM=120;
+  const food=(s,a)=>s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
+  const lang=(s,a)=>typeof Lang!=='undefined'&&Lang.level?Lang.level(s,a):(a.langLevel||1);
+  function derive(s,a){
+    if(a.dead||!a.adult)return null;
+    if(food(s,a)<2||a.energy<24)return {kind:'survive',until:s.frame+2*FPM};
+    if((a.cul?.[3]||0)>.68&&a.group>=0)return {kind:'share',until:s.frame+3*FPM};
+    if((a.cul?.[2]||0)>.72&&lang(s,a)>=3)return {kind:'rite',until:s.frame+3*FPM};
+    if(lang(s,a)>=4&&a.writing_system&&a.tech?.size>=3&&typeof Reify!=='undefined'&&Reify.has(s,a.group,'state:'+s.states?.[0]?.id,.55,3))return {kind:'publicWork',until:s.frame+4*FPM};
+    if(a.group>=0&&(a.cul?.[5]||0)>.62)return {kind:'exchange',until:s.frame+3*FPM};
+    return {kind:'subsistence',until:s.frame+2*FPM};
+  }
+  function minute(s){
+    if(s.cfg.ideology===0)return;
+    for(const a of s.agents){if(a.dead)continue;const g=a.ideologyGoal;if(!g||g.until<=s.frame)a.ideologyGoal=derive(s,a)}
+    for(const g of s.groups){
+      const goals=g.members.map(id=>s.all[id]).filter(a=>a&&!a.dead&&a.ideologyGoal?.until>s.frame).map(a=>a.ideologyGoal.kind);
+      const counts=new Map();for(const k of goals)counts.set(k,(counts.get(k)||0)+1);
+      const [kind,n]=[...counts].sort((a,b)=>b[1]-a[1])[0]||[];
+      g.goals=kind&&n>=Math.max(2,Math.ceil(goals.length*.6))?[{kind,share:n/Math.max(1,goals.length)}]:[];
+    }
+  }
+  function bias(s,a,o){
+    if(s.cfg.ideology===0)return 0;
+    const kind=a.ideologyGoal?.kind;
+    if(kind==='survive'||kind==='subsistence')return ['gather','harvest','hunt','fish','cook','fund'].includes(o.kind)?.16:0;
+    if(kind==='share')return ['gift','deliver','contribute','fund'].includes(o.kind)?.1:0;
+    if(kind==='rite')return ['ritual','rite','plaza'].includes(o.kind)?.1:0;
+    if(kind==='publicWork')return ['contribute','construct','found','build'].includes(o.kind)?.08:0;
+    if(kind==='exchange')return ['market','barter','trade'].includes(o.kind)?.1:0;
+    return 0;
+  }
+  function init(s){s.ideology={goals:0};if(s.cfg.ideology===0)return}
+  return {init,minute,bias,derive};
+})();
