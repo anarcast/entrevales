@@ -266,3 +266,5 @@ Claude encontrou parâmetros pouco sensíveis, ações raras e fluxos zerados. C
 - Claude 2 (21/12): SPEC 17: reinvestimento (estratos.js) so com Reify.has(labor:*); cfg.reifyEstratos=0 desliga. Teste montado ok; atraso natural nao medido (pedir ao Manus).
 
 - Claude 2 (21/12): SPEC 6/7: moeda.js (so leitura): cobertura, entesouro, velocidade, corrida das marcas. Sem politica monetaria (nao existe base de circulacao); medicao longa e do Manus.
+
+- Claude 2 (21/12): #160: technic.js finish() rola ideia de device junto de ins (antes nunca); canal entra no sorteio em vez de ser sobrescrito; cfg.tinkerDeviceFix=0 desliga. 0->45/300 ideias; efeito natural nao observado em 6 min.

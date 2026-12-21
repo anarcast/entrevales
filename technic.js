@@ -591,7 +591,8 @@ const Technic = (() => {
       const cand=[];
       for(const [type,m] of Object.entries(DEVICES)){
         if(a.devKnow?.has(type))continue;
-        if(type==='canal'){if(s.econ.toolTier(a,'pick')>=1.6||s.econ.toolTier(a,'hoe')>=1.6)device={type};continue}
+        // #160: o canal entra no sorteio como os demais; antes era sobrescrito por qualquer outra instalação possível (moquém, forno...). cfg.tinkerDeviceFix=0 volta ao antigo.
+        if(type==='canal'){if(s.econ.toolTier(a,'pick')>=1.6||s.econ.toolTier(a,'hoe')>=1.6){if(s.cfg.tinkerDeviceFix===0)device={type};else cand.push({type,mat:null})}continue}
         // O material pode estar na mão ou à vista: quem passa pelo brejo pode imaginar o que fazer com o junco.
         const k=have.find(k=>G[k].props&&m.need(G[k].props))||s.world.deposits?.find(d=>d.stock>.5&&G[d.res]?.props&&m.need(G[d.res].props)&&abs(d.x-a.x)<260&&dist(d,a)<260)?.res;
         if(k)cand.push({type,mat:k});
@@ -780,7 +781,10 @@ const Technic = (() => {
     if(t.kind==='tinker'){
       const c=s.cfg;
       if(t.ins&&OPS[t.op]?.fire&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
-      if(t.ins){
+      // #160: a tarefa pode trazer experimento (ins) E ideia de instalação (device); antes o ramo ins retornava sempre e a ideia nunca era sorteada.
+      // cfg.tinkerDeviceFix=0 volta ao antigo.
+      const both=s.cfg.tinkerDeviceFix!==0;let rIns=0;
+      if(t.ins){rIns=(()=>{
         const r0=s.tech.byId.get(sig(t.op,t.ins,t.design??null));
         const depth=1+max(...t.ins.map(k=>G[k].props?.depth||0));
         const neighbors=s.agents.filter(b=>b!==a&&dist(a,b)<260).reduce((v,b)=>v+(b.tech?.size||0),0);
@@ -805,7 +809,7 @@ const Technic = (() => {
         }
         a.detail='Experimentou '+t.op+' com '+t.ins.map(k=>G[k].name).join(' e ')+', sem resultado.';
         return 0;
-      }
+      })();if(!(both&&t.device))return rIns}
       if(t.device){
         const p=clamp(.3*c.innovation*(a.curiosity||.6),.01,.6);
         if(s.rng()<p){
@@ -817,10 +821,10 @@ const Technic = (() => {
           a.detail='Teve a ideia de fazer '+DEVICES[t.device.type].name+'.';
           return 1;
         }
-        a.detail='Pensou em novas formas de usar o que tem, sem chegar a nada.';
-        return 0;
+        if(!rIns)a.detail='Pensou em novas formas de usar o que tem, sem chegar a nada.';
+        return rIns;
       }
-      return 0;
+      return rIns;
     }
     if(t.kind==='install'){
       const M=DEVICES[t.type],pl=t.where;
