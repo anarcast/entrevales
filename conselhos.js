@@ -514,6 +514,12 @@ const Conselhos = (() => {
         let tot = 0; for (const k of food) tot += f.stock[k] || 0;
         base = .3 * tot / food.length / N;
       } else base = .3 * (f.stock[r] || 0) / N;
+      // Aviso de seca (SPEC §12.1/§11.4): o conselho racionaria o estoque mais curto quando algum membro traz aviso de pluviômetro (a.dryWarn, de
+      // pluviometro.js): a fração distribuída cai até metade conforme o maior aviso do conselho. Sem aviso (ou sem pluviômetro) nada muda. cfg.conselhoSeca=0 desliga.
+      if (s.cfg.conselhoSeca !== 0) {
+        if (C.dryT !== s.tick) { let r = 0; for (const id of C.mem) { const m = s.all[id]; if (m && !m.dead) r = max(r, m.dryWarn || 0); } C.dryRisk = r; C.dryT = s.tick; }
+        if (C.dryRisk > 0) { base *= 1 - .5 * min(1, C.dryRisk); s.tot.conselhoSeca = (s.tot.conselhoSeca || 0) + 1; }
+      }
       let ration = base * hh;
       if (C.planner === a.id) { ration *= 1 + (C.skim || 0) }
       return max(0, ration - used);
