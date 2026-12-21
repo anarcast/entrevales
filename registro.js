@@ -285,6 +285,25 @@ const Registro = (() => {
   }
   function label(s,a,t){if(t.kind==='writeManual')return ['Gravando uma receita','build'];if(t.kind==='studyManual')return ['Estudando uma tabuleta','build'];return t.kind==='buildarchive'?['Erguendo uma casa de tabuletas','build']:['Cuidando das tabuletas','build']}
   // ---------- Por minuto ----------
+  // Wergeld garantido em tabuleta (SPEC §19.2): a dívida de sangue que vence sem ser quitada, de quem não tem liquidez imediata (comida e conchas
+  // abaixo do que falta), e que mora a menos de 650 px de uma casa de tabuletas com guardião vivo, não vira calote (rancor .8 e feud). Vira parcelamento
+  // registrado: o prazo se renova (12 min) até 3 vezes, e cada renovação exige que o devedor tenha pago algo desde a anterior. A família aceita a
+  // garantia (confia no devedor que está pagando); quando a renovação falha, o calote é registrado como falta da casa. Devolve true quando a dívida foi
+  // renovada (polity.js então não a marca como inadimplente). cfg.regWergeld=0 desliga.
+  function guaranteeBlood(s,b,k){
+    if(s.cfg.regWergeld===0||s.cfg.registro===0||!k||k.dead)return false;
+    const h=H(s).houses.find(x=>!x.dead&&x.keeper!=null&&!s.all[x.keeper]?.dead&&hypot(x.x-k.x,x.y-k.y)<650);
+    if(!h)return false;
+    const have=s.econ.foodOf(k.stock)+s.econ.foodOf(k.cave.stock)+(k.stock.c||0)+(k.cave.stock.c||0);
+    if(have>=b.due-b.paid)return false;
+    const n=b.plan||0;
+    if(n>=3||(n>0&&b.paid<=(b.lastPaid||0)+1e-9)){h.wFaults=(h.wFaults||0)+1;tally(s,'regWergeldFalta');return false}
+    b.plan=n+1;b.lastPaid=b.paid;b.reg=h.id;b.until=s.frame+12*FPM;
+    h.wPlans=(h.wPlans||0)+1;tally(s,'regWergeldPlano');
+    for(const id of b.kin){const x=s.all[id];if(x&&!x.dead)Social.observe(s,x,k.id,true,.3)}
+    if(n===0)s.emit('rule',k.id,k.name+' não tinha com que pagar o sangue de '+(s.all[b.victim]?.name||'um parente')+' e parcelou a dívida na casa de tabuletas.',1,h.x,h.y);
+    return true;
+  }
   function minute(s,acc){
     const m=floor(s.frame/FPM);
     if(s.cfg.registro===0)return;
@@ -312,8 +331,8 @@ const Registro = (() => {
   function summary(s){
     const t=T(s),b=H(s),r=x=>+(x).toFixed(3);
     return {manuais:b.houses.reduce((n,h)=>n+(h.manuals||[]).filter(m=>validManual(s,h,m)).length,0),manuaisGravados:t.manualWritten||0,manuaisEstudados:t.manualRead||0,manuaisPerdidos:(t.manualExpired||0)+(t.manualDestroyed||0),casas:b.houses.filter(h=>!h.dead).length,tabuletas:b.houses.reduce((v,h)=>v+h.tablets,0),argilaTabuletas:r(t.regTabletClay||0),pesoTabuletas:r(b.houses.reduce((v,h)=>v+(h.tbWeight||0),0)),auditorias:t.regAudits||0,compensacoes:t.regNets||0,multilaterais:t.regNetMulti||0,tabelas:t.regMandates||0,jubileus:t.regJubilees||0,perdoado:r(t.regJubileeUnits||0),divergencia:r(b.houses.filter(h=>h.mandate).reduce((v,h)=>v+divergence(s,h),0)/max(1,b.houses.filter(h=>h.mandate).length)),
-      assumiram:t.regTakeover||0,taxas:r(t.regFees||0),faltaRegistrados:r((t.regM1||0)/max(1,t.regN1||0)),faltaOutros:r((t.regM0||0)/max(1,t.regN0||0)),
+      assumiram:t.regTakeover||0,wergeldParcelado:t.regWergeldPlano||0,wergeldFalhou:t.regWergeldFalta||0,taxas:r(t.regFees||0),faltaRegistrados:r((t.regM1||0)/max(1,t.regN1||0)),faltaOutros:r((t.regM0||0)/max(1,t.regN0||0)),
       amostra:(t.regN1||0)+'/'+(t.regN0||0)};
   }
-  return {KINDS,init,options,finish,label,values,minute,summary,mandateRef,hasManual,damageManuals};
+  return {KINDS,init,options,finish,label,values,minute,summary,mandateRef,hasManual,damageManuals,guaranteeBlood};
 })();
