@@ -3,6 +3,7 @@
 ## Retomada rápida
 
 **21/12 — §33.2.3 Issue #13, branch celeiro-comum.** Ganho de conservação e incentivo de depósito. PRs #4 #6 #8 #10 sincronizados; #12 publicado. Próximo 33.3 survival, #251, #255, análise final.
+**21/12 — §33.3.1 Issue #15, branch conservacao-alimentar.** Carne/peixe conservados, procKeep de sal, vasos. Próximo estresse térmico, fogo, #251 #255, menu de análise.
 
 **21/12 — Retomada antecipada, SPEC §33.1.1.** Prioridade #254 antes de #251 e #255. Worktree isolado `ia/codex/reify-conselhos-estratos`, Issue GitHub #1. Reify.gate usa média dos participantes efetivos (0,55); conselhos aplica na adoção de regimes, fiscalização, federação e crédito mútuo; estratos na delegação; registro na auditoria. `cfg.reifyGate=0` recupera os requisitos anteriores. Saldos e regimes existentes preservados. Testes curtos exclusivamente. Próxima tarefa §33.1.2: Lang.intel atualmente retorna inteligibilidade 0–1 entre pessoas, não nível cognitivo 1–5; projetar ponte antes de alterar pactos/ADICO. Baterias transferidas ao Manus.
 **21/12 — §33.1.2 entregue na Issue #3, branch `ia/codex/linguagem-adico`.** Lang.level 1–5 separado de Lang.intel (0–1); portão de complexidade em pactos, normas e votos. Próximo §33.1.3 manuais, demais reformas, #251, #255. Pedido novo do usuário: depois de tudo aprimorar menu de análise com entes reificados e fenômenos novos. Testes exclusivamente curtos. PR #2 ainda em revisão.
@@ -76,6 +77,7 @@ Entrevales é um simulador de sociedades com agentes individuais, recursos finit
 ## Histórico
 
 - 21/12 — §33.2.3 economy.js, lands.js, social.js: taxa comum .5/.3 com cobertura ou pavimento, recipiente multiplica, estimativa de conservação de 8 min no depósito. 6 asserções de taxa e build 1756 KB. a1 3 min pop 25 erro 1,02e-14, alerta falso, sem dotação. Depósitos naturais pendentes.
+- 21/12 — §33.3.1 technic.js: rot 1/3 e 1/5 do cru, salgar reserva comida quando insumo disponível, vaso cozido conforme capacidade. 16 asserções, build 1756 KB, a1 3 min pop 25 erro 1,02e-14; produção espontânea pendente.
 
 - 21/12 — §33.1.1 (#258/Issue #1), arquivos reify.js, conselhos.js, estratos.js, registro.js. Build 1755 KB e sintaxe OK. 12 asserções sintéticas (limiar, federação, crédito e prontidão de auditoria). Uma partida a1, 3 min, pop 25, erro máx. 1,02e-14, alerta falso, sem dotação/choque. Frequências, adoção natural, delegação e auditoria efetiva ainda por verificar. Reserva liberada e entrega em branch própria.
 - 21/12 — Lang.level/effective, Conduct.languageLevel/canEncode, Social.designs/groupDesigns/record/vote, Regras.compose, Polity.localVotes. Inicial 3 configurável; nível 5 exige escrita; cfg.langAdicoGate=0. Build 1757 KB, 13 asserções sintéticas, a1 3 min, população 25, erro 7,99e-15, sem choque/dotação. Progressão espontânea e frequência dos regimes não medidas.

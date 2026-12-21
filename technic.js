@@ -187,6 +187,8 @@ const Technic = (() => {
     const props=O.f(xs,D);
     props.name=O.name(xs,D);props.gn=O.gn(xs,D);props.stem=props.name;
     props.depth=1+max(...ins.map(k=>G[k].props?.depth||0));
+    const proteinRot=['m','p'].includes(ins[0])?G[ins[0]].rot:G[ins[0]].props?.proteinRot;
+    if(proteinRot&&!props.mixed&&!props.brew)props.proteinRot=proteinRot;
     // Mesmo resultado por outro caminho: reaproveita o bem.
     let out=Object.keys(G).find(k=>G[k].props&&G[k].props.name===props.name);
     if(!out){
@@ -200,7 +202,7 @@ const Technic = (() => {
   }
   function activate(s,k,props){
     const G=s.econ.GOODS,A=afford(props);
-    const g={name:props.name,derived:true,props,aff:A,rot:rotOf(props),symbolic:!!A.orn&&!A.food};
+    const g={name:props.name,derived:true,props,aff:A,rot:rotOf(props,s.cfg.preservationChain!==0),symbolic:!!A.orn&&!A.food};
     if(A.food)g.food=A.food;
     const tools={};for(const kind of ['axe','pick','hoe','spear','torch'])if(A[kind])tools[kind]=A[kind];
     if(Object.keys(tools).length)g.tools=tools;
@@ -231,12 +233,17 @@ const Technic = (() => {
     if((p.Z||0)>=.5&&!(p.E>0))A.preserve=p.Z;
     return A;
   }
-  function rotOf(p){
+  function rotOf(p,preserve=true){
     // Mochilas se desfazem com o tempo; armação e revestimento as tornam mais duráveis.
     if(p.pack)return clamp(.03*(1.25-min(1,p.D||.2))*(p.coated?.5:1)*(p.frame?.8:1),.004,.04);
     if(p.garment)return p.leather?.003:.007;
     if(p.leather||p.metal)return p.leather?.004:0;
-    if(p.E>0){if(p.brew)return .25;return clamp((.12+1.3*Math.pow(p.H||0,1.4))*(1-.85*(p.Z||0)),.03,2.2)}
+    if(p.E>0){
+      if(p.brew)return .25;
+      const rot=clamp((.12+1.3*Math.pow(p.H||0,1.4))*(1-.85*(p.Z||0)),.03,2.2);
+      if(preserve&&p.proteinRot&&(p.cooked||p.salted||p.smoked))return min(rot,p.proteinRot/(p.salted||p.smoked?5:3));
+      return rot;
+    }
     if(p.F>=.6&&!p.fired)return .02;
     return 0;
   }
@@ -421,7 +428,11 @@ const Technic = (() => {
     const wood=(a.stock.w||0)+(a.cave.stock.w||0)+(a.stock.cv||0)+(a.cave.stock.cv||0);
     const fire=wood>=1||(typeof Fogueiras!=='undefined'&&Fogueiras.lit(s).some(h=>dist(h,a.cave)<180));
     for(const id of a.tech||[]){
-      const r=s.tech.byId.get(id);if(!r||r.ins.length!==1||!G[r.out])continue;
+      const r=s.tech.byId.get(id);if(!r||!G[r.out])continue;
+      if(r.ins.length!==1){
+        if(s.cfg.preservationChain===0||r.op!=='salgar')continue;
+        if(r.ins.slice(1).some((key,i)=>(a.stock[key]||0)+(a.cave.stock[key]||0)<r.amt[i+1]))continue;
+      }
       const k=r.ins[0],gi=G[k],go=G[r.out];if(!gi?.food||!go.food||s.econ.unit(k))continue;
       if(r.fire&&!fire)continue;
       const better=go.food*r.y>gi.food*r.amt[0]*1.05||(go.rot||0)<(gi.rot||0)*.5;
@@ -973,10 +984,16 @@ const Technic = (() => {
   }
   // Armazenamento: recipientes e celeiros reduzem a perda e ampliam o espaço.
   function storeOf(s,site){
-    const G=s.econ.GOODS;let c=0;
-    for(const k of s.econ.KEYS){const A=G[k].aff;if(A?.store)c+=min(6,site.stock[k]||0)*A.store}
+    const G=s.econ.GOODS;let c=0,pottery=0;
+    for(const k of s.econ.KEYS){const A=G[k].aff;if(A?.store){const n=min(6,site.stock[k]||0)*A.store;c+=n;if(G[k].props?.fired)pottery+=n}}
     const granary=s.tech?.devices.some(d=>!d.dead&&d.type==='celeiro'&&d.home===site);
-    return {cap:6*min(4,c)+(granary?30:0),rot:clamp(1-.12*min(4,c),.4,1)*(granary?.4:1)};
+    let rot=clamp(1-.12*min(4,c),.4,1)*(granary?.4:1);
+    if(s.cfg.preservationChain!==0&&pottery>0){
+      const food=s.econ.FOOD.reduce((n,k)=>n+(site.stock[k]||0),0);
+      const covered=min(1,6*min(4,pottery)/max(.01,food));
+      rot*=1-.7*covered;
+    }
+    return {cap:6*min(4,c)+(granary?30:0),rot};
   }
   function describe(s,d){
     const M=DEVICES[d.type],o=s.all[d.owner];
