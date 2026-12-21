@@ -133,6 +133,8 @@ const Economy = (() => {
     // Ferramentas emprestadas saem da caverna do dono e ficam com quem pegou até a devolução.
     for(const a of s.agents.concat(s.dead||[]))for(const b of a.borrowed||[])if(t[b.key]!=null)t[b.key]+=b.n;
     for(const d of s.tech?.devices||[])if(!d.dead&&d.stock>0)t[d.type==='armadilha'?'m':'p']+=d.stock;
+    // Grão guardado nas reservas mútuas (reserva.js) continua sendo comida do vale: entra na conta de conservação.
+    for(const r of s.reservas||[])t.g+=r.g;
     m.fruit=t.f;m.wood=t.w;m.stone=t.s;m.grain=t.g;m.meat=t.m;m.food=foodOf(t);
     m.tools=TOOLS.reduce((v,k)=>v+t[k],0);
     m.totals=t;

@@ -28,7 +28,7 @@ const Reserva = (() => {
     const ag = s.agents.filter(a => !a.dead && a.adult);
     let gr = 0; for (const a of ag) gr += s.grow ? s.grow(a) : 1; gr /= max(1, ag.length);
     const lean = gr < .55;
-    for (const r of s.reservas) { const l = r.g * .005; r.g -= l; tally(s, 'reservaPerda', l) }
+    for (const r of s.reservas) { const l = r.g * .005; r.g -= l; tally(s, 'reservaPerda', l); if (s.acc?.lost) s.acc.lost.g = (s.acc.lost.g || 0) + l }
     for (const a of ag) {
       const ids = circle(s, a); if (ids.length < 2) continue;
       const f = food(s, a), n = hh(a);
