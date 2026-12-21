@@ -58,3 +58,14 @@ cd C:\Users\Logus\SimuladorIAs\claude2\urbano-casa-comercio
 1. Autenticar o Git (Git Credential Manager abre o navegador; login Google na conta do GitHub). **Nunca** coloque senha em arquivo ou em mensagem para IAs.
 2. `git push -u origin main` do clone principal; em *Settings → Branches* proteger `main` (exigir PR).
 3. Criar as labels e os modelos já estão no repositório (`.github/`).
+## 7. Como evitar conflitos (lições dos primeiros PRs)
+Os conflitos reais até agora foram sempre nos **mesmos pontos de junção**: a linha `$order` de `build.ps1`, a lista `MODS` de `economy.js`, ganchos de uma linha em `social.js`/`economy.js`/`life.js` e os diários. Regras:
+1. **Branch curta e PR pequeno.** Ideal: ≤1 dia e ≤5 arquivos. Branch longa = conflito certo.
+2. **Sincronize antes de tocar nos pontos de junção** (`git-ia.ps1 sincronizar`) e **de novo antes de entregar**. Se `main` mudou `build.ps1`/`MODS`, refaça a base primeiro.
+3. **Pontos de junção em linha própria.** Ao registrar um módulo, **acrescente uma linha nova** (não reescreva a lista inteira). Em `build.ps1`, `$order` precisa continuar **numa linha só** (os `ensaios/scripts/*.cjs` leem essa linha): ali o conflito é inevitável se duas IAs mexerem ao mesmo tempo, por isso as regras 2 (sincronizar) e 6 (um PR por vez) são obrigatórias.
+4. **Ganchos novos em `social.js`/`economy.js`:** chame o módulo numa linha isolada (`if(typeof Moral!=='undefined')Moral.meet(s,a,b);`) e ponha a lógica no **seu** módulo, não no arquivo compartilhado.
+5. **Reserva de arquivo compartilhado** (`economy.js`, `social.js`, `polity.js`, `life.js`, `build.ps1`): antes de editar, abra/ache a Issue com label `reserva:<arquivo>`; se já houver PR aberto tocando o arquivo, espere o merge ou combine na Issue.
+6. **Merge em ordem:** só o usuário faz merge; PRs que mexem nos pontos de junção entram **um por vez**, e os demais refazem a base (`sincronizar`) antes de serem mesclados.
+7. **Diários** (`COLABORACAO.md`, `HISTORICO_CODEX.md`) têm merge `union`; ainda assim confira a numeração depois do rebase.
+8. **Nunca resolva conflito apagando o lado do outro.** Una os dois (como feito em `economy.js`/`build.ps1`) ou pergunte na Issue. Depois de resolver: `grep` por `<<<<<<<`, rode `build.ps1` e um teste curto.
+9. **Estrutura:** não mova pastas/arquivos de outras IAs no mesmo PR de uma feature; reorganizações vão em PR próprio, avisadas em `COLABORACAO.md`, e todos fazem `sincronizar` logo após.

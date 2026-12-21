@@ -886,7 +886,7 @@ const Social = (() => {
       for(const t of W.trees){
         if(t.removed||t.burning||t.regrow>0||abs(t.x-a.cave.x)>260||abs(t.y-a.cave.y)>260)continue;
         const o=owner(s,t);if(o&&o.id!==a.id)continue;
-        const cell=W.cellAt(t.x,t.y);if(!cell.arable)continue;
+        const cell=W.cellAt(t.x,t.y);if(!cell.arable||s.cfg.fireTactics!==0&&!Life.canControlledBurn(s,a,t))continue;
         cand.push(t);
       }
       for(const t of cand){
@@ -919,25 +919,29 @@ const Social = (() => {
         if(!o){const h=homes.find(c=>abs(c.x-t.x)<160&&dist(c,t)<160);if(h)o=h.owner}
         if(!o)continue;
         // Vale pelo que o inimigo perde: quanto mais carregada a árvore, maior o estrago.
-        const v=.2+.3*a.boldness+.09*min(7,t.stock||0)*(1+.3*min(3,a.grudge.get(o.id)||0))-.002*dist(a,t);
+        const crop=W.cellAt(t.x,t.y).crop,pressure=s.cfg.fireTactics!==0&&crop&&s.all[crop.planter]?.group===foe ? .3 : 0;
+        const v=.2+.3*a.boldness+.09*min(7,t.stock||0)*(1+.3*min(3,a.grudge.get(o.id)||0))-.002*dist(a,t)+pressure;
         if(!best||v>best.value)best={tree:t,motive:'attack',value:v,enemy:o.id};
       }
     }
     return best;
   }
-  function arsonCost(s,a,tree){
-    let c=.25*s.cfg.pressure*(.3+a.trust)+.2*a.solidarity*s.cfg.altruism;
+  function arsonCost(s,a,tree,motive){
+    const safe=s.cfg.fireTactics!==0&&motive==='clear'&&Life.canControlledBurn(s,a,tree);
+    let c=(safe?.1:.25)*s.cfg.pressure*(.3+a.trust)+.2*a.solidarity*s.cfg.altruism;
     for(const [p,cl] of myClauses(s,a,'noburn'))if(covers(s,cl,tree))c+=.9+.5*s.cfg.pressure;
     const r=rule(s,'nofire',a);if(r)c+=.7*(.5+r.opinion)*s.cfg.pressure;
     if(dist(a.cave,tree)<150)c+=.3;
     return c;
   }
   function arson(s,a,tree,motive){
-    for(const b of s.agents){
+    const safe=s.cfg.fireTactics!==0&&motive==='clear'&&tree.controlledBurn!=null;
+    const prohibited=rule(s,'nofire',a)||myClauses(s,a,'noburn').some(([,c])=>covers(s,c,tree));
+    if(!safe||prohibited)for(const b of s.agents){
       if(b===a||dist(b,tree)>220)continue;
       observe(s,b,a.id,false,motive==='attack'?1:.5);record(s,b,'nofire');
     }
-    const o=owner(s,tree);if(o){const v=s.all[o.id];grudge(v,a.id,1.5);observe(s,v,a.id,false,1)}
+    const o=owner(s,tree);if(o&&(!safe||o.id!==a.id)){const v=s.all[o.id];grudge(v,a.id,1.5);observe(s,v,a.id,false,1)}
     for(const [p,c] of myClauses(s,a,'noburn'))if(covers(s,c,tree)){
       settleClause(p,sideOf(p,a),c,a.id,false,1);
       if(p.misses===1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' ateou fogo onde '+sideName(s,p,sideOf(p,a))+' prometera não queimar.'});
@@ -1010,6 +1014,7 @@ const Social = (() => {
     // Espelho da endogamia: onde vale o dever de se unir a gente de fora do grupo, quem é de dentro pesa menos.
     const rx=rule(s,'exogamy',x);
     if(rx&&x.group>=0)u+=(y.group!==x.group?.4:-.25)*(.5+rx.opinion)*c.pressure;
+    if(typeof Moral!=='undefined')u+=Moral.kinBias(s,x,ex!=null&&ex!==y.id,!!(r&&x.group>=0&&y.group!==x.group&&!rx&&!wedBetween(s,x.group,y.group)));
     // Quem pode engravidar pesa o custo de mais uma criança sem apoio.
     if(x.sex==='f'&&Life.fertile(s,x)){
       const care=myClauses(s,y,'care').some(([p])=>onSide(p,sideOf(p,y)==='a'?'b':'a',x));
@@ -1334,7 +1339,7 @@ const Social = (() => {
       case 'boycott':return 'boicota '+nm(c.who);
       case 'exclusive':return 'só se deita com '+nm(c.to);
       case 'care':return 'dá '+pct(c.frac)+' da comida que produz durante gravidez e criação dos filhos';
-      case 'peace':return 'não ataca o outro lado';
+      case 'peace':return 'não ataca o outro lado'+(c.bloodMoratorium?.length?' e adia a cobrança de '+c.bloodMoratorium.length+' dívida(s) de sangue':'');
       case 'noburn':return 'não ateia fogo em '+where;
       case 'ritual':return 'comparece às oferendas em '+where;
       case 'adopt':return 'segue as regras de '+groupName(s,c.group);
@@ -1513,7 +1518,9 @@ const Social = (() => {
     if(s.pacts.some(p=>(p.ga??'a'+p.a)===(A?A.id:'a'+a.id)&&(p.gb??'a'+p.b)===(B?B.id:'a'+b.id)||(p.gb??'a'+p.b)===(A?A.id:'a'+a.id)&&(p.ga??'a'+p.a)===(B?B.id:'a'+b.id)))return null;
     const proto={a:a.id,b:b.id,ga:A?A.id:null,gb:B?B.id:null};
     const options=[];
+    const groupBlood=A&&B&&typeof Polity!=='undefined'&&Polity.truceDebts?.(s,A,B).length;
     for(const d of groupDesigns(s,A,B,a,b)){
+      if(groupBlood){const terms=d.make(.2,.2);if([...terms.ta,...terms.tb].some(c=>c.verb==='peace'))continue}
       const grid=d.grid?[.1,.2,.3,.4]:[0];
       let best=null,bu=-1e9,bv=-1e9;
       for(const x of grid)for(const y of grid){
@@ -1558,10 +1565,20 @@ const Social = (() => {
   // Pacto entre grupos que resulta de uma guerra ou de uma submissão: os dois lados já aceitaram.
   function imposePact(s,A,B,ta,tb,kind,len=25){
     const a=s.all[A.leader],b=s.all[B.leader];if(!a||!b||a.dead||b.dead)return null;
+    const debts=kind==='truce'&&typeof Polity!=='undefined'?Polity.truceDebts?.(s,A,B)||[]:[];
+    if(debts.length&&![ta,tb].every(list=>debts.every(d=>list.some(c=>c.verb==='peace'&&c.bloodMoratorium?.includes(d.id)))))return null;
     const sign={a:true,b:true,pure:[0],mixed:false,choice:0,utility:[0,0],matrix:[[0,0],[0,0],[0,0],[0,0]]};
     const p={id:++s.pactSerial,a:a.id,b:b.id,ga:A.id,gb:B.id,ta,tb,kind,sign,game:sign,since:time(s),round:time(s),
       activeA:false,activeB:false,until:time(s)+len,misses:0,frame:s.frame,last:{a:-1e9,b:-1e9},votes:{},group:true,imposed:true};
     p.label=sideName(s,p,'a')+' '+p.ta.map(c=>describe(s,c,a)).join(' e ')+' · '+sideName(s,p,'b')+' '+p.tb.map(c=>describe(s,c,b)).join(' e ');
+    if(debts.length){
+      p.bloodMoratorium=debts.map(d=>d.id);
+      for(const d of debts){
+        d.until=max(d.until,s.frame+len*FPM);d.moratoriumUntil=s.frame+len*FPM;d.defaulted=false;
+        for(const id of d.kin){const kin=s.all[id],leader=s.all[kin?.group===A.id?A.leader:B.leader];if(kin&&!kin.dead&&leader&&leader!==kin)grudge(kin,leader.id,.2*(1-d.paid/max(.05,d.due)))}
+      }
+      const tot=s.tot??={};tot.truceMoratoria=(tot.truceMoratoria||0)+1;
+    }
     s.pacts.push(p);startPact(s,p,a,b);
     return p;
   }
@@ -1586,7 +1603,7 @@ const Social = (() => {
   function bloodOpen(s,a,b){
     if(!((s.cfg.bloodLock??1)>0)||!s.pol?.blood?.length)return null;
     for(const d of s.pol.blood){
-      if(d.done||d.paid>=.5*d.due)continue;
+      if(d.done||d.paid>=(s.cfg.truceBloodLock===0?.5*d.due:d.due-.05))continue;
       if((d.killer===a.id&&d.kin.includes(b.id))||(d.killer===b.id&&d.kin.includes(a.id)))return d;
     }
     return null;
@@ -1746,6 +1763,8 @@ const Social = (() => {
     a.busyUntil=b.busyUntil=s.frame+24;
     a.retryContact=b.retryContact=s.frame+200;
     Lang.meet(s,a,b);
+    if(typeof Moral!=='undefined')Moral.meet(s,a,b);
+    if(typeof Relig!=='undefined')Relig.meet(s,a,b);
     gossip(s,a,b);
     // Cultura circula em cada encontro, e mais entre quem se parece.
     Life.influence(s,a,b);Life.influence(s,b,a);
@@ -1951,7 +1970,8 @@ const Social = (() => {
   // Uma reserva comum pode começar sem regra ou contrato de depósito.
   function offerFood(s,a,f,plan,parcels,add){
     const E=s.econ;
-    if(!a.adult||!f?.built||a.energy<50||!(s.cfg.altruism>0)||!(a.solidarity>0))return;
+    if(!a.adult||!f?.built||a.energy<50)return;
+    if(s.cfg.granaryAdvantage===0&&(!(s.cfg.altruism>0)||!(a.solidarity>0)))return;
     if(E.foodOf(a.production)<=EPS)return;
     const room=Economy.FUND_CAP[f.level]-E.load(f.stock);
     if(room<=EPS||f.quota.cap<=0)return;
@@ -1987,7 +2007,19 @@ const Social = (() => {
     const access=f.quota.cap*(1-f.quota.min);
     const reciprocity=access*(.5*trust/users.length+.5*contributors/users.length);
     const need=.45*gap/target+.55*min(1,hungry/3);
-    const benefit=s.cfg.altruism*a.solidarity*need*(.4+.6*a.trust)+.35*reciprocity;
+    let preservation=0;
+    if(s.cfg.granaryAdvantage!==0&&![...f.guards].some(g=>g!==a&&blocks(s,g,a,f))){
+      const C=typeof Conselhos!=='undefined'?Conselhos.of(s,f):null;
+      const recover=C&&C.regime!=='livre'?0:access*(trust/users.length);
+      const base=1-Math.pow(1-clamp(s.cfg.spoilage,0,.99),1/FPM),home=Economy.storageKeep(s,a.cave),common=Economy.storageKeep(s,f);
+      // Projeta a diferenca de sobrevivencia do estoque em oito minutos, ponderada pela chance de retirada.
+      for(const [k,x] of Object.entries(available)){
+        const rot=E.GOODS[k].rot||0;
+        preservation+=x/free*max(0,Math.pow(1-base*rot*common,8*FPM)-Math.pow(1-base*rot*home,8*FPM))*recover;
+      }
+    }
+    if((!(s.cfg.altruism>0)||!(a.solidarity>0))&&preservation<=0)return;
+    const benefit=s.cfg.altruism*a.solidarity*need*(.4+.6*a.trust)+.35*reciprocity+preservation;
     const cost=.17+.00065*s.world.reach(a,f);
     if(benefit<=cost)return;
     const amount=min(free,surplus,room,gap,output*min(.3,.35*(benefit-cost)));
@@ -2606,7 +2638,7 @@ const Social = (() => {
   }
   function report(s){s.reportReady=true}
   return {fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,redeem,delivered,role,
-    minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>Estratos.rite(s,t,ps),
+    minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};
 })();

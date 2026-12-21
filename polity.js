@@ -168,7 +168,7 @@ const Polity = (() => {
     const g=G(s,off.group),judge=holderOf(s,g,'juizo');
     const local=siteRule(s,'fine',off),general=Social.rule(s,'fine',off);
     let monitor=null;
-    if(judge&&judge!==off&&dist(judge,obj)<450)monitor=judge;
+    if(judge&&judge!==off&&dist(judge,obj)<450&&(!victim||typeof Moral==='undefined'||Moral.preferCourt(s,victim)))monitor=judge;
     else if(victim&&victim!==off&&!victim.dead&&dist(victim,obj)<240)monitor=victim;
     else for(const b of s.agents){if(b===off||b.dead||!b.adult||dist(b,obj)>150)continue;if((b.group>=0&&b.group===off.group)||local||Social.rule(s,'fine',b)){monitor=b;break}}
     if(!monitor)return;
@@ -189,6 +189,7 @@ const Polity = (() => {
       if(paid<fine-EPS)paid+=payAny(s,off,monitor,fine-paid);
       if(paid<=EPS)return;
       s.acc.punish++;s.acc.fines=(s.acc.fines||0)+1;s.pol.fines++;s.acc.flows.tribute+=paid;
+      if(typeof Moral!=='undefined')Moral.sanction(s,monitor,off,monitor===judge?'court':'public');
       Social.record(s,monitor,'fine');
       for(const b of s.agents)if(b!==monitor&&b.group>=0&&b.group===monitor.group&&dist(b,monitor)<220)addDefer(b,monitor,'juizo',.25);
       if(s.rng()<.3)s.emit('punish',monitor.id,monitor.name+' cobrou de '+off.name+' uma multa de '+fmt(paid)+(lvl>0?' (reincidência '+(lvl+1)+')':'')+'.',paid);
@@ -212,12 +213,28 @@ const Polity = (() => {
     if(!kin.length)return;
     s.pol.blood.push({id:++s.pol.serial,killer:killer.id,victim:a.id,kin,due:typeof Regras!=='undefined'?Regras.peoplePrice(s,a,killer):2.5+1.5*(a.status||0),paid:0,until:s.frame+18*FPM,group:a.group,kgroup:killer.group});
   }
+  function truceDebts(s,A,B){
+    if(s.cfg.truceBloodLock===0||!A||!B)return [];
+    return (s.pol?.blood||[]).filter(d=>!d.done&&d.paid<d.due-.05&&((d.group===A.id&&d.kgroup===B.id)||(d.group===B.id&&d.kgroup===A.id)));
+  }
+  // A familia aceita adiar o pagamento se o custo da guerra supera a perda esperada da espera.
+  function moratoriumTerms(s,A,B,w){
+    const debts=truceDebts(s,A,B);
+    for(const d of debts){
+      const kin=d.kin.map(id=>s.all[id]).filter(a=>a&&!a.dead);
+      const loss=w.loss.a+w.loss.b,duration=time(s)-w.since;
+      const yes=kin.filter(a=>.12*duration+.16*loss+.2*(1-a.energy/100)>.45*(1-d.paid/max(.05,d.due))+.1*(a.grudge.get(d.killer)||0)).length;
+      if(kin.length&&yes<=kin.length/2)return null;
+    }
+    return debts.length?{bloodMoratorium:debts.map(d=>d.id)}:{};
+  }
   function bloodMinute(s){
     for(const b of s.pol.blood){
       if(b.done)continue;
       const k=s.all[b.killer];
-      if(!k||k.dead||s.frame>b.until){
-        b.done=true;
+      if(!k||k.dead||s.cfg.truceBloodLock!==0&&!b.kin.some(id=>s.all[id]&&!s.all[id].dead)){b.done=true;continue}
+      if(s.frame>b.until&&!b.defaulted){
+        if(s.cfg.truceBloodLock===0)b.done=true;else b.defaulted=true;
         if(k&&!k.dead){for(const id of b.kin){const x=s.all[id];if(x)Social.grudge(x,k.id,.8)}
           if(b.group>=0&&b.kgroup>=0&&b.group!==b.kgroup){const key=Social.key2(b.group,b.kgroup);s.feuds.set(key,(s.feuds.get(key)||0)+1.2)}}
       }
@@ -246,12 +263,19 @@ const Polity = (() => {
       };
       const va=judge(A,'a'),vb=judge(B,'b');
       if(va.ok&&vb.ok)continue;
-      w.over=true;w.endT=time(s);
       const quitter=!va.ok&&(vb.ok||w.loss.a>=w.loss.b)?'a':'b';
       const winner=quitter==='a'?B:A,loser=quitter==='a'?A:B;
       const lw=w.loss[quitter],ww=w.loss[quitter==='a'?'b':'a'];
       let kind='truce',p;
-      if(lw>=ww+2||(lw>ww&&strength(s,winner)>1.5*strength(s,loser))){
+      const surrender=lw>=ww+2||(lw>ww&&strength(s,winner)>1.5*strength(s,loser));
+      if(!surrender){
+        const terms=moratoriumTerms(s,A,B,w);
+        if(!terms){s.tot??={};s.tot.truceBlocked=(s.tot.truceBlocked||0)+1;continue}
+        p=Social.imposePact(s,A,B,[Social.C('peace',0,terms)],[Social.C('peace',0,terms)],'truce',20);
+        if(!p)continue;
+      }
+      w.over=true;w.endT=time(s);
+      if(surrender){
         kind='surrender';
         p=Social.imposePact(s,loser,winner,[Social.C('give',.15,{res:'food'})],[Social.C('peace',0)],'surrender',30);
         w.end='rendição de '+loser.name;
@@ -265,9 +289,9 @@ const Polity = (() => {
             if(typeof Estratos!=='undefined'&&Estratos.enslaveValue)for(const id of winner.members){const y=s.all[id];if(!y||y.dead||!y.adult)continue;const v=Estratos.enslaveValue(s,y,x);if(v>best){best=v;master=y}}
             if(master&&s.rng()<Math.min(.8,best*1.5)){Estratos.enslave(s,x,master,'derrota na guerra');s.pol.enslavedWar=(s.pol.enslavedWar||0)+1}
             else{const host=s.all[winner.leader];if(host){Social.tie(x,host,1.2);x.adopt.add(winner.id);s.pol.captives=(s.pol.captives||0)+1}}}}
-      }else{p=Social.imposePact(s,A,B,[Social.C('peace',0)],[Social.C('peace',0)],'truce',20);w.end='trégua'}
+      }else{w.end=p.bloodMoratorium?.length?'trégua com moratória':'trégua'}
       s.feuds.set(Social.key2(w.a,w.b),(s.feuds.get(Social.key2(w.a,w.b))||0)*.3);
-      s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:winner.leader,text:'Fim da guerra entre '+A.name+' e '+B.name+': '+(kind==='surrender'?loser.name+' se rendeu e passa a pagar tributo a '+winner.name:'trégua')+' (mortes: '+w.loss.a+' × '+w.loss.b+').'});
+      s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:winner.leader,text:'Fim da guerra entre '+A.name+' e '+B.name+': '+(kind==='surrender'?loser.name+' se rendeu e passa a pagar tributo a '+winner.name:w.end)+' (mortes: '+w.loss.a+' × '+w.loss.b+').'});
       P.warLog.push({a:A.name,b:B.name,since:w.since,end:w.end,loss:{...w.loss}});
     }
     P.wars=P.wars.filter(w=>!w.over||time(s)-w.endT<30);
@@ -451,7 +475,7 @@ const Polity = (() => {
       const rule=Social.rule(s,'wergeld',a);
       const have=food+a.stock.c+a.cave.stock.c;if(have<1)continue;
       const v=.2+.45*log1p(b.kin.length)*s.cfg.pressure+.25*grudge+(rule?.45:0)+.2*(a.group>=0&&a.group===s.all[b.victim]?.group?1:0)-.25*V.f*min(2,b.due-b.paid,have);
-      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave));
+      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave)+(typeof Moral!=='undefined'?Moral.compensationBias(s,a):0));
     }
     // Ir ao mercado com sobras.
     if(P.markets.length&&!night&&s.frame-(a.atMarket??-1e9)>=2*FPM){
@@ -552,6 +576,7 @@ const Polity = (() => {
         const b=t.blood;if(b.done||t.to.dead||t.to===a)return 0;
         const x=payAny(s,a,t.to,min(b.due-b.paid,2));
         b.paid+=x;m.flows.compensation+=x;
+        if(x>0&&typeof Moral!=='undefined')Moral.sanction(s,a,t.to,'compensation');
         if(b.paid>=b.due-.05){
           b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;
           for(const id of b.kin){const k=s.all[id];if(!k)continue;k.grudge.delete(a.id);Social.observe(s,k,a.id,true,.8);Social.record(s,k,'wergeld')}
@@ -618,6 +643,7 @@ const Polity = (() => {
   }
   function learned(s,to,from){if(from)addDefer(to,from,'oficio',.3)}
   function encounter(s,a,b){
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canTeach(s,a,b))return false;
     // Ideias de instalações também circulam nas conversas.
     for(const [t,l] of [[a,b],[b,a]])for(const d of t.devKnow||[])if(!l.devKnow?.has(d)&&s.rng()<.08*(typeof Lang!=='undefined'?Lang.intel(t,l):1)){(l.devKnow??=new Set()).add(d);s.tech.stats.diffused++}
     if(s.rng()>(Social.rule(s,'teach',a)||Social.rule(s,'teach',b)?.3:.18))return false;
@@ -644,6 +670,7 @@ const Polity = (() => {
         const price=min(2,.6*worth);
         const V=s.econ.values(l);
         if(price*V.f>worth*1.2)continue;
+        if(typeof Knowledge!=='undefined'&&Knowledge.startApprenticeship(s,t,l,r,price))return true;
         paid=payAny(s,l,t,price);
         if(paid<price*.5)continue;
         // Ensino pago: uma ponta (o pagamento); canal próprio para não ser dividido por dois como o escambo (#180).
@@ -751,5 +778,5 @@ const Polity = (() => {
     m.gov={};for(const g of s.groups)for(const d of DOMAINS){const x=g.gov?.[d]?.mode;if(x)m.gov[x]=(m.gov[x]||0)+1}
   }
   return {init,minute,options,finish,label,KINDS,offense,death,raided,raidPenalty,traded,moneyValues,encounter,secretFrom,learned,tally,
-    fields,siteRule,near,addDefer,DOMAINS,DOMAIN_TEXT,MODE_TEXT,LOCAL_TEXT,hierarchy,warOf};
+    truceDebts,fields,siteRule,near,addDefer,DOMAINS,DOMAIN_TEXT,MODE_TEXT,LOCAL_TEXT,hierarchy,warOf};
 })();

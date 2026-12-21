@@ -172,7 +172,7 @@ const Technic = (() => {
     for(const a of s.agents){a.tech=new Set();a.curiosity=Life.talentCuriosity?Life.talentCuriosity(s.rng):.4+1.1*s.rng()}
     for(const [op,ins] of seeds){
       const r=recipe(s,op,ins,null,true);if(!r)continue;
-      for(const a of s.agents)if(s.rng()<(op==='trancar'||op==='moldar'?.1:.22))learn(s,a,r,null,true);
+      if(s.cfg.knowledgeZero!==1||s.cfg.epistemology===0)for(const a of s.agents)if(s.rng()<(op==='trancar'||op==='moldar'?.1:.22))learn(s,a,r,null,true);
     }
   }
   function propsOf(k){const b=BASE[k];if(!b)return {};const {gn,stem,...p}=b;return {...p,gn,stem,name:stem}}
@@ -187,6 +187,8 @@ const Technic = (() => {
     const props=O.f(xs,D);
     props.name=O.name(xs,D);props.gn=O.gn(xs,D);props.stem=props.name;
     props.depth=1+max(...ins.map(k=>G[k].props?.depth||0));
+    const proteinRot=['m','p'].includes(ins[0])?G[ins[0]].rot:G[ins[0]].props?.proteinRot;
+    if(proteinRot&&!props.mixed&&!props.brew)props.proteinRot=proteinRot;
     // Mesmo resultado por outro caminho: reaproveita o bem.
     let out=Object.keys(G).find(k=>G[k].props&&G[k].props.name===props.name);
     if(!out){
@@ -200,7 +202,7 @@ const Technic = (() => {
   }
   function activate(s,k,props){
     const G=s.econ.GOODS,A=afford(props);
-    const g={name:props.name,derived:true,props,aff:A,rot:rotOf(props),symbolic:!!A.orn&&!A.food};
+    const g={name:props.name,derived:true,props,aff:A,rot:rotOf(props,s.cfg.preservationChain!==0),symbolic:!!A.orn&&!A.food};
     if(A.food)g.food=A.food;
     const tools={};for(const kind of ['axe','pick','hoe','spear','torch'])if(A[kind])tools[kind]=A[kind];
     if(Object.keys(tools).length)g.tools=tools;
@@ -231,12 +233,17 @@ const Technic = (() => {
     if((p.Z||0)>=.5&&!(p.E>0))A.preserve=p.Z;
     return A;
   }
-  function rotOf(p){
+  function rotOf(p,preserve=true){
     // Mochilas se desfazem com o tempo; armação e revestimento as tornam mais duráveis.
     if(p.pack)return clamp(.03*(1.25-min(1,p.D||.2))*(p.coated?.5:1)*(p.frame?.8:1),.004,.04);
     if(p.garment)return p.leather?.003:.007;
     if(p.leather||p.metal)return p.leather?.004:0;
-    if(p.E>0){if(p.brew)return .25;return clamp((.12+1.3*Math.pow(p.H||0,1.4))*(1-.85*(p.Z||0)),.03,2.2)}
+    if(p.E>0){
+      if(p.brew)return .25;
+      const rot=clamp((.12+1.3*Math.pow(p.H||0,1.4))*(1-.85*(p.Z||0)),.03,2.2);
+      if(preserve&&p.proteinRot&&(p.cooked||p.salted||p.smoked))return min(rot,p.proteinRot/(p.salted||p.smoked?5:3));
+      return rot;
+    }
     if(p.F>=.6&&!p.fired)return .02;
     return 0;
   }
@@ -246,6 +253,7 @@ const Technic = (() => {
     if(!a.tech)a.tech=new Set();
     if(a.tech.has(r.id))return false;
     a.tech.add(r.id);r.known++;
+    if(r.manualOnly){r.manualOnly=false;revive(r)}
     if(from&&typeof Polity!=='undefined')Polity.learned(s,a,from);
     if(from){s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1}
     return true;
@@ -256,15 +264,19 @@ const Technic = (() => {
     for(const id of a.tech){
       const r=s.tech.byId.get(id);if(!r)continue;
       r.known=max(0,r.known-1);
-      if(r.known===0&&!r.lostAt){
-        r.lostAt=s.frame;s.tech.stats.lost++;s.acc.techLost=(s.acc.techLost||0)+1;
-        s.tech.lost.push(r.id);
-        s.emit('death',a.id,'A técnica de fazer '+s.econ.GOODS[r.out].name+' se perdeu com '+a.name+'.',0);
+      if(r.known===0&&r.lostAt==null){
+        if(typeof Registro!=='undefined'&&Registro.hasManual?.(s,r.id)){r.manualOnly=true;continue}
+        markLost(s,r,a);
       }
     }
   }
+  function markLost(s,r,a=null){
+    if(r.lostAt!=null)return;
+    r.manualOnly=false;r.lostAt=s.frame;s.tech.stats.lost++;s.acc.techLost=(s.acc.techLost||0)+1;s.tech.lost.push(r.id);
+    s.emit('death',a?.id??null,'A técnica de fazer '+s.econ.GOODS[r.out].name+(a?' se perdeu com '+a.name:' se perdeu com a destruição do último manual')+'.',0);
+  }
   // Volta a existir quando alguém a redescobre.
-  function revive(r){if(r.lostAt)r.lostAt=null}
+  function revive(r){if(r.lostAt!=null)r.lostAt=null}
   // ---------- Valor dos bens ----------
   function haveTier(s,a,kind){return s.econ.toolTier(a,kind)}
   function value(s,a,k,V,ctx){
@@ -347,6 +359,7 @@ const Technic = (() => {
   }
   function kilnAt(s,site){return s.tech.devices.some(d=>!d.dead&&d.type==='forno'&&d.home===site)}
   function fuelFor(s,a,heat,site){
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,site))return null;
     const G=s.econ.GOODS,kiln=kilnAt(s,site);
     const need=kiln?max(0,heat-.7):heat;
     let best=null;
@@ -421,7 +434,11 @@ const Technic = (() => {
     const wood=(a.stock.w||0)+(a.cave.stock.w||0)+(a.stock.cv||0)+(a.cave.stock.cv||0);
     const fire=wood>=1||(typeof Fogueiras!=='undefined'&&Fogueiras.lit(s).some(h=>dist(h,a.cave)<180));
     for(const id of a.tech||[]){
-      const r=s.tech.byId.get(id);if(!r||r.ins.length!==1||!G[r.out])continue;
+      const r=s.tech.byId.get(id);if(!r||!G[r.out])continue;
+      if(r.ins.length!==1){
+        if(s.cfg.preservationChain===0||r.op!=='salgar')continue;
+        if(r.ins.slice(1).some((key,i)=>(a.stock[key]||0)+(a.cave.stock[key]||0)<r.amt[i+1]))continue;
+      }
       const k=r.ins[0],gi=G[k],go=G[r.out];if(!gi?.food||!go.food||s.econ.unit(k))continue;
       if(r.fire&&!fire)continue;
       const better=go.food*r.y>gi.food*r.amt[0]*1.05||(go.rot||0)<(gi.rot||0)*.5;
@@ -583,6 +600,7 @@ const Technic = (() => {
     const design=ins&&O.design?(O.dress?(typeof Oficios!=='undefined'?Oficios.pickGarment(s,a,GARMENTS):floor(s.rng()*GARMENTS.length)):floor(s.rng()*DESIGNS.length)):null;
     if(ins&&s.tech.byId.has(sig(op,ins,design))&&knows(a,s.tech.byId.get(sig(op,ins,design))))return;
     const site=(ins&&O.fire)?hearth(s,a,true):a.cave;
+    if(ins&&O.fire&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,site))return;
     // Quem vive com as mãos cheias tem mais motivo para imaginar algo em que carregar.
     const carryNeed=O.design?(needy?1:.6)*min(1.4,a.fullHands||0):0;
     const kilnIdea=device&&G[device.mat]?.props?.fired?1.8*kilnPull:0;
@@ -753,11 +771,13 @@ const Technic = (() => {
     }
     if(t.kind==='tinker'){
       const c=s.cfg;
+      if(t.ins&&OPS[t.op]?.fire&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
       if(t.ins){
         const r0=s.tech.byId.get(sig(t.op,t.ins,t.design??null));
         const depth=1+max(...t.ins.map(k=>G[k].props?.depth||0));
         const neighbors=s.agents.filter(b=>b!==a&&dist(a,b)<260).reduce((v,b)=>v+(b.tech?.size||0),0);
-        const p=clamp(.4*c.innovation*(a.curiosity||.6)*(1+.18*log1p(neighbors))/(1+.4*(depth-1)),.01,.85);
+        const base=clamp(.4*c.innovation*(a.curiosity||.6)*(1+.18*log1p(neighbors))/(1+.4*(depth-1)),.01,.85);
+        const p=typeof Knowledge!=='undefined'?clamp(Knowledge.discovery(s,a,base),.001,.85):base;
         // Experimentar gasta parte do material, dê certo ou não.
         for(const k of t.ins){const x=E.use(a,k,.25);m.input[k]+=x}
         if(s.rng()<p){
@@ -856,6 +876,7 @@ const Technic = (() => {
   }
   // Ensinar diretamente (acordos de ensino, crianças).
   function teach(s,from,to,pick='any'){
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canTeach(s,from,to))return null;
     if(!from.tech?.size)return null;
     const list=[...from.tech].map(id=>s.tech.byId.get(id)).filter(r=>r&&!knows(to,r));
     if(!list.length)return null;
@@ -939,7 +960,8 @@ const Technic = (() => {
     }
     // Conhecimento vivo: técnicas distintas conhecidas por alguém vivo.
     const live=new Set();for(const a of s.agents)if(a.tech)for(const id of a.tech)live.add(id);
-    m.techKnown=live.size;m.techTotal=s.tech.recipes.length;
+    for(const r of s.tech.recipes)if(r.manualOnly&&r.known===0&&!(typeof Registro!=='undefined'&&Registro.hasManual?.(s,r.id)))markLost(s,r);
+    m.techKnown=live.size;m.techWritten=s.tech.recipes.filter(r=>r.manualOnly).length;m.techTotal=s.tech.recipes.length;
     m.devices=s.tech.devices.filter(d=>!d.dead).length;
     m.goodsKinds=s.econ.KEYS.length;
     entropy(s,m);
@@ -973,10 +995,16 @@ const Technic = (() => {
   }
   // Armazenamento: recipientes e celeiros reduzem a perda e ampliam o espaço.
   function storeOf(s,site){
-    const G=s.econ.GOODS;let c=0;
-    for(const k of s.econ.KEYS){const A=G[k].aff;if(A?.store)c+=min(6,site.stock[k]||0)*A.store}
+    const G=s.econ.GOODS;let c=0,pottery=0;
+    for(const k of s.econ.KEYS){const A=G[k].aff;if(A?.store){const n=min(6,site.stock[k]||0)*A.store;c+=n;if(G[k].props?.fired)pottery+=n}}
     const granary=s.tech?.devices.some(d=>!d.dead&&d.type==='celeiro'&&d.home===site);
-    return {cap:6*min(4,c)+(granary?30:0),rot:clamp(1-.12*min(4,c),.4,1)*(granary?.4:1)};
+    let rot=clamp(1-.12*min(4,c),.4,1)*(granary?.4:1);
+    if(s.cfg.preservationChain!==0&&pottery>0){
+      const food=s.econ.FOOD.reduce((n,k)=>n+(site.stock[k]||0),0);
+      const covered=min(1,6*min(4,pottery)/max(.01,food));
+      rot*=1-.7*covered;
+    }
+    return {cap:6*min(4,c)+(granary?30:0),rot};
   }
   function describe(s,d){
     const M=DEVICES[d.type],o=s.all[d.owner];

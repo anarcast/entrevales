@@ -100,6 +100,7 @@ const Conselhos = (() => {
     if (s.cfg.councilRecords !== 0 && f) { let tb = 0; for (const h of s.arch?.houses || []) if (!h.dead && Math.hypot(h.x - f.x, h.y - f.y) < 650) tb += h.tablets || 0; C.tablets = tb; records = min(3, records + .25 * tb) }
     // Densidade de laços: num grupo pequeno todos se conhecem; num grande, a fração cai e a capacidade não acompanha o tamanho.
     const density = N > 1 ? deg / (N * (N - 1)) : 1;
+    if(f&&typeof Knowledge!=='undefined')records+=min(2,Knowledge.accounting(s,f)*.5);
     C.cap = 4 + 8 * density * C.intel + .5 * roads + records;
     C.load = N / max(1, C.cap);
   }

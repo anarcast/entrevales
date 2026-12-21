@@ -106,9 +106,15 @@ const Climate = (() => {
   const bname=b=>({varzea:'várzea',pantano:'pântano',serra:'serra',taiga:'taiga',floresta:'floresta',campo:'campo',selva:'selva',savana:'savana',deserto:'deserto'})[b]||b;
 
   // Efeitos sobre as pessoas, uma vez por minuto: frio sem abrigo, calor no trabalho, chuva que atrasa.
+  function thermalExposure(c,P,night,sheltered,torch){
+    if(sheltered)return 0;
+    const cold=max(0,.45-c.temp)*(night?1:.7)*(1-(P?.cold||0))*(torch?.35:1);
+    const wet=max(0,c.rain-.55)*max(0,.65-c.temp)*(1-(P?.wet||0))*1.6;
+    return cold+wet;
+  }
   function minute(s,m){
     update(s);
-    let cold=0,hot=0;
+    let cold=0,hot=0,thermalLoss=0;
     for(const a of s.agents){
       const c=at(s,a.x,a.y);a.climate=c;
       const t=a.task,sheltered=t?.kind==='sleep'&&t.site&&(t.site.kind==='fund'?t.site.shelter>0:t.site.kind==='cave');
@@ -116,13 +122,22 @@ const Climate = (() => {
       a.pace=c.event==='tempestade'?.75:c.rain>.85?.9:1;
       // Roupa quente e adaptação ao frio (Oficios) reduzem a perda; roupa pesada no calor atrapalha.
       const P=s.protect?s.protect(a,c):null;
-      if(c.temp<.3&&Life.isNight(s)&&!warm&&(P?P.cold<.95:true)){
+      if(s.cfg.thermalStress!==0){
+        const inside=!!(a.cave&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
+        const sleeping=!!(sheltered&&Math.hypot(a.x-t.site.x,a.y-t.site.y)<35);
+        const stress=thermalExposure(c,P,Life.isNight(s),inside||sleeping,s.econ.toolTier(a,'torch')>0);
+        a.thermalStress=stress;
+        a.chill=clamp(.8*(a.chill||0)+5*stress,0,8);
+        const loss=min(a.energy,14*stress*(a.adult?1:1.5));
+        a.energy-=loss;a.stamina=max(0,(a.stamina??100)-18*stress);
+        thermalLoss+=loss;if(stress>.05)cold++;
+      }else if(c.temp<.3&&Life.isNight(s)&&!warm&&(P?P.cold<.95:true)){
         const loss=(.3-c.temp)*14*(a.adult?1:1.5)*(P?1-P.cold:1);a.energy=max(0,a.energy-loss);cold++;
         a.chill=(a.chill||0)+1;
       }else a.chill=max(0,(a.chill||0)-1);
       if(c.temp>.75&&!Life.isNight(s)&&t&&t.kind!=='rest'&&t.kind!=='sleep'){a.extra+=(c.temp-.75)*.9*(P?1-P.heat:1);hot++}
     }
-    m.cold=cold;m.hot=hot;
+    m.cold=cold;m.hot=hot;m.thermalLoss=thermalLoss;
     m.season=SEASONS[s.climate.season];
     m.drought=s.climate.regions.filter(r=>r.event==='seca').length;
     m.meanRain=s.climate.regions.reduce((v,r)=>v+r.rain,0)/s.climate.regions.length;
@@ -133,5 +148,5 @@ const Climate = (() => {
     const C=s.climate;if(!C)return [];
     return C.regions.map(r=>({x:r.x,y:r.y,w:s.world.w/C.cw,h:s.world.h/C.ch,rain:r.rain,temp:r.temp,event:r.event,biome:r.biome}));
   }
-  return {init,minute,at,regionAt,seasonOf,overlay,growthOf,SEASONS,EVENTS,RAIN};
+  return {thermalExposure,init,minute,at,regionAt,seasonOf,overlay,growthOf,SEASONS,EVENTS,RAIN};
 })();

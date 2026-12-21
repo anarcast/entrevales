@@ -42,7 +42,7 @@ const Regras = (() => {
   // Culpa/vergonha: o que a norma pesa para quem a levou para dentro, mesmo sem ninguém olhando.
   function guilt(s,a,r){
     const w=of(s,a).intern[r.kind]||0;
-    return .55*w;
+    return .55*w*(typeof Moral!=='undefined'?Moral.guiltWeight(s,a,r):1);
   }
   function inwardMinute(s,a){
     const R=of(s,a),N=s.agents.length;
@@ -869,13 +869,14 @@ const Regras = (() => {
     // Reinvestimento (S-W2): o patrão com ferramenta sobrando entrega uma ao dependente que não tem; a produtividade dele sobe e a renda também.
     if(every(3)){
       for(const a of s.agents){
-        const v=a.service;if(!v||v.kind==='cativeiro'||v.kind==='guarda paga')continue;
+        const v=a.service;if(!Estratos.reinvestDependent(v))continue;
         const b=s.all[v.patron];if(!b||b.dead)continue;
         for(const k of s.econ.TOOLS){
-          if(a.stock[k]+a.cave.stock[k]>=.75)continue;
+          if(!Estratos.needsTool(a,k))continue;
           const have=b.stock[k]+b.cave.stock[k];
           // O patrão guarda 1 para si e entrega o que passa disso (estratos.js quer 1,2+dependentes sem ferramenta); antes exigia 2,75, que o alvo dele nunca alcançava com 1 dependente. cfg.reinvestMin=2.75 volta ao antigo.
-          if(have>=(s.cfg.reinvestMin??1.95)){const x=s.econ.give(b,a,k,1);if(x>0){R.reinvest=(R.reinvest||0)+x;break}}
+          const threshold=s.cfg.reinvestSync===0?(s.cfg.reinvestMin??1.95):Estratos.reinvestThreshold(s);
+          if(have>=threshold){const x=s.econ.give(b,a,k,1);if(x>0){R.reinvest=(R.reinvest||0)+x;break}}
         }
       }
     }
