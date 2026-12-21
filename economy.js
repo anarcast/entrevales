@@ -897,7 +897,9 @@ const Economy = (() => {
           const asym=clamp((mates-foes)/3,0,1);
           opp=(s.cfg.raidOpp??1)*(.3*exposed+.25*asym);
         }
-        consider({kind:'raid',site,r,t,q},chance*gain(r,out)-work(t,t,q)-.0027*distance-regret+opp);
+        const raidV=chance*gain(r,out)-work(t,t,q)-.0027*distance-regret+opp;
+        if(victim)Social.peaceOpportunity(s,a,victim,raidV); // Issue #154: oportunidade de atacar quem um pacto de paz protege
+        consider({kind:'raid',site,r,t,q},raidV);
       }
     }
     // Vigiar o que se reivindica quando há gente por perto ou ameaça recente.
