@@ -351,7 +351,7 @@ const Economy = (() => {
         }
         for(const a of s.agents){
           const d=dist(a,n);if(d>=bd)continue;
-          if(night&&toolTier(a,'torch')&&d<90)continue;
+          if(night&&(toolTier(a,'torch')&&d<90||s.cfg.fireTactics!==0&&Fogueiras.lightAt(s,a)))continue;
           if(s.walled?.(a))continue;
           const sleeping=night&&a.task?.kind==='sleep';
           const weak=!a.adult||a.energy<70||a.hp<60||(night&&(sleeping||Life.defense(s,a)<.45));
@@ -394,6 +394,11 @@ const Economy = (() => {
       }
       if(n.prey&&n.cool<=0&&SPEC(n).predator){
         if(n.prey.dead||dist(n,n.prey)>200){n.prey=null}
+        else if(s.cfg.fireTactics!==0&&Life.isNight(s)&&Fogueiras.lightAt(s,n.prey)){
+          const ang=Math.atan2(n.y-n.prey.y,n.x-n.prey.x);n.prey=null;n.cool=max(n.cool,40);
+          n.tx=clamp(n.x+Math.cos(ang)*100,20,W.w-20);n.ty=clamp(n.y+Math.sin(ang)*100,40,W.h-20);
+          const tot=s.tot??={};tot.lightRepels=(tot.lightRepels||0)+1;
+        }
         else{n.tx=n.prey.x;n.ty=n.prey.y;speed=1.9;
           if(dist(n,n.prey)<11)bite(s,m,n,n.prey);
         }
@@ -949,7 +954,7 @@ const Economy = (() => {
     if(fighter&&s.fires.length<3){
       // Sem tocha, leva-se uma brasa do fogo de casa: custa a ida até o abrigo e o risco de ela apagar no caminho.
       const tg=Social.arsonTarget(s,a);
-      if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree)-(torch?0:.12+.6*travel(a.cave)));
+      if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive,enemy:tg.enemy},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree,tg.motive)-(torch?0:.12+.6*travel(a.cave)));
     }
     // Quem ainda mora no abrigo dos pais pode ocupar um abrigo abandonado.
     if(a.adult&&(a.cave.owner!==a||a.cave.camp)){
@@ -1438,7 +1443,9 @@ const Economy = (() => {
       const n=Life.extinguish(s,a,obj);
       if(n){Social.extinguished(s,a,obj);a.detail='Ajudou a conter o fogo.';got=1}else a.detail='O fogo já tinha passado.';
     }else if(t.kind==='burn'){
-      if(!obj.burning&&!obj.regrow&&Life.ignite(s,obj,0,a.id)){
+      const controlled=s.cfg.fireTactics!==0&&t.motive==='clear';
+      if(!obj.burning&&!obj.regrow&&Life.ignite(s,obj,0,a.id,controlled)){
+        if(s.cfg.fireTactics!==0){const tot=s.tot??={};if(controlled)tot.controlledBurns=(tot.controlledBurns||0)+1;else if(t.motive==='attack'&&Polity.warOf(s,a))tot.warBurns=(tot.warBurns||0)+1}
         if(toolTier(a,'torch'))wearTool(s,a,'torch',.35);m.arson++;
         Social.arson(s,a,obj,t.motive);
         s.emit('burn',a.id,a.name+' ateou fogo à mata'+(t.motive==='clear'?' para abrir terra de plantio':'')+'.',1,obj.x,obj.y);

@@ -25,13 +25,22 @@ const Fogueiras = (() => {
   // Fogueiras acesas (para as que prendem instalações, só as de pedra).
   const lit=(s,durable)=>live(s).filter(h=>h.lit&&(!durable||h.type==='stone'));
   function used(s,a,h){if(h&&h.users)h.users.set(a.id,s.frame)}
+  function lightAt(s,p){
+    if(s.cfg.fireTactics===0)return false;
+    if(s._nightLights?.frame!==s.frame){
+      const sources=lit(s).map(h=>({pos:h,r:75}));
+      for(const a of s.agents)if(!a.dead&&s.econ.toolTier(a,'torch'))sources.push({pos:a,r:60});
+      s._nightLights={frame:s.frame,sources};
+    }
+    return s._nightLights.sources.some(L=>dist(L.pos,p)<L.r);
+  }
   function fireNeed(s,a){
     let n=0;
     for(const id of a.tech||[]){const r=s.tech?.byId.get(id);if(r?.fire)n++}
     let v=min(1,n/2);
     const f=s.world.funds.find(f=>f.built&&dist(f,a)<240);
     if(f)v+=.2;
-    if(Life.isNight(s))v+=.15;
+    if(Life.isNight(s))v+=.15+(s.cfg.fireTactics===0?0:.35*min(1,(a.danger||0)));
     // Quem quer cozinhar e não tem fogo por perto (cuisine.js: a.cookWant) também precisa de uma fogueira.
     v+=min(.6,a.cookWant||0);
     return min(1.3,v);
@@ -240,5 +249,5 @@ const Fogueiras = (() => {
       obrigacoes:DUT(s).filter(d=>d.active).length,obrigacoesCriadas:t.fireDuty||0,porAlcance:{fogueira:t.fireDuty_hearth||0,grupo:t.fireDuty_group||0,geral:t.fireDuty_any||0},
       cumpridas:t.fireDutyDone||0,descumpridas:t.fireDutyMissed||0,culpados:t.fireDutyBroken||0,revogadas:t.fireDutyRevoked||0,encerradas:t.fireDutyEnded||0};
   }
-  return {KINDS,CAP,init,options,finish,label,minute,lit,used,summary,live,dutiesOn,describe,kindle};
+  return {lightAt,KINDS,CAP,init,options,finish,label,minute,lit,used,summary,live,dutiesOn,describe,kindle};
 })();

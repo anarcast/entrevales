@@ -223,9 +223,14 @@ const Life = (() => {
   }
 
   // ---------- Fogo ----------
-  function ignite(s,tree,gen=0,by=null){
+  function canControlledBurn(s,a,tree){
+    const cell=s.world.cellAt(tree.x,tree.y),own=Social.owner(s,tree);
+    return !!(a&&!a.dead&&cell.arable&&!cell.crop&&(!own||own.id===a.id)&&!s.world.caves.some(c=>!c.abandoned&&c.owner&&!c.owner.dead&&dist(c,tree)<70));
+  }
+  function ignite(s,tree,gen=0,by=null,controlled=false){
     if(tree.burning>0||tree.regrow>0||tree.removed)return false;
-    tree.burning=60+floor(s.rng()*70);tree.fireGen=gen;tree.firedBy=by;
+    if(controlled&&!canControlledBurn(s,s.all[by],tree))return false;
+    tree.burning=60+floor(s.rng()*70);tree.fireGen=gen;tree.firedBy=by;tree.controlledBurn=controlled?s.world.cellAt(tree.x,tree.y).uid:null;
     s.fires.push(tree);
     if(gen===0){s.acc.fires++;s.fireStart??=s.frame}
     return true;
@@ -245,7 +250,9 @@ const Life = (() => {
       if(t.fireGen<8)for(const u of W.trees){
         if(u===t||u.burning>0||u.regrow>0||u.removed||abs(u.x-t.x)>46||abs(u.y-t.y)>46)continue;
         const d=dist(u,t);if(d>46)continue;
-        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62))ignite(s,u,t.fireGen+1,t.firedBy);
+        const controlled=s.cfg.fireTactics!==0&&t.controlledBurn!=null;
+        if(controlled&&(W.cellAt(u.x,u.y).uid!==t.controlledBurn||!canControlledBurn(s,s.all[t.firedBy],u)))continue;
+        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62))ignite(s,u,t.fireGen+1,t.firedBy,controlled);
       }
       for(const a of s.agents.slice())if(abs(a.x-t.x)<24&&dist(a,t)<24)hurt(s,a,1.4,'fogo');
       for(const n of W.animals)if(!n.dead&&dist(n,t)<70){const g=Math.atan2(n.y-t.y,n.x-t.x);n.tx=n.x+Math.cos(g)*140;n.ty=n.y+Math.sin(g)*140}
@@ -255,6 +262,7 @@ const Life = (() => {
         m.treesBurned++;s.fireCount=(s.fireCount||0)+1;
         const c=W.cellAt(t.x,t.y);
         c.ash=min(.8,(c.ash||0)+.35);
+        if(s.cfg.fireTactics!==0&&t.controlledBurn!=null)c.veg=max(0,(c.veg||0)*.5);
         if(c.crop){const who=s.all[c.crop.planter];c.crop=null;s.emit('destroy',null,'O fogo destruiu a plantação'+(who?' de '+who.name:'')+'.',0,c.x,c.y);s.onFireHarm?.(t.firedBy,who,c)}
         for(const [id] of claimsNear(s,t))s.onFireHarm?.(t.firedBy,s.all[id],t);
       }
@@ -301,11 +309,12 @@ const Life = (() => {
     if(site?.kind==='fund')d+=.18*site.shelter+.15*site.guards.size;
     else if(site?.kind==='cave')d+=.08*site.level+.12*site.guards.size;
     if(s.econ.toolTier(a,'torch'))d+=.3;
+    else if(s.cfg.fireTactics!==0&&isNight(s)&&typeof Fogueiras!=='undefined'&&Fogueiras.lightAt(s,a))d+=.2;
     if(site&&s.wallAt)d+=.5*s.wallAt(site);
     return clamp(d,0,.92);
   }
 
   return {makeChild,FPM,YEAR,DAY,ADULT,GESTATION,CAP,TRAITS,TRAIT_TEXT,phase,isNight,isDusk,period,untilMorning,day,darkness,
     culture,cdist,estrangement,influence,cultureMinute,talents,canWork,canPact,canFight,workMult,fertile,kin,conceive,birth,
-    bodyMinute,die,hurt,ignite,fires,extinguish,nightAnimals,defense,prestige};
+    bodyMinute,die,hurt,canControlledBurn,ignite,fires,extinguish,nightAnimals,defense,prestige};
 })();

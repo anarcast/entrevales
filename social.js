@@ -881,7 +881,7 @@ const Social = (() => {
       for(const t of W.trees){
         if(t.removed||t.burning||t.regrow>0||abs(t.x-a.cave.x)>260||abs(t.y-a.cave.y)>260)continue;
         const o=owner(s,t);if(o&&o.id!==a.id)continue;
-        const cell=W.cellAt(t.x,t.y);if(!cell.arable)continue;
+        const cell=W.cellAt(t.x,t.y);if(!cell.arable||s.cfg.fireTactics!==0&&!Life.canControlledBurn(s,a,t))continue;
         cand.push(t);
       }
       for(const t of cand){
@@ -914,25 +914,29 @@ const Social = (() => {
         if(!o){const h=homes.find(c=>abs(c.x-t.x)<160&&dist(c,t)<160);if(h)o=h.owner}
         if(!o)continue;
         // Vale pelo que o inimigo perde: quanto mais carregada a árvore, maior o estrago.
-        const v=.2+.3*a.boldness+.09*min(7,t.stock||0)*(1+.3*min(3,a.grudge.get(o.id)||0))-.002*dist(a,t);
+        const crop=W.cellAt(t.x,t.y).crop,pressure=s.cfg.fireTactics!==0&&crop&&s.all[crop.planter]?.group===foe ? .3 : 0;
+        const v=.2+.3*a.boldness+.09*min(7,t.stock||0)*(1+.3*min(3,a.grudge.get(o.id)||0))-.002*dist(a,t)+pressure;
         if(!best||v>best.value)best={tree:t,motive:'attack',value:v,enemy:o.id};
       }
     }
     return best;
   }
-  function arsonCost(s,a,tree){
-    let c=.25*s.cfg.pressure*(.3+a.trust)+.2*a.solidarity*s.cfg.altruism;
+  function arsonCost(s,a,tree,motive){
+    const safe=s.cfg.fireTactics!==0&&motive==='clear'&&Life.canControlledBurn(s,a,tree);
+    let c=(safe?.1:.25)*s.cfg.pressure*(.3+a.trust)+.2*a.solidarity*s.cfg.altruism;
     for(const [p,cl] of myClauses(s,a,'noburn'))if(covers(s,cl,tree))c+=.9+.5*s.cfg.pressure;
     const r=rule(s,'nofire',a);if(r)c+=.7*(.5+r.opinion)*s.cfg.pressure;
     if(dist(a.cave,tree)<150)c+=.3;
     return c;
   }
   function arson(s,a,tree,motive){
-    for(const b of s.agents){
+    const safe=s.cfg.fireTactics!==0&&motive==='clear'&&tree.controlledBurn!=null;
+    const prohibited=rule(s,'nofire',a)||myClauses(s,a,'noburn').some(([,c])=>covers(s,c,tree));
+    if(!safe||prohibited)for(const b of s.agents){
       if(b===a||dist(b,tree)>220)continue;
       observe(s,b,a.id,false,motive==='attack'?1:.5);record(s,b,'nofire');
     }
-    const o=owner(s,tree);if(o){const v=s.all[o.id];grudge(v,a.id,1.5);observe(s,v,a.id,false,1)}
+    const o=owner(s,tree);if(o&&(!safe||o.id!==a.id)){const v=s.all[o.id];grudge(v,a.id,1.5);observe(s,v,a.id,false,1)}
     for(const [p,c] of myClauses(s,a,'noburn'))if(covers(s,c,tree)){
       settleClause(p,sideOf(p,a),c,a.id,false,1);
       if(p.misses===1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' ateou fogo onde '+sideName(s,p,sideOf(p,a))+' prometera não queimar.'});
