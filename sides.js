@@ -67,3 +67,5 @@ const Sides = (() => {
   function summary(s){const T=S(s);return {...T}}
   return {describe,entity,treasury,minute,summary,bindingOf};
 })();
+// Registro do módulo sem editar a linha MODS de economy.js (docs/GIT_PROTOCOLO.md §7.3).
+(globalThis.EntrevalesMods??=[]).push({nome:'Sides',ordem:100,mod:Sides});
