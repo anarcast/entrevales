@@ -10,7 +10,7 @@ $fonts = "@font-face{font-family:Nunito;src:url(data:font/ttf;base64,$(Get-Font 
          "@font-face{font-family:Nunito;src:url(data:font/ttf;base64,$(Get-Font 'extra.ttf')) format('truetype');font-weight:800 1000;font-display:swap}" +
          "@font-face{font-family:Pixel;src:url(data:font/ttf;base64,$(Get-Font 'pixel.ttf')) format('truetype');font-display:swap}"
 
-$order = 'sprites.js','props.js','art.js','world.js','nature.js','life.js','social.js','conduct.js','polity.js','lang.js','cond.js','technic.js','climate.js','agro.js','health.js','cuisine.js','works.js','claims.js','lands.js','planejamento.js','registro.js','estado.js','exercito.js','fogueiras.js','agua.js','urbano.js','cavalaria.js','ferraria.js','genome.js','regras.js','oficios.js','estratos.js','reify.js','conselhos.js','marcos.js','economy.js','analysis.js','editor.js','guide.js','bancada.js','laboratorio.js','bateria.js','app.js'
+$order = 'sprites.js','props.js','art.js','world.js','nature.js','life.js','social.js','conduct.js','polity.js','lang.js','cond.js','technic.js','climate.js','agro.js','health.js','cuisine.js','works.js','claims.js','lands.js','planejamento.js','registro.js','estado.js','exercito.js','fogueiras.js','agua.js','urbano.js','cavalaria.js','ferraria.js','genome.js','regras.js','oficios.js','estratos.js','reify.js','knowledge.js','conselhos.js','marcos.js','economy.js','analysis.js','editor.js','guide.js','bancada.js','laboratorio.js','bateria.js','app.js'
 $app = ($order | Where-Object { Test-Path (Join-Path $dir $_) } | ForEach-Object { "/* ---- $_ ---- */`n" + (Read-Text $_) }) -join ";`n"
 $app = $app.Replace('</script', '<\/script')
 

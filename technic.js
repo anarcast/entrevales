@@ -172,7 +172,7 @@ const Technic = (() => {
     for(const a of s.agents){a.tech=new Set();a.curiosity=Life.talentCuriosity?Life.talentCuriosity(s.rng):.4+1.1*s.rng()}
     for(const [op,ins] of seeds){
       const r=recipe(s,op,ins,null,true);if(!r)continue;
-      for(const a of s.agents)if(s.rng()<(op==='trancar'||op==='moldar'?.1:.22))learn(s,a,r,null,true);
+      if(s.cfg.knowledgeZero!==1||s.cfg.epistemology===0)for(const a of s.agents)if(s.rng()<(op==='trancar'||op==='moldar'?.1:.22))learn(s,a,r,null,true);
     }
   }
   function propsOf(k){const b=BASE[k];if(!b)return {};const {gn,stem,...p}=b;return {...p,gn,stem,name:stem}}
@@ -347,6 +347,7 @@ const Technic = (() => {
   }
   function kilnAt(s,site){return s.tech.devices.some(d=>!d.dead&&d.type==='forno'&&d.home===site)}
   function fuelFor(s,a,heat,site){
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,site))return null;
     const G=s.econ.GOODS,kiln=kilnAt(s,site);
     const need=kiln?max(0,heat-.7):heat;
     let best=null;
@@ -583,6 +584,7 @@ const Technic = (() => {
     const design=ins&&O.design?(O.dress?(typeof Oficios!=='undefined'?Oficios.pickGarment(s,a,GARMENTS):floor(s.rng()*GARMENTS.length)):floor(s.rng()*DESIGNS.length)):null;
     if(ins&&s.tech.byId.has(sig(op,ins,design))&&knows(a,s.tech.byId.get(sig(op,ins,design))))return;
     const site=(ins&&O.fire)?hearth(s,a,true):a.cave;
+    if(ins&&O.fire&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,site))return;
     // Quem vive com as mãos cheias tem mais motivo para imaginar algo em que carregar.
     const carryNeed=O.design?(needy?1:.6)*min(1.4,a.fullHands||0):0;
     const kilnIdea=device&&G[device.mat]?.props?.fired?1.8*kilnPull:0;
@@ -753,11 +755,13 @@ const Technic = (() => {
     }
     if(t.kind==='tinker'){
       const c=s.cfg;
+      if(t.ins&&OPS[t.op]?.fire&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
       if(t.ins){
         const r0=s.tech.byId.get(sig(t.op,t.ins,t.design??null));
         const depth=1+max(...t.ins.map(k=>G[k].props?.depth||0));
         const neighbors=s.agents.filter(b=>b!==a&&dist(a,b)<260).reduce((v,b)=>v+(b.tech?.size||0),0);
-        const p=clamp(.4*c.innovation*(a.curiosity||.6)*(1+.18*log1p(neighbors))/(1+.4*(depth-1)),.01,.85);
+        const base=clamp(.4*c.innovation*(a.curiosity||.6)*(1+.18*log1p(neighbors))/(1+.4*(depth-1)),.01,.85);
+        const p=typeof Knowledge!=='undefined'?clamp(Knowledge.discovery(s,a,base),.001,.85):base;
         // Experimentar gasta parte do material, dê certo ou não.
         for(const k of t.ins){const x=E.use(a,k,.25);m.input[k]+=x}
         if(s.rng()<p){
@@ -856,6 +860,7 @@ const Technic = (() => {
   }
   // Ensinar diretamente (acordos de ensino, crianças).
   function teach(s,from,to,pick='any'){
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canTeach(s,from,to))return null;
     if(!from.tech?.size)return null;
     const list=[...from.tech].map(id=>s.tech.byId.get(id)).filter(r=>r&&!knows(to,r));
     if(!list.length)return null;

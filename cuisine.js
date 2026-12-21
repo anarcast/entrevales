@@ -190,6 +190,7 @@ const Cuisine = (() => {
       const w=(a.stock.w||0)+(a.cave.stock.w||0),k=amt+KINDLE;
       if(w>=k)best={type:'acender',site:{x:a.cave.x+((a.id*37)%50)-25,y:a.cave.y+22,kind:'spot',uid:'spotC'},fuel:{k:'w',amt:k,kindle:true}};
     }
+    if(best?.fuel?.kindle&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,best.site))return null;
     return best;
   }
   const KINDLE=.8,RELIGHT=.4,FLAME=3;

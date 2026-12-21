@@ -225,8 +225,10 @@ const Life = (() => {
   // ---------- Fogo ----------
   function ignite(s,tree,gen=0,by=null){
     if(tree.burning>0||tree.regrow>0||tree.removed)return false;
+    if(gen===0&&by!=null&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,s.all[by],tree))return false;
     tree.burning=60+floor(s.rng()*70);tree.fireGen=gen;tree.firedBy=by;
     s.fires.push(tree);
+    if(s.cfg.knowledgeZero===1&&s.cfg.epistemology!==0&&by==null){s.fireStart??=s.frame;tree.fireEpisode=s.fireStart}
     if(gen===0){s.acc.fires++;s.fireStart??=s.frame}
     return true;
   }
