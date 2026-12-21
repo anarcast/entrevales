@@ -1,0 +1,7 @@
+* text=auto
+*.ps1 text eol=crlf
+*.sh text eol=lf
+ferramentas/hooks/* text eol=lf
+# Diários onde todas as IAs acrescentam no topo: união evita conflito de merge (conferir o resultado depois)
+COLABORACAO.md merge=union
+HISTORICO_CODEX.md merge=union

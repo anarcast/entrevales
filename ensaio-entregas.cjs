@@ -1,0 +1,51 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(f,'utf8');
+const files=read('build.ps1').split('$order =')[1].split(/\r?\n/)[0].match(/[\w-]+\.js/g);
+const src=files.slice(files.indexOf('world.js'),files.indexOf('economy.js')+1).map(read).join(';\n')
+ .replace('return {create,advance,step','return {finishAux,create,advance,step');
+const {World,Economy,Social}=Function(src+'\nreturn {World,Economy,Social}')();
+const cfg={...Economy.defaults(),population:12,seed:'entregas',mapSize:1};
+const s=Economy.create(cfg,World.make(cfg),World.random(cfg.seed+'sim'));
+const [a,b]=s.agents,f=s.world.funds[0];
+const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,x+' != '+y);
+const deliver=p=>Economy.finishAux(s,a,{kind:'deliver',parcel:p});
+f.built=true;a.fund=b.fund=f.id;a.x=f.x;a.y=f.y;
+a.energy=95;b.energy=38;a.solidarity=1.5;a.trust=.9;
+a.cave.stock.f=1;a.production.f=a.stock.f=5;
+a.production.kw=a.stock.kw=1;
+a.neighbors=[];
+const offer=()=>Social.decide(s,a).parcels.find(p=>p.to===f&&p.pledges.some(pl=>pl.voluntary));
+const p=offer();assert.ok(p&&p.goods.f>0);assert.deepEqual(Object.keys(p.goods),['f']);
+assert.ok(!s.conventions['deposit:food']);
+const obligations=a.obligations;
+a.carry.f=p.goods.f;a.stock.f-=p.goods.f;
+deliver(p);
+close(f.stock.f,p.goods.f);close(s.acc.voluntaryDeposits,p.goods.f);
+close(s.conventions['deposit:food'].votes[a.id].frac,p.goods.f/5);
+assert.equal(a.obligations,obligations);
+f.stock.f=Economy.FUND_CAP[0];assert.equal(offer(),undefined);
+f.stock.f=0;
+// A agricultura calcula a reserva a partir das espécies cultivadas.
+a.crops.add('f');a.stock.f=a.production.f=.3;a.cave.stock.f=0;a.cave.stock.m=5;
+assert.equal(offer(),undefined);assert.ok(a.seedKeep.f>=.3);
+a.cave.stock.m=0;a.stock.f=a.production.f=5;
+a.energy=20;assert.equal(offer(),undefined);
+a.energy=90;a.cave.stock.f=0;a.stock.f=a.production.f=1;assert.equal(offer(),undefined);
+a.stock.f=a.production.f=5;
+s.cfg.altruism=0;assert.equal(offer(),undefined);s.cfg.altruism=1;
+const stockRule=Social.register(s,'deposit',.1,false,{res:'food'});
+assert.equal(offer(),undefined);s.rules.splice(s.rules.indexOf(stockRule),1);
+const checked=(target,amount,held,ok)=>{
+ const before=s.games.honored;
+ a.carry.f=held;deliver({to:target,goods:{f:amount},pledges:[{done:false}],flow:'gift'});
+ assert.equal(s.games.honored-before,+ok);
+};
+close(s.econ.quantity({f:1,g:2}),3);
+checked(b,1,1,true);checked(f,1,1,true);
+checked(f,1,.7,false); // perda em trânsito
+f.stock.f=Economy.FUND_CAP[0]-.25;
+const start=a.stock.f;
+checked(f,1,1,false);close(a.stock.f-start,.75);
+close(f.stock.f,Economy.FUND_CAP[0]);
+console.log('Entregas, reserva, semente, indivisíveis, capacidade, norma e registro voluntário OK');

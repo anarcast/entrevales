@@ -1,0 +1,12 @@
+#!/bin/sh
+# Impede commit direto em main/master e em branch fora do padrão ia/<nome>/<tarefa>.
+# O usuário humano pode liberar com: $env:GIT_USUARIO=1 (PowerShell) ou GIT_USUARIO=1 git commit ...
+[ "$GIT_USUARIO" = "1" ] && exit 0
+b=$(git rev-parse --abbrev-ref HEAD)
+case "$b" in
+  main|master) echo "BLOQUEADO: commit direto em '$b'. Crie sua branch: ferramentas/git-ia.ps1 iniciar -IA <nome> -Tarefa <slug>"; exit 1;;
+  ia/*/*) ;;
+  *) echo "BLOQUEADO: branch '$b' fora do padrão ia/<nome>/<tarefa>. Use ferramentas/git-ia.ps1 iniciar."; exit 1;;
+esac
+if git diff --cached --name-only | grep -qx 'Entrevales.html'; then echo "BLOQUEADO: Entrevales.html é gerado por build.ps1 e não se versiona."; exit 1; fi
+exit 0

@@ -1,0 +1,642 @@
+/* Conselhos: como os membros de um fundo comum coordenam produção e retirada.
+   Nada é imposto. A cada poucos minutos os membros de um fundo podem fazer assembleia
+   e cada um vota no regime que lhe dá maior valor esperado:
+     livre  — regra de cota do fundo (social.js), sem coordenação;
+     fichas — fichas de trabalho (Cockshott & Cottrell): cada minuto trabalhado vira ficha,
+              a retirada custa o valor-trabalho do bem, um imposto fixo cobre quem não trabalha;
+     plano  — planejador central eleito: balanço de materiais, harmonia H=1-1/(O/meta),
+              ordena produzir o bem menos harmônico e raciona o estoque;
+     jfi    — iteração participativa (Albert & Hahnel): preços indicativos, propostas de
+              consumo e produção, ajuste pelo excesso de demanda; renda pela nota de esforço
+              dada pelos colegas (média limitada).
+   A assembleia só acontece com coesão e inteligibilidade mínimas. Capacidade informacional
+   (laços face a face, língua comum, estradas, registros) contra tamanho dá a sobrecarga
+   (Apolito/Seshat): reunião cara favorece delegar a um planejador, e o planejador sobrecarregado
+   desvia sem ser notado (deriva autoritária). Testes de Mises: cfg.planAggregate (planejador vê
+   só "comida") e cfg.planLag (dados atrasados). Fundos com laços fortes entre si se federam com
+   delegado revogável. Fichas não são bens: nada aqui cria ou move estoque (contabilidade intacta).
+   MOD do Economy: init, every10, minute. Ganchos em Social.allow/put/take e Estratos.productionPlans. */
+const Conselhos = (() => {
+  'use strict';
+  const { min, max, abs, sqrt } = Math;
+  const FPM = 120, eps = 1e-8;
+  const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
+  const REG = ['livre', 'fichas', 'plano', 'jfi'];
+  const NOME = { livre: 'acesso livre', fichas: 'fichas de trabalho', plano: 'planejador central', jfi: 'iteração participativa' };
+  const IDLE = new Set(['sleep', 'rest', 'idle', 'eat', 'wander', 'flee', 'play', 'visit', 'talk', 'chat', 'court', 'home']);
+  const off = s => s.cfg.councils === 0 || s.cfg.councils === false;
+  const rel = (a, b) => (typeof Social !== 'undefined' && Social.rel) ? Social.rel(a, b.id) : (a.ties?.get(b.id) || 0);
+  const intel = (a, b) => typeof Lang !== 'undefined' ? Lang.intel(a, b) : 1;
+
+  function init(s) {
+    s.cons = { F: {}, lambda: {}, flowTot: {}, rolesMin: {}, minutes: 0, moneyMin: 0, stats: { votes: 0, assemblies: 0, blocked: 0, noQuorum: 0, quiet: 0, switches: 0, to: { livre: 0, fichas: 0, plano: 0, jfi: 0 },
+      recalls: 0, detected: 0, skim: 0, drift: 0, fed: 0, delegates: 0, jfiRounds: 0, jfiResidual: 0, tokens: 0, spent: 0, cross: 0, crossFee: 0,
+      regimeMin: { livre: 0, fichas: 0, plano: 0, jfi: 0 }, hSum: 0, hN: 0, overloadAtPlano: [], orders: 0 } };
+  }
+  const C0 = (s, f) => s.cons.F[f.id] ??= { id: f.id, regime: 'livre', forced: false,
+    since: s.frame, mem: new Set(), tokens: new Map(), pot: 0, drawnMin: new Map(), draw: {}, inflow: {}, price: {}, alloc: new Map(),
+    work: new Map(), rating: new Map(), planner: null, tenure: 0, skimmed: 0, entrenched: false, hist: [], H: {}, fed: null, delegate: null,
+    cap: 0, load: 0, cohesion: 0, intel: 0, lastVote: 0, prob: { freeRide: 0, hunger: 0, empty: 0 }, score: {}, base: null, shareDraw: new Map(), shareDep: new Map() };
+  const of = (s, f) => s.cons?.F?.[f.id] || null;
+
+  function every10(s) {
+    if (off(s)) return;
+    for (const a of s.agents) {
+      if (a.dead || !a.adult) continue;
+      a.cSamp = (a.cSamp || 0) + 1;
+      if (a.task && !IDLE.has(a.task.kind)) a.cWork = (a.cWork || 0) + 1;
+    }
+  }
+
+  // Valor-trabalho por bem (minutos de trabalho por unidade). Aproximação direta, sem insumos:
+  // é justamente a cegueira para matéria escassa que Mises aponta.
+  function labour(s) {
+    const L = s.cons.lambda, hours = {}, units = {};
+    for (const a of s.agents) {
+      if (a.dead || !a.adult) continue;
+      const w = a.cSamp ? (a.cWork || 0) / a.cSamp : 0;
+      const P = a.minuteProd || {}, V = a.lastV || {};
+      let tot = 0;
+      for (const k in P) tot += P[k] * (V[k] || .5);
+      if (tot <= eps) continue;
+      for (const k in P) {
+        if (P[k] <= eps) continue;
+        hours[k] = (hours[k] || 0) + w * P[k] * (V[k] || .5) / tot;
+        units[k] = (units[k] || 0) + P[k];
+      }
+    }
+    for (const k in units) L[k] = .8 * (L[k] ?? hours[k] / units[k]) + .2 * clamp(hours[k] / units[k], .02, 20);
+  }
+  const lam = (s, k) => s.cons.lambda[k] ?? 1;
+
+  function members(s, f) {
+    const out = [];
+    for (const a of s.agents) {
+      if (a.dead || !a.adult) continue;
+      const L = a.ledger?.[f.id];
+      let dep = 0;
+      if (L) for (const k in L.sum) dep += L.sum[k];
+      if ((dep > .2 || a.fund === f.id) && s.world.reach(a.cave, f) < 560) out.push(a);
+    }
+    return out;
+  }
+
+  // Capacidade informacional: contatos face a face entre membros ponderados pela língua,
+  // estradas e registros. Sobrecarga = tamanho / capacidade.
+  function capacity(s, C, ms, f) {
+    let deg = 0, rs = 0, it = 0, pairs = 0;
+    for (const a of ms) for (const b of ms) {
+      if (a === b) continue;
+      const r = rel(a, b);
+      if (r > .25) deg++;
+      if (a.id < b.id) { rs += max(0, r); it += intel(a, b); pairs++ }
+    }
+    const N = ms.length;
+    C.cohesion = pairs ? rs / pairs : 0;
+    C.intel = pairs ? it / pairs : 1;
+    const roads = min(8, s.stats?.roads || 0);
+    let records = s.econ.GOODS.tb ? min(3, ms.reduce((v, a) => v + (a.stock.tb || 0) + (a.cave.stock.tb || 0), 0)) : 0;
+    // #223.3: tabuletas guardadas numa casa de registros perto do fundo (registro.js) também aumentam a capacidade.
+    if (s.cfg.councilRecords !== 0 && f) { let tb = 0; for (const h of s.arch?.houses || []) if (!h.dead && Math.hypot(h.x - f.x, h.y - f.y) < 650) tb += h.tablets || 0; C.tablets = tb; records = min(3, records + .25 * tb) }
+    // Densidade de laços: num grupo pequeno todos se conhecem; num grande, a fração cai e a capacidade não acompanha o tamanho.
+    const density = N > 1 ? deg / (N * (N - 1)) : 1;
+    C.cap = 4 + 8 * density * C.intel + .5 * roads + records;
+    C.load = N / max(1, C.cap);
+  }
+
+  function keysOf(s, f, ms, C) {
+    const sc = {};
+    for (const k in f.stock) if (f.stock[k] > .05) sc[k] = f.stock[k];
+    for (const k in C.draw) sc[k] = (sc[k] || 0) + 3 * C.draw[k];
+    for (const a of ms) for (const k in a.rate || {}) if (a.rate[k] > .02) sc[k] = (sc[k] || 0) + a.rate[k];
+    return Object.keys(sc).filter(k => s.econ.GOODS[k] && !s.econ.GOODS[k].inactive).sort((x, y) => sc[y] - sc[x]).slice(0, 8);
+  }
+
+  function harmony(s, f, C, K) {
+    const snap = s.cfg.planLag > 0 && C.hist.length ? C.hist[max(0, C.hist.length - 1 - s.cfg.planLag)] : f.stock;
+    const H = {};
+    const food = s.econ.FOOD;
+    if (s.cfg.planAggregate) {
+      // Mises: o planejador vê só agregados. Toda comida vira uma conta.
+      let O = 0, T = 0;
+      for (const k of food) { O += (snap[k] || 0) + (C.inflow[k] || 0); T += 3 * (C.draw[k] || 0) }
+      const h = 1 - 1 / max(.05, O / max(.5, T + .5));
+      for (const k of K) if (food.includes(k)) H[k] = h;
+    }
+    for (const k of K) {
+      if (H[k] != null) continue;
+      const O = (snap[k] || 0) + (C.inflow[k] || 0), T = 3 * (C.draw[k] || 0) + .5;
+      H[k] = 1 - 1 / max(.05, O / T);
+    }
+    return H;
+  }
+
+  function event(s, a, text) { s.events.push({ frame: s.frame, tick: s.tick, type: 'pact', agent: a?.id ?? -1, text }) }
+
+  // Valor esperado de cada regime para um membro. Coordenar só rende quando há problema MEDIDO
+  // (carona, fome com fundo vazio, ataques) e na proporção em que a pessoa depende do fundo.
+  // Quem vive de ferramentas, terra, comércio ou patrão depende pouco e prefere autonomia.
+  function utility(s, a, C, ms, ctx) {
+    const dep = C.shareDep.get(a.id) || 0, drw = C.shareDraw.get(a.id) || 0;
+    const work = (C.work.get(a.id) || 0) / max(.05, ctx.meanWork);
+    const sol = clamp(a.solidarity ?? .5), share = a.cul?.[3] ?? .5;
+    const own = Object.values(a.rate || {}).reduce((v, x) => v + x, 0);
+    // Envolvimento: quem retira, quem deposita (e perde para o carona) e quem passa fome perto do fundo.
+    const draws = clamp((C.drawAcc?.get(a.id) || 0) / max(eps, (C.drawAcc?.get(a.id) || 0) + own * 1.5));
+    const hungry = a.energy < 30 ? .5 : 0;
+    const reliance = clamp(max(draws, dep * ms.length * .5, hungry));
+    const means = min(1, ((a.capital || 0) + (a.land || 0)) / 4);
+    const market = typeof Estratos !== 'undefined' ? min(1, Estratos.views(s, a).reduce((v, r) => v + r.liquid, 0) / 2) : 0;
+    const cand = ctx.cand, trust = cand ? (cand === a ? 1 : clamp(rel(a, cand) + .2)) : 0;
+    // #223.3 (Graeber e Wengrow, sem regra sazonal): uma hora de assembleia custa mais a quem tem pouca comida em casa.
+    // Na estação magra deliberar fica caro e plano/delegação ganham por conta própria; na fartura a assembleia sai barata.
+    const bounded = s.cfg.councilBounded !== 0;
+    const slack = bounded ? clamp((s.econ.foodOf(a.stock) + s.econ.foodOf(a.cave.stock)) / (1.5 * max(1, a.household || 1))) : 1;
+    const meet = .02 * ms.length * (1 + C.load) ** 2 * (1 + 1.5 * (1 - slack));
+    const abuse = (1 - trust) * min(1.5, C.load) * .3;
+    const P = C.prob, need = P.hunger + P.empty;
+    const U = {
+      livre: .2 * (1 - reliance) + .12 * (1 - sol) + .12 * means + .1 * market + .5 * max(0, drw - dep) + (a.service ? .1 : 0),
+      fichas: reliance * (1.1 * P.freeRide * (dep >= drw ? 1 : .2) + .2 * max(0, work - 1)) + .06 * sol - .05 - .03 * C.load,
+      plano: reliance * .9 * need * trust - abuse + (cand === a ? .15 + .1 * (1 - sol) : 0) - .05,
+      jfi: reliance * (.6 * P.freeRide + .6 * need) + .06 * sol + .05 * share - meet - .04
+    };
+    // Sobrecarga sem escrita (#223.3): acima da capacidade cada um avalia pior (mais ruído) e se apoia no regime atual (tradição).
+    const over = bounded ? max(0, C.load - 1) : 0;
+    for (const k in U) U[k] += .8 * (C.score[k] || 0) + .04 * (1 + over) * (s.rng() - .5);
+    U[C.regime] += .12 * (1 + over); // inércia e custo de mudar
+    return U;
+  }
+
+  function candidate(s, C, ms) {
+    let best = null, bv = -1;
+    for (const a of ms) {
+      let v = .4 * (a.civic || 0) + .3 * (a.tenure || 0) + .2 * (a.traits?.discipline ?? .5);
+      for (const b of ms) if (b !== a) v += max(0, rel(b, a));
+      if (C.grudged?.has(a.id)) v *= .3;
+      if (v > bv) { bv = v; best = a }
+    }
+    return best;
+  }
+
+  // Bem-estar dos membros: comida em casa sobre o mínimo da família, mais o fundo por cabeça.
+  function welfare(s, f, ms) {
+    if (!ms.length) return 0;
+    let w = 0;
+    for (const a of ms) w += min(2, (s.econ.foodOf(a.stock) + s.econ.foodOf(a.cave.stock)) / (1.5 * max(1, a.household || 1)));
+    return w / ms.length + min(1, s.econ.foodOf(f.stock) / ms.length);
+  }
+
+  function valley(s) {
+    let w = 0, n = 0;
+    for (const a of s.agents) if (a.adult && !a.dead) { w += min(2, (s.econ.foodOf(a.stock) + s.econ.foodOf(a.cave.stock)) / (1.5 * max(1, a.household || 1))); n++ }
+    return n ? w / n : 0;
+  }
+  function assembly(s, f, C, ms) {
+    const St = s.cons.stats;
+    if (C.forced || ms.length < 3) return;
+    if (C.cohesion < .25 || C.intel < .55) { St.blocked++; return }
+    // Quórum: só decide quem está perto do fundo agora.
+    const present = ms.filter(a => Math.hypot(a.x - f.x, a.y - f.y) < 260);
+    if (present.length < max(3, .4 * ms.length)) { St.noQuorum++; return }
+    const quorum = C.entrenched ? .65 : .55;
+    let wMean = 0;
+    for (const a of ms) wMean += C.work.get(a.id) || 0;
+    const ctx = { meanWork: wMean / ms.length, cand: candidate(s, C, ms) };
+    const tally = { livre: 0, fichas: 0, plano: 0, jfi: 0 };
+    let W = 0, push = 0;
+    const votes = [];
+    // Portão de reificação (#212, SPEC §17): fichas, plano e jfi só entram na cabeça de quem já trata este fundo como
+    // instituição real (a.instBelief['fund:id'] ≥ 0,55). Os outros comparam só o regime atual com o acesso livre.
+    // cfg.reify=0 abre o portão para todos (como antes).
+    const conceives = a => typeof Reify === 'undefined' || Reify.has(s, a, 'fund:' + f.id);
+    for (const a of present) {
+      const U = utility(s, a, C, ms, ctx);
+      const opts = conceives(a) ? REG : REG.filter(r => r === 'livre' || r === C.regime);
+      const top = opts.reduce((x, y) => U[y] > U[x] ? y : x);
+      if (opts !== REG) St.gated = (St.gated || 0) + 1;
+      push = max(push, U[top] - U[C.regime]);
+      votes.push([a, top]);
+    }
+    // Alguém só convoca se a mudança vale mais que o tempo da reunião.
+    if (push < .06) { St.quiet++; return }
+    St.assemblies++;
+    for (const [a, top] of votes) {
+      const w = .3 + sqrt((C.shareDep.get(a.id) || 0) + (C.shareDraw.get(a.id) || 0));
+      tally[top] += w; W += w; St.votes++;
+    }
+    const win = REG.reduce((x, y) => tally[y] > tally[x] ? y : x);
+    if (win !== C.regime && tally[win] / W > quorum) {
+      const old = C.regime;
+      score(s, f, C, ms);
+      C.regime = win; C.since = s.frame; C.base = welfare(s, f, ms); C.baseAll = valley(s); St.switches++; St.to[win]++;
+      if (old === 'plano' && C.planner != null) { C.planner = null; C.entrenched = false }
+      if (win === 'plano') { C.planner = ctx.cand?.id ?? null; C.tenure = 0; C.skimmed = 0; St.overloadAtPlano.push(+C.load.toFixed(2)) }
+      if (win === 'fichas') for (const a of ms) if (!C.tokens.has(a.id)) C.tokens.set(a.id, 0);
+      const pl = win === 'plano' && ctx.cand ? ' · planejador: ' + ctx.cand.name : '';
+      event(s, present[0], 'Assembleia do fundo ' + f.id + ' (' + present.length + ' de ' + ms.length + ' membros) trocou ' + NOME[old] + ' por ' + NOME[win] + pl + '.');
+    }
+  }
+  // Avaliação pelo resultado: o regime que vigorou fica com a nota da mudança de bem-estar.
+  function score(s, f, C, ms) {
+    if (C.base == null || s.frame - C.since < 6 * FPM) return;
+    // Contra o resto do vale: melhora que todos tiveram não conta a favor do regime.
+    const d = welfare(s, f, ms) - C.base - (valley(s) - (C.baseAll ?? valley(s)));
+    C.score[C.regime] = .5 * (C.score[C.regime] || 0) + .5 * clamp(d, -1, 1) * .5;
+  }
+  function order(s, a, f, good, support, n, delegated, mandate, C) {
+    a.planOrder = { good, support, contributors: n, delegated, mandate, fund: f.id, planned: C.regime, until: s.frame + FPM + 2 };
+    s.cons.stats.orders++;
+  }
+
+  function runPlan(s, f, C, ms) {
+    const St = s.cons.stats;
+    let P = C.planner != null ? s.all[C.planner] : null;
+    if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false }
+    if (!P) return;
+    C.tenure++;
+    const K = keysOf(s, f, ms, C), H = harmony(s, f, C, K);
+    C.H = H;
+    const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]);
+    if (!ranked.length) return;
+    const k1 = s.cfg.planAggregate && s.econ.FOOD.includes(ranked[0]) ? s.econ.FOOD[0] : ranked[0], k2 = ranked[1] || k1;
+    for (const k of K) { St.hSum += clamp(H[k], -3, 1); St.hN++ }
+    // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
+    const by = ms.slice().sort((x, y) => (y.rate?.[k1] || 0) - (x.rate?.[k1] || 0));
+    const third = Math.ceil(ms.length / 3);
+    by.forEach((a, i) => order(s, a, f, i < third ? k1 : k2, .9, ms.length, true, true, C));
+    // Desvio do planejador: tentação cresce com egoísmo e sobrecarga; detecção cai com a sobrecarga.
+    // Caráter + posição: o cargo sem fiscalização tenta (classe coordenadora, Albert & Hahnel), mesmo quem é solidário.
+    const greed = clamp(1.1 - (P.solidarity ?? .5)) * (.5 + .5 * (1 - (P.cul?.[3] ?? .5))) + .012 * min(30, C.tenure) * min(1.5, C.load);
+    C.skim = clamp(greed * min(1.5, C.load) - .15, 0, 1.2);
+    // Quem guarda o estoque pode levar parte para casa. Só move bens do fundo para a caverna (conservação intacta).
+    if (C.skim > 0 && P.cave) for (const k of s.econ.FOOD) {
+      const x = (f.stock[k] || 0) * .06 * C.skim;
+      if (x <= 1e-4) continue;
+      f.stock[k] -= x; P.cave.stock[k] += x;
+      C.skimmed += x; St.skim += x;
+      C.draw[k] = (C.draw[k] || 0) + x;
+      (C.drawAcc ??= new Map()).set(P.id, (C.drawAcc.get(P.id) || 0) + x * max(.05, lam(s, k)));
+    }
+    if (C.skimmed > .1) {
+      const pDetect = .5 * clamp(C.cap / max(1, ms.length)) * clamp(C.cohesion * 3);
+      if (s.rng() < pDetect) {
+        St.detected++;
+        for (const b of ms) if (b !== P) Social.grudge?.(b, P.id, .3);
+        (C.grudged ??= new Set()).add(P.id);
+        event(s, P, P.name + ' foi flagrado desviando do fundo ' + f.id + ' que planejava; a assembleia o revogou.');
+        St.recalls++; C.planner = null; C.entrenched = false; C.skimmed = 0;
+        return;
+      }
+    }
+    if (!C.entrenched && C.tenure > 8 && C.load > 1 && C.skimmed > .2) {
+      C.entrenched = true; St.drift++;
+      event(s, P, P.name + ' se firmou como chefe do fundo ' + f.id + ': grupo grande demais para fiscalizar (sobrecarga ' + C.load.toFixed(1) + ').');
+    }
+    if (C.entrenched && typeof Polity !== 'undefined') for (const b of ms) if (b !== P) Polity.addDefer(b, P, 'oficio', .08);
+  }
+
+  function runJfi(s, f, C, ms, fedPrice) {
+    const St = s.cons.stats;
+    const K = keysOf(s, f, ms, C);
+    if (!K.length) return;
+    C.H = harmony(s, f, C, K);
+    for (const k of K) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
+    // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
+    let rsum = 0;
+    for (const a of ms) {
+      let r = 0, n = 0;
+      for (const b of ms) { if (b === a || n >= 6) continue; r += (C.work.get(a.id) || 0) * (1 + .25 * (rel(b, a) - .3)); n++ }
+      C.rating.set(a.id, n ? r / n : 0); rsum += n ? r / n : 0;
+    }
+    const rmean = rsum / ms.length || 1;
+    let resid = 1, it = 0, choice = new Map(), S = {}, D = {};
+    for (it = 0; it < 6; it++) {
+      for (const k of K) { S[k] = .3 * (f.stock[k] || 0); D[k] = 0 }
+      for (const a of ms) {
+        let best = null, bv = 0;
+        for (const k of K) { const v = C.price[k] * (a.rate?.[k] || 0); if (v > bv) { bv = v; best = k } }
+        // Proposta de trabalho aprovada se benefício social/custo ≥ 1 (custo = valor-trabalho do minuto).
+        if (best && bv / max(eps, lam(s, best) * (a.rate[best] || 0)) >= 1 - .4) { choice.set(a.id, best); S[best] += .12 * (a.rate[best] || 0) }
+        else choice.delete(a.id);
+      }
+      let value = 0;
+      for (const k of K) value += C.price[k] * S[k];
+      for (const a of ms) {
+        const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length;
+        let nsum = 0; const need = {};
+        for (const k of K) { need[k] = (a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); nsum += need[k] }
+        if (nsum <= eps) continue;
+        // Consumo aprovado se custo/renda ≤ 1: a proposta gasta exatamente a renda.
+        const q = {};
+        for (const k of K) { q[k] = inc * need[k] / nsum / C.price[k]; D[k] += q[k] }
+        C.alloc.set(a.id, q);
+      }
+      resid = 0;
+      for (const k of K) {
+        const ex = (D[k] - S[k]) / max(eps, D[k] + S[k]);
+        resid += abs(ex);
+        C.price[k] = clamp(C.price[k] * (1 + .4 * ex), .02, 50);
+      }
+      resid /= K.length;
+      if (resid < .08) { it++; break }
+    }
+    // Racionamento proporcional do que ainda sobra de excesso.
+    for (const k of K) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
+    St.jfiRounds += it; St.jfiResidual += resid;
+    C.iter = it; C.resid = resid;
+    for (const a of ms) { const k = choice.get(a.id); if (k) order(s, a, f, k, .6, ms.length, false, false, C) }
+  }
+
+  function federate(s, list) {
+    const St = s.cons.stats;
+    const horiz = list.filter(x => x.C.regime === 'jfi' || x.C.regime === 'fichas');
+    for (const x of list) {
+      const p = x.C.fed != null ? list.find(y => y.f.id === x.C.fed) : null;
+      if (x.C.fed != null && (!p || !horiz.includes(x) || !horiz.includes(p))) { x.C.fed = null; x.C.delegate = null }
+    }
+    for (const x of horiz) for (const y of horiz) {
+      if (x.f.id >= y.f.id || x.C.fed != null || y.C.fed != null) continue;
+      if (Math.hypot(x.f.x - y.f.x, x.f.y - y.f.y) > 900) continue;
+      let cross = 0, bestX = null, bx = 0, bestY = null, by = 0;
+      for (const a of x.ms) for (const b of y.ms) {
+        if (a === b || rel(a, b) <= .35 || intel(a, b) <= .6) continue;
+        cross++;
+        const va = rel(a, b) + rel(b, a);
+        if (va > bx) { bx = va; bestX = a }
+        if (va > by) { by = va; bestY = b }
+      }
+      if (cross < 2) continue;
+      x.C.fed = y.f.id; y.C.fed = x.f.id; x.C.delegate = bestX?.id ?? null; y.C.delegate = bestY?.id ?? null;
+      St.fed++; St.delegates += 2;
+      event(s, bestX, 'Os fundos ' + x.f.id + ' e ' + y.f.id + ' se federaram; delegados: ' + (bestX?.name || '?') + ' e ' + (bestY?.name || '?') + '.');
+    }
+    // Revogação: delegado que retira bem mais que a média ou perdeu a confiança dos seus.
+    for (const x of horiz) {
+      const d = x.C.delegate != null ? s.all[x.C.delegate] : null;
+      if (!d) continue;
+      const avgDraw = x.ms.reduce((v, a) => v + (x.C.shareDraw.get(a.id) || 0), 0) / max(1, x.ms.length);
+      const trust = x.ms.reduce((v, a) => v + (a === d ? 0 : rel(a, d)), 0) / max(1, x.ms.length - 1);
+      if (d.dead || !x.ms.includes(d) || (x.C.shareDraw.get(d.id) || 0) > 1.8 * avgDraw + .05 || trust < .12) {
+        const nd = x.ms.filter(a => a !== d).sort((a, b) => x.ms.reduce((v, c) => v + rel(c, b), 0) - x.ms.reduce((v, c) => v + rel(c, a), 0))[0];
+        x.C.delegate = nd?.id ?? null; St.recalls++;
+        if (nd) event(s, nd, 'Delegado do fundo ' + x.f.id + ' revogado; ' + nd.name + ' assume a federação.');
+      }
+    }
+  }
+
+  function minute(s, m) {
+    if (off(s) || !s.cons) return;
+    const St = s.cons.stats;
+    // Observação apenas: acumula os fluxos e papéis do minuto anterior para o medidor de sistema.
+    const pf = s.stats?.flows;
+    s.cons.minutes = (s.cons.minutes || 0) + 1; if (s.stats?.money) s.cons.moneyMin = (s.cons.moneyMin || 0) + 1;
+    s.cons.reinvMin = (s.cons.reinvMin || 0) + (s.stats?.reinvestors || 0);
+    s.cons.swaps = (s.cons.swaps || 0) + (s.stats?.swaps || 0); s.cons.indirect = (s.cons.indirect || 0) + (s.stats?.indirect || 0);
+    // Revenda em volume (Estratos registra cada passagem com a quantidade), não em contagem (#109).
+    for (const x of s.pol?.circulation || []) if (x.at > (s.cons.circAt ?? -1)) s.cons.indVol = (s.cons.indVol || 0) + (x.n || 0);
+    s.cons.circAt = s.frame;
+    if (pf) for (const k in pf) if (Number.isFinite(pf[k])) s.cons.flowTot[k] = (s.cons.flowTot[k] || 0) + pf[k];
+    // Crédito por tipo (#180): emissão e pagamento com marcas são negócios; resgate é liquidação.
+    for (const k of ['credIssueV', 'credTokenV', 'credRedeemV']) s.cons[k] = (s.cons[k] || 0) + (s.stats?.[k] || 0);
+    const pr = s.stats?.roles;
+    if (pr) for (const k in pr) s.cons.rolesMin[k] = (s.cons.rolesMin[k] || 0) + pr[k];
+    labour(s);
+    const list = [];
+    for (const f of s.world.funds) {
+      if (!f.built) continue;
+      const C = C0(s, f), ms = members(s, f);
+      C.mem = new Set(ms.map(a => a.id));
+      C.hist.push({ ...f.stock }); if (C.hist.length > 12) C.hist.shift();
+      // Participações em depósitos e retiradas (base do "afetado" e do carona).
+      let dT = 0, wT = 0;
+      for (const a of ms) {
+        const L = a.ledger?.[f.id]; let d = 0;
+        if (L) for (const k in L.sum) d += L.sum[k];
+        C.shareDep.set(a.id, d); dT += d;
+        const w = C.drawAcc?.get(a.id) || 0; C.shareDraw.set(a.id, w); wT += w;
+        const wk = a.cSamp ? (a.cWork || 0) / a.cSamp : 0;
+        C.work.set(a.id, .7 * (C.work.get(a.id) ?? wk) + .3 * wk);
+      }
+      for (const a of ms) { C.shareDep.set(a.id, dT > eps ? C.shareDep.get(a.id) / dT : 0); C.shareDraw.set(a.id, wT > eps ? C.shareDraw.get(a.id) / wT : 0) }
+      if (C.drawAcc) for (const [id, v] of C.drawAcc) C.drawAcc.set(id, v * .85);
+      if (C.drawQ) for (const [id, v] of C.drawQ) C.drawQ.set(id, v * .8);
+      capacity(s, C, ms, f);
+      // Problemas medidos (médias móveis): carona, fome de membros, fundo vazio quando há procura.
+      {
+        // Carona em volume: retirada acima do que a pessoa depositou, sobre tudo o que foi depositado.
+        let fr = 0, hu = 0, depT = 0;
+        for (const a of ms) {
+          const L = a.ledger?.[f.id]; let d = 0;
+          if (L) for (const k in L.sum) d += L.sum[k];
+          depT += d;
+          fr += max(0, (C.drawQ?.get(a.id) || 0) - d);
+          if (a.energy < 30) hu++;
+        }
+        fr = clamp(fr / max(.5, depT));
+        const dem = s.econ.FOOD.reduce((v, k) => v + (C.draw[k] || 0), 0), fs = s.econ.foodOf(f.stock);
+        const P = C.prob, n = max(1, ms.length);
+        P.freeRide = .8 * P.freeRide + .2 * fr; P.hunger = .8 * P.hunger + .2 * hu / n;
+        P.empty = .8 * P.empty + .2 * (fs < .3 * n && dem > .05 ? 1 : 0);
+      }
+      if (C.base == null) { C.base = welfare(s, f, ms); C.baseAll = valley(s) }
+      if (s.frame - C.since >= 8 * FPM && (s.tick + f.id) % 8 === 0) { score(s, f, C, ms); C.since = s.frame; C.base = welfare(s, f, ms); C.baseAll = valley(s) }
+      if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, ms);
+      St.regimeMin[C.regime]++;
+      // Regimes ativos
+      if (C.regime === 'fichas') {
+        // cfg.tokenDecay (#198): quanto das fichas e do pote sobrevive a cada minuto. 0,97 é a depreciação de antes
+        // (moeda que perde valor, à Gesell); 1 = fichas que não perdem valor.
+        const tax = s.cfg.tokenTax ?? .15, keep = s.cfg.tokenDecay ?? .97;
+        for (const a of ms) {
+          const t = (C.work.get(a.id) || 0);
+          C.tokens.set(a.id, (C.tokens.get(a.id) || 0) * keep + t * (1 - tax));
+          C.pot += t * tax; St.tokens += t;
+        }
+        C.pot *= keep;
+      } else if (C.regime === 'plano' && ms.length >= 2) runPlan(s, f, C, ms);
+      list.push({ f, C, ms });
+      for (const k in C.draw) C.draw[k] *= .7;
+      for (const k in C.inflow) C.inflow[k] *= .7;
+      C.drawnMin.clear();
+    }
+    // JFI depois da federação para usar o preço conjunto.
+    if (s.tick % 6 === 0) federate(s, list);
+    for (const x of list) if (x.C.regime === 'jfi' && x.ms.length >= 2) {
+      const p = x.C.fed != null ? s.cons.F[x.C.fed] : null;
+      runJfi(s, x.f, x.C, x.ms, p?.regime === 'jfi' ? p.price : null);
+    }
+    for (const a of s.agents) { a.cWork = 0; a.cSamp = 0 }
+    const R = { livre: 0, fichas: 0, plano: 0, jfi: 0 };
+    for (const x of list) R[x.C.regime]++;
+    m.regimes = R;
+    m.councilLoad = list.length ? list.reduce((v, x) => v + x.C.load, 0) / list.length : 0;
+  }
+
+  // Crédito mútuo entre fundos federados (Banco do Povo, #198 e SPEC §6/§17): quem é membro de um fundo de fichas
+  // federado a este, também de fichas, paga aqui com as fichas da casa, mais uma taxa de administração (cfg.adminFee).
+  // Só vale para quem já trata o próprio fundo como instituição real (Reify, teta 0,3); cfg.fedTokens=0 desliga.
+  function home(s, a, C) {
+    if (s.cfg.fedTokens === 0 || C.regime !== 'fichas' || C.fed == null) return null;
+    const P = s.cons.F[C.fed];
+    if (!P || P.regime !== 'fichas' || !P.mem.has(a.id)) return null;
+    if (typeof Reify !== 'undefined' && !Reify.has(s, a, 'fund:' + P.id, .3)) return null;
+    return P;
+  }
+  // Ganchos de social.js. null = deixar a regra de cota do fundo decidir.
+  function allow(s, a, f, r) {
+    if (off(s) || !s.cons) return null;
+    const C = of(s, f);
+    if (!C || C.regime === 'livre') return null;
+    if (!C.mem.has(a.id)) {
+      const P = home(s, a, C); if (!P) return null;
+      const t = P.tokens.get(a.id) || 0;
+      return t > eps ? t / (max(.02, lam(s, r)) * (1 + (s.cfg.adminFee ?? .01))) : null;
+    }
+    const used = C.drawnMin.get(a.id)?.[r] || 0;
+    if (C.regime === 'fichas') {
+      const t = C.tokens.get(a.id) || 0, l = max(.02, lam(s, r));
+      if (t > eps) return t / l;
+      return (C.work.get(a.id) || 0) < .15 && s.econ.FOOD.includes(r) ? max(0, min(.8, C.pot / l) - used) : 0;
+    }
+    if (C.regime === 'plano') {
+      const N = max(1, C.mem.size), hh = max(1, a.household || 1);
+      const food = s.econ.FOOD;
+      let base;
+      if (s.cfg.planAggregate && food.includes(r)) {
+        let tot = 0; for (const k of food) tot += f.stock[k] || 0;
+        base = .3 * tot / food.length / N;
+      } else base = .3 * (f.stock[r] || 0) / N;
+      let ration = base * hh;
+      if (C.planner === a.id) { ration *= 1 + (C.skim || 0) }
+      return max(0, ration - used);
+    }
+    if (C.regime === 'jfi') {
+      const q = C.alloc.get(a.id)?.[r] || 0;
+      return max(0, q - used);
+    }
+    return null;
+  }
+  function put(s, a, f, r, qty) {
+    if (off(s) || !s.cons) return;
+    const C = of(s, f); if (!C) return;
+    C.inflow[r] = (C.inflow[r] || 0) + qty;
+  }
+  function take(s, a, f, r, qty) {
+    if (off(s) || !s.cons || qty <= eps) return;
+    const C = of(s, f); if (!C) return;
+    C.draw[r] = (C.draw[r] || 0) + qty;
+    (C.drawQ ??= new Map()).set(a.id, (C.drawQ.get(a.id) || 0) + qty);
+    (C.drawAcc ??= new Map()).set(a.id, (C.drawAcc.get(a.id) || 0) + qty * max(.05, lam(s, r)));
+    const d = C.drawnMin.get(a.id) || {}; d[r] = (d[r] || 0) + qty; C.drawnMin.set(a.id, d);
+    if (C.regime === 'fichas' && C.mem.has(a.id)) {
+      const cost = qty * max(.02, lam(s, r)), t = C.tokens.get(a.id) || 0;
+      if (t > eps) C.tokens.set(a.id, max(0, t - cost)); else C.pot = max(0, C.pot - cost);
+      s.cons.stats.spent += cost;
+    } else if (C.regime === 'fichas') {
+      const P = home(s, a, C), t = P ? P.tokens.get(a.id) || 0 : 0;
+      if (P && t > eps) {
+        const base = qty * max(.02, lam(s, r)), fee = base * (s.cfg.adminFee ?? .01);
+        P.tokens.set(a.id, max(0, t - base - fee)); C.pot += fee;
+        C.clearIn = (C.clearIn || 0) + base; P.clearOut = (P.clearOut || 0) + base;
+        s.cons.stats.cross += base; s.cons.stats.crossFee += fee;
+      }
+    }
+    if (C.regime === 'plano' && C.planner === a.id && C.skim > 0) {
+      const fair = .3 * (f.stock[r] + qty) / max(1, C.mem.size) * max(1, a.household || 1);
+      if (qty > fair) { C.skimmed += qty - fair; s.cons.stats.skim += qty - fair }
+    }
+  }
+  // Captura de estranhos: ação geral avaliada por valor esperado (Estratos.enslaveValue), sem roteiro.
+  // Só compensa contra quem está isolado, é de fora (sem laço, outra língua) e produz bem, para quem tem força.
+  const KINDS = new Set(['capture']);
+  function options(s, a, ctx) {
+    if (off(s) || !a.adult || a.pregnant || a.service || typeof Estratos === 'undefined' || !Estratos.enslaveValue) return;
+    if (s.frame < (a.capAt || 0)) return;
+    a.capAt = s.frame + FPM * (1.5 + s.rng());
+    let best = null, bv = 0;
+    for (const x of s.agents) {
+      if (x === a || x.dead || !x.adult || x.service || (a.group >= 0 && x.group === a.group)) continue;
+      if (Math.abs(x.x - a.x) > 420 || Math.hypot(x.x - a.x, x.y - a.y) > 420) continue;
+      const v = Estratos.enslaveValue(s, a, x);
+      if (v > bv) { bv = v; best = x }
+    }
+    if (!best) return;
+    // Horizonte: o cativo rende por vários minutos; o risco é perder a luta (vantagem baixa) e se ferir.
+    const adv = a.strength / max(.1, best.strength);
+    const gain = 2.5 * bv - .8 / (1 + adv);
+    ctx.consider({ kind: 'capture', site: { x: best.x, y: best.y, kind: 'spot', uid: 'cap' + best.id }, at: { x: best.x, y: best.y }, target: best.id, t: .25 }, gain - ctx.work(.25) - ctx.travel(best));
+  }
+  function label(s, a, t) { return t.kind === 'capture' ? ['Tentando capturar ' + (s.all[t.target]?.name || 'alguém'), 'raid'] : null }
+  function finish(s, a, t) {
+    const x = s.all[t.target];
+    if (!x || x.dead || x.service || Math.hypot(x.x - a.x, x.y - a.y) > 140) { a.detail = 'O alvo já não estava ali.'; return 0 }
+    s.cons.stats.captureTry = (s.cons.stats.captureTry || 0) + 1;
+    const adv = a.strength / max(.1, x.strength);
+    if (Estratos.enslaveValue(s, a, x) > 0 && s.rng() < adv / (adv + 1)) { Estratos.enslave(s, x, a, 'captura'); s.cons.stats.captured = (s.cons.stats.captured || 0) + 1; return 0 }
+    Social.grudge(x, a.id, 1);
+    a.detail = x.name + ' resistiu e escapou.';
+    return 0;
+  }
+  // Estratos.productionPlans consulta a ordem do conselho antes da votação entre pares.
+  function orderOf(s, a) {
+    if (off(s)) return null;
+    const o = a.planOrder;
+    return o && o.until > s.frame && s.world.funds[o.fund]?.built ? o : null;
+  }
+  // Medidor de sistema (Polanyi + modos de produção). Não decide nada: classifica o que aconteceu.
+  // Canais: reciprocidade (dádiva, devolução), redistribuição (fundo, tributo ao centro), mercado (troca, crédito),
+  // assalariamento (salário + trabalho entregue), senhorial (renda), escravista (trabalho forçado), saque.
+  function system(s) {
+    const F = s.cons?.flowTot || {}, R = s.cons?.rolesMin || {}, RM = s.cons?.stats.regimeMin || {};
+    const g = k => F[k] || 0;
+    // Troca e salário somam as duas pontas no motor: conta-se uma ponta por negócio.
+    // Polanyi: troca sem moeda emergida é escambo entre vizinhos; com moeda e intermediários vira mercado.
+    // Mercado = troca intermediada (bem comprado para revender que volta a circular) e crédito; o resto é escambo.
+    const moneyShare = s.cons.moneyMin / max(1, s.cons.minutes);
+    // Escambo lança as duas pontas (got+back): conta-se uma por negócio. Ensino pago lança só o pagamento (#180).
+    // Crédito: emissão (bens contra marca) e pagamento com marcas de terceiros são negócios inteiros; o resgate liquida
+    // uma emissão e fica fora da circulação (entra como confiança).
+    const exch = g('trade') / 2 + g('teach'), cred = (s.cons.credIssueV || 0) + (s.cons.credTokenV || 0);
+    const credTrust = (s.cons.credIssueV || 0) > eps ? +((s.cons.credRedeemV || 0) / s.cons.credIssueV).toFixed(2) : null;
+    const inter = clamp((s.cons.indVol || 0) / max(eps, exch));
+    const ch = { reciprocidade: g('gift') + g('repay') + g('compensation'), redistribuicao: g('common') + g('tribute'), troca: exch * (1 - inter), mercado: exch * inter + cred,
+      assalariamento: (g('wage') + g('work')) / 2, senhorial: g('rent'), escravista: g('forced'), saque: g('raid') };
+    const tot = Object.values(ch).reduce((v, x) => v + x, 0), own = g('own');
+    const share = {};
+    for (const k in ch) share[k] = tot > eps ? +(ch[k] / tot).toFixed(3) : 0;
+    const top = Object.keys(ch).sort((x, y) => ch[y] - ch[x])[0];
+    const coord = (RM.fichas || 0) + (RM.plano || 0) + (RM.jfi || 0), allF = coord + (RM.livre || 0);
+    // Predominante só com maioria clara (≥ 40% do que circula); a produção própria compete à parte.
+    const topShare = tot > eps ? ch[top] / tot : 0;
+    const geral = own >= tot ? 'autossubsistência' : (topShare >= .4 ? top : 'misto');
+    // Medidores da fase 0 (PLANO_ACORDADO).
+    // Equivalência fiscal (Ostrom): em cada fundo, retirada relativa ÷ depósito relativo de cada membro.
+    let fe = 0, feN = 0, sub = 0, take = 0;
+    for (const f of s.world.funds) {
+      const C = of(s, f);
+      if (!C?.shareDep) continue;
+      for (const [id, d] of C.shareDep) {
+        const w = C.shareDraw.get(id) || 0; if (d + w < .02) continue;
+        const r = (w + .02) / (d + .02); fe += abs(Math.log(r)); feN++; if (r < .5) sub++; if (r > 2) take++;
+      }
+    }
+    // Roemer (aproximação em comida): quanto cada papel come do que produz, relativo à média do vale.
+    // Abaixo de 1: o papel entrega excedente (sairia ganhando com o próprio produto); acima: recebe de outros.
+    const al = s.agents.filter(a => !a.dead && a.adult), avg = al.reduce((v, a) => v + (a.ateE || 0), 0) / max(eps, al.reduce((v, a) => v + (a.outE || 0), 0));
+    const byRole = {};
+    for (const a of al) for (const r of (a.roles?.length ? a.roles : ['autônomo'])) { const o = byRole[r] ??= { ate: 0, out: 0, n: 0 }; o.ate += a.ateE || 0; o.out += a.outE || 0; o.n++ }
+    const roemer = {};
+    for (const r in byRole) { const o = byRole[r]; if (o.n >= 2 && o.out > eps) roemer[r] = +((o.ate / o.out) / max(eps, avg)).toFixed(2) }
+    const fiscal = feN ? { desvioMedio: +(fe / feN).toFixed(2), subsidiam: +(sub / feN).toFixed(2), recebemMais: +(take / feN).toFixed(2), membros: feN } : null;
+    return { fiscal, roemer, predominante: tot > eps ? (topShare >= .4 ? top : 'misto (' + top + ' ' + Math.round(100 * topShare) + '%)') : 'autossubsistência', geral, integracao: +(tot / max(eps, tot + own)).toFixed(3), share,
+      fundosCoordenados: allF ? +(coord / allF).toFixed(3) : 0, papeis: R, reinvestimento: s.cons.reinvMin || 0, moeda: +moneyShare.toFixed(2), intermediacao: +inter.toFixed(3), credito: { emitido: +(s.cons.credIssueV || 0).toFixed(2), pagoComMarcas: +(s.cons.credTokenV || 0).toFixed(2), resgatado: +(s.cons.credRedeemV || 0).toFixed(2), confianca: credTrust } };
+  }
+  function summary(s) {
+    if (!s.cons) return null;
+    const St = s.cons.stats, F = Object.values(s.cons.F);
+    return { ...St, harmony: St.hN ? St.hSum / St.hN : null, jfiIterMean: St.jfiRounds && F.length ? St.jfiRounds / max(1, St.regimeMin.jfi) : 0,
+      funds: F.map(C => ({ id: C.id, regime: C.regime, n: C.mem.size, load: +C.load.toFixed(2), cap: +C.cap.toFixed(1), coes: +C.cohesion.toFixed(2), planner: C.planner, entrenched: C.entrenched, fed: C.fed, delegate: C.delegate, iter: C.iter, resid: C.resid })) };
+  }
+  return { init, every10, minute, allow, put, take, orderOf, summary, system, of, NOME, KINDS, options, label, finish };
+})();

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#282732">
+<title>Entrevales • Simulador de sociedades</title>
+<link rel="icon" href="data:,">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Mapa interativo da comunidade"></canvas>
+<div id="rim"></div>
+<header>
+ <div class="plate brand"><canvas width="44" height="34" id="logo"></canvas><span>Entrevales</span></div>
+ <div class="plate stock" id="inventory"></div>
+ <div class="actions"><button class="plate" id="analyse" title="Analisar resultados (A)"><i data-icon="chart"></i><span>Análise</span></button><button class="plate gold" id="config" title="Configurar nova simulação (N)"><i data-icon="settings"></i><span>Nova simulação</span></button></div>
+</header>
+<div id="utilities" class="plate">
+ <button id="sound" title="Ativar sons do vale" aria-label="Ativar sons"><i data-icon="mute"></i></button>
+ <button id="full" title="Tela cheia (F)" aria-label="Tela cheia"><i data-icon="full"></i></button>
+ <button id="download" title="Salvar o jogo no computador" aria-label="Salvar o jogo no computador"><i data-icon="download"></i></button>
+ <button id="help" title="Guia do simulador (?)" aria-label="Guia"><i data-icon="help"></i></button>
+</div>
+<div id="chartMap">
+ <div class="plate mapbox"><canvas id="mini" width="320" height="210" title="Clique para navegar pelo vale"></canvas></div>
+ <div id="mapbuttons" class="plate">
+  <button data-cam="in" title="Aproximar (+)" aria-label="Aproximar"><i data-icon="plus"></i></button>
+  <button data-cam="out" title="Afastar (−)" aria-label="Afastar"><i data-icon="minus"></i></button>
+  <button data-cam="home" title="Voltar ao centro (C)" aria-label="Centralizar"><i data-icon="target"></i></button>
+ </div>
+</div>
+<div class="plate playback">
+ <div id="period" title="Tempo simulado em minutos e segundos"><canvas width="20" height="20" id="sun"></canvas><div><small>Tempo</small><b id="tick">00:00</b></div></div>
+ <div class="divider"></div>
+ <button id="play" aria-label="Pausar" title="Pausar (Espaço)"><i data-icon="pause"></i></button>
+ <div class="divider"></div>
+ <div id="rates"><button data-rate="1" class="active">1×</button><button data-rate="2">2×</button><button data-rate="4">4×</button><button data-rate="8">8×</button></div>
+</div>
+<aside id="events" class="plate">
+ <button id="logHead" aria-expanded="true"><i data-icon="book"></i><b>Diário do vale</b><span id="live">Ao vivo</span><i data-icon="down"></i></button>
+ <div id="feed"></div>
+</aside>
+<div id="pin" class="plate" hidden></div>
+<div id="tooltip" class="plate" hidden></div>
+<div id="notice" role="status" hidden></div>
+<dialog id="modal" aria-labelledby="caption"><div class="titlebar"><h1 id="caption"></h1><button id="close" aria-label="Fechar" title="Fechar (Esc)"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<script>/*APP*/</script>
+</body></html>

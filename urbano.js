@@ -1,0 +1,79 @@
+/* Urbano: limite físico de aglomeração em espaço aberto (SPEC #193 Etapas 1–2).
+     contagem   (sempre, só leitura) por célula de 70 px: quantos estão fora de abrigo; s.urban = {cellMax, cellsOver, agentesAcima} e s.tot.urbanOverMin (pessoa-minuto acima do teto);
+     teto       cap = 10 + Σ capBonus (praça +10, templo +8, fundo construído +6, casa de comércio +8); abrigo próprio (<30 px do abrigo) não conta;
+     custo      (só com cfg.urbanReal=1) acima do teto: engarrafamento (a.wait), cansaço (stamina), disputa (rancor entre vizinhos); sem sorteio de regime.
+   cfg.urbanReal=0 (padrão) deixa tudo só como medidor. Não cria prédios: usa os que existem (works.js, fundos). Casa de comércio/consignação fica para depois. */
+const Urbano = (() => {
+  'use strict';
+  const {min,max,floor,hypot}=Math;
+  const CELL=70,BONUS={praca:10,templo:8,casacomercio:8};
+  const key=(x,y)=>floor(x/CELL)+','+floor(y/CELL);
+  function capOf(s,cx,cy,bonus){return 10+(bonus.get(cx+','+cy)||0)}
+  function minute(s){
+    const cells=new Map(),bonus=new Map();
+    for(const w of s.works||[]){const b=BONUS[w.type];if(b&&w.done){const k=key(w.x,w.y);bonus.set(k,(bonus.get(k)||0)+b)}}
+    for(const f of s.world.funds||[])if(f.built){const k=key(f.x,f.y);bonus.set(k,(bonus.get(k)||0)+6)}
+    for(const a of s.agents){
+      if(a.dead||hypot(a.x-a.cave.x,a.y-a.cave.y)<30)continue;
+      const k=key(a.x,a.y);let c=cells.get(k);if(!c)cells.set(k,c=[]);c.push(a);
+    }
+    let cellMax=0,over=0,agents=0;
+    for(const [k,list] of cells){
+      const cap=capOf(s,0,0,{get:()=>bonus.get(k)||0});
+      cellMax=max(cellMax,list.length);
+      if(list.length<=cap)continue;
+      over++;agents+=list.length-cap;
+      if(!(s.cfg.urbanReal>0))continue;
+      const ex=min(1,(list.length-cap)/cap);
+      for(const a of list){
+        a.wait=max(a.wait||0,Math.round(20*ex));
+        a.stamina=max(0,(a.stamina??100)-6*ex);
+      }
+      // Disputa: um par ao acaso na célula perde um pouco de laço e ganha rancor.
+      if(list.length>=2){const a=list[floor(s.rng()*list.length)],b=list[floor(s.rng()*list.length)];if(a!==b){Social.grudge?.(a,b.id,.1*ex);Social.grudge?.(b,a.id,.1*ex)}}
+    }
+    // Etapa 1: crença institucional (reify.js, a.instBelief[chave].s): quantos pares agente×instituição passam de 0,55 (tratada como ente real).
+    let real=0,pairs=0;for(const a of s.agents){if(a.dead||!a.instBelief)continue;for(const k in a.instBelief){pairs++;if((a.instBelief[k]?.s||0)>=.55)real++}}
+    s.urban={cellMax,cellsOver:over,acima:agents,crencaReal:real,crencaPares:pairs};
+    const t=s.tot??={};t.urbanOverMin=(t.urbanOverMin||0)+agents;
+    if(cellMax>(t.urbanPeak||0))t.urbanPeak=cellMax;
+  }
+  // Casa de comércio (works.js 'casacomercio'): consignação. Quem passa com sobra (>=3 de um bem) deixa 1 unidade com o guardião (morador mais
+  // próximo); quem está sem um bem e tem sobra de outro compra 1 unidade, pagando 1 do bem que sobra ao dono e 1 de comissão ao guardião.
+  // Tudo por s.econ.give (conservação preservada); sem preço em moeda, sem sorteio de sucesso além de quem passa por lá.
+  function consign(s){
+    const G=s.econ.give,KEYS=s.econ.KEYS,t=s.tot??={};
+    for(const w of s.works){
+      if(w.type!=='casacomercio'||!w.done)continue;
+      w.cons??=[];
+      let K=w.keeper!=null?s.all[w.keeper]:null;
+      if(!K||K.dead||hypot(K.cave.x-w.x,K.cave.y-w.y)>160){
+        K=null;let bd=160;for(const a of s.agents){if(a.dead||!a.adult)continue;const d=hypot(a.cave.x-w.x,a.cave.y-w.y);if(d<bd){bd=d;K=a}}
+        w.keeper=K?K.id:null;if(!K)continue;
+      }
+      // A mercadoria fica no abrigo do guardião e ele pode comer/usar: promessas além do que resta lá caem (perda de quem consignou).
+      {const cnt={};w.cons=w.cons.filter(e=>{cnt[e.k]=(cnt[e.k]||0)+1;if(cnt[e.k]<=Math.floor(K.cave.stock[e.k]||0))return true;t.consLost=(t.consLost||0)+1;return false})}
+      const near=s.agents.filter(a=>!a.dead&&a.adult&&a!==K&&hypot(a.x-w.x,a.y-w.y)<85);
+      for(const a of near){
+        const have=k=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+        // compra
+        let bought=false;
+        for(const e of w.cons){
+          if(e.o===a.id||have(e.k)>=.5)continue;
+          const g=KEYS.find(k=>k!==e.k&&(a.stock[k]||0)>=3);if(!g)continue;
+          const O=s.all[e.o],owner=O&&!O.dead?O:K;
+          if((K.cave.stock[e.k]||0)<1)continue;
+          K.cave.stock[e.k]-=1;a.stock[e.k]=(a.stock[e.k]||0)+1;G(a,owner.cave,g,1);
+          if((a.stock[g]||0)>=3)G(a,K.cave,g,1),t.consFee=(t.consFee||0)+1;
+          w.cons.splice(w.cons.indexOf(e),1);t.consSale=(t.consSale||0)+1;bought=true;break;
+        }
+        if(bought||w.cons.length>=12)continue;
+        // depósito
+        const k=KEYS.find(k=>(a.stock[k]||0)>=3&&!s.econ.GOODS?.[k]?.symbolic);
+        if(k&&s.rng()<.3&&(K.cave.stock[k]!=null)){G(a,K.cave,k,1);w.cons.push({o:a.id,k});t.consDep=(t.consDep||0)+1}
+      }
+    }
+  }
+  const _min=minute;
+  return {minute:(s,m)=>{_min(s,m);consign(s)}};
+})();

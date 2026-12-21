@@ -1,0 +1,29 @@
+# Gerado / local — não versionar
+Entrevales.html
+.manus-*.tmp
+.manus/
+.tmp_pdf/
+Microsoft/
+NOTEBOOKLM_PACOTE/
+GEMINI LEIA AQUI/
+*.log
+node_modules/
+
+# Resultados de baterias (grandes, reproduzíveis pelos ensaios)
+*.jsonl
+resultados-*.json
+resultados-*.csv
+ensaios/resultados/
+
+# Material de apoio pesado (PDFs, zips, texto extraído) — fica só local; as notas entram
+MaterialApoio/**/*.pdf
+MaterialApoio/**/*.zip
+MaterialApoio/livros_para_codex/
+MaterialApoio/_texto_extraido/
+
+# Planilha binária de painel (conflita em merge): fica local
+RELATORIOS_IAS.xlsx
+~$*.xlsx
+
+# Worktrees das IAs, se criados dentro do projeto por engano
+SimuladorIAs/

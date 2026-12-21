@@ -1,0 +1,508 @@
+/* Obras: o que se constrói além de abrigos e fundos.
+   Domésticas (uma pessoa, junto ao abrigo): panela fixa, fornalha, decantador, poço, carroça com rodas, escavação.
+   Coletivas (muitas mãos, material e trabalho somados): muro em volta de um fundo, ponte sobre o rio, templo.
+   Ninguém nasce sabendo fazer tudo: cada projeto é uma ideia que alguém concebe quando tem os pré-requisitos
+   e um motivo (carregar muito peso sugere a roda; atravessar o rio sempre sugere a ponte; ser atacado sugere o muro;
+   adoecer da água sugere o poço). As ideias passam a quem vê a obra pronta ou em construção.
+   Nas obras coletivas cada um contribui se o que ganha (o seu uso, a sua parte do bem comum pesada pela solidariedade,
+   ou a fé, no caso do templo) vale mais do que o material e o esforço. Daí surgem caronas e obras que não terminam.
+   Templos: a estrutura e o efeito cultural dos ritos são daqui. Quem preside, quem tem autoridade religiosa e como
+   ela se transmite fica para Social (gancho Social.rite(s,temple,participants); temple.officiant fica null). */
+const Works = (() => {
+  'use strict';
+  const {min,max,exp,sqrt,abs,floor,log1p}=Math;
+  const clamp=(x,l=0,h=1)=>min(h,max(l,x));
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const FPM=120;
+  const DESIGNS={
+    panela:{name:'panela fixa',cost:{a:1.5,s:1},h:.6,home:true},
+    fornalha:{name:'fornalha',cost:{s:3,a:2},h:1.1,home:true},
+    decantador:{name:'decantador',cost:{a:2,j:1},h:.8,home:true},
+    poco:{name:'poço',cost:{s:3},h:2,home:true,tool:'pick'},
+    carroca:{name:'carroça com rodas',cost:{w:5},h:1.2,good:'cr',tool:'axe'},
+    escavacao:{name:'escavação',cost:{},h:1.4,tool:'pick'},
+    muro:{name:'muro',cost:{s:8,w:2},h:2.5,collective:true,max:3},
+    ponte:{name:'ponte',cost:{w:16,s:5},h:6,collective:true},
+    templo:{name:'templo',cost:{s:8,w:8},h:6,collective:true},
+    praca:{name:'praça',cost:{w:4,s:2},h:3,collective:true},
+    casacomercio:{name:'casa de comércio',cost:{w:6,s:4},h:4,collective:true}
+  };
+  const START={panela:.3,decantador:.08,fornalha:.06,poco:.1,muro:.12,escavacao:.12};
+
+  function init(s){
+    s.works=[];s.temples=[];s.workSerial=0;s.wstats={built:0,ideas:0,rites:0};
+    for(const a of s.agents)prep(s,a,true);
+    s.stationNear=(a,type)=>s.works.some(w=>w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60));
+    s.wellNear=cave=>s.works.some(w=>w.done&&w.type==='poco'&&dist(w,cave)<140);
+    s.wallAt=site=>site?.kind==='fund'?.35*(site.wall||0):site?.kind==='cave'?.15*max(0,...s.world.funds.filter(f=>f.wall&&dist(f,site)<110).map(f=>f.wall),0):0;
+    s.walled=a=>s.world.funds.some(f=>f.wall&&abs(f.x-a.x)<70&&dist(f,a)<60+8*f.wall);
+  }
+  function prep(s,a,first=false){
+    if(a.designs)return;
+    a.designs=new Set();a.crossNeed=0;a.hauls=0;a.faith=.3+.3*s.rng();
+    if(first)for(const [d,p] of Object.entries(START))if(s.rng()<p)a.designs.add(d);
+  }
+  const has=(a,k,n)=>(a.stock[k]||0)+(a.cave.stock[k]||0)>=n;
+  const affordable=(a,cost)=>Object.entries(cost).every(([k,n])=>has(a,k,n));
+  const homeWork=(s,a,type)=>s.works.find(w=>w.type===type&&w.home===a.cave);
+  function make(s,type,x,y,o={}){
+    const w={id:s.workSerial++,uid:'W'+s.workSerial,kind:'work',type,x,y,done:false,prog:{h:0},paid:{},level:0,builders:new Map(),born:s.frame,...o};
+    for(const k of Object.keys(DESIGNS[type].cost))w.paid[k]=0;
+    s.works.push(w);s.register(w);return w;
+  }
+  // ---------- Ideias ----------
+  function conceive(s,a,d,why){
+    if(a.designs.has(d))return;a.designs.add(d);s.wstats.ideas++;s.acc.ideas=(s.acc.ideas||0)+1;
+    s.emit('tinker',a.id,a.name+' teve a ideia de '+(d==='carroca'?'uma carroça com rodas':d==='escavacao'?'escavar o chão':'fazer '+(d==='poco'?'um poço':d==='ponte'?'uma ponte':d==='templo'?'um templo':d==='muro'?'um muro':'uma '+DESIGNS[d].name))+' '+why+'.',1);
+  }
+  function uncertainty(s,a){
+    // Incerteza percebida: mortes e doenças por perto, seca ou geada na região.
+    const C=a.climate,sickN=s.agents.filter(b=>b.ills&&Object.keys(b.ills).length&&dist(b,a)<300).length;
+    return clamp(.15*sickN+(C?.event==='seca'||C?.event==='geada'?.4:0)+.25*min(2,s.recentDeaths||0));
+  }
+  function minute(s,m){
+    const rng=s.rng,inn=s.cfg.innovation??1,W=s.world;
+    s.recentDeaths=.7*(s.recentDeaths||0)+(s.acc.deaths||0);
+    for(const a of s.agents){
+      prep(s,a);if(!a.adult)continue;
+      const t=a.task;
+      // Necessidades que sugerem ideias.
+      if(t?.site&&W.side(a.cave.x,a.cave.y)!==W.side(t.site.x,t.site.y))a.crossNeed=.85*a.crossNeed+.15;else a.crossNeed*=.93;
+      if(s.econ.load(a.stock)>s.econ.hand(a)*.6)a.hauls++;
+      const p=.006*inn*(a.curiosity||.6);
+      const tier=k=>s.econ.toolTier(a,k);
+      const bio=W.biome(a.cave.x,a.cave.y);
+      if(!a.designs.has('carroca')&&tier('axe')>0&&(a.hauls>4||a.mount)&&rng()<p*(1+(W.road[W.cellOf(a.x,a.y)]?1:0))*(a.mount?6:1))conceive(s,a,'carroca',a.mount?'ao ver o cavalo aguentar peso':'de tanto carregar peso');
+      if(!a.designs.has('ponte')&&a.crossNeed>.35&&rng()<p*2)conceive(s,a,'ponte','de tanto contornar o rio');
+      if(!a.designs.has('muro')&&(a.threat+(a.danger||0))>.6&&rng()<p*2)conceive(s,a,'muro','depois de tantos ataques');
+      if(!a.designs.has('poco')&&(bio==='deserto'||bio==='savana'||a.ills?.disenteria)&&rng()<p*2)conceive(s,a,'poco',bio==='deserto'?'para ter água no deserto':'depois de adoecer da água');
+      if(!a.designs.has('panela')&&has(a,'a',.5)&&rng()<p*2)conceive(s,a,'panela','mexendo com argila');
+      if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
+      if(a.designs.has('panela')&&!a.designs.has('decantador')&&has(a,'j',.5)&&rng()<p)conceive(s,a,'decantador','para separar caldos e deixar fermentar');
+      if(!a.designs.has('escavacao')&&tier('pick')>0&&(bio==='serra'||bio==='deserto'||bio==='campo')&&rng()<p)conceive(s,a,'escavacao','para procurar pedra e minério');
+      const fund=a.fund!=null?W.funds[a.fund]:null;
+      if(!a.designs.has('templo')&&fund?.built&&rng()<p*3*max(0,a.cul[1]+a.cul[2]-.6)*(1+2*uncertainty(s,a)))conceive(s,a,'templo','para os ritos do grupo');
+      // Quem gosta de se reunir e anda insatisfeito sente falta de um lugar de encontro.
+      if(!a.designs.has('praca')&&fund?.built&&(a.sat??50)<55&&rng()<p*3*a.cul[2]*(1+max(0,55-(a.sat??50))/55))conceive(s,a,'praca','para ter onde se reunir');
+      // Quem vai muito ao lugar de trocas e leva sobras sente falta de um teto e de um guardião para a mercadoria (casa de comércio).
+      if(!a.designs.has('casacomercio')&&fund?.built&&s.frame-(a.atMarket??-1e9)<8*FPM&&rng()<p*3*(.5+a.cul[5]))conceive(s,a,'casacomercio','de tanto levar sobras ao lugar de trocas');
+      // Ver uma obra ensina como fazê-la.
+      if(s.frame%(FPM*2)===0)for(const w of s.works){if(!a.designs.has(w.type)&&abs(w.x-a.x)<160&&dist(w,a)<160&&rng()<(w.done?.12:.2)){a.designs.add(w.type);break}}
+    }
+    // Templos: o efeito do rito sobre a fé depende de a crise passar depois dele (correlação, não causa).
+    for(const T of s.temples){
+      if(T.pending&&s.frame-T.pending.frame>2*FPM){
+        const now=crisis(s,T),better=now<T.pending.crisis-.05;
+        for(const id of T.pending.ids){const b=s.all[id];if(b&&!b.dead)b.faith=clamp(b.faith+(better?.1:T.pending.crisis>.1?-.04:0))}
+        T.pending=null;
+      }
+      if(T.gather&&s.frame-T.gather.frame>FPM*.6)closeRite(s,T);
+    }
+    for(const P of s.works){
+      if(P.type!=='praca'||!P.done||!P.gather||s.frame-P.gather.frame<=FPM*.6)continue;
+      const ps=[...P.gather.ids].map(id=>s.all[id]).filter(b=>b&&!b.dead&&dist(b,P)<160);P.gather=null;if(!ps.length)continue;
+      P.lastN=ps.length;P.visits=(P.visits||0)+ps.length;s.wstats.plaza=(s.wstats.plaza||0)+ps.length;s.acc.plaza=(s.acc.plaza||0)+ps.length;
+      // O estilo da praça se move devagar com quem a frequenta; laços entre os presentes.
+      const mean=[0,1,2,3,4,5].map(i=>ps.reduce((v,b)=>v+b.cul[i],0)/ps.length);
+      for(let i=0;i<6;i++)P.style.cul[i]+=.08*(mean[i]-P.style.cul[i]);
+      for(const a of ps)for(const b of ps)if(a!==b&&a.ties)a.ties.set(b.id,min(1,(a.ties.get(b.id)||0)+.015));
+      if(ps.length>=3&&s.rng()<.3)s.emit('ritual',null,ps.length+' pessoas se encontraram na praça do fundo '+(P.fund+1)+'.',1,P.x,P.y);
+    }
+    m.works=s.works.filter(w=>w.done).length;m.temples=s.temples.length;m.carts=0;
+    for(const a of s.agents)if((a.stock.cr||0)+(a.cave.stock.cr||0)>.5)m.carts++;
+    m.walls=s.world.funds.filter(f=>f.wall).length;m.bridgesBuilt=s.works.filter(w=>w.type==='ponte'&&w.done).length;
+    m.faith=s.agents.reduce((v,a)=>v+(a.faith||0),0)/max(1,s.agents.length);
+  }
+  function crisis(s,T){
+    const sick=s.agents.filter(b=>b.ills&&Object.keys(b.ills).length&&dist(b,T)<500).length;
+    const r=typeof Climate!=='undefined'?Climate.regionAt(s,T.x,T.y):null;
+    return clamp(.12*sick+(r?.event==='seca'||r?.event==='geada'?.5:0));
+  }
+  // ---------- Valor dos materiais para quem tem um projeto em mente ----------
+  function values(s,a,V,stock){
+    if(!a.designs?.size||!a.adult)return;
+    const want=a.intent?DESIGNS[a.intent]:null;
+    if(want)for(const [k,n] of Object.entries(want.cost)){const lack=max(0,n-stock(a,k));if(lack>0)V[k]=max(V[k]||0,(.25+.35*(a.intentV||0))*min(1,lack/n+.3))}
+    if(a.designs.has('carroca')&&stock(a,'cr')<.5)V.cr=max(V.cr||0,.3+.12*min(10,a.hauls)+(a.mount?1.4:0));
+  }
+  // ---------- Opções ----------
+  function benefit(s,a,type){
+    const W=s.world,bio=W.biome(a.cave.x,a.cave.y);
+    switch(type){
+      case 'panela':return .45+.3*(a.curiosity||.6)+.15*min(4,a.cook?.size||0)/4;
+      case 'fornalha':return homeWork(s,a,'panela')?.35+.25*(a.curiosity||.6)+.1*(a.tech?.size||0)/5:0;
+      case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(Object.keys(a.ills||{}).length?.3:0):0;
+      case 'poco':return .25+(bio==='deserto'?1.2:bio==='savana'?.6:0)+(a.ills?.disenteria?1:0)+.04*s.agents.filter(b=>dist(b.cave,a.cave)<180).length;
+      case 'carroca':return .25+.09*min(12,a.hauls)+(W.road[W.cellOf(a.cave.x,a.cave.y)]?.3:0)+(a.mount?2:0);
+      case 'escavacao':{
+        // Cada buraco a mais perto de casa promete menos: o subsolo próximo já foi revirado.
+        const dug=s.works.filter(w=>w.type==='escavacao'&&dist(w,a.cave)<260).length;
+        return (.15+.3*((a.lastV?.o||.2)+(a.lastV?.s||.2)))*exp(-dug/2.5);
+      }
+    }
+    return 0;
+  }
+  function options(s,a,ctx){
+    prep(s,a);if(!a.adult)return;
+    if(!a.designs.size){rite(s,a,ctx);plaza(s,a,ctx);adorn(s,a,ctx);return}
+    const tier=k=>s.econ.toolTier(a,k);
+    let intent=null,iv=0;
+    for(const type of a.designs){
+      const D=DESIGNS[type];
+      if(D.collective)continue;
+      if(D.home&&homeWork(s,a,type))continue;
+      if(D.good&&(a.stock[D.good]||0)+(a.cave.stock[D.good]||0)>=.5)continue;
+      if(D.tool&&!tier(D.tool))continue;
+      const B=benefit(s,a,type);if(B<=0)continue;
+      const cost=Object.entries(D.cost).reduce((v,[k,n])=>v+n*(ctx.V[k]||.1)*.45,0);
+      if(B>iv&&!affordable(a,D.cost)){iv=B;intent=type}
+      if(!affordable(a,D.cost))continue;
+      let site=a.cave;
+      if(type==='escavacao'){site=digSpot(s,a);if(!site)continue}
+      // Uma obra dura: o benefício conta por muitos usos futuros.
+      ctx.consider({kind:'construct',site,design:type,t:D.h},2.2*B-cost-ctx.work(min(1,D.h))-(type==='escavacao'?ctx.travel(site):ctx.travel(a.cave)*.4));
+    }
+    a.intent=intent;a.intentV=iv;
+    collective(s,a,ctx);
+    rite(s,a,ctx);plaza(s,a,ctx);adorn(s,a,ctx);
+  }
+  function digSpot(s,a){
+    const W=s.world;
+    for(let k=0;k<8;k++){
+      const ang=k/8*6.283+(a.id%7),r=60+25*(k%3);
+      const x=a.cave.x+Math.cos(ang)*r,y=a.cave.y+Math.sin(ang)*r;
+      if(x<30||y<40||x>W.w-30||y>W.h-30||W.bank(x,y)<30)continue;
+      if(s.works.some(w=>w.type==='escavacao'&&dist(w,{x,y})<40))continue;
+      return {x,y,kind:'spot',uid:'spot'};
+    }
+    return null;
+  }
+  // Obras coletivas: começar um projeto ou contribuir com material e trabalho.
+  function collective(s,a,ctx){
+    const W=s.world;
+    const open=s.works.filter(w=>!w.done&&DESIGNS[w.type].collective&&dist(w,a)<700);
+    // Começar: só quem tem a ideia e vê benefício próprio suficiente.
+    if(!open.some(w=>w.starter===a.id)){
+      const fund=a.fund!=null?W.funds[a.fund]:null;
+      if(a.designs.has('muro')&&fund?.built&&(fund.wall||0)<DESIGNS.muro.max&&!open.some(w=>w.type==='muro'&&w.fund===fund.id)){
+        const B=pub(s,a,'muro',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'muro',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+      }
+      if(a.designs.has('ponte')&&a.crossNeed>.3){
+        const y=clamp(a.cave.y,80,W.h-80);
+        const near=W.bridges.some(b=>abs(b.y-y)<230)||W.fords.some(f=>abs(f.y-y)<180)||open.some(w=>w.type==='ponte'&&abs(w.y-y)<300);
+        if(!near){const site={x:W.river(y),y,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);if(B>.4)ctx.consider({kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B*1.4-ctx.work(.3)-ctx.travel(site))}
+      }
+      if(a.designs.has('templo')&&fund?.built&&!s.temples.some(T=>T.fund===fund.id)&&!open.some(w=>w.type==='templo'&&w.fund===fund.id)){
+        const B=pub(s,a,'templo',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'templo',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+      }
+    }
+    if(!open.some(w=>w.starter===a.id)){
+      const fund=a.fund!=null?W.funds[a.fund]:null;
+      if(a.designs.has('praca')&&fund?.built&&!s.works.some(w=>w.type==='praca'&&w.fund===fund.id)&&plazaSite(s,fund)){
+        const B=pub(s,a,'praca',fund,ctx);if(B>.4)ctx.consider({kind:'found',site:fund,design:'praca',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+      }
+    }
+    if(!open.some(w=>w.starter===a.id)){
+      const fund=a.fund!=null?W.funds[a.fund]:null;
+      if(a.designs.has('casacomercio')&&fund?.built&&!s.works.some(w=>w.type==='casacomercio'&&w.fund===fund.id)&&plazaSite(s,fund)){
+        const B=pub(s,a,'casacomercio',fund,ctx);if(B>.4)ctx.consider({kind:'found',site:fund,design:'casacomercio',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+      }
+    }
+    for(const w of open){
+      const D=DESIGNS[w.type];
+      const B=pub(s,a,w.type,w,ctx);if(B<=.05)continue;
+      // O que falta, e o que eu posso pôr.
+      let give=null,gv=0;
+      for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=(a.stock[k]||0)+(a.cave.stock[k]||0);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
+      const needH=D.h*(w.level+1)-w.prog.h;
+      const done=progress(w);
+      // Bem comum: vale a parte de cada um, mais a solidariedade; quanto mais perto do fim, mais vale completar.
+      const v=2.2*B*(.35+.65*done)*(.6+.4*a.solidarity)*(1+.5*(w.builders.get(a.id)||0)/(1+(w.builders.get(a.id)||0)));
+      const site=w.type==='ponte'?s.world.shore(a,w):w;
+      if(give)ctx.consider({kind:'contribute',site,work:w,give,n:gv,t:.25},v-gv*(ctx.V[give]||.1)*.55-ctx.work(.25)-ctx.travel(site));
+      if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site));
+    }
+  }
+  function progress(w){const D=DESIGNS[w.type];let n=0,tot=0;for(const [k,c] of Object.entries(D.cost)){n+=min(w.paid[k],c*(w.level+1));tot+=c*(w.level+1)}n+=min(w.prog.h,D.h*(w.level+1))*3;tot+=D.h*(w.level+1)*3;return tot?n/tot:1}
+  // Benefício privado de uma obra coletiva para quem decide (vale por muitos anos de uso).
+  function pub(s,a,type,site,ctx){return 2*pub0(s,a,type,site,ctx)}
+  function pub0(s,a,type,site,ctx){
+    const W=s.world;
+    if(type==='muro'){
+      const f=site.kind==='fund'?site:W.funds[site.fund];
+      const mine=a.fund===f.id?1:a.group>=0&&f.group===a.group?.6:.15;
+      return mine*(.3+.6*min(2,f.attacks||0)+.6*(a.danger||0)+.6*a.threat+.2*(s.acc.raids>0?1:0));
+    }
+    if(type==='ponte'){
+      const y=site.y,dy=W.bridges.concat(W.fords).reduce((v,c)=>min(v,abs(c.y-y)),1e9);
+      return a.crossNeed*clamp((dy-120)/500)*2.2*(abs(a.cave.y-y)<400?1:.3);
+    }
+    if(type==='templo'){
+      const f=site.kind==='fund'?site:W.funds[site.fund];
+      const mine=a.fund===f.id||a.group>=0&&f.group===a.group?1:.2;
+      return mine*religiosity(s,a)*2.6;
+    }
+    if(type==='praca'){
+      // Valor de uma praça: por visita, a satisfação que dá (2+3·gosto de reunião, a .01 por ponto) mais a companhia esperada,
+      // vezes os dias de uso previstos (mesmo horizonte do fundo: 25 min + idade, 5 min por dia); quem não é do fundo conta menos.
+      const f=site.kind==='fund'?site:W.funds[site.fund];
+      const mine=a.fund===f.id||a.group>=0&&f.group===a.group?1:.25;
+      // Só conta o que uma visita rende ACIMA do valor habitual das tarefas de quem decide (`vAvg`): uma visita que perderia para
+      // o trabalho de sempre não acontece, e uma praça que ninguém visita não vale construir.
+      if(!ctx)return 0;
+      const P=site.kind==='fund'?{x:site.x+78,y:site.y,lastN:0,orn:0}:site;
+      const days=min(4,(25+max(0,(s.frame-(f.born||0))/FPM))/5);
+      return mine*max(0,plazaNet(s,a,P,ctx)-(a.vAvg??.5))*days;
+    }
+    if(type==='casacomercio'){
+      // Valor: menos viagens ao mercado (a casa fica no fundo) e sobras guardadas por outro; quem leva sobras e frequenta o mercado vale mais.
+      const f=site.kind==='fund'?site:W.funds[site.fund];
+      const mine=a.fund===f.id||a.group>=0&&f.group===a.group?1:.25;
+      let sob=0;for(const k of s.econ.KEYS)if((a.stock[k]||0)+(a.cave.stock[k]||0)>2.5)sob++;
+      return mine*(.15+.25*min(4,sob)+(s.frame-(a.atMarket??-1e9)<8*FPM?.3:0)+.3*a.cul[5]);
+    }
+    return 0;
+  }
+  // Onde fica a praça de um fundo: primeiro ponto em terra firme ao redor, sem outra obra em cima.
+  function plazaSite(s,f){
+    const W=s.world;
+    for(let k=0;k<8;k++){
+      const ang=k/8*6.283+.4,x=f.x+Math.cos(ang)*78,y=f.y+Math.sin(ang)*78*.7;
+      if(x<40||y<50||x>W.w-40||y>W.h-40||W.bank(x,y)<30)continue;
+      if(s.works.some(w=>w.type!=='escavacao'&&dist(w,{x,y})<50)||s.temples.some(T=>dist(T,{x,y})<50))continue;
+      return {x:Math.round(x),y:Math.round(y)};
+    }
+    return null;
+  }
+  // Ornamentar: conchas postas num templo ou numa praça elevam a satisfação de cada visita em 30% por nível (até 3). O valor para
+  // quem decide é esse ganho marginal, a .01 por ponto, para quem frequentaria (ele pesa 1; os outros, pela solidariedade),
+  // nos dias de uso previstos; o custo são as conchas ao preço de quem as tem, mais trabalho e viagem.
+  const baseSat=(s,b,P)=>P.kind==='temple'?3+5*b.cul[2]+2*(b.faith||.3):2+3*b.cul[2];
+  function adorn(s,a,ctx){
+    if(Life.isNight(s))return;
+    const kin=a.solidarity*(s.cfg.collective??1),Vc=ctx.V.c||.2;
+    for(const P of [...s.temples,...s.works.filter(w=>w.type==='praca'&&w.done)]){
+      const orn=P.orn||0;if(orn>=3)continue;
+      const d=s.world.reach(a,P);if(d>700)continue;
+      const n=.6*(1+orn);if(!has(a,'c',n))continue;
+      let gain=0;
+      for(const b of s.agents){
+        if(!b.adult||dist(b,P)>450)continue;
+        const use=P.kind==='temple'?min(1,religiosity(s,b)):b.cul[2];
+        gain+=(b===a?1:clamp(kin))*.01*.3*baseSat(s,b,P)*use;
+      }
+      const days=min(4,(25+max(0,(s.frame-(P.born||0))/FPM))/5);
+      ctx.consider({kind:'adorn',site:P,n,t:.25},gain*days-n*Vc-ctx.work(.25)-ctx.travel(P));
+    }
+  }
+  // A praça: uma visita por dia, de dia; vale a satisfação, a companhia esperada (quem mora perto e gosta de se reunir) e a
+  // distância cultural do estilo da praça.
+  function plaza(s,a,ctx){
+    if(Life.isNight(s)||a.didPlaza===Life.day(s))return;
+    let best=null,bd=1e9;
+    for(const P of s.works)if(P.type==='praca'&&P.done){const d=s.world.reach(a,P);if(d<bd&&d<700){bd=d;best=P}}
+    if(!best)return;
+    ctx.consider({kind:'plaza',site:best,t:.3},plazaNet(s,a,best,ctx));
+  }
+  // Valor líquido de uma visita: satisfação ganha (a .01 por ponto, mais se está insatisfeito) + companhia esperada (quem gosta de
+  // se reunir e mora perto) − distância cultural do estilo da praça − trabalho − viagem.
+  function plazaNet(s,a,P,ctx){
+    const g=(2+3*a.cul[2])*(1+.3*(P.orn||0));
+    let near=0;for(const b of s.agents)if(b!==a&&b.adult&&dist(b,P)<450&&b.cul[2]>.4)near++;
+    const company=log1p(max(P.lastN||0,.25*near))*.3*(.5+a.cul[2]);
+    const cd=P.style?Life.cdist({cul:P.style.cul},a):0;
+    // Laços: cada presença soma .015 de laço com cada outro presente (mesma conta do rito). Um ponto de laço vale o bônus de
+    // pacto (.08, social.js pactUtility) mais a defesa de um aliado (.12 × ataque esperado × dano × horizonte, como no abrigo).
+    const others=max(P.lastN||0,.25*near),ar=Social.attackRate(s,a.danger);
+    const dmg=1.6*(16+14*.5)/34,tieUnit=.08+.12*ar*dmg*25;
+    // Ajuda na fome: quem passa por aqui e mais tarde fica sem comida recebe parte da produção de quem está por perto
+    // (social.js: gift = min(.45, .22·solidariedade·altruísmo·(1+carência)) da produção). Valor = chance de ficar sem comida
+    // (fração observada de adultos sem estoque) × o que os vizinhos presentes dariam × valor da comida × chance de ser lembrado
+    // por quem o viu na praça (laço crescente, saturando em .5).
+    const E=s.econ;let poor=0,adults=0,gifts=0,seen=0;
+    for(const b of s.agents){
+      if(!b.adult)continue;adults++;
+      if(E.foodOf(b.cave.stock)+E.foodOf(b.stock)<1)poor++;
+      if(b===a||dist(b,P)>450||b.cul[2]<=.4)continue;
+      gifts+=min(.45,.22*b.solidarity*s.cfg.altruism*(1+clamp((60-a.energy)/60)))*(E.FOOD.reduce((v,k)=>v+(b.rate[k]||0),0)*5);
+      seen++;
+    }
+    const pPoor=adults?poor/adults:0,known=min(1,(a.ties?a.ties.size:0)/max(1,seen))*.5+.25;
+    // Cada doador ajuda um necessitado por vez: a minha parte é a dos presentes dividida entre todos os sem comida.
+    const hungerAid=pPoor*(gifts/max(1,poor))*(ctx.V.f||.5)*known*.25;
+    const tieGain=.015*others*tieUnit*(.5+a.solidarity)+hungerAid;
+    if(s.probePlaza)s.probePlaza({sat:.01*g*(1+max(0,50-(a.sat??50))/25),company,tieGain,tieUnit,ar,others,vAvg:a.vAvg,hungerAid,pPoor,gifts});
+    return .01*g*(1+max(0,50-(a.sat??50))/25)+company+tieGain-.3*cd-ctx.work(.3)-ctx.travel(P);
+  }  const religiosity=(s,a)=>(.5*(a.cul[1]+a.cul[2]))*(.6+.8*(a.faith||.3))*(1+uncertainty(s,a));
+  // Ritos no templo: ao entardecer; vale pela fé, pela incerteza do momento e pela companhia esperada.
+  function rite(s,a,ctx){
+    if(!s.temples.length)return;
+    const dusk=Life.isDusk(s),night=Life.isNight(s);if(!dusk&&!night)return;
+    let best=null,bd=1e9;
+    for(const T of s.temples){const d=s.world.reach(a,T);if(d<bd&&d<900){bd=d;best=T}}
+    // Ao entardecer vem quem mora até longe; já de noite, só quem mora perto.
+    if(!best||night&&!dusk&&bd>300)return;
+    if(a.didRite===Life.day(s))return;
+    const R=religiosity(s,a),creed=Life.cdist({cul:best.creed},a);
+    const day=Life.day(s);
+    if(dusk&&best.call?.day!==day){
+      const leaders=s.groups.find(g=>g.id===best.group)?.gov?.rito?.holders||[];
+      const host=[best.officiant,...leaders].map(id=>s.all[id]).find(x=>x&&!x.dead&&dist(x,best)<900);
+      if(host){
+        const ids=new Set([host.id]);
+        for(const b of s.agents)if(b.adult&&b.energy>40&&dist(b,host)<450&&
+          (b.group===host.group&&host.group>=0||b.defer?.rito?.get(host.id)>0)&&religiosity(s,b)>.35)ids.add(b.id);
+        best.call={day,ids};
+      }
+    }
+    const expected=best.call?.day===day&&best.call.ids.has(a.id)?min(6,best.call.ids.size-1):0;
+    const company=log1p(max(expected,best.gather?.ids.size||best.lastN||0))*.3*(.5+a.cul[2]);
+    const v=R*(2.3+1.2*uncertainty(s,a))+company+.01*max(0,50-a.sat)-.6*creed-ctx.work(.35)-ctx.travel(best);
+    ctx.consider({kind:'rite',site:best,t:.35},v);
+  }
+  // ---------- Execução ----------
+  const KINDS=new Set(['construct','found','contribute','rite','plaza','adorn']);
+  function label(s,a,t){
+    if(t.kind==='construct')return [t.design==='escavacao'?'Escavando o chão':t.design==='carroca'?'Montando uma carroça com rodas':'Construindo '+(t.design==='poco'?'um poço':'uma '+DESIGNS[t.design].name),'build'];
+    if(t.kind==='found')return ['Marcando o lugar de '+(t.design==='ponte'?'uma ponte':t.design==='templo'?'um templo':t.design==='praca'?'uma praça':t.design==='casacomercio'?'uma casa de comércio':'um muro'),'build'];
+    if(t.kind==='contribute')return [(t.give?'Levando material para ':'Trabalhando em ')+(t.work.type==='ponte'?'a ponte':t.work.type==='templo'?'o templo':t.work.type==='praca'?'a praça':t.work.type==='casacomercio'?'a casa de comércio':'o muro'),'build'];
+    if(t.kind==='plaza')return ['Passando um tempo na praça','ritual'];
+    if(t.kind==='adorn')return ['Enfeitando '+(t.site.kind==='temple'?'o templo':'a praça')+' com conchas','build'];
+    if(t.kind==='rite')return ['Participando de um rito no templo','ritual'];
+  }
+  function pay(s,a,cost,m){for(const [k,n] of Object.entries(cost)){const x=s.econ.use(a,k,n);m.input[k]+=x}}
+  function finish(s,a,t){
+    const m=s.acc,W=s.world,D=DESIGNS[t.design||t.work?.type];
+    if(t.kind==='construct'){
+      if(!affordable(a,D.cost)){a.detail='Faltou material.';return 0}
+      pay(s,a,D.cost,m);a.exp.b=(a.exp.b||0)+D.h;
+      if(t.design==='carroca'){s.econ.produce(s,a,'cr',1);s.emit('build',a.id,a.name+' montou uma carroça com rodas.',1);a.detail='Montou uma carroça.';s.wstats.built++;return 1}
+      if(t.design==='escavacao')return dig(s,a,t.site);
+      const off=(a.id*37%5-2)*7;
+      const w=make(s,t.design,a.cave.x+18+off,a.cave.y+14,{home:a.cave,owner:a.id,done:true});
+      s.wstats.built++;s.emit('build',a.id,a.name+' construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+' junto ao abrigo.',1,w.x,w.y);
+      a.detail='Construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+'.';
+      return 1;
+    }
+    if(t.kind==='found'){
+      const at=t.at||t.site;
+      const open=s.works.some(w=>!w.done&&w.type===t.design&&dist(w,at)<200);
+      if(open)return 0;
+      const w=make(s,t.design,at.x,at.y,{fund:at.kind==='fund'?at.id:null,starter:a.id,level:t.design==='muro'?(at.wall||0):0,group:a.group});
+      w.builders.set(a.id,.3);
+      if(t.design==='praca'||t.design==='casacomercio'){const ps=plazaSite(s,at);if(!ps){w.done=true;w.dead=true;s.works.splice(s.works.indexOf(w),1);s.objects.delete(w.uid);return 0}w.x=ps.x;w.y=ps.y}
+      s.emit('build',a.id,a.name+' começou '+(t.design==='ponte'?'uma ponte sobre o rio':t.design==='templo'?'a construção de um templo no fundo '+(at.id+1):t.design==='praca'?'uma praça junto ao fundo '+(at.id+1):t.design==='casacomercio'?'uma casa de comércio junto ao fundo '+(at.id+1):'um muro em volta do fundo '+(at.id+1))+'. Precisa de ajuda.',1,w.x,w.y);
+      a.detail='Marcou o lugar da obra.';
+      return 1;
+    }
+    if(t.kind==='contribute'){
+      const w=t.work;if(!w||w.done)return 0;
+      let got=0;
+      if(t.give){const x=s.econ.use(a,t.give,t.n);m.input[t.give]+=x;w.paid[t.give]+=x;got=x;a.detail='Levou '+x.toFixed(1).replace('.',',')+' de '+s.econ.GOODS[t.give].name+' para a obra.'}
+      else{w.prog.h+=t.t*s.econ.sk(a,'b');got=t.t;a.exp.b=(a.exp.b||0)+t.t;a.detail='Trabalhou na obra.'}
+      w.builders.set(a.id,(w.builders.get(a.id)||0)+(t.give?.5:t.t));
+      if(progress(w)>=.999)complete(s,w);
+      return got;
+    }
+    if(t.kind==='plaza'){
+      const P=t.site;if(!P||!P.done||dist(a,P)>90)return 0;
+      a.didPlaza=Life.day(s);if(typeof Reify!=='undefined')Reify.bump(a,'work:'+P.id,.08);P.gather??={frame:s.frame,ids:new Set()};P.gather.ids.add(a.id);
+      a.sat=clamp(a.sat+(2+3*a.cul[2])*(1+.3*(P.orn||0)),0,100);
+      // O estilo da praça (a cultura média de quem a ergueu e a frequenta) puxa devagar quem passa por ela.
+      const k=.03*(s.cfg.drift??1);
+      for(let i=0;i<6;i++)a.cul[i]=clamp(a.cul[i]+k*(P.style.cul[i]-a.cul[i]));
+      a.detail='Passou um tempo na praça.';return .3;
+    }
+    if(t.kind==='adorn'){
+      const P=t.site;if(!P||(P.orn||0)>=3||!has(a,'c',t.n))return 0;
+      m.input.c+=s.econ.use(a,'c',t.n);P.orn=(P.orn||0)+1;s.wstats.orn=(s.wstats.orn||0)+1;
+      s.emit('build',a.id,a.name+' enfeitou '+(P.kind==='temple'?'o templo do fundo '+(P.fund+1):'a praça do fundo '+(P.fund+1))+' com conchas (ornamento '+P.orn+').',1,P.x,P.y);
+      a.detail='Enfeitou '+(P.kind==='temple'?'o templo':'a praça')+'.';return .25;
+    }
+    if(t.kind==='rite'){
+      const T=t.site;if(!T||dist(a,T)>90)return 0;
+      a.didRite=Life.day(s);if(typeof Reify!=='undefined')Reify.bump(a,'temple:'+T.id,.08);
+      T.gather??={frame:s.frame,ids:new Set()};T.gather.ids.add(a.id);
+      // Efeito cultural: aproxima do credo do templo e dos outros presentes; reunir dá ânimo.
+      const k=.06*(s.cfg.drift??1);
+      for(let i=0;i<6;i++)a.cul[i]=clamp(a.cul[i]+k*(T.creed[i]-a.cul[i]));
+      a.sat=clamp(a.sat+(3+5*a.cul[2]+2*a.faith)*(1+.3*(T.orn||0)),0,100);
+      a.didRitual.fire=true;
+      // Oferenda: quem valoriza o fogo queima um pouco de comida ou conchas.
+      if(a.cul[1]>.55){for(const k2 of ['c','f','g']){if(a.stock[k2]+a.cave.stock[k2]>.5){const x=s.econ.use(a,k2,.3);m.input[k2]+=x;m.offerings++;break}}}
+      a.detail='Participou de um rito no templo.';
+      return .3;
+    }
+    return 0;
+  }
+  function complete(s,w){
+    const W=s.world,D=DESIGNS[w.type];
+    w.done=true;s.wstats.built++;
+    // Estilo: a cultura média de quem construiu (a mesma conta do credo do templo).
+    {const bs=[...w.builders.keys()].map(id=>s.all[id]).filter(b=>b&&!b.dead);w.style={cul:[0,1,2,3,4,5].map(i=>bs.reduce((v,b)=>v+b.cul[i],0)/max(1,bs.length)||.5)};w.orn=0}
+    const names=[...w.builders.keys()].map(id=>s.all[id]?.name).filter(Boolean);
+    const who=names.length>3?names.slice(0,3).join(', ')+' e mais '+(names.length-3):names.join(', ');
+    if(w.type==='muro'){
+      const f=W.funds[w.fund];f.wall=(f.wall||0)+1;
+      s.emit('build',null,'Terminaram o muro do fundo '+(f.id+1)+' (nível '+f.wall+'): '+who+'.',1,f.x,f.y);
+    }else if(w.type==='ponte'){
+      const br=W.addBridge(Math.round(w.y));br.work=w;br.integrity=1;w.bridge=br;
+      s.emit('build',null,'Uma nova ponte atravessa o rio, obra de '+who+'.',1,w.x,w.y);
+    }else if(w.type==='praca'){
+      const f=W.funds[w.fund];
+      s.emit('build',null,'Ergueram uma praça junto ao fundo '+(f.id+1)+': '+who+'.',1,w.x,w.y);
+    }else if(w.type==='casacomercio'){
+      const f=W.funds[w.fund];w.cons=[];w.keeper=null;
+      s.emit('build',null,'Ergueram uma casa de comércio junto ao fundo '+(f.id+1)+': '+who+'.',1,w.x,w.y);
+    }else if(w.type==='templo'){
+      const f=W.funds[w.fund];
+      const list=[...w.builders.keys()].map(id=>s.all[id]).filter(b=>b&&!b.dead);
+      const creed=[0,1,2,3,4,5].map(i=>list.reduce((v,b)=>v+b.cul[i],0)/max(1,list.length));
+      const T={id:s.temples.length,uid:'T'+s.temples.length,kind:'temple',x:f.x+70,y:f.y-40,fund:f.id,group:w.group,creed,officiant:null,rites:0,lastN:0,orn:0,born:s.frame,founders:[...w.builders.keys()]};
+      s.temples.push(T);s.register(T);w.temple=T.id;w.x=T.x;w.y=T.y;
+      s.emit('ritual',null,'Ergueram um templo junto ao fundo '+(f.id+1)+': '+who+'.',1,T.x,T.y);
+    }
+    D;
+  }
+  // Fim do rito: efeitos de grupo e o gancho para a parte social.
+  function closeRite(s,T){
+    const ps=[...T.gather.ids].map(id=>s.all[id]).filter(b=>b&&!b.dead&&dist(b,T)<160);
+    T.gather=null;if(!ps.length)return;
+    s.labRite?.(T,ps);
+    T.rites++;T.lastN=ps.length;s.wstats.rites++;s.acc.rites=(s.acc.rites||0)+1;
+    // O credo se move devagar com quem frequenta; laços entre os presentes.
+    const mean=[0,1,2,3,4,5].map(i=>ps.reduce((v,b)=>v+b.cul[i],0)/ps.length);
+    for(let i=0;i<6;i++)T.creed[i]+=.08*(mean[i]-T.creed[i]);
+    for(const a of ps)for(const b of ps)if(a!==b&&a.ties)a.ties.set(b.id,min(1,(a.ties.get(b.id)||0)+.015));
+    T.pending={frame:s.frame,crisis:crisis(s,T),ids:ps.map(b=>b.id)};
+    if(ps.length>=3&&s.rng()<.3)s.emit('ritual',null,ps.length+' pessoas se reuniram no templo do fundo '+(T.fund+1)+'.',1,T.x,T.y);
+    if(typeof Social!=='undefined'&&typeof Social.rite==='function')Social.rite(s,T,ps);
+  }
+  // Escavação: o que se encontra depende do subsolo (altitude e bioma), que ninguém vê antes.
+  function dig(s,a,site){
+    const W=s.world,m=s.acc,rng=s.rng;
+    const e=W.elev(site.x,site.y),b=W.biome(site.x,site.y);
+    const w=make(s,'escavacao',site.x,site.y,{owner:a.id,done:true});
+    if(rng()<.04){Life.hurt(s,a,10,'desabamento');if(typeof Health!=='undefined')Health.wound(s,a,10);s.emit('attack',a.id,a.name+' se feriu num desabamento da escavação.',8);a.detail='A escavação desabou.';return 0}
+    let res=null;
+    const u=rng();
+    if(e>.55)res=u<.45?'o':u<.85?'s':null;
+    else if(b==='deserto')res=u<.35?'l':u<.6?'o':null;
+    else if(b==='varzea'||b==='pantano')res=u<.6?'a':null;
+    else res=u<.3?'s':u<.45?'a':u<.55?'o':null;
+    if(res){
+      const max0=res==='o'?8:res==='s'?10:7;
+      if(res!=='s'){const d={id:W.deposits.length,uid:'d'+W.deposits.length,kind:'deposit',res,x:site.x,y:site.y,stock:max0*.8,max:max0,regen:.002,living:false,variant:floor(rng()*12),biome:b,claims:new Map(),guards:new Set(),crew:0,dug:true};W.deposits.push(d);s.register(d)}
+      else{const rock={id:W.rocks.length,uid:'r'+W.rocks.length,kind:'rock',x:site.x,y:site.y,stock:max0,max:max0,variant:floor(rng()*12),claims:new Map(),guards:new Set(),crew:0,biome:b,dug:true};W.rocks.push(rock);s.register(rock)}
+      w.found=res;
+      s.emit('stone',a.id,a.name+' escavou e encontrou '+(res==='o'?'um veio de minério':res==='s'?'uma laje de pedra':res==='l'?'uma camada de sal':'um barreiro de argila')+'.',1,site.x,site.y);
+      a.detail='Encontrou '+s.econ.GOODS[res].name+' na escavação.';
+    }else{
+      // Às vezes só se acham conchas antigas no fundo da terra.
+      if(rng()<.3){const x=.6;s.econ.produce(s,a,'c',x);a.detail='Achou conchas antigas na escavação.';w.found='c'}
+      else a.detail='Escavou, mas não achou nada.';
+    }
+    return 1;
+  }
+  return {init,minute,options,label,finish,values,KINDS,DESIGNS,progress,religiosity,plazaNet};
+})();

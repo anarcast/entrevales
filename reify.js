@@ -1,0 +1,146 @@
+/* reify.js — Reificação institucional (SPEC §1 e §17 do Gemini; #193, #197, #212).
+   Cada pessoa guarda, em a.instBelief[chave] = {s, trust, last, old}, o quanto trata uma instituição como coisa real:
+   s sobe com a experiência própria (usar um fundo, cumprir um pacto, receber salário, aceitar marcas), espalha-se pelos
+   laços (um laço por minuto, em rodízio) e de mãe para filho, cai com calote ou quebra e esmaece sem contato.
+   Nada aqui escolhe regime nem muda decisão: o módulo só mede. Outros módulos podem perguntar
+   Reify.has(s, escopo, chave, teta) para liberar mecanismos só onde a instituição já existe para as pessoas (§17).
+   Com cfg.reify=0, has() devolve sempre verdadeiro (comportamento antigo) e o registro continua para diagnóstico.
+   Não usa s.rng: ligar este módulo não altera a trajetória da simulação. */
+const Reify = (() => {
+  'use strict';
+  const A_OBS = .08, A_PEER = .12, A_KIN = .2, DECAY = .008, THETA = .55, FLOOR = .02;
+  const LABOR = { 'trabalho assalariado': 'labor:wage', 'cativeiro': 'labor:captive', 'guarda paga': 'labor:guard' };
+  let S = null;
+  // Experiência direta: aproxima s de 1 (saturando) e recupera um pouco da confiança.
+  function bump(a, key, e) {
+    if (!a || a.dead) return;
+    const B = a.instBelief ??= {};
+    const b = B[key] ??= { s: 0, trust: .7, last: 0, old: 0 };
+    b.s += e * (1 - b.s); b.trust = Math.min(1, b.trust + .02); b.last = S.tick;
+  }
+  // Quebra, calote ou desvio: a instituição parece menos real e menos confiável.
+  function shock(a, key) {
+    const b = a?.instBelief?.[key];
+    if (b) { b.trust *= .65; b.s *= .85; b.last = S.tick }
+  }
+  function init(s) { S = s; s.reify = { cache: new Map(), resumo: {}, chaves: 0, reificadas: 0, turn: 0 } }
+  function membersOf(s, gid) { const g = s.groups.find(x => x.id === gid); return g ? g.members.map(id => s.all[id]).filter(a => a && !a.dead) : [] }
+  // §16.2 (só leitura): rotina dentro e fora de povoados grandes. Por pessoa adulta, médias móveis (~10 min)
+  // da distância à casa, da variedade de tarefas e da fração de tempo parada/descansando, e a fração em guarda/ofício fixo.
+  // Não muda nada da simulação: só s.routine, para comparar sedentarismo urbano com a vida dispersa.
+  const IDLE = new Set(['rest', 'sleep', 'pause', 'follow']), POST = new Set(['guard', 'craft', 'court', 'ritual', 'fund']);
+  function routine(s) {
+    const acc = { dentro: { n: 0, raio: 0, variedade: 0, ocio: 0, posto: 0 }, fora: { n: 0, raio: 0, variedade: 0, ocio: 0, posto: 0 } };
+    for (const a of s.agents) {
+      if (a.dead || !a.adult || !a.cave) continue;
+      const r = a.routine || (a.routine = { raio: 0, ocio: 0, posto: 0, kinds: {} });
+      const k = a.task?.kind || 'rest';
+      r.raio += .1 * (Math.hypot(a.x - a.cave.x, a.y - a.cave.y) - r.raio);
+      r.ocio += .1 * ((IDLE.has(k) ? 1 : 0) - r.ocio);
+      r.posto += .1 * ((POST.has(k) ? 1 : 0) - r.posto);
+      for (const j in r.kinds) { r.kinds[j] *= .9; if (r.kinds[j] < .02) delete r.kinds[j] }
+      r.kinds[k] = (r.kinds[k] || 0) + .1;
+      let tot = 0, h = 0; for (const j in r.kinds) tot += r.kinds[j];
+      for (const j in r.kinds) { const p = r.kinds[j] / tot; h -= p * Math.log(p) }
+      const g = acc[(a.cave.settlement?.n || 0) >= 6 ? 'dentro' : 'fora'];
+      g.n++; g.raio += r.raio; g.variedade += Math.exp(h); g.ocio += r.ocio; g.posto += r.posto;
+    }
+    for (const g of Object.values(acc)) if (g.n) for (const k of ['raio', 'variedade', 'ocio', 'posto']) g[k] = +(g[k] / g.n).toFixed(k === 'raio' ? 0 : 2);
+    s.routine = acc;
+  }
+  function minute(s, m) {
+    S = s; const R = s.reify; R.cache.clear(); R.turn++;
+    if (s.cfg.routineStats !== 0) routine(s);
+    // 1. Pactos: cumprir conta como uso; falhar (misses subiu) é quebra para os dois lados.
+    for (const p of s.pacts || []) {
+      if (!p || p.dead || p.ended) continue;
+      const key = 'pact:' + p.kind;
+      const sideA = p.ga != null ? membersOf(s, p.ga) : [s.all[p.a]], sideB = p.gb != null ? membersOf(s, p.gb) : [s.all[p.b]];
+      const miss = (p.misses || 0) > (p._reifyMiss || 0); p._reifyMiss = p.misses || 0;
+      const w = p.ga != null || p.gb != null ? A_OBS * .4 : A_OBS * .6;
+      for (const a of sideA.concat(sideB)) { if (!a || a.dead) continue; if (miss) shock(a, key); else bump(a, key, w) }
+    }
+    // 2. Estados: pertencer a um grupo de um Estado vivo.
+    for (const st of s.states || []) {
+      if (!st || st.dead || st.fallen || !st.groups) continue;
+      for (const gid of st.groups) for (const a of membersOf(s, gid)) bump(a, 'state:' + st.id, A_OBS * .3);
+    }
+    for (const a of s.agents) {
+      if (a.dead) continue;
+      // 3. Fundos: depositar ou retirar muda o livro do fundo.
+      if (a.ledger) {
+        const prev = a._reifyLed ??= {};
+        for (const fid in a.ledger) {
+          const L = a.ledger[fid]; let t = 0;
+          for (const k in L.sum || {}) t += L.sum[k] || 0;
+          for (const k in L.drawn || {}) t += L.drawn[k] || 0;
+          if (t !== (prev[fid] ?? 0)) bump(a, 'fund:' + fid, A_OBS);
+          prev[fid] = t;
+        }
+      }
+      // 4. Crédito: guardar marcas emitidas por outra pessoa é tratar a promessa como valor.
+      if (a.tokens?.some(t => t.issuer !== a.id)) bump(a, 'credit:fiat', A_OBS * .4);
+      // 5. Relações de trabalho, dos dois lados.
+      const v = a.service;
+      if (v) { const key = LABOR[v.kind] || ('labor:' + v.kind); bump(a, key, A_OBS * .5); bump(s.all[v.patron], key, A_OBS * .25) }
+      // 6. Grupo: fazer parte já é reconhecer o grupo como ente.
+      if (a.group >= 0) bump(a, 'group:' + a.group, A_OBS * .2);
+    }
+    // 7. Transmissão: de mãe para filho pequeno e, em rodízio, por um laço por minuto. Só sobe (aprende com quem crê mais).
+    for (const a of s.agents) {
+      if (a.dead) continue;
+      if (!a.adult && a.mother != null) learn(a, s.all[a.mother], A_KIN);
+      if (a.ties?.size) {
+        const ids = [...a.ties.keys()], id = ids[(R.turn + a.id) % ids.length], y = s.all[id];
+        if (y && !y.dead) learn(a, y, A_PEER * Math.min(1, a.ties.get(id) || 0));
+      }
+    }
+    // 8. Esquecimento: devagar para o que já foi real por muito tempo (histerese), rápido para o recente.
+    const resumo = {}; let chaves = 0, reificadas = 0;
+    for (const a of s.agents) {
+      const B = a.instBelief; if (!B || a.dead) continue;
+      for (const key in B) {
+        const b = B[key];
+        if (b.last < s.tick) b.s *= 1 - DECAY / (1 + b.old / 30);
+        if (b.s >= THETA) b.old++;
+        if (b.s < FLOOR) { delete B[key]; continue }
+        chaves++;
+        if (b.s >= THETA) { reificadas++; const k = key.split(':')[0]; resumo[k] = (resumo[k] || 0) + 1 }
+      }
+    }
+    Object.assign(R, { resumo, chaves, reificadas });
+    if (m) m.reified = reificadas;
+  }
+  function learn(a, y, w) {
+    const By = y?.instBelief; if (!By || w <= 0) return;
+    const B = a.instBelief ??= {};
+    for (const key in By) {
+      const sy = By[key].s * By[key].trust;
+      const b = B[key] ??= { s: 0, trust: .6, last: 0, old: 0 };
+      if (sy > b.s) b.s += w * (sy - b.s);
+    }
+  }
+  // Grau médio de realidade da instituição no escopo: uma pessoa, um grupo (número) ou um lugar {x, y, r}.
+  function level(s, scope, key) {
+    if (scope?.kind === 'agent') { const b = scope.instBelief?.[key]; return { s: b ? b.s : 0, n: 1 } }
+    const ck = (typeof scope === 'number' ? 'g' + scope : scope ? scope.x + ',' + scope.y + ',' + scope.r : '*') + '|' + key;
+    const R = s.reify; if (R?.cache.has(ck)) return R.cache.get(ck);
+    let list;
+    if (typeof scope === 'number') list = membersOf(s, scope);
+    else if (scope && scope.r) list = s.agents.filter(a => !a.dead && Math.hypot(a.x - scope.x, a.y - scope.y) <= scope.r);
+    else list = s.agents.filter(a => !a.dead);
+    let t = 0; for (const a of list) t += a.instBelief?.[key]?.s || 0;
+    const out = { s: list.length ? t / list.length : 0, n: list.length };
+    R?.cache.set(ck, out);
+    return out;
+  }
+  // Portão (§17): verdadeiro quando a instituição já é real para o escopo (média ≥ teta, com pelo menos k pessoas).
+  function has(s, scope, key, theta = THETA, k = 3) {
+    if (s.cfg.reify === 0) return true;
+    const L = level(s, scope, key);
+    return L.s >= theta && (L.n === 1 || L.n >= k);
+  }
+  // Chaves de uma pessoa ordenadas pela força, para inspeção.
+  function of(a) { return Object.entries(a?.instBelief || {}).sort((x, y) => y[1].s - x[1].s).map(([k, b]) => k + ' ' + b.s.toFixed(2)) }
+  return { init, minute, has, level, of, bump, shock, THETA };
+})();
