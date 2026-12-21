@@ -78,7 +78,7 @@ const Ferraria = (() => {
     if(ore<2&&(hasFuel||have(a,'w')>=3)&&(m||knows||E.toolTier(a,'pick')>0||(a.curiosity||.6)>.7)){
       // Ferro pesa mais: é ele que vira ferramenta e armadura. Quem já tem cobre na mão procura outro minério.
       let dep=null,bd=900,bs=1e9;
-      for(const d of s.world.deposits||[])if(ORE[d.res]&&d.stock>.6){
+      for(const d of s.world.deposits||[])if(ORE[d.res]&&d.stock>.6&&(typeof Spots==='undefined'||Spots.knows(s,a,d))){
         const dd=dist(a.cave,d);if(dd>=900)continue;
         const sc=dd-(d.res==='fe'?350+250*min(1,want):0)+(have(a,d.res)>=1?400:0)+(d.res==='o'&&have(a,'bf')<.5&&have(a,'fe')<1?120:0);
         if(sc<bs){bs=sc;bd=dd;dep=d}}
