@@ -54,3 +54,5 @@ const Postos = (() => {
   function summary(s){return {...P(s)}}
   return {KINDS,init,options,finish,label,gate,on,summary};
 })();
+// Registro do módulo sem editar a linha MODS de economy.js (docs/GIT_PROTOCOLO.md §7.3).
+(globalThis.EntrevalesMods??=[]).push({nome:'Postos',ordem:100,mod:Postos});
