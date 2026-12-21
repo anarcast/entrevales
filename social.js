@@ -1329,7 +1329,7 @@ const Social = (() => {
       case 'boycott':return 'boicota '+nm(c.who);
       case 'exclusive':return 'só se deita com '+nm(c.to);
       case 'care':return 'dá '+pct(c.frac)+' da comida que produz durante gravidez e criação dos filhos';
-      case 'peace':return 'não ataca o outro lado';
+      case 'peace':return 'não ataca o outro lado'+(c.bloodMoratorium?.length?' e adia a cobrança de '+c.bloodMoratorium.length+' dívida(s) de sangue':'');
       case 'noburn':return 'não ateia fogo em '+where;
       case 'ritual':return 'comparece às oferendas em '+where;
       case 'adopt':return 'segue as regras de '+groupName(s,c.group);
@@ -1507,7 +1507,9 @@ const Social = (() => {
     if(s.pacts.some(p=>(p.ga??'a'+p.a)===(A?A.id:'a'+a.id)&&(p.gb??'a'+p.b)===(B?B.id:'a'+b.id)||(p.gb??'a'+p.b)===(A?A.id:'a'+a.id)&&(p.ga??'a'+p.a)===(B?B.id:'a'+b.id)))return null;
     const proto={a:a.id,b:b.id,ga:A?A.id:null,gb:B?B.id:null};
     const options=[];
+    const groupBlood=A&&B&&typeof Polity!=='undefined'&&Polity.truceDebts?.(s,A,B).length;
     for(const d of groupDesigns(s,A,B,a,b)){
+      if(groupBlood){const terms=d.make(.2,.2);if([...terms.ta,...terms.tb].some(c=>c.verb==='peace'))continue}
       const grid=d.grid?[.1,.2,.3,.4]:[0];
       let best=null,bu=-1e9,bv=-1e9;
       for(const x of grid)for(const y of grid){
@@ -1552,10 +1554,20 @@ const Social = (() => {
   // Pacto entre grupos que resulta de uma guerra ou de uma submissão: os dois lados já aceitaram.
   function imposePact(s,A,B,ta,tb,kind,len=25){
     const a=s.all[A.leader],b=s.all[B.leader];if(!a||!b||a.dead||b.dead)return null;
+    const debts=kind==='truce'&&typeof Polity!=='undefined'?Polity.truceDebts?.(s,A,B)||[]:[];
+    if(debts.length&&![ta,tb].every(list=>debts.every(d=>list.some(c=>c.verb==='peace'&&c.bloodMoratorium?.includes(d.id)))))return null;
     const sign={a:true,b:true,pure:[0],mixed:false,choice:0,utility:[0,0],matrix:[[0,0],[0,0],[0,0],[0,0]]};
     const p={id:++s.pactSerial,a:a.id,b:b.id,ga:A.id,gb:B.id,ta,tb,kind,sign,game:sign,since:time(s),round:time(s),
       activeA:false,activeB:false,until:time(s)+len,misses:0,frame:s.frame,last:{a:-1e9,b:-1e9},votes:{},group:true,imposed:true};
     p.label=sideName(s,p,'a')+' '+p.ta.map(c=>describe(s,c,a)).join(' e ')+' · '+sideName(s,p,'b')+' '+p.tb.map(c=>describe(s,c,b)).join(' e ');
+    if(debts.length){
+      p.bloodMoratorium=debts.map(d=>d.id);
+      for(const d of debts){
+        d.until=max(d.until,s.frame+len*FPM);d.moratoriumUntil=s.frame+len*FPM;d.defaulted=false;
+        for(const id of d.kin){const kin=s.all[id],leader=s.all[kin?.group===A.id?A.leader:B.leader];if(kin&&!kin.dead&&leader&&leader!==kin)grudge(kin,leader.id,.2*(1-d.paid/max(.05,d.due)))}
+      }
+      const tot=s.tot??={};tot.truceMoratoria=(tot.truceMoratoria||0)+1;
+    }
     s.pacts.push(p);startPact(s,p,a,b);
     return p;
   }
@@ -1580,7 +1592,7 @@ const Social = (() => {
   function bloodOpen(s,a,b){
     if(!((s.cfg.bloodLock??1)>0)||!s.pol?.blood?.length)return null;
     for(const d of s.pol.blood){
-      if(d.done||d.paid>=.5*d.due)continue;
+      if(d.done||d.paid>=(s.cfg.truceBloodLock===0?.5*d.due:d.due-.05))continue;
       if((d.killer===a.id&&d.kin.includes(b.id))||(d.killer===b.id&&d.kin.includes(a.id)))return d;
     }
     return null;
