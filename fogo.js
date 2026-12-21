@@ -1,4 +1,4 @@
-/* fogo.js — Níveis de fogo, barreiras e fagulhas de fogueira (SPEC §26, Issue #63).
+/* fogo.js — Níveis de fogo e barreiras (aceiros) (SPEC §26, Issue #63).
    O fogo de árvores já existia (life.js: ignite/fires, com secura por região em s.dryAt). Aqui:
    1. Nível 0–4 de cada foco (0 = apagado; 1 brasa; 2 chama; 3 alastrando; 4 incêndio), pela secura do lugar,
       pelo combustível que resta na árvore e por quantos focos há em volta. Fogo.level(s,t).
@@ -8,11 +8,9 @@
         só um incêndio nível 4 salta, com ×0,25;
       - mato rasteiro: célula com o mato limpo (veg baixo diante do máximo) propaga menos, até ×0,4. Limpar mato,
         pavimentar e cavar vala já são ações do mundo; aqui só passam a valer como aceiro.
-   3. Fagulhas: fogueira de madeira acesa e sem ninguém a até 150 px pode lançar fagulha numa árvore a até 60 px
-      (chance por minuto ~3% × secura). A fogueira de pedra não solta fagulha. O incêndio fica na conta do dono da fogueira
-      (culposo), pelos mesmos caminhos de dano por fogo que já existem.
+   As fagulhas de fogueira de madeira (e a fogueira de pedra sem fagulha) já existem em fogueiras.js (#71, Claude 2); não se repetem aqui.
    Não há vento no modelo; a umidade entra pela secura (s.dryAt). Fica pendente o vento como campo do clima.
-   cfg.fireLevels=0 desliga tudo (multiplicador 1 e nenhuma fagulha: trajetória idêntica à antiga). */
+   cfg.fireLevels=0 desliga (multiplicador 1: trajetória idêntica à antiga). */
 const Fogo = (() => {
   'use strict';
   const on = s => (s.cfg.fireLevels ?? 1) > 0;
@@ -43,23 +41,6 @@ const Fogo = (() => {
     if (c && c.vegMax > 0) m *= .4 + .6 * Math.min(1, (c.veg || 0) / c.vegMax);
     return m;
   }
-  // Fagulhas de fogueira de madeira sem vigia, uma vez por minuto.
-  function minute(s) {
-    if (!on(s) || !s.hearths?.length || typeof Life === 'undefined') return;
-    for (const h of s.hearths) {
-      if (!h || !h.lit || h.type === 'stone') continue;
-      if (s.agents.some(a => !a.dead && near(a, h, 150))) continue;
-      const dry = typeof s.dryAt === 'function' ? s.dryAt(h) : 1;
-      if (s.rng() >= .03 * dry) continue;
-      let best = null, bd = 61;
-      for (const t of s.world.trees) { if (t.removed || t.burning > 0 || !near(t, h, 61)) continue; const d = Math.hypot(t.x - h.x, t.y - h.y); if (d < bd) { bd = d; best = t } }
-      if (best && Life.ignite(s, best, 1, h.owner ?? null)) {
-        const t = T(s); t.fireSpark = (t.fireSpark || 0) + 1;
-        s.emit?.('fire', h.owner ?? null, 'Uma fagulha da fogueira sem vigia incendiou a mata.', 1, best.x, best.y);
-      }
-    }
-  }
-  function summary(s) { const t = T(s); return { focos: s.fires?.length || 0, niveis: (s.fires || []).reduce((o, f) => (o[level(s, f)]++, o), [0, 0, 0, 0, 0]), barrados: t.fireBlocked || 0, fagulhas: t.fireSpark || 0 } }
-  return { level, spreadMul, minute, summary, blocked };
+  function summary(s) { const t = T(s); return { focos: s.fires?.length || 0, niveis: (s.fires || []).reduce((o, f) => (o[level(s, f)]++, o), [0, 0, 0, 0, 0]), barrados: t.fireBlocked || 0 } }
+  return { level, spreadMul, summary, blocked };
 })();
-(globalThis.EntrevalesMods ??= []).push({ nome: 'Fogo', ordem: 100, mod: Fogo });
