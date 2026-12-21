@@ -6,9 +6,9 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 function Read-Text($name) { [IO.File]::ReadAllText((Join-Path $dir $name), [Text.Encoding]::UTF8) }
 function Get-Font($name) { [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $dir $name))) }
 
-$fonts = "@font-face{font-family:Nunito;src:url(data:font/ttf;base64,$(Get-Font 'nunito.ttf')) format('truetype');font-weight:200 700;font-display:swap}" +
-         "@font-face{font-family:Nunito;src:url(data:font/ttf;base64,$(Get-Font 'extra.ttf')) format('truetype');font-weight:800 1000;font-display:swap}" +
-         "@font-face{font-family:Pixel;src:url(data:font/ttf;base64,$(Get-Font 'pixel.ttf')) format('truetype');font-display:swap}"
+$fonts = "@font-face{font-family:Nunito;src:url(data:font/ttf;base64,$(Get-Font 'assets/fontes/nunito.ttf')) format('truetype');font-weight:200 700;font-display:swap}" +
+         "@font-face{font-family:Nunito;src:url(data:font/ttf;base64,$(Get-Font 'assets/fontes/extra.ttf')) format('truetype');font-weight:800 1000;font-display:swap}" +
+         "@font-face{font-family:Pixel;src:url(data:font/ttf;base64,$(Get-Font 'assets/fontes/pixel.ttf')) format('truetype');font-display:swap}"
 
 $order = 'sprites.js','props.js','art.js','world.js','nature.js','life.js','social.js','conduct.js','polity.js','lang.js','cond.js','technic.js','climate.js','agro.js','health.js','cuisine.js','works.js','claims.js','lands.js','planejamento.js','registro.js','estado.js','exercito.js','fogueiras.js','agua.js','urbano.js','cavalaria.js','ferraria.js','genome.js','regras.js','oficios.js','estratos.js','reify.js','knowledge.js','moral.js','relig.js','conselhos.js','marcos.js','economy.js','analysis.js','editor.js','guide.js','bancada.js','laboratorio.js','bateria.js','app.js'
 $app = ($order | Where-Object { Test-Path (Join-Path $dir $_) } | ForEach-Object { "/* ---- $_ ---- */`n" + (Read-Text $_) }) -join ";`n"

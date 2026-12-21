@@ -27,3 +27,8 @@ RELATORIOS_IAS.xlsx
 
 # Worktrees das IAs, se criados dentro do projeto por engano
 SimuladorIAs/
+# Marcadores locais
+.git-issue
+.tmp
+teste*.txt
+*.bak
