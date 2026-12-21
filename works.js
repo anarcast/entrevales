@@ -30,7 +30,7 @@ const Works = (() => {
   const START={panela:.3,decantador:.08,fornalha:.06,poco:.1,muro:.12,escavacao:.12};
 
   function init(s){
-    s.works=[];s.temples=[];s.workSerial=0;s.wstats={built:0,ideas:0,rites:0};
+    CUR=s;s.works=[];s.temples=[];s.workSerial=0;s.wstats={built:0,ideas:0,rites:0};
     for(const a of s.agents)prep(s,a,true);
     s.stationNear=(a,type)=>s.works.some(w=>w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60));
     s.wellNear=cave=>s.works.some(w=>w.done&&w.type==='poco'&&dist(w,cave)<140);
@@ -42,7 +42,13 @@ const Works = (() => {
     a.designs=new Set();a.crossNeed=0;a.hauls=0;a.faith=.3+.3*s.rng();
     if(first)for(const [d,p] of Object.entries(START))if(s.rng()<p)a.designs.add(d);
   }
-  const has=(a,k,n)=>(a.stock[k]||0)+(a.cave.stock[k]||0)>=n;
+  // Substitutos refinados (SPEC §11.4): tábua vale 1,5 de madeira bruta e pedra talhada 1,4 de pedra bruta numa obra; o rendimento melhor é o motivo de refinar.
+  let CUR=null;
+  const SUBF={w:['plank',1.5],s:['dressed',1.4]};
+  const subs=k=>{const f=SUBF[k];return f&&CUR?CUR.econ.KEYS.filter(g=>CUR.econ.GOODS[g]?.props?.[f[0]]).map(g=>[g,f[1]]):[]};
+  const amt=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const have=(a,k)=>amt(a,k)+subs(k).reduce((v,[g,f])=>v+f*amt(a,g),0);
+  const has=(a,k,n)=>have(a,k)>=n;
   const affordable=(a,cost)=>Object.entries(cost).every(([k,n])=>has(a,k,n));
   const homeWork=(s,a,type)=>s.works.find(w=>w.type===type&&w.home===a.cave);
   function make(s,type,x,y,o={}){
@@ -370,7 +376,14 @@ const Works = (() => {
     if(t.kind==='adorn')return ['Enfeitando '+(t.site.kind==='temple'?'o templo':'a praça')+' com conchas','build'];
     if(t.kind==='rite')return ['Participando de um rito no templo','ritual'];
   }
-  function pay(s,a,cost,m){for(const [k,n] of Object.entries(cost)){const x=s.econ.use(a,k,n);m.input[k]+=x}}
+  function pay(s,a,cost,m){
+    for(const [k,n0] of Object.entries(cost)){
+      let n=n0;
+      // Primeiro o bem refinado (rende mais por unidade), depois o bruto.
+      for(const [g,f] of subs(k)){if(n<=1e-9)break;const x=s.econ.use(a,g,n/f);if(x>0){m.input[g]=(m.input[g]||0)+x;n-=x*f;s.wstats.refinado=(s.wstats.refinado||0)+x}}
+      if(n>1e-9){const x=s.econ.use(a,k,n);m.input[k]+=x}
+    }
+  }
   function finish(s,a,t){
     const m=s.acc,W=s.world,D=DESIGNS[t.design||t.work?.type];
     if(t.kind==='construct'){

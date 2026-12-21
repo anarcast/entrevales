@@ -78,6 +78,14 @@ const Technic = (() => {
       f:([x],D)=>({garment:1,style:D.style,cover:D.cover,warm:(x.warm||.3)*D.warm,shade:D.shade,wet:(x.wet||(x.leather?.6:x.hide?.4:.15))*D.wetK,
         B:(x.B||0)+D.orn,color:x.color||(x.leather?'couro':x.hide?'pele':'cru'),F:x.F||.6,D:x.D||.3,leather:x.leather||0}),
       name:([x],D)=>D.noun+' de '+x.stem,gn:(xs,D)=>D.gn},
+    // Refino intermediário (SPEC §11.4): tábua (serrar madeira com machado/picareta), pedra talhada (talhar pedra com ferramenta de cabo) e corda (torcer fio).
+    // Nada aqui diz para que servem: obras (works.js) aceitam esses bens no lugar de madeira e pedra brutas, com rendimento maior.
+    serrar:{n:2,t:.5,y:.8,amt:[1.2,.4],keep:[1],need:(x,y)=>x.D>=.4&&x.D<.9&&x.Q>=.8&&x.F>=.2&&!x.coal&&!x.haft&&!x.plank&&!x.C&&!x.line&&!x.rod&&!x.metal&&y.haft&&(y.S||0)>=.5,
+      f:([x])=>({D:min(.9,x.D*1.15),F:.25,H:.15,Q:x.Q*.9,plank:1}),name:([x])=>'tábua de '+x.stem,gn:()=>'fs'},
+    talhar:{n:2,t:.55,y:.8,amt:[1.2,.4],keep:[1],need:(x,y)=>x.D>=.9&&!(x.M>0)&&!x.edge&&!x.dressed&&!x.C&&!x.haft&&y.haft&&y.D>=.7,
+      f:([x])=>({D:1.15,S:0,B:.12,dressed:1}),name:([x])=>x.stem==='pedra'?'pedra talhada':x.stem+' talhad'+(x.gn?.[0]==='f'?'a':'o'),gn:([x])=>x.gn},
+    torcer:{n:1,t:.4,y:.85,amt:[1.2],need:x=>x.yarn&&!x.rope&&!x.cloth,
+      f:([x])=>({F:1,D:.4,H:.1,rope:1,warm:.1}),name:([x])=>'corda de '+x.stem.replace(/^fio de /,''),gn:()=>'fs'},
     lascar:{n:1,t:.4,y:.7,amt:[1],need:x=>x.D>=.75&&((x.S||0)>=.3||x.metal)&&!x.edge&&!x.haft&&!x.C,
       f:([x])=>({...x,S:min(1.6,(x.S||0)+.55),edge:1}),name:([x])=>'lâmina de '+x.stem,gn:()=>'fs'},
     moldar:{n:1,t:.4,y:1,amt:[1],need:x=>x.P>=.6&&!x.C,
