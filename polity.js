@@ -617,6 +617,7 @@ const Polity = (() => {
   }
   function learned(s,to,from){if(from)addDefer(to,from,'oficio',.3)}
   function encounter(s,a,b){
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canTeach(s,a,b))return false;
     // Ideias de instalações também circulam nas conversas.
     for(const [t,l] of [[a,b],[b,a]])for(const d of t.devKnow||[])if(!l.devKnow?.has(d)&&s.rng()<.08*(typeof Lang!=='undefined'?Lang.intel(t,l):1)){(l.devKnow??=new Set()).add(d);s.tech.stats.diffused++}
     if(s.rng()>(Social.rule(s,'teach',a)||Social.rule(s,'teach',b)?.3:.18))return false;
@@ -643,6 +644,7 @@ const Polity = (() => {
         const price=min(2,.6*worth);
         const V=s.econ.values(l);
         if(price*V.f>worth*1.2)continue;
+        if(typeof Knowledge!=='undefined'&&Knowledge.startApprenticeship(s,t,l,r,price))return true;
         paid=payAny(s,l,t,price);
         if(paid<price*.5)continue;
         // Ensino pago: uma ponta (o pagamento); canal próprio para não ser dividido por dois como o escambo (#180).

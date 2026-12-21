@@ -137,7 +137,7 @@ const Fogueiras = (() => {
     // 1. Construir onde ainda não há fogueira por perto.
     if(w>=1.5&&hs.length<max(3,floor(s.agents.length/3))){
       const where=anchor(s,a);
-      if(!hs.some(h=>dist(h,where)<130)){
+      if(!hs.some(h=>dist(h,where)<130)&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,where))){
         // Fogueiras de madeira que já se apagaram por aqui empurram para a de pedra, que dura e reacende.
         const lost=min(.4,.05*((s.tot?.fireDied)||0));
         const type=st>=2&&(a.strategy?.discipline??.5)+.5*s.rng()+lost>.7?'stone':'wood';
@@ -158,7 +158,7 @@ const Fogueiras = (() => {
         const thr=duty?1-Math.max(...dutiesFor(s,a,h).map(d=>d.minFrac||.5)):.45;
         if(low<thr||w<1)continue;
         ctx.consider({kind:'feedfire',site:h,t:.25},.15+.55*low+.7*stake-.8*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h));
-      }else if(h.type==='stone'&&w>=.5){
+      }else if(h.type==='stone'&&w>=.5&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,h))){
         ctx.consider({kind:'relight',site:h,t:.25},.1+.5*need+.6*stake-.5*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h));
       }
     }
@@ -167,6 +167,7 @@ const Fogueiras = (() => {
   // A lenha já foi gasta e contada por quem chama; aqui só nasce (ou se reaviva) a fogueira, com 'fuel' de chama.
   function kindle(s,a,site,fuel,type){
     if(s.cfg.fogueiras===0)return null;
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,site))return null;
     let h=live(s).find(x=>dist(x,site)<110);
     if(h){if(type==='stone'&&h.type!=='stone'){h.type='stone';tally(s,'fireBuilt_stone')}if(!h.lit){h.lit=true;h.fuel=0;tally(s,'fireRelit')}h.fuel=min(CAP[h.type],h.fuel+fuel);used(s,a,h);return h}
     h={id:s.hearthSerial++,uid:'H'+s.hearthSerial,kind:'hearth',type:type==='stone'?'stone':'wood',x:round(site.x),y:round(site.y),fuel,lit:true,owner:a.id,fund:null,born:s.frame,users:new Map([[a.id,s.frame]]),fed:0,dead:false,group:a.group>=0?a.group:null};
@@ -178,6 +179,7 @@ const Fogueiras = (() => {
   function finish(s,a,t){
     const E=s.econ;
     if(t.kind==='buildfire'){
+      if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
       const type=t.ftype==='stone'?'stone':'wood';
       const w=(a.stock.w||0)+(a.cave.stock.w||0),st=(a.stock.s||0)+(a.cave.stock.s||0);
       if(live(s).some(h=>dist(h,t.site)<110))return 0;
@@ -200,6 +202,7 @@ const Fogueiras = (() => {
       a.detail='Alimentou a fogueira.';return 1;
     }
     if(t.kind==='relight'){
+      if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
       if(h.lit)return 0;
       const x=E.use(a,'w',.5);if(x<EPS)return 0;
       s.acc.input.w+=x;h.fuel=2+x*PER_WOOD;h.lit=true;used(s,a,h);
