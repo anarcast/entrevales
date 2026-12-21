@@ -423,11 +423,12 @@ const Estratos=(()=>{
     for(const a of adults)if(a.service)maintain(s,a,m);
     // Reinvestimento: quem lucra com trabalho alheio e já ocupa toda a capacidade decide ampliar os meios
     // de produção. Só muda o valor que dá às ferramentas; quem consome tudo ou não lucra não investe.
-    const profit=new Map(),lacks=new Map();
+    const profit=new Map(),lacks=new Map(),relKey=new Map();
     for(const a of adults){
       const v=a.service;if(!(s.cfg.reinvestSync===0?v?.kind==='trabalho assalariado':reinvestDependent(v)))continue;
       if(v.kind==='trabalho assalariado'){const net=v.returns-v.cost,d=net-(v.lastNet??net);v.lastNet=net;profit.set(v.patron,(profit.get(v.patron)||0)+d)}
       // Ferramentas que faltam aos dependentes (as mesmas que regras.js S-W2 repassa).
+      relKey.set(v.patron,v.kind==='trabalho assalariado'?'labor:wage':'labor:'+v.kind);
       let L=lacks.get(v.patron);if(!L)lacks.set(v.patron,L={});
       for(const k of s.econ.TOOLS)if(needsTool(a,k))L[k]=(L[k]||0)+1;
     }
@@ -435,7 +436,11 @@ const Estratos=(()=>{
       const d=profit.get(b.id);
       b.profit=.7*(b.profit||0)+.3*(d||0);b.lackTools=lacks.get(b.id)||null;
       const thrift=1-.6*(b.cul?.[0]??.4);
-      b.invest=b.profit>0&&b.clients>=capOf(b)?Math.min(1,b.profit*2)*thrift:(b.invest||0)*.8;
+      // SPEC §17: só reinveste quem trata a relação de trabalho como instituição real (Reify); cfg.reifyEstratos=0 desliga o portão.
+      if(relKey.has(b.id))b.relKey=relKey.get(b.id);
+      const pronto=s.cfg.reifyEstratos===0||typeof Reify==='undefined'||Reify.has(s,b,b.relKey||'labor:wage');
+      if(!pronto&&b.profit>0&&b.clients>=capOf(b))m.reinvestBarrado=(m.reinvestBarrado||0)+1;
+      b.invest=pronto&&b.profit>0&&b.clients>=capOf(b)?Math.min(1,b.profit*2)*thrift:(b.invest||0)*.8;
       if(b.invest>.05){m.reinvestors=(m.reinvestors||0)+1;if(!b.investedOnce){b.investedOnce=true;event(s,b,b.name+' passou a reinvestir o lucro em meios de produção.')}}
     }
     // Quem não tem grupo também procura (ou é procurado por) quem tem terra ou ferramentas por perto.
