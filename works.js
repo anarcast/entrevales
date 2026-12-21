@@ -95,6 +95,7 @@ const Works = (() => {
       if(!a.designs.has('panela')&&has(a,'a',.5)&&rng()<p*2)conceive(s,a,'panela','mexendo com argila');
       if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
       if(a.designs.has('panela')&&!a.designs.has('decantador')&&has(a,'j',.5)&&rng()<p)conceive(s,a,'decantador','para separar caldos e deixar fermentar');
+      if(!a.designs.has('moinho')&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='moer')&&Math.abs(a.cave.x-W.river(a.cave.y))<180&&rng()<p*2)conceive(s,a,'moinho','para moer gr?o com a corrente do rio');
       if(!a.designs.has('escavacao')&&tier('pick')>0&&(bio==='serra'||bio==='deserto'||bio==='campo')&&rng()<p)conceive(s,a,'escavacao','para procurar pedra e minério');
       const fund=a.fund!=null?W.funds[a.fund]:null;
       if(!a.designs.has('templo')&&fund?.built&&rng()<p*3*max(0,a.cul[1]+a.cul[2]-.6)*(1+2*uncertainty(s,a)))conceive(s,a,'templo','para os ritos do grupo');
@@ -150,6 +151,7 @@ const Works = (() => {
       case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(Object.keys(a.ills||{}).length?.3:0):0;
       case 'poco':return .25+(bio==='deserto'?1.2:bio==='savana'?.6:0)+(a.ills?.disenteria?1:0)+.04*s.agents.filter(b=>dist(b.cave,a.cave)<180).length;
       case 'carroca':return .25+.09*min(12,a.hauls)+(W.road[W.cellOf(a.cave.x,a.cave.y)]?.3:0)+(a.mount?2:0);
+      case 'moinho':return .35+.12*min(8,s.agents.filter(b=>!b.dead&&dist(b,a.cave)<240).length)+(s.world.biome(a.cave.x,a.cave.y)==='campo'?.25:0);
       case 'escavacao':{
         // Cada buraco a mais perto de casa promete menos: o subsolo próximo já foi revirado.
         const dug=s.works.filter(w=>w.type==='escavacao'&&dist(w,a.cave)<260).length;
@@ -208,6 +210,7 @@ const Works = (() => {
         const near=W.bridges.some(b=>abs(b.y-y)<230)||W.fords.some(f=>abs(f.y-y)<180)||open.some(w=>w.type==='ponte'&&abs(w.y-y)<300);
         if(!near){const site={x:W.river(y),y,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);if(B>.4)ctx.consider({kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B*1.4-ctx.work(.3)-ctx.travel(site))}
       }
+      if(a.designs.has('moinho')&&fund?.built&&Math.abs(fund.x-W.river(fund.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,fund)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,fund)<260)){const B=pub(s,a,'moinho',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'moinho',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));}
       if(a.designs.has('templo')&&fund?.built&&!s.temples.some(T=>T.fund===fund.id)&&!open.some(w=>w.type==='templo'&&w.fund===fund.id)){
         const B=pub(s,a,'templo',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'templo',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
       }
@@ -239,6 +242,7 @@ const Works = (() => {
       if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site));
     }
   }
+  function mechanicalBonus(s,site){return s.works.some(w=>w.done&&w.type==='moinho'&&dist(w,site)<260)?1.12:1}
   function progress(w){const D=DESIGNS[w.type];let n=0,tot=0;for(const [k,c] of Object.entries(D.cost)){n+=min(w.paid[k],c*(w.level+1));tot+=c*(w.level+1)}n+=min(w.prog.h,hOf(w)*(w.level+1))*3;tot+=hOf(w)*(w.level+1)*3;return tot?n/tot:1}
   // Benefício privado de uma obra coletiva para quem decide (vale por muitos anos de uso).
   function pub(s,a,type,site,ctx){return 2*pub0(s,a,type,site,ctx)}
@@ -535,5 +539,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {init,minute,options,label,finish,values,KINDS,DESIGNS,progress,religiosity,plazaNet};
+  return {init,minute,options,label,finish,values,KINDS,DESIGNS,progress,religiosity,plazaNet,mechanicalBonus};
 })();

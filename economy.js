@@ -754,7 +754,7 @@ const Economy = (() => {
         if(typeof Agro!=='undefined')continue;
         if(harvesting++>=3||free<.1)continue;
         const acc=access(cell),out=min(free,cell.crop.yield);
-        consider({kind:'harvest',site:cell,r:'g',t:.3,acc},acc.chance*gain('g',out)*keep('g')-work(.3)-travel(cell)-acc.cost);
+        consider({kind:'harvest',site:cell,r:'g',t:.3,acc},acc.chance*gain('g',out)*keep('g')*(typeof Works!=='undefined'?Works.mechanicalBonus(s,cell):1)-work(.3)-travel(cell)-acc.cost);
       }else{
         if(typeof Agro!=='undefined')continue;
         if(planting++>=6)continue;
