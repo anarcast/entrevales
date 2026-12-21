@@ -78,7 +78,7 @@ const Economy = (() => {
   // Construção de um fundo comum e do abrigo coletivo junto a ele: materiais e horas de trabalho.
   const FUND_BUILD={w:5,s:2,h:2.4}, SHELTER_UP=[{w:5,s:2,h:2},{w:8,s:5,h:3},{w:12,s:9,h:4.5},{w:18,s:15,h:6},{w:26,s:22,h:8},{w:36,s:32,h:10},{w:48,s:44,h:12}];
   // Módulos de mundo (clima, saúde, culinária, obras): cada um oferece só os ganchos que usa.
-  const MODS=()=>[typeof Climate!=='undefined'&&Climate,typeof Agro!=='undefined'&&Agro,typeof Health!=='undefined'&&Health,typeof Cuisine!=='undefined'&&Cuisine,typeof Works!=='undefined'&&Works,typeof Claims!=='undefined'&&Claims,typeof Lands!=='undefined'&&Lands,typeof Planning!=='undefined'&&Planning,typeof Registro!=='undefined'&&Registro,typeof Estado!=='undefined'&&Estado,typeof Exercito!=='undefined'&&Exercito,typeof Fogueiras!=='undefined'&&Fogueiras,typeof Agua!=='undefined'&&Agua,typeof Urbano!=='undefined'&&Urbano,typeof Cavalaria!=='undefined'&&Cavalaria,typeof Ferraria!=='undefined'&&Ferraria,typeof Genome!=='undefined'&&Genome,typeof Regras!=='undefined'&&Regras,typeof Oficios!=='undefined'&&Oficios,typeof Conselhos!=='undefined'&&Conselhos,typeof Marcos!=='undefined'&&Marcos,typeof Reify!=='undefined'&&Reify,typeof Knowledge!=='undefined'&&Knowledge,typeof Moral!=='undefined'&&Moral].filter(Boolean);
+  const MODS=()=>[typeof Climate!=='undefined'&&Climate,typeof Agro!=='undefined'&&Agro,typeof Health!=='undefined'&&Health,typeof Cuisine!=='undefined'&&Cuisine,typeof Works!=='undefined'&&Works,typeof Claims!=='undefined'&&Claims,typeof Lands!=='undefined'&&Lands,typeof Planning!=='undefined'&&Planning,typeof Registro!=='undefined'&&Registro,typeof Estado!=='undefined'&&Estado,typeof Exercito!=='undefined'&&Exercito,typeof Fogueiras!=='undefined'&&Fogueiras,typeof Agua!=='undefined'&&Agua,typeof Urbano!=='undefined'&&Urbano,typeof Cavalaria!=='undefined'&&Cavalaria,typeof Ferraria!=='undefined'&&Ferraria,typeof Genome!=='undefined'&&Genome,typeof Regras!=='undefined'&&Regras,typeof Oficios!=='undefined'&&Oficios,typeof Conselhos!=='undefined'&&Conselhos,typeof Marcos!=='undefined'&&Marcos,typeof Reify!=='undefined'&&Reify,typeof Knowledge!=='undefined'&&Knowledge,typeof Moral!=='undefined'&&Moral,typeof Relig!=='undefined'&&Relig].filter(Boolean);
   // Capacidade de carga: as mãos, mais uma carroça se houver.
   // A mochila (a melhor que a pessoa tem) aumenta o que se leva no corpo.
   function packOf(a){
@@ -663,6 +663,7 @@ const Economy = (() => {
       value+=clamp((a.learn[o.kind]||0)*.3,-.2,.2)*c.learning;
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
+      if(typeof Relig!=='undefined')value+=Relig.actionBias(s,a,o);
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
       if(s.est?.states.length&&typeof Estado!=='undefined')value+=Estado.adjust(s,a,o);
       if(a.army!=null&&typeof Exercito!=='undefined')value+=Exercito.adjust(s,a,o);
