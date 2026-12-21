@@ -192,6 +192,7 @@ const Conselhos = (() => {
     for (const a of s.agents) if (a.adult && !a.dead) { w += min(2, (s.econ.foodOf(a.stock) + s.econ.foodOf(a.cave.stock)) / (1.5 * max(1, a.household || 1))); n++ }
     return n ? w / n : 0;
   }
+  const fundReady = (s, f, ms) => typeof Reify === 'undefined' || Reify.gate(s, ms, 'fund:' + f.id);
   function assembly(s, f, C, ms) {
     const St = s.cons.stats;
     if (C.forced || ms.length < 3) return;
@@ -209,7 +210,8 @@ const Conselhos = (() => {
     // Portão de reificação (#212, SPEC §17): fichas, plano e jfi só entram na cabeça de quem já trata este fundo como
     // instituição real (a.instBelief['fund:id'] ≥ 0,55). Os outros comparam só o regime atual com o acesso livre.
     // cfg.reify=0 abre o portão para todos (como antes).
-    const conceives = a => typeof Reify === 'undefined' || Reify.has(s, a, 'fund:' + f.id);
+    const mature = fundReady(s, f, ms);
+    const conceives = a => mature && (typeof Reify === 'undefined' || Reify.has(s, a, 'fund:' + f.id));
     for (const a of present) {
       const U = utility(s, a, C, ms, ctx);
       const opts = conceives(a) ? REG : REG.filter(r => r === 'livre' || r === C.regime);
@@ -278,7 +280,7 @@ const Conselhos = (() => {
       C.draw[k] = (C.draw[k] || 0) + x;
       (C.drawAcc ??= new Map()).set(P.id, (C.drawAcc.get(P.id) || 0) + x * max(.05, lam(s, k)));
     }
-    if (C.skimmed > .1) {
+    if (C.skimmed > .1 && fundReady(s, f, ms)) {
       const pDetect = .5 * clamp(C.cap / max(1, ms.length)) * clamp(C.cohesion * 3);
       if (s.rng() < pDetect) {
         St.detected++;
@@ -366,7 +368,7 @@ const Conselhos = (() => {
         if (va > bx) { bx = va; bestX = a }
         if (va > by) { by = va; bestY = b }
       }
-      if (cross < 2) continue;
+      if (cross < 2 || !fundReady(s, x.f, x.ms) || !fundReady(s, y.f, y.ms)) continue;
       x.C.fed = y.f.id; y.C.fed = x.f.id; x.C.delegate = bestX?.id ?? null; y.C.delegate = bestY?.id ?? null;
       St.fed++; St.delegates += 2;
       event(s, bestX, 'Os fundos ' + x.f.id + ' e ' + y.f.id + ' se federaram; delegados: ' + (bestX?.name || '?') + ' e ' + (bestY?.name || '?') + '.');
@@ -475,12 +477,16 @@ const Conselhos = (() => {
 
   // Crédito mútuo entre fundos federados (Banco do Povo, #198 e SPEC §6/§17): quem é membro de um fundo de fichas
   // federado a este, também de fichas, paga aqui com as fichas da casa, mais uma taxa de administração (cfg.adminFee).
-  // Só vale para quem já trata o próprio fundo como instituição real (Reify, teta 0,3); cfg.fedTokens=0 desliga.
+  // Reificação de ambos os fundos e do titular (0,55); cfg.reifyGate=0 restaura o limiar individual de 0,3.
   function home(s, a, C) {
     if (s.cfg.fedTokens === 0 || C.regime !== 'fichas' || C.fed == null) return null;
     const P = s.cons.F[C.fed];
     if (!P || P.regime !== 'fichas' || !P.mem.has(a.id)) return null;
-    if (typeof Reify !== 'undefined' && !Reify.has(s, a, 'fund:' + P.id, .3)) return null;
+    if (typeof Reify !== 'undefined') {
+      if (!Reify.has(s, a, 'fund:' + P.id, s.cfg.reifyGate === 0 ? .3 : .55)) return null;
+      if (!Reify.gate(s, [...P.mem].map(id => s.all[id]), 'fund:' + P.id) ||
+          !Reify.gate(s, [...C.mem].map(id => s.all[id]), 'fund:' + C.id)) return null;
+    }
     return P;
   }
   // Ganchos de social.js. null = deixar a regra de cota do fundo decidir.

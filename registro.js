@@ -120,6 +120,12 @@ const Registro = (() => {
     return go(start)?path:null;
   }
   // ---------- Opções ----------
+  function auditReady(s,h,ps,a){
+    if(typeof Reify==='undefined'||s.cfg.reifyGate===0)return true;
+    const participants=new Set([a]);
+    for(const p of ps)if(p.reg?.by===h.id)for(const side of ['a','b'])participants.add(Social.repOf(s,p,side));
+    return Reify.gate(s,[...participants],'house:'+h.id);
+  }
   function options(s,a,ctx){
     if(s.cfg.registro===0||!a.adult||a.pregnant)return;
     const book=H(s);
@@ -179,7 +185,11 @@ const Registro = (() => {
         s.acc.input.a+=E.use(a,'a',TAB_CLAY);
         h.tb=(h.tb||0)+1;h.tbWeight=(h.tbWeight||0)+TAB_W;tally(s,'regTabletClay',TAB_CLAY);
         work+=1+max(0,min(1,(s.world.bank(h.x,h.y)-100)/400));
-        if(typeof Reify!=='undefined')for(const sd of ['a','b']){const q=Social.repOf(s,p,sd);if(q&&!q.dead)Reify.bump(q,'house:'+h.id,.08)}
+        if(typeof Reify!=='undefined'){
+          const witnesses=['a','b'].map(sd=>Social.repOf(s,p,sd));
+          if(s.cfg.reifyGate!==0&&!witnesses.includes(a))witnesses.push(a);
+          for(const q of witnesses)if(q&&!q.dead)Reify.bump(q,'house:'+h.id,.08);
+        }
         p.reg={by:h.id,frame:s.frame,tb:true};h.tablets++;h.regs++;tally(s,'regRegistered');
         for(const side of ['a','b']){
           const rep=Social.repOf(s,p,side);
@@ -187,8 +197,8 @@ const Registro = (() => {
         }
       }
       // 2. Auditar: faltas sem reparo viram notícia (uma vez a cada 5 minutos por dívida).
-      for(const p of ps){
-        if(!p.reg)continue;
+      if(auditReady(s,h,ps,a))for(const p of ps){
+        if(!p.reg||(s.cfg.reifyGate!==0&&s.cfg.reify!==0&&p.reg.by!==h.id))continue;
         for(const d of p.unrepaired||[]){
           if(d.amount<=.3||s.frame-(d.audited||-1e9)<5*FPM)continue;
           const bad=s.all[d.agentId];if(!bad||bad.dead)continue;
