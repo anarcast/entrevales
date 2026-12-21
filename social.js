@@ -1700,6 +1700,10 @@ const Social = (() => {
       Estratos.movement(s,b,a,pay.r,back,Va[pay.r]>useA[pay.r]&&
         (gainLin(useA[pay.r],back)-gainLin(Va[r1],got))*talk<=.02);
       s.acc.flows.trade+=got+back;s.acc.swaps++;
+      // Circulação (SPEC §30.4, #53): troca dentro do grupo × entre grupos, e entre conhecidos × estranhos (só leitura; alimenta a aba Circulação).
+      {const T=s.tot??={},v=got+back,known=familiarity(a,b,s.frame)>.42,gk=a.group<0||b.group<0?'Sem':a.group===b.group?'Intra':'Inter';
+       T['circ'+gk+'N']=(T['circ'+gk+'N']||0)+1;T['circ'+gk+'V']=(T['circ'+gk+'V']||0)+v;
+       T[known?'circConhN':'circEstrN']=(T[known?'circConhN':'circEstrN']||0)+1;T[known?'circConhV':'circEstrV']=(T[known?'circConhV':'circEstrV']||0)+v}
       const food=s.econ.FOOD;
       const priceIn=(k,qk,qf)=>{(s.prices[k]=s.prices[k]||[]).push({frame:s.frame,p:qf/max(.01,qk)});if(s.prices[k].length>60)s.prices[k].shift()};
       if(food.includes(pay.r)&&!food.includes(r1))priceIn(r1,got,back);
