@@ -1473,7 +1473,7 @@ const Social = (() => {
     out.push({kind:'exchange',grid:true,make:(x,y)=>({ta:[C('give',x*.4,{res:ra})],tb:[C('give',y*.4,{res:rb})]})});
     // Amizade comercial entre grupos (SPEC §21.3, #97): paz e troca no mesmo pacto. A grade de frações já deixa um lado dar mais que o outro: o saldo
     // em aberto não é erro, é o que obriga a se reencontrar; faltar à troca quebra a paz do mesmo pacto (a falta pesa nas duas cláusulas). cfg.tradeFriendship=0 desliga.
-    if(s.cfg.tradeFriendship!==0&&ra!==rb)out.push({kind:'friendship',grid:true,make:(x,y)=>({ta:[C('peace',0),C('give',x*.3,{res:ra})],tb:[C('peace',0),C('give',y*.3,{res:rb})]})});
+    if(s.cfg.tradeFriendship!==0&&ra!==rb)out.push({kind:'amizade comercial',grid:true,make:(x,y)=>({ta:[C('peace',0),C('give',x*.3,{res:ra})],tb:[C('peace',0),C('give',y*.3,{res:rb})]})});
     if(A&&B){
       out.push({kind:'territory',make:()=>({ta:[C('abstain',0,{obj:cb.uid,area:2})],tb:[C('abstain',0,{obj:ca.uid,area:2})]})});
       // Espelho da paz entre grupos: cada lado se obriga a agredir gente do outro (guerra combinada).
@@ -1588,7 +1588,7 @@ const Social = (() => {
     s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:'Acordo de '+kindName(p.kind)+' ('+vt+') · '+p.label});
     return p;
   }
-  const kindName=k=>({peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',friendship:'amizade comercial',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
+  const kindName=k=>({peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
   // Pacto entre grupos que resulta de uma guerra ou de uma submissão: os dois lados já aceitaram.
   function imposePact(s,A,B,ta,tb,kind,len=25){
     const a=s.all[A.leader],b=s.all[B.leader];if(!a||!b||a.dead||b.dead)return null;
