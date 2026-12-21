@@ -357,6 +357,7 @@ const Polity = (() => {
     const P=s.pol;
     const c=s.world.cellOf((a.x+b.x)/2,(a.y+b.y)/2);
     P.tradeCells.set(c,(P.tradeCells.get(c)||0)+1);
+    if(typeof Estado!=='undefined')Estado.toll?.(s,a,b,got);
     // Duas direções de troca entre as mesmas pessoas constituem uma só relação.
     P.tradePairs??=new Map();
     if(!P.tradePairs.has(c))P.tradePairs.set(c,new Map());

@@ -333,6 +333,28 @@ const Estado = (() => {
     }
     st.relief=.8*(st.relief||0)+.2*paid/max(1,subs.length);
   }
+  // ---------- Tarifa de passagem (SPEC §8, port-of-trade) ----------
+  // Troca entre um súdito do Estado e alguém de fora, dentro da região do Estado: o súdito paga ao governante uma parte do que recebeu.
+  // A taxa não é fixa: cresce com a falta de dinheiro do Estado (salários atrasados, st.short) e com a fraqueza dele (1−legit),
+  // porque é aí que o governante aperta o que consegue ver e alcançar; é limitada pelo que a coerção disponível sustenta
+  // (enforcement) e por 15% do trocado. O súdito sente a cobrança (Social.observe; custo de ressentimento). Medidas: st.tollPaid e s.tot.estToll.
+  // O Estado só vê trocas perto do próprio assento (região). Não há ainda efeito sobre a decisão de trocar (evitar o pedágio).
+  // O valor cobrado é em comida, proporcional ao que entrou na troca (got, em unidades do bem), não ao seu valor de troca.
+  function toll(s,a,b,got){
+    if(s.cfg.estado===0||s.cfg.toll===0||!(got>EPS))return;
+    for(const st of alive(s)){
+      const sa=a.id===st.ruler||isSubject(s,st,a),sb=b.id===st.ruler||isSubject(s,st,b);
+      if(sa===sb)continue;
+      const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      if(dist(mid,st.seat)>(st.region?.r||340))continue;
+      const payer=sa?a:b,R=s.all[st.ruler];
+      if(!R||R.dead||payer===R)continue;
+      const rate=clamp(.04*st.short+.12*(1-st.legit),0,.15)*clamp(.4+enforcement(s,st),.4,1);
+      const x=take(s,payer,R,rate*got);
+      if(x>EPS){st.tollPaid=(st.tollPaid||0)+x;tally(s,'estToll',x);Social.observe?.(s,payer,R.id,false,.03*rate*10)}
+      return;
+    }
+  }
   // ---------- Municípios, prefeitos e subgrupos (SPEC #193 Etapa 4) ----------
   // Nada é atribuído: uma aldeia (6 ou mais moradas juntas, polity.settleMinute) vira município; o prefeito é o morador que mais
   // recebe deferência (a.defer) dos outros moradores, e só se se destaca da mediana; a equipe são os que mais recebem depois dele e
@@ -408,8 +430,8 @@ const Estado = (() => {
     return {vivos:st.length,formados:t.estFormed||0,origens:Object.keys(ORIGIN).map(k=>k+':'+(t['estFormed_'+k]||0)).filter(x=>!x.endsWith(':0')).join(' ')||'-',
       estados:st.map(x=>x.origin+' L'+x.legit.toFixed(2)+' t'+x.tax.toFixed(2)+' pol'+x.enforcers.length+' g'+x.groups.size).join(' | '),
       precoAdministrado:{comidaPaga:+(t.estPrice||0).toFixed(2),unidades:+(t.estPriceUnits||0).toFixed(2)},
-      municipios:(E(s).munis||[]).filter(x=>!x.dead).length,prefeitos:(E(s).munis||[]).filter(x=>!x.dead&&x.mayor!=null).length,imposto:+(t.estTaxUnits||0).toFixed(1),repasseMunicipal:+(t.muniRepasse||0).toFixed(1),reclamacoesMunicipais:t.muniReclama||0,desvioDiferenciado:+(t.estDiffTax||0).toFixed(2),lacunaDeCarga:st.map(x=>(x.gap||0).toFixed(3)).join('/')||'-',motins:t.estMutiny||0,cisoes:t.estSplit||0,rebelioes:(t.estSecession||0)+(t.estOverthrown||0),
+      municipios:(E(s).munis||[]).filter(x=>!x.dead).length,prefeitos:(E(s).munis||[]).filter(x=>!x.dead&&x.mayor!=null).length,imposto:+(t.estTaxUnits||0).toFixed(1),tarifaPassagem:+(t.estToll||0).toFixed(2),repasseMunicipal:+(t.muniRepasse||0).toFixed(1),reclamacoesMunicipais:t.muniReclama||0,desvioDiferenciado:+(t.estDiffTax||0).toFixed(2),lacunaDeCarga:st.map(x=>(x.gap||0).toFixed(3)).join('/')||'-',motins:t.estMutiny||0,cisoes:t.estSplit||0,rebelioes:(t.estSecession||0)+(t.estOverthrown||0),
       violenciaPor1000minPessoa:{subditos:rate(t.estVsSubj||0,t.estExpS||0),livres:rate(t.estVsFree||0,t.estExpN||0)}};
   }
-  return {ORIGIN,init,note,imposed,adjust,options,minute,summary,alive,stateOf,munis};
+  return {ORIGIN,init,note,imposed,adjust,options,minute,summary,alive,stateOf,munis,toll};
 })();
