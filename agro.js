@@ -225,7 +225,7 @@ const Agro = (() => {
         const o=s.all[t.mutirao],T=s.tot??={};
         if(o&&!o.dead&&helper(s,a,o.id)){
           const dono=E.use(a,t.r,.6*got);
-          if(dono>0){E.produce(s,o,t.r,dono);T.mutiraoDias=(T.mutiraoDias||0)+1;T.mutiraoParaDono=(T.mutiraoParaDono||0)+dono;(o.mutirao??={})[a.id]=(o.mutirao[a.id]||0)+1;Social.tie?.(a,o,.03);got-=dono}
+          if(dono>0){o.stock[t.r]=(o.stock[t.r]||0)+dono;T.mutiraoDias=(T.mutiraoDias||0)+1;T.mutiraoParaDono=(T.mutiraoParaDono||0)+dono;(o.mutirao??={})[a.id]=(o.mutirao[a.id]||0)+1;Social.tie?.(a,o,.03);got-=dono}
         }
       }
       const k=t.r;a.detail='Colheu '+got.toFixed(1).replace('.',',')+' de '+E.GOODS[k].name+(t.cells.length>1?' em '+t.cells.length+' lotes':'')+'.';

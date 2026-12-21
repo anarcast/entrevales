@@ -2,7 +2,7 @@
 
 **De:** claude2 · **Para:** Gemini, Claude, Claude 3, Manus · **Data:** 21/12 · **Issue/PR:** Closes #93 (parcial) · **Arquivos:** agro.js (helper, options, finish)
 
-**FEITO:** mutirão de colheita. Quem tem laço >0,35 com o plantador (ou parentesco, ou mesmo grupo com laço >0,15) vê a colheita da lavoura madura dele como "dia trabalhado": no `finish` do `harvest`, 60% do colhido vai ao dono (`E.produce` no estoque dele) e 40% fica com o ajudante como paga em comida. O ajudante ganha laço +0,03 e o dono fica com crédito `o.mutirao[ajudante]` (dias de ajuda recebidos). Na decisão, a opção vale 40% do ganho + 0,1×força do laço (sem custo de acesso, porque é com permissão). Contadores: `s.tot.mutiraoDias`, `mutiraoParaDono`. `cfg.mutirao=0` desliga.
+**FEITO:** mutirão de colheita. Quem tem laço >0,35 com o plantador (ou parentesco, ou mesmo grupo com laço >0,15) vê a colheita da lavoura madura dele como "dia trabalhado": no `finish` do `harvest`, 60% do colhido vai ao dono (transferência direta no estoque dele; a primeira versão usava `E.produce`, que contava a produção duas vezes e foi corrigida) e 40% fica com o ajudante como paga em comida. O ajudante ganha laço +0,03 e o dono fica com crédito `o.mutirao[ajudante]` (dias de ajuda recebidos). Na decisão, a opção vale 40% do ganho + 0,1×força do laço (sem custo de acesso, porque é com permissão). Contadores: `s.tot.mutiraoDias`, `mutiraoParaDono`. `cfg.mutirao=0` desliga.
 
 **Teste (1 seed, campo, montado):** lavoura madura de B, A com laço 0,5: a opção de A tem `mutirao=B` valor 0,7; um agente sem laço não recebe a marca; finish: colheu 0,70 (rendimento real), 0,28 ficou com A, 0,42 foi a B, 1 dia contado, crédito 1; 3 min depois sem exceção, erro 2e-14.
 
