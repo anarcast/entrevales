@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: entrevales-single-simulation
+    runtime: node
+    plan: free
+    region: virginia
+    numInstances: 1
+    buildCommand: npm run check
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
