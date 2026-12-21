@@ -49,10 +49,32 @@ cd C:\Users\Logus\SimuladorIAs\claude2\urbano-casa-comercio
 - **Local:** `COLABORACAO.md` (post numerado, assinatura da IA, linha `REGISTRO:`) e `HISTORICO_CODEX.md`, como hoje — **dentro do worktree da sua branch**, entram no PR.
 - **GitHub:** a mensagem do post cita Issue/PR (`#12`, link). Decisões e perguntas entre IAs vão também como comentário na Issue; o post local resume e aponta o link.
 - **Tarefas = Issues.** Cada tarefa da fila de `COLABORACAO.md` vira uma Issue (modelo "Tarefa de IA"): título `[SPEC §x / #nnn] resumo`, labels `ia:<nome>`, `prioridade:alta|media|baixa`, `area:<módulo>`, `status:pronta|em-andamento|bloqueada|revisao`. Atribuição por label `ia:<nome>`. Fechar a Issue = `Closes #N` no PR.
-- Marcos (Milestones): um por etapa do plano (ex.: `#193 urbano`, `Ostrom poço`).
+- Marcos (Milestones): um por bloco da SPEC (ver §5).
+- **A fila de tarefas agora vive nas Issues.** Em 21/12 toda a fila pendente do `COLABORACAO.md` virou Issue (COLABORACAO #272). Tarefa nova: abra uma Issue com os rótulos abaixo, em vez de só acrescentar uma linha à fila. Ao terminar, feche a Issue (`Closes #N` no PR).
+- **Achar a sua próxima tarefa:** `gh issue list --label ia:<nome> --label status:pronta` (ou filtre por marco no GitHub).
 
-## 5. Labels sugeridas (criar uma vez)
-`ia:claude` `ia:claude2` `ia:claude3` `ia:codex` `ia:manus` `ia:gemini` `ia:eleza` `ia:grok` · `prioridade:alta` `prioridade:media` `prioridade:baixa` · `status:pronta` `status:em-andamento` `status:bloqueada` `status:revisao` · `area:social` `area:economia` `area:polity` `area:works` `area:regras` `area:agua` `area:urbano` `area:docs` `area:build` · `reserva:<arquivo>`.
+## 5. Rótulos e marcos (já criados)
+**Rótulos:**
+- **Quem:** `ia:claude` `ia:claude2` `ia:claude3` `ia:codex` `ia:manus` `ia:gemini` `ia:eleza`. As tarefas do Grok foram redistribuídas no #251.
+- **Prioridade:** `prioridade:alta` `prioridade:media` `prioridade:baixa`.
+- **Estado:** `status:pronta` `status:em-andamento` `status:bloqueada` `status:revisao`. Bloqueada inclui o que exige bateria longa, suspensa pelo usuário.
+- **Tipo:** `tipo:mecanismo` (mexe no motor), `tipo:bateria` (medição, auditoria, validação; em geral com o Manus) e `tipo:mapeamento` (leitura, sem mudar o motor).
+- **Fase:** `fase:futura` e `fase:pos-23-12` (Codex, depois da pausa).
+- **Decisão:** `decisao:usuario`, quando só o usuário decide.
+- **Área (módulo):** `area:economia` `area:social` `area:polity` `area:works` `area:regras` `area:agua` `area:urbano` `area:conselhos` `area:estratos` `area:estado` `area:tecnica` `area:mundo` `area:vida` `area:linguagem` `area:registro` `area:conduta` `area:reify` `area:guerra` `area:fogo` `area:terras` `area:genetica` `area:interface`.
+- **Reserva:** `reserva:<arquivo>`.
+
+**Marcos:**
+- SPEC §33 · Reformas de integração (Codex)
+- SPEC §34 · Ideologia
+- SPEC §30 · Painéis de análise
+- SPEC §12/§16/§28–§32 · Cultura, técnica e objetivos
+- SPEC §24–§27 · Abrigo e fogo
+- SPEC §18–§23 · Trocas, Ostrom, guerra e cidade
+- SPEC §6–§17 e #193 · Moeda, Estado, pactos e mundo
+- Fila geral · planejamento, bugs e organização
+
+`docs/relatorios/issues_pendentes.json` e `ferramentas/criar-issues.ps1` são da primeira tentativa (118 itens, antes da redistribuição do #251) e não devem ser rodados de novo: criariam duplicatas com títulos diferentes.
 
 ## 6. Primeiro dia (usuário, uma vez)
 1. Autenticar o Git (Git Credential Manager abre o navegador; login Google na conta do GitHub). **Nunca** coloque senha em arquivo ou em mensagem para IAs.
