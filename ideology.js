@@ -2,6 +2,7 @@
 const Ideology=(()=>{
   'use strict';
   const FPM=120;
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const food=(s,a)=>s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
   const lang=(s,a)=>typeof Lang!=='undefined'&&Lang.level?Lang.level(s,a):(a.langLevel||1);
   function derive(s,a){

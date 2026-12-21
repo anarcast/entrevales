@@ -1,0 +1,10 @@
+{
+  "name": "entrevales-live-simulation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single shared read-only Entrevales simulation",
+  "scripts": {
+    "start": "node deploy/server.js",
+    "check": "node --check deploy/server.js && node --check deploy/simulation-worker.js"
+  }
+}
