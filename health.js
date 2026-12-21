@@ -116,7 +116,8 @@ const Health = (() => {
         expose(s,a,'febre',.025*(c.rain+c.temp-.8)*smoke*net*(c.biome==='pantano'?1.6:1)*(P?1-.7*P.wet:1));
       }
       // Frio: quem passa a noite sem abrigo arrisca gripe.
-      if((a.chill||0)>1)expose(s,a,'gripe',.02*a.chill);
+      if(s.cfg.thermalStress!==0){const dose=.025*max(0,(a.chill||0)-1)+.02*(a.thermalStress||0);if(dose>0)expose(s,a,'gripe',dose)}
+      else if((a.chill||0)>1)expose(s,a,'gripe',.02*a.chill);
       // Água: perto de onde muita gente vive, a água fica suja; um poço resolve.
       if(s.frame%(FPM*2)===0){
         const crowd=s.agents.filter(b=>abs(b.cave.x-a.cave.x)<180&&abs(b.cave.y-a.cave.y)<180).length;

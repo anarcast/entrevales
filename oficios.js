@@ -80,7 +80,8 @@ const Oficios = (() => {
     const fash = s.ofc?.fashion?.[a.group];
     const conform = fash ? ((fash.style === W.style ? .5 : 0) + (fash.color === W.color ? .5 : 0)) * (.3 + .7 * (a.cul?.[2] ?? .5)) : 0;
     const orn = (W.orn || 0) * (.2 + 1.2 * (a.cul?.[0] ?? .4));
-    return (.12 + 1.6 * gain) * exp(-own / 1.2) + (orn + .35 * conform) * exp(-own / 2.2);
+    const stress=s.cfg.thermalStress===0?0:clamp((a.thermalStress||0)*3);
+    return (.12 + (1.6+1.5*stress) * gain) * exp(-own / 1.2) + (orn + .35 * conform) * exp(-own / 2.2);
   }
   // Na hora de inventar uma peça: o modelo é escolhido pelo clima de casa e pela moda do grupo (com acaso).
   function pickGarment(s, a, GARMENTS) {
@@ -208,6 +209,10 @@ const Oficios = (() => {
     // Pele crua e couro: matéria de roupas e couraças.
     V.pe = max(V.pe || 0, .08 * exp(-stock(a, 'pe') / 3));
     V.cc = max(V.cc || 0, (.1 + .4 * max(V.ac || 0, .3)) * exp(-stock(a, 'cc') / 3));
+    if(s.cfg.thermalStress!==0&&a.thermalStress>0){
+      const need=clamp(a.thermalStress*3);
+      for(const k of ['pe','cc','al','la'])V[k]=max(V[k]||0,(.1+.9*need)*exp(-stock(a,k)/2));
+    }
   }
 
   // ---------- Opções ----------
