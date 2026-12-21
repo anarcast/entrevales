@@ -246,10 +246,12 @@ const Estado = (() => {
         for(const [mid,paid] of byMuni){
           const mu=(E(s).munis||[]).find(z=>z.id===mid&&!z.dead);const may=mu&&mu.mayor!=null?s.all[mu.mayor]:null;
           if(!may||may.dead||may===R)continue;
-          const share=clamp(mu.people/max(1,subs.length)*(1.3-st.legit),0,.4);
+          const share0=clamp(mu.people/max(1,subs.length)*(1.3-st.legit),0,.4),carta=cartaOf(s,st,mu),share=carta?carta.share:share0;
           const x=take(s,R,may,paid*share);
           mu.pot=(mu.pot||0)+x;tally(s,'muniRepasse',x);
-          if(x<paid*share*.5){mu.claims=(mu.claims||0)+1;tally(s,'muniReclama')}
+          const okRep=x>=paid*share*.5;
+          if(!okRep){mu.claims=(mu.claims||0)+1;tally(s,'muniReclama')}
+          cartaStep(s,st,mu,may,R,okRep,share0,carta);
         }
         st.collected+=got;tally(s,'estTaxUnits',got);
         priceControl(s,st,subs,R);
@@ -417,6 +419,34 @@ const Estado = (() => {
       }
     }
   }
+  // ---------- Carta municipal (SPEC §10.2, state↔muni) ----------
+  // O contrato nasce da prática: depois de 3 repasses seguidos cumpridos ao mesmo município, a média da fração praticada é registrada como carta
+  // entre o Estado e o município (lados descritos por Sides.entity; assina quem ocupa o cargo agora, não a pessoa). Daí em diante o repasse segue
+  // a fração da carta, não mais a fórmula do dia. Cada repasse é obrigação do Estado (Social.settleClause): falhar acumula falta, o prefeito ganha
+  // rancor e o governante perde legitimidade; 3 faltas em aberto rompem a carta e o município passa a reclamar como autônomo (mu.autonomo).
+  // Cumprir quita falta. Não entra em s.pacts (esses movem bens por conta própria); fica em s.est.cartas. cfg.carta=0 desliga.
+  function cartaOf(s,st,mu){return s.cfg.carta===0?null:(E(s).cartas||[]).find(c=>!c.dead&&c.state===st.id&&c.muni===mu.id)||null}
+  function cartaStep(s,st,mu,may,R,ok,share0,carta){
+    if(s.cfg.carta===0)return;
+    if(carta){
+      carta.a=R.id;carta.b=may.id;carta.rounds++;
+      Social.settleClause(carta,'a',carta.ta[0],R.id,ok,1);
+      if(ok)carta.cumpridas++;
+      else{tally(s,'cartaFalta');Social.grudge(may,R.id,.3);Social.observe(s,may,R.id,false,1);st.legit=clamp(st.legit-.01)}
+      if(carta.misses>=3){carta.dead=true;mu.autonomo=true;tally(s,'cartaRompida');s.emit('destroy',R.id,'A carta do município '+(mu.id+1)+' foi rompida: o repasse falhou.',0,mu.x,mu.y)}
+      return;
+    }
+    if(!ok){mu.cSeq=0;mu.cSum=0;return}
+    mu.cSeq=(mu.cSeq||0)+1;mu.cSum=(mu.cSum||0)+share0;
+    if(mu.cSeq>=3){
+      const e=E(s),L=e.cartas??=[];e.cartaSerial??=0;
+      const share=mu.cSum/mu.cSeq;
+      L.push({id:e.cartaSerial++,kind:'carta',state:st.id,muni:mu.id,a:R.id,b:may.id,ga:null,gb:null,share,since:s.frame,rounds:0,cumpridas:0,misses:0,dead:false,
+        ta:[{verb:'give',res:'food',frac:share,carta:true}],tb:[]});
+      mu.cSeq=0;mu.cSum=0;mu.autonomo=false;tally(s,'cartaFirmada');
+      s.emit('build',R.id,'O governante e o prefeito do município '+(mu.id+1)+' firmaram uma carta: repasse de '+(100*share).toFixed(0)+'% do que sai de lá.',1,mu.x,mu.y);
+    }
+  }
   // ---------- Municípios, prefeitos e subgrupos (SPEC #193 Etapa 4) ----------
   // Nada é atribuído: uma aldeia (6 ou mais moradas juntas, polity.settleMinute) vira município; o prefeito é o morador que mais
   // recebe deferência (a.defer) dos outros moradores, e só se se destaca da mediana; a equipe são os que mais recebem depois dele e
@@ -492,7 +522,7 @@ const Estado = (() => {
     return {vivos:st.length,formados:t.estFormed||0,origens:Object.keys(ORIGIN).map(k=>k+':'+(t['estFormed_'+k]||0)).filter(x=>!x.endsWith(':0')).join(' ')||'-',
       estados:st.map(x=>x.origin+' L'+x.legit.toFixed(2)+' t'+x.tax.toFixed(2)+' pol'+x.enforcers.length+' g'+x.groups.size).join(' | '),
       precoAdministrado:{comidaPaga:+(t.estPrice||0).toFixed(2),unidades:+(t.estPriceUnits||0).toFixed(2)},
-      municipios:(E(s).munis||[]).filter(x=>!x.dead).length,prefeitos:(E(s).munis||[]).filter(x=>!x.dead&&x.mayor!=null).length,imposto:+(t.estTaxUnits||0).toFixed(1),tarifaPassagem:+(t.estToll||0).toFixed(2),repasseMunicipal:+(t.muniRepasse||0).toFixed(1),reclamacoesMunicipais:t.muniReclama||0,desvioDiferenciado:+(t.estDiffTax||0).toFixed(2),lacunaDeCarga:st.map(x=>(x.gap||0).toFixed(3)).join('/')||'-',motins:t.estMutiny||0,cisoes:t.estSplit||0,rebelioes:(t.estSecession||0)+(t.estOverthrown||0),
+      municipios:(E(s).munis||[]).filter(x=>!x.dead).length,cartas:{firmadas:t.cartaFirmada||0,vivas:(E(s).cartas||[]).filter(c=>!c.dead).length,faltas:t.cartaFalta||0,rompidas:t.cartaRompida||0,autonomos:(E(s).munis||[]).filter(x=>!x.dead&&x.autonomo).length},prefeitos:(E(s).munis||[]).filter(x=>!x.dead&&x.mayor!=null).length,imposto:+(t.estTaxUnits||0).toFixed(1),tarifaPassagem:+(t.estToll||0).toFixed(2),repasseMunicipal:+(t.muniRepasse||0).toFixed(1),reclamacoesMunicipais:t.muniReclama||0,desvioDiferenciado:+(t.estDiffTax||0).toFixed(2),lacunaDeCarga:st.map(x=>(x.gap||0).toFixed(3)).join('/')||'-',motins:t.estMutiny||0,cisoes:t.estSplit||0,rebelioes:(t.estSecession||0)+(t.estOverthrown||0),
       licenca:{recolhida:+(t.estLicencaRecolhida||0).toFixed(2),vendidas:t.estLicencaVendida||0,negadas:t.estLicencaNegada||0},
       credito:{dado:+(t.estCreditoDado||0).toFixed(2),pago:+(t.estCreditoPago||0).toFixed(2),perdoado:+(t.estCreditoPerdoado||0).toFixed(2)},
       violenciaPor1000minPessoa:{subditos:rate(t.estVsSubj||0,t.estExpS||0),livres:rate(t.estVsFree||0,t.estExpN||0)}};
