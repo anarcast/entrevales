@@ -45,6 +45,21 @@ const Urbano = (() => {
     const G=s.econ.give,KEYS=s.econ.KEYS,t=s.tot??={},FPM=120;
     const PRAZO=10*FPM,MANDATO=40*FPM;
     // Quebra do contrato (SPEC §10.3): o guardião desvia ou não devolve. Reputação junto ao consignante, rancor, contagem que pesa na escolha do próximo guardião.
+    // Pacto real (SPEC §10): individual dono↔guardião em s.pacts, na gramática de conduta (do consign / not skim + do audit), auditável por registro.js (p.unrepaired).
+    const sig={a:true,b:true,pure:[0],mixed:false,choice:0,utility:[0,0],matrix:[[0,0],[0,0],[0,0],[0,0]]};
+    const tmin=s.frame/FPM;
+    const pacto=(O,K,e)=>{
+      if(!O||O.dead||!K||K.dead||typeof Social==='undefined')return null;
+      const cd={verb:'do',act:'consign',tgt:{type:'any'},cond:{type:'always'}},cn={verb:'not',act:'skim',tgt:{type:'any'},cond:{type:'always'}},ca={verb:'do',act:'audit',tgt:{type:'any'},cond:{type:'always'}};
+      const p={id:++s.pactSerial,a:O.id,b:K.id,ta:[cd],tb:[cn,ca],kind:'consignacao',sign:sig,game:sig,since:tmin,round:tmin,activeA:false,activeB:false,until:tmin+14,misses:0,frame:s.frame,last:{a:-1e9,b:-1e9},votes:{},imposed:true,exempt:false};
+      p.label=O.name+' deixa '+(s.econ.GOODS[e.k]?.name||e.k)+' em consignação com '+K.name+' (não desviar; prestar contas)';
+      s.pacts.push(p);e.pact=p;t.consPactos=(t.consPactos||0)+1;
+      Social.settleClause?.(p,'a',cd,O.id,true);return p;
+    };
+    // Resultado da prestação de contas: cumpre (devolveu/vendeu) ou desvia; a quebra fica em p.unrepaired e o pacto vive mais um tempo para a auditoria.
+    const fecha=(e,K,ok)=>{const p=e.pact;if(!p||p.ended||typeof Social==='undefined')return;
+      if(ok){Social.settleClause?.(p,'b',p.tb[0],K.id,true);Social.settleClause?.(p,'b',p.tb[1],K.id,true);p.until=Math.min(p.until,tmin+.5)}
+      else{Social.settleClause?.(p,'b',p.tb[0],K.id,false);p.until=Math.max(p.until,tmin+20);t.consQuebraPacto=(t.consQuebraPacto||0)+1}};
     const quebra=(O,K)=>{t.consBreach=(t.consBreach||0)+1;K.consBreach=(K.consBreach||0)+1;if(O&&!O.dead&&typeof Social!=='undefined'){Social.observe?.(s,O,K.id,false,1);Social.grudge?.(O,K.id,.3)}};
     for(const w of s.works){
       if(w.type!=='casacomercio'||!w.done)continue;
@@ -58,7 +73,7 @@ const Urbano = (() => {
         if(!K&&velho&&!velho.dead&&hypot(velho.cave.x-w.x,velho.cave.y-w.y)<=160)K=velho;
         if(K&&K!==velho){t.consRevezamento=(t.consRevezamento||0)+1;
           // Troca de guardião: o que estava consignado passa ao abrigo do novo (ou volta ao dono se o velho já não pode).
-          if(velho&&!velho.dead)for(const e of w.cons){if((velho.cave.stock[e.k]||0)>=1){velho.cave.stock[e.k]-=1;K.cave.stock[e.k]=(K.cave.stock[e.k]||0)+1}}}
+          if(velho&&!velho.dead)for(const e of w.cons){if((velho.cave.stock[e.k]||0)>=1){velho.cave.stock[e.k]-=1;K.cave.stock[e.k]=(K.cave.stock[e.k]||0)+1;fecha(e,velho,true);pacto(s.all[e.o],K,e)}}}
         w.keeper=K?K.id:null;w.keeperSince=s.frame;if(!K)continue;
       }
       // Devolução no prazo (prestação de contas): o que não vendeu volta ao dono; se o guardião já gastou, é desvio.
@@ -66,12 +81,12 @@ const Urbano = (() => {
         e.t0??=s.frame;
         const O=s.all[e.o],ok=O&&!O.dead;
         if(s.frame-e.t0<PRAZO)return true;
-        if((K.cave.stock[e.k]||0)>=1){K.cave.stock[e.k]-=1;(ok?O.cave:K.cave).stock[e.k]=((ok?O.cave:K.cave).stock[e.k]||0)+1;t.consReturn=(t.consReturn||0)+1;if(ok&&typeof Social!=='undefined')Social.observe?.(s,O,K.id,true,.6)}
-        else{t.consLost=(t.consLost||0)+1;quebra(O,K)}
+        if((K.cave.stock[e.k]||0)>=1){K.cave.stock[e.k]-=1;(ok?O.cave:K.cave).stock[e.k]=((ok?O.cave:K.cave).stock[e.k]||0)+1;t.consReturn=(t.consReturn||0)+1;if(ok&&typeof Social!=='undefined')Social.observe?.(s,O,K.id,true,.6);fecha(e,K,true)}
+        else{t.consLost=(t.consLost||0)+1;quebra(O,K);fecha(e,K,false)}
         return false;
       });
       // A mercadoria fica no abrigo do guardião e ele pode comer/usar: o que falta lá dentro do prazo é desvio (quebra), não só perda.
-      {const cnt={};w.cons=w.cons.filter(e=>{cnt[e.k]=(cnt[e.k]||0)+1;if(cnt[e.k]<=Math.floor(K.cave.stock[e.k]||0))return true;t.consLost=(t.consLost||0)+1;quebra(s.all[e.o],K);return false})}
+      {const cnt={};w.cons=w.cons.filter(e=>{cnt[e.k]=(cnt[e.k]||0)+1;if(cnt[e.k]<=Math.floor(K.cave.stock[e.k]||0))return true;t.consLost=(t.consLost||0)+1;quebra(s.all[e.o],K);fecha(e,K,false);return false})}
       const near=s.agents.filter(a=>!a.dead&&a.adult&&a!==K&&hypot(a.x-w.x,a.y-w.y)<85);
       for(const a of near){
         const have=k=>(a.stock[k]||0)+(a.cave.stock[k]||0);
@@ -83,12 +98,12 @@ const Urbano = (() => {
           if((K.cave.stock[e.k]||0)<1)continue;
           K.cave.stock[e.k]-=1;a.stock[e.k]=(a.stock[e.k]||0)+1;G(a,owner.cave,g,1);
           if((a.stock[g]||0)>=3)G(a,K.cave,g,1),t.consFee=(t.consFee||0)+1;
-          w.cons.splice(w.cons.indexOf(e),1);t.consSale=(t.consSale||0)+1;bought=true;break;
+          w.cons.splice(w.cons.indexOf(e),1);t.consSale=(t.consSale||0)+1;fecha(e,K,true);bought=true;break;
         }
         if(bought||w.cons.length>=12)continue;
         const k=KEYS.find(k=>(a.stock[k]||0)>=3&&!s.econ.GOODS?.[k]?.symbolic);
         // Quem já foi lesado por este guardião não deixa mais nada com ele.
-        if(k&&s.rng()<.3&&(K.cave.stock[k]!=null)&&!(typeof Social!=='undefined'&&Social.cheater?.(a,K.id))){G(a,K.cave,k,1);w.cons.push({o:a.id,k,t0:s.frame});t.consDep=(t.consDep||0)+1}
+        if(k&&s.rng()<.3&&(K.cave.stock[k]!=null)&&!(typeof Social!=='undefined'&&Social.cheater?.(a,K.id))){G(a,K.cave,k,1);const e={o:a.id,k,t0:s.frame};w.cons.push(e);pacto(a,K,e);t.consDep=(t.consDep||0)+1}
       }
     }
   }  const _min=minute;
