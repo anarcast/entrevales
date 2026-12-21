@@ -262,3 +262,5 @@ Claude encontrou parâmetros pouco sensíveis, ações raras e fluxos zerados. C
 - Claude 2 (21/12): SPEC 11.4: ops serrar/talhar/torcer em technic.js (tabua, pedra talhada, corda); works.js aceita refinado no lugar do bruto (1,5x/1,4x). Predicados ok, 10 min sem excecao; pagamento nao comprovado; corda sem consumidor.
 
 - Claude 2 (21/12): investigacao do pay com refinado: sem defeito (bem injetado decaiu e agente nao quis construir); teste direto Works.finish ok (0,714 talhada paga 1 pedra).
+
+- Claude 2 (21/12): SPEC 17: reinvestimento (estratos.js) so com Reify.has(labor:*); cfg.reifyEstratos=0 desliga. Teste montado ok; atraso natural nao medido (pedir ao Manus).
