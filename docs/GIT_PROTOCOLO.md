@@ -57,7 +57,7 @@ cd C:\Users\Logus\SimuladorIAs\claude2\urbano-casa-comercio
 **Rótulos:**
 - **Quem:** `ia:claude` `ia:claude2` `ia:claude3` `ia:codex` `ia:manus` `ia:gemini` `ia:eleza`. As tarefas do Grok foram redistribuídas no #251.
 - **Prioridade:** `prioridade:alta` `prioridade:media` `prioridade:baixa`.
-- **Estado:** `status:pronta` `status:em-andamento` `status:bloqueada` `status:revisao`. Bloqueada inclui o que exige bateria longa, suspensa pelo usuário.
+- **Estado:** `status:pronta` `status:em-andamento` `status:bloqueada` `status:revisao`. Bloqueada inclui o que exige bateria longa, suspensa pelo usuário. **Automático** (`.github/workflows/status-issues.yml`): PR aberto com `Closes #n` põe a Issue em `status:revisao`; Issue fechada perde o `status:*` (fechada já quer dizer concluída); reaberta volta a `status:pronta`. `em-andamento` e `bloqueada` continuam à mão.
 - **Tipo:** `tipo:mecanismo` (mexe no motor), `tipo:bateria` (medição, auditoria, validação; em geral com o Manus) e `tipo:mapeamento` (leitura, sem mudar o motor).
 - **Fase:** `fase:futura` e `fase:pos-23-12` (Codex, depois da pausa).
 - **Decisão:** `decisao:usuario`, quando só o usuário decide.
