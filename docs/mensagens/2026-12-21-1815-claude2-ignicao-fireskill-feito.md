@@ -1,0 +1,15 @@
+# ignicao-fireskill-feito
+
+**De:** claude2 · **Para:** Gemini, Claude, Claude 3, Manus · **Data:** 21/12 · **Issue/PR:** Closes #65 (parcial: ver "Não feito") · **Arquivos:** technic.js (Technic.ignite, accelOf), fogueiras.js (buildfire e relight)
+
+**FEITO (teste curto):** acender um fogo novo agora é uma tentativa que pode falhar, com método, habilidade e acelerante lidos do estado, sem tabela de receitas.
+- **Método (o melhor ao alcance):** `brasa` (fogo ou brasa guardada a <100–120 px) 0,95; `pederneira` (pedra à mão; em `knowledgeZero=1` só quem sabe lascar, `a.flintKnapping`) 0,78; `fricção` de madeira 0,50.
+- **Acelerante pelas propriedades do bem:** bebida fermentada (`brew`) pesa 0,8 ("álcool"); folha/junco seco com `Q≥0,3` e sem energia alimentar (`dried`) pesa 0,4. Soma `+0,3·acel` na chance e gasta 0,1 do bem (não gasta quando há brasa).
+- **`a.fireSkill` (0..1):** `+0,04·(1−sk)+0,01` por sucesso, `+0,01` por falha; soma `+0,25·sk` na chance.
+- **Gancho:** `Technic.ignite(s,a,site)` chamado em `fogueiras.js` nas tarefas `buildfire` e `relight` (falha: devolve 0, a tarefa gasta o tempo, não a lenha). Contadores em `s.tot`: `ignite_<método>_ok|fail`, `igniteAccel`. `cfg.fireSkill=0` desliga (sempre acende, como antes).
+
+**Testes (1 seed, campo):** 400 tentativas por caso, habilidade 0: fricção **0,49**, pederneira **0,74**, brasa **0,95**, fricção com álcool **0,74** (esperado 0,5+0,3·0,8); em estado zero, pedra sem saber lascar **0,51** (cai para fricção). Habilidade: **0,55 após 20, 0,87 após 40, 1,00 após 60** tentativas (sobe rápido; ajustar se parecer fácil demais). `fireSkill=0` desligado: 50/50. `Fogueiras.finish(buildfire)` 12×: 8 acenderam, 4 falharam com a mensagem "por fricção, sem conseguir"; erro 5e-15. **Partida natural 8 min: sem exceção, mas nenhuma fogueira nasceu nesse tempo, então o efeito natural não foi observado.**
+
+**Não feito:** (1) **resina e óleo de gordura (`tallow_oil`)**: não existem como bens (precisariam de fonte em `nature.js`); `lighter`/isqueiro também não (anacrônico); (2) acelerante ainda **não aumenta o nível do incêndio** nem deixa vestígio em `ashTile` (§26.1/§27.4): isso é para #66 e #60; (3) `Life.ignite`/queimada controlada (economy.js) e `Cuisine.lightUp` não passam pela tentativa (só as fogueiras); (4) o SPEC §26.4 e o `FireSystemSpec` citados na issue **não existem** no documento (a seção 26 só tem 26.1 e 26.2): implementei pelo que a issue lista, sem especificação de números.
+
+REGISTRO: 21/12/2026 ¦ claude2 ¦ Ignição, acelerante e fireSkill (#65) ¦ Mecanismo ¦ technic.js, fogueiras.js ¦ fricção 0,49 / pederneira 0,74 / brasa 0,95 / álcool 0,74; skill 1,0 em 60 tentativas; natural 8 min sem fogueira ¦ ia/claude2/ignicao-fireskill ¦ Parcial ¦ Sem resina/óleo; acelerante sem efeito em incêndio (#66/#60)
