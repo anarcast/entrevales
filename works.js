@@ -51,9 +51,19 @@ const Works = (() => {
   const has=(a,k,n)=>have(a,k)>=n;
   const affordable=(a,cost)=>Object.entries(cost).every(([k,n])=>has(a,k,n));
   const homeWork=(s,a,type)=>s.works.find(w=>w.type===type&&w.home===a.cave);
+  // Terreno e trabalho (SPEC §15.5, cellEnv): o mesmo desenho dá mais trabalho onde o chão resiste. Mata densa a menos de 120 px é limpa antes de
+  // obra ampla (até +30% de horas) e declive forte de serra encarece levar e assentar material (até +25%); várzea e campo aberto não custam a mais.
+  // Só mexe nas horas de obra (hOf), não no material nem no valor do desenho. cfg.ambienteObra=0 desliga (fator 1).
+  function hoursMul(s,x,y){
+    if(s.cfg.ambienteObra===0||!s.world.cellEnv)return 1;
+    const e=s.world.cellEnv(x,y);
+    return 1+.3*clamp((e.mata||0)/25)+.25*clamp(((e.relevo||0)-.55)/.3);
+  }
+  const hOf=w=>DESIGNS[w.type].h*(w.hm||1);
   function make(s,type,x,y,o={}){
     const w={id:s.workSerial++,uid:'W'+s.workSerial,kind:'work',type,x,y,done:false,prog:{h:0},paid:{},level:0,builders:new Map(),born:s.frame,...o};
     for(const k of Object.keys(DESIGNS[type].cost))w.paid[k]=0;
+    w.hm=hoursMul(s,x,y);
     s.works.push(w);s.register(w);return w;
   }
   // ---------- Ideias ----------
@@ -220,7 +230,7 @@ const Works = (() => {
       // O que falta, e o que eu posso pôr.
       let give=null,gv=0;
       for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=(a.stock[k]||0)+(a.cave.stock[k]||0);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
-      const needH=D.h*(w.level+1)-w.prog.h;
+      const needH=hOf(w)*(w.level+1)-w.prog.h;
       const done=progress(w);
       // Bem comum: vale a parte de cada um, mais a solidariedade; quanto mais perto do fim, mais vale completar.
       const v=2.2*B*(.35+.65*done)*(.6+.4*a.solidarity)*(1+.5*(w.builders.get(a.id)||0)/(1+(w.builders.get(a.id)||0)));
@@ -229,7 +239,7 @@ const Works = (() => {
       if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site));
     }
   }
-  function progress(w){const D=DESIGNS[w.type];let n=0,tot=0;for(const [k,c] of Object.entries(D.cost)){n+=min(w.paid[k],c*(w.level+1));tot+=c*(w.level+1)}n+=min(w.prog.h,D.h*(w.level+1))*3;tot+=D.h*(w.level+1)*3;return tot?n/tot:1}
+  function progress(w){const D=DESIGNS[w.type];let n=0,tot=0;for(const [k,c] of Object.entries(D.cost)){n+=min(w.paid[k],c*(w.level+1));tot+=c*(w.level+1)}n+=min(w.prog.h,hOf(w)*(w.level+1))*3;tot+=hOf(w)*(w.level+1)*3;return tot?n/tot:1}
   // Benefício privado de uma obra coletiva para quem decide (vale por muitos anos de uso).
   function pub(s,a,type,site,ctx){return 2*pub0(s,a,type,site,ctx)}
   function pub0(s,a,type,site,ctx){
