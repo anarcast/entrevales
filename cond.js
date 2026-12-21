@@ -57,6 +57,7 @@ const Cond = (() => {
       let best=null,d=1e9;for(const o of s.objects.values())if(o.kind==='deposit'&&o.res===r){const x=near(a,o);if(x<d){d=x;best=o}}
       return best?100*best.stock/Math.max(1e-6,best.max):0}},
     noite:{label:'É noite',type:'bool',get:s=>typeof Life!=='undefined'&&Life.isNight(s)},
+    seca:{label:'Secura do lugar onde estou (0 a 1,5)',type:'num',max:1.5,get:(s,a)=>s.dryAt?s.dryAt(a):0},
     estacao:{label:'Estação do ano',type:'enum',values:{primavera:'primavera','verão':'verão',outono:'outono',inverno:'inverno'},get:s=>typeof Climate!=='undefined'&&Climate.seasonOf?Climate.seasonOf(s):'primavera'},
     incendio:{label:'Há incêndio no vale',type:'bool',get:s=>(s.fires?.length||0)>0},
     guerra:{label:'Meu grupo está em guerra',type:'bool',get:(s,a)=>typeof Polity!=='undefined'&&!!Polity.warOf(s,a)},

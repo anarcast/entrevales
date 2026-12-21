@@ -75,6 +75,11 @@ const Conduct = (() => {
     nosteal:{label:'Não roubar abrigos nem pessoas do próprio grupo',c:{verb:'not',act:'raid',tgt:{type:'ingroup'},cond:{type:'always'}}},
     nooutgroupraid:{label:'Não saquear pessoas de fora do grupo',c:{verb:'not',act:'raid',tgt:{type:'outsider'},cond:{type:'always'}}},
     nooutgroupassault:{label:'Não agredir pessoas de fora do grupo',c:{verb:'not',act:'assault',tgt:{type:'outsider'},cond:{type:'always'}}},
+    // Governança do fogo (SPEC §27.2): proibições com prova pericial (proof:'pericia') e escusa de guerra; cada uma tem a obrigação espelho (MIRROR).
+    noburnkin:{label:'Não atear fogo a bens e lavouras do próprio grupo',c:{verb:'not',act:'burn',tgt:{type:'ingroup'},cond:{type:'always'},proof:'pericia',excuse:'guerra',orElse:{tier:3}}},
+    noburndry:{label:'Não atear fogo em tempo de seca',c:{verb:'not',act:'burn',tgt:{type:'any'},cond:{join:'all',items:[{f:'seca',cmp:'>',v:.6}]},proof:'pericia',excuse:'guerra',orElse:{tier:2,fine:.3}}},
+    feedhearth:{label:'Alimentar a fogueira comum à noite',c:{verb:'do',act:'feedfire',tgt:{type:'any'},cond:{join:'all',items:[{f:'noite',cmp:'==',v:1}]}}},
+    keephearth:{label:'Reacender a fogueira comum quando se apaga à noite',c:{verb:'do',act:'relight',tgt:{type:'any'},cond:{join:'all',items:[{f:'noite',cmp:'==',v:1}]}}},
     executeRulebreaker:{label:'Executar quem descumpre as regras do grupo',c:{verb:'do',act:'execute',tgt:{type:'rulebreaker'},cond:{type:'always'}}},
     guardExecuteRulebreaker:{label:'Vigias executam infratores reconhecidos pelo grupo',c:{verb:'do',act:'execute',tgt:{type:'rulebreaker'},actorRole:'guard',cond:{type:'always'}}},
     fightOutsiders:{label:'Atacar pessoas de fora do grupo',c:{verb:'do',act:'assault',tgt:{type:'outsider'},cond:{type:'always'}}},
@@ -99,6 +104,8 @@ const Conduct = (() => {
     fishlow:{label:'Pescar em cardume quase esgotado',c:{verb:'do',act:'extract',tgt:{type:'low',res:'p'},cond:{type:'always'}}},
     drain:{label:'Tirar de cardumes, juncais e trigais quase esgotados',c:{verb:'do',act:'extract',tgt:{type:'low'},cond:{type:'always'}}},
     setfire:{label:'Atear fogo à mata',c:{verb:'do',act:'burn',tgt:{type:'any'},cond:{type:'always'}}},
+    burnkin:{label:'Atear fogo a bens e lavouras do próprio grupo',c:{verb:'do',act:'burn',tgt:{type:'ingroup'},cond:{type:'always'}}},
+    burndry:{label:'Atear fogo mesmo em tempo de seca',c:{verb:'do',act:'burn',tgt:{type:'any'},cond:{join:'all',items:[{f:'seca',cmp:'>',v:.6}]}}},
     brawl:{label:'Brigar perto do lugar das trocas',c:{verb:'do',act:'assault',tgt:{type:'any'},cond:{type:'always',join:'all',items:[{f:'distancia',arg:'fundo',cmp:'<',v:160}]}}}
   };
   // Cada proibição (ou regra de recusa) e a obrigação que faz o contrário. Vale para normas e para pactos (veja designs).
@@ -106,9 +113,9 @@ const Conduct = (() => {
   const MIRROR={
     noassault:'assaultKin',peace:'assaultKin',nosteal:'raidKin',nooutgroupraid:'raidOutsiders',nooutgroupassault:'fightOutsiders',nofundraid:'fundraid',
     lowfish:'fishlow',quota:'drain',nofire:'setfire',market:'brawl',respect:'trespass',exclusive:'open',endogamy:'exogamy',boycott:'pardon',secret:'teach',
-    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull'
+    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull',noburnkin:'burnkin',noburndry:'burndry'
   };
-  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl'];
+  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl','burnkin','burndry'];
   for(const k of PRACTICE)if(typeof Social!=='undefined'&&!Social.RULES[k])Social.RULES[k]={label:()=>NORMS[k].label};
   // ---------- Notícias ----------
   // ADICO de 7 campos (SPEC §10): Attribute=actorRole, Deontic=verb, aIm=act, Condition=cond, Or else=orElse, mais proof (como a quebra se prova) e excuse
@@ -121,10 +128,16 @@ const Conduct = (() => {
     let ex=c.excuse;
     if(!ex&&s.cfg.adicoExcuse===1&&c.verb==='not'&&['raid','gather','hunt','slaughter'].includes(c.act))ex='fome';
     if(!ex)return false;
-    return ex==='fome'?hungry(s,a):ex==='perigo'?(a.danger||0)>.5:ex==='doenca'?!!(a.ills&&Object.keys(a.ills).length):false;
+    return ex==='fome'?hungry(s,a):ex==='perigo'?(a.danger||0)>.5:ex==='doenca'?!!(a.ills&&Object.keys(a.ills).length):ex==='guerra'?!!(typeof Polity!=='undefined'&&Polity.warOf?.(s,a)):false;
   }
   function proven(s,a,c,place){
-    if(s.cfg.adico===0||c.proof!=='testemunha')return true;
+    if(s.cfg.adico===0)return true;
+    // Perícia factual (SPEC §27.4): acusação de fogo criminoso exige testemunha ou vestígio; sem testemunha e sob seca forte, presume-se desastre natural.
+    if(c.proof==='pericia'){
+      if(s.agents.some(b=>b!==a&&!b.dead&&b.task?.kind!=='sleep'&&dist(b,place)<170))return true;
+      return (s.dryAt?.(place)||0)<.8;
+    }
+    if(c.proof!=='testemunha')return true;
     return s.agents.some(b=>b!==a&&!b.dead&&b.task?.kind!=='sleep'&&dist(b,place)<170);
   }
   // Or else em 4 níveis: 1 reputação (já ocorre), 2 multa em comida ao parceiro, 3 rompe o pacto, 4 rancor forte do parceiro.
