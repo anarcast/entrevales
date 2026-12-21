@@ -93,7 +93,10 @@ const Lands = (() => {
     while(top<6&&w>=2+.5*(top+1)){w-=2+.5*(top+1);top++}
     if(top<=cur)top=min(6,cur+1);
     const kin=a.solidarity*(s.cfg.collective??1);
-    const gain=L=>{let g=0;for(const r of rows)g+=(r.id===a.id?1:clamp(kin))*r.f*max(0,r.k-KEEP[L]);return g};
+    const gain=L=>{
+      const keep=s.cfg.granaryAdvantage===0?KEEP[L]:Economy.storageKeep(s,f||{kind:'fund',built:true,x:l.x,y:l.y},L);
+      let g=0;for(const r of rows)g+=(r.id===a.id?1:clamp(kin))*r.f*max(0,r.k-keep);return g;
+    };
     const horizon=25+max(0,(s.frame-l.born)/FPM);
     const keep=s.cfg.spoilage*horizon*(V.f||.3)*(gain(top)-(cur>=0?gain(cur):0));
     let shelter=0,insure=0;

@@ -69,6 +69,12 @@ const Economy = (() => {
   const CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
   const CAVE_UP=[null,{w:3},{w:4,s:3},{w:6,s:6},{w:9,s:10},{w:13,s:15},{w:18,s:22}], FUND_UP=[null,{w:4},{w:6,s:4},{w:9,s:8},{w:14,s:13},{w:20,s:20},{w:28,s:30}];
   const KEEP=[1,.85,.7,.55,.47,.4,.34];
+  function storageKeep(s,site,level=site.level){
+    const keep=KEEP[level||0]*(site.store?.rot??1);
+    if(s.cfg.granaryAdvantage===0||site.kind!=='fund'||!site.built)return keep;
+    const paved=s.world.road?.[s.world.cellOf(site.x,site.y)]===2;
+    return keep*(site.shelter>0||paved?.3:.5);
+  }
   // Construção de um fundo comum e do abrigo coletivo junto a ele: materiais e horas de trabalho.
   const FUND_BUILD={w:5,s:2,h:2.4}, SHELTER_UP=[{w:5,s:2,h:2},{w:8,s:5,h:3},{w:12,s:9,h:4.5},{w:18,s:15,h:6},{w:26,s:22,h:8},{w:36,s:32,h:10},{w:48,s:44,h:12}];
   // Módulos de mundo (clima, saúde, culinária, obras): cada um oferece só os ganchos que usa.
@@ -317,9 +323,9 @@ const Economy = (() => {
     if(s.frame%60===0)for(const c of W.caves.concat(W.funds))c.store=Technic.storeOf(s,c);
     // Mochila forrada ou revestida protege a comida que se leva no corpo.
     for(const a of s.agents){const p=PACKS.length?packOf(a):null,dry=p?GOODS[p].aff.dry||0:0;rot(a.stock,1-dry);rot(a.carry,1-dry)}
-    for(const c of W.caves)rot(c.stock,KEEP[c.level]*(c.store?.rot??1));
+    for(const c of W.caves)rot(c.stock,storageKeep(s,c));
     for(const c of W.camps)rot(c.stock,KEEP[0]*.8);
-    for(const f of W.funds)rot(f.stock,KEEP[f.level]*(f.store?.rot??1));
+    for(const f of W.funds)rot(f.stock,storageKeep(s,f));
     animals(s,m);
   }
   const SPEC=n=>Nature.SPECIES[n.species]||{};
@@ -1738,5 +1744,5 @@ const Economy = (() => {
     return s;
   }
   function step(s){for(let i=0;i<FPM;i++)advance(s);return s}
-  return {create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
+  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
 })();
