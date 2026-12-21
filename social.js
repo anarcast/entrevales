@@ -1951,7 +1951,8 @@ const Social = (() => {
   // Uma reserva comum pode começar sem regra ou contrato de depósito.
   function offerFood(s,a,f,plan,parcels,add){
     const E=s.econ;
-    if(!a.adult||!f?.built||a.energy<50||!(s.cfg.altruism>0)||!(a.solidarity>0))return;
+    if(!a.adult||!f?.built||a.energy<50)return;
+    if(s.cfg.granaryAdvantage===0&&(!(s.cfg.altruism>0)||!(a.solidarity>0)))return;
     if(E.foodOf(a.production)<=EPS)return;
     const room=Economy.FUND_CAP[f.level]-E.load(f.stock);
     if(room<=EPS||f.quota.cap<=0)return;
@@ -1987,7 +1988,19 @@ const Social = (() => {
     const access=f.quota.cap*(1-f.quota.min);
     const reciprocity=access*(.5*trust/users.length+.5*contributors/users.length);
     const need=.45*gap/target+.55*min(1,hungry/3);
-    const benefit=s.cfg.altruism*a.solidarity*need*(.4+.6*a.trust)+.35*reciprocity;
+    let preservation=0;
+    if(s.cfg.granaryAdvantage!==0&&![...f.guards].some(g=>g!==a&&blocks(s,g,a,f))){
+      const C=typeof Conselhos!=='undefined'?Conselhos.of(s,f):null;
+      const recover=C&&C.regime!=='livre'?0:access*(trust/users.length);
+      const base=1-Math.pow(1-clamp(s.cfg.spoilage,0,.99),1/FPM),home=Economy.storageKeep(s,a.cave),common=Economy.storageKeep(s,f);
+      // Projeta a diferenca de sobrevivencia do estoque em oito minutos, ponderada pela chance de retirada.
+      for(const [k,x] of Object.entries(available)){
+        const rot=E.GOODS[k].rot||0;
+        preservation+=x/free*max(0,Math.pow(1-base*rot*common,8*FPM)-Math.pow(1-base*rot*home,8*FPM))*recover;
+      }
+    }
+    if((!(s.cfg.altruism>0)||!(a.solidarity>0))&&preservation<=0)return;
+    const benefit=s.cfg.altruism*a.solidarity*need*(.4+.6*a.trust)+.35*reciprocity+preservation;
     const cost=.17+.00065*s.world.reach(a,f);
     if(benefit<=cost)return;
     const amount=min(free,surplus,room,gap,output*min(.3,.35*(benefit-cost)));
