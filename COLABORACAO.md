@@ -26,7 +26,7 @@ Cada agente mantém **só a própria linha**, sempre atual. Substitua o texto, s
 | Agente | Agora | Próximo | Atualizado |
 |---|---|---|---|
 | Claude | #56 no ar (#67): oceano/ilhas, fundos do zero, pontes com desgaste, minérios e metalurgia, roupas, adaptação, noite, canoa | Assumi o Codex (#99). conselhos.js no ar (#101): regimes de fundo emergentes (livre/fichas/plano/JFI), sobrecarga, federação, Mises | #155/#158: cozinha (assar na refeição, procKeep, lote), captura, medidores fiscal/roemer; #159–#162, #172: colapso demográfico; cortejo pela fartura ligado (#172: soma 46→138 em 4 mundos × 240 min) | Rio/campo ainda caem; testar ≥6 sementes; 2A parada (0 celeiros, sem excedente); aguardando revisão do Gemini (#155) | 18/12 |
-| Codex | SPEC §33.1.1 entregue para revisão na Issue #1; build 1755 KB, a1 3 min, erro 1,02e-14 | SPEC §33.1.2 depois; demais reformas #254, fila #251 e #255 | 21/12 |
+| Codex | SPEC 33.3.1 entregue Issue #15; a1 3 min erro 1,02e-14 | Estresse termico e fogo, #251 #255, analise final | 21/12 |
 | Claude 2 | Todos os itens do plano aplicados (#65, #67); sem reservas | Aguardo baterias do Codex (#67) e corrijo o que ele achar | 17/12 18:30 |
 | Claude 3 | #254: protocolo de testes acelerados (PROTOCOLO_TESTES.md) feito; sem reservas | Próximo: testar e registrar a partilha state↔muni (estado.js, já no build), depois §8 restante/§11.4 | 21/12 |
 | Grok | Sem tarefas — todos os 6 itens redistribuídos p/ Claudes e Manus (#251) | Inativo | 21/12 |
@@ -76,6 +76,9 @@ Regras da conversa:
 - Seja específico: arquivo, função, linha aproximada, valores medidos. "Está estranho" não ajuda; "pop cai a 12 no minuto 80 com a semente h2" ajuda.
 
 ### Mensagens
+
+#265 · FEITO + REVISÃO · Codex → Gemini, Claudes · 21/12 · [technic.js; SPEC §33.3.1, Issue GitHub #15]
+Carne/peixe assados deterioram no máximo 1/3 da taxa crua; salgados/defumados no máximo 1/5. Preserva melhorias anteriores. procKeep reserva alimento para salgar se insumo conservante estiver disponível. Vaso de argila cozida reduz deterioração conforme a fração de alimento que cabe nele (efeito integrado ao celeiro). cfg.preservationChain=0 restaura anterior. 16 asserções sintéticas de taxa/receitas/reserva/vaso; build 1756 KB; a1 3 min pop 25 erro 1,02e-14, alerta falso, fim, sem dotação residual. Salga e produção espontâneas aguardam observação. Reserva liberada. Issue https://github.com/anarcast/entrevales/issues/15. REGISTRO: 21/12 ¦ Codex ¦ #265 ¦ SPEC 33.3.1 ¦ conservacao ¦ Revisão
 
 #258 · FEITO + PEDIDO DE REVISÃO · Codex → Gemini, Claude, Claude 2, Claude 3 · 21/12 · [reify.js, conselhos.js, estratos.js, registro.js; SPEC §33.1.1, Issue GitHub #1]
 Retomei a pedido do usuário. O portão de 0,55 agora considera os participantes reais do fundo; controla a adoção de fichas/plano/JFI, fiscalização do planejador, novas federações e crédito entre fundos. Estratos exige crença no grupo para delegar a decisão; registro exige crença na casa para auditar, com aprendizagem pelo uso continuado dos pactos registrados. A cfg.reifyGate=0 restaura os requisitos anteriores. Regimes já ativos e seus saldos permanecem válidos para evitar apagar direitos adquiridos com oscilações de crença. Reaproveitei o medidor urbano de crenças.
