@@ -354,7 +354,11 @@ const Polity = (() => {
     // No porto, quem rouba de um grupo com que o seu troca ali perde o prÃ³prio acesso Ã  praÃ§a: o custo Ã© a troca futura dos seus.
     if(s.cfg.ports!==0&&victim&&victim.group>=0&&a.group>=0&&victim.group!==a.group){
       const key=min(a.group,victim.group)+'/'+max(a.group,victim.group);
-      for(const k of s.pol.markets)if(k.port&&k.groups.includes(key)&&dist(k,a)<200){pen+=.6*c.pressure*clamp(k.v/4,.25,1);s.pol.portDeter=(s.pol.portDeter||0)+1;break}
+      for(const k of s.pol.markets)if(k.port&&k.groups.includes(key)&&dist(k,a)<200){
+        // Porto num gargalo (ponte ou vau; SPEC §18.1, Issue #117): por ali passa o tráfego que não tem outro caminho, e quem saqueia
+        // perde a passagem dos seus, não só a praça. O custo vai até 4× o do porto comum, conforme a proximidade da travessia.
+        pen+=.6*c.pressure*clamp(k.v/4,.25,1)*(k.choke>0?1+3*k.choke:1);s.pol.portDeter=(s.pol.portDeter||0)+1;
+        if(k.choke>0)s.pol.chokeDeter=(s.pol.chokeDeter||0)+1;break}
     }
     const w=warOf(s,a);
     if(w&&victim&&victim.group!==a.group&&(victim.group===w.a||victim.group===w.b))pen*=.25;
@@ -397,7 +401,12 @@ const Polity = (() => {
     }
     P.markets=[...P.tradeCells.entries()].filter(([c,v])=>v>1.2&&P.tradePairs?.get(c)?.size>=2).sort((x,y)=>y[1]-x[1]).slice(0,4)
       .map(([c,v])=>{const gp=P.interPairs?.get(c);return {c,v,x:(c%W.gc)*W.GS+W.GS/2,y:floor(c/W.gc)*W.GS+W.GS/2,groups:gp?[...gp.keys()]:[],port:!!gp?.size}});
-    m.markets=P.markets.length;m.ports=P.markets.filter(k=>k.port).length;
+    // Gargalo: quão perto da ponte ou do vau mais próximo está o porto (1 até 60 px, 0 a partir de 180 px). cfg.portChoke=0 desliga.
+    if(s.cfg.portChoke!==0)for(const k of P.markets)if(k.port){
+      let d=1e9;for(const b of W.bridges||[])d=min(d,dist(b,k));for(const f of W.fords||[])d=min(d,dist(f,k));
+      k.choke=clamp(1-(d-60)/120);
+    }
+    m.markets=P.markets.length;m.ports=P.markets.filter(k=>k.port).length;m.chokePorts=P.markets.filter(k=>k.choke>0).length;
   }
 
   // ---------- Assentamentos e migração ----------
