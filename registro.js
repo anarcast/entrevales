@@ -36,7 +36,7 @@ const Registro = (() => {
   const formal=(s,a)=>s.cfg.langAdicoGate===0||typeof Lang==='undefined'||!Lang.level||Lang.level(s,a)>=4;
   const validManual=(s,h,m)=>!h.dead&&!m.destroyed&&s.frame<m.until;
   function hasManual(s,id){
-    return manualsOn(s)&&H(s).houses.some(h=>(h.manuals||[]).some(m=>m.recipe===id&&validManual(s,h,m)));
+    return (typeof Knowledge!=='undefined'&&Knowledge.hasManual(s,id))||(manualsOn(s)&&H(s).houses.some(h=>(h.manuals||[]).some(m=>m.recipe===id&&validManual(s,h,m))));
   }
   function manualOptions(s,a,h,ctx){
     if(!manualsOn(s)||!formal(s,a))return;
