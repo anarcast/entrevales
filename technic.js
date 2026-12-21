@@ -373,6 +373,7 @@ const Technic = (() => {
     const leisure=clamp(a.energy/100-.35,0,1),curious=(a.curiosity||.6)*(s.cfg.innovation||0)*(s.cfg.sampleW??0);
     for(const d of W.deposits){
       if(d.stock<.25)continue;
+      if(Math.abs(a.x-d.x)>900||Math.abs(a.y-d.y)>900)continue; // desempenho: descarta sem raiz (mesmo resultado)
       const dd=dist(a,d);if(dd>900)continue;
       const score=dd+120*(1-d.stock/d.max)+25*d.crew;
       if(!best[d.res]||score<best[d.res].score)best[d.res]={d,score};

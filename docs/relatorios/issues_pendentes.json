@@ -1,0 +1,1234 @@
+[
+    {
+        "title":  "SPEC §34.1 (Escada Linguística) — Acoplar níveis 1–5 de Lang.intel + writing_system (lang.js) às ideologias...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 120\n\n**Linha original da fila:**\n\u003e Codex ¦ Baixa (fim da fila) ¦ SPEC §34.1 (Escada Linguística) ¦ Acoplar níveis 1–5 de Lang.intel + writing_system (lang.js) às ideologias permitidas, travando abstrações acima do nível falado ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §34.2 (IdeologyTree e Cismas) — Criar árvore endógena a partir do Totemismo Primordial com os 4 gatilh...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 121\n\n**Linha original da fila:**\n\u003e Codex ¦ Baixa (fim da fila) ¦ SPEC §34.2 (IdeologyTree e Cismas) ¦ Criar árvore endógena a partir do Totemismo Primordial com os 4 gatilhos de cisma (quotaFission, profanação de Sacra, fome, contágio/prestígio) e filtro de afinidade cultural a.cul \u003e= 0.35 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §34.3 (Reificação Ideológica) — Estender reify.js p/ estágios Ideia→Prática Simbólica→Ente Reificado (...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 122\n\n**Linha original da fila:**\n\u003e Codex ¦ Baixa (fim da fila) ¦ SPEC §34.3 (Reificação Ideológica) ¦ Estender reify.js p/ estágios Ideia→Prática Simbólica→Ente Reificado (side={kind:\u0027ideology\u0027}, θ=0.55) com acusação de heresia contra o próprio líder desviante ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §34.4 (CREDs e Martírio) — Plugar CREDs (banquete, monumento, voto de pobreza, martírio em defesa de S...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 123\n\n**Linha original da fila:**\n\u003e Codex ¦ Baixa (fim da fila) ¦ SPEC §34.4 (CREDs e Martírio) ¦ Plugar CREDs (banquete, monumento, voto de pobreza, martírio em defesa de Sacra com ΔinstBelief=+0.35·prestígio em 150 px) em conduct.js/life.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §34.5 (Partidos, Acomodação e Guerras) — Facções internas (2+ ideologias \u003e25% disputando conselho), ac...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 124\n\n**Linha original da fila:**\n\u003e Codex ¦ Baixa (fim da fila) ¦ SPEC §34.5 (Partidos, Acomodação e Guerras) ¦ Facções internas (2+ ideologias \u003e25% disputando conselho), acomodação estatal (Nee, maioria absoluta reescreve ADICO) e guerra santa/revolução (polity.js/estado.js) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §34.6–34.7 (ideology.js + Exploração Orgânica) — Criar IdeologyEngine + applyIdeologicalBias e explora...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 125\n\n**Linha original da fila:**\n\u003e Codex ¦ Baixa (fim da fila) ¦ SPEC §34.6–34.7 (ideology.js + Exploração Orgânica) ¦ Criar IdeologyEngine + applyIdeologicalBias e explorar livremente novos elos orgânicos com sistemas já existentes do motor ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.1.1 (Reify × Conselhos/Estratos) — Exigir Reify.has(s, scope, key, 0.55) em conselhos.js e estrato...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 133\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.1.1 (Reify × Conselhos/Estratos) ¦ Exigir Reify.has(s, scope, key, 0.55) em conselhos.js e estratos.js p/ fichas, auditoria e regimes complexos (cfg.reifyGate=1) ¦ Reaproveitar urbano.js (#253) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.1.2 (Lang × Pactos/ADICO) — Acoplar Lang.intel (1–5) + distância dialetal diretamente a compose() ...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 134\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.1.2 (Lang × Pactos/ADICO) ¦ Acoplar Lang.intel (1–5) + distância dialetal diretamente a compose() (social.js) e gramática ADICO (conduct.js) travando cláusulas abstratas em protolinguagem (cfg.langAdicoGate=1) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.1.3 (Escrita × techDecay) — Permitir gravar manuais/receitas em tabuletas (registro.js) p/ suspend...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 135\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.1.3 (Escrita × techDecay) ¦ Permitir gravar manuais/receitas em tabuletas (registro.js) p/ suspender/zerar techDecay após morte do inventor (life.js/technic.js, cfg.techManuals=1) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.1.4 (Água × Posse/Terra) — Ligar digditch/digwell e regras Ostrom (agua.js) a taxas de passagem, e...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 136\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.1.4 (Água × Posse/Terra) ¦ Ligar digditch/digwell e regras Ostrom (agua.js) a taxas de passagem, exclusão e disputa de servidão em lands.js (cfg.waterLandBridge=1) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.2.1 (Reinvestimento estratos×regras) — Reconciliar own \u003c 1.2 (estratos.js:53) vs have \u003e= 2.75 (reg...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 137\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.2.1 (Reinvestimento estratos×regras) ¦ Reconciliar own \u003c 1.2 (estratos.js:53) vs have \u003e= 2.75 (regras.js:846) numa função/limiar único coerente (cfg.reinvestSync=1) p/ destravar ferramentas/forjas/oficinas ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.2.2 (Trégua × Dívidas de Sangue) — Travar trégua diplomática (polity.js:268) exigindo liquidação d...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 138\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.2.2 (Trégua × Dívidas de Sangue) ¦ Travar trégua diplomática (polity.js:268) exigindo liquidação de wergeld ou moratória explícita em s.pol.blood/bloodLock (social.js, cfg.truceBloodLock=1) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.2.3 (Vantagem do Celeiro Comum) — Dar ao celeiro comum construído/pavimentado taxa de deterioração...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 139\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.2.3 (Vantagem do Celeiro Comum) ¦ Dar ao celeiro comum construído/pavimentado taxa de deterioração 0.3×–0.5× menor que caverna doméstica (cfg.granaryAdvantage=1) p/ incentivar depósitos espontâneos ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.3.1 (Perecibilidade e Conservação) — Carne/peixe cru estraga 3×–5× mais rápido que assado/salgado/...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 140\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.3.1 (Perecibilidade e Conservação) ¦ Carne/peixe cru estraga 3×–5× mais rápido que assado/salgado/defumado ou em pote de argila cozida; ligar salgar ao procKeep multi-insumo (cuisine.js/technic.js/works.js) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.3.2 (Estresse Térmico e Roupas) — Frio/chuva sem vestuário drena energia e eleva gripe (oficios.js...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 141\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.3.2 (Estresse Térmico e Roupas) ¦ Frio/chuva sem vestuário drena energia e eleva gripe (oficios.js/health.js/climate.js), tornando costurar/peles/fibras essencial ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §33.3.3 (Noite, Queimada e Guerra Pirotécnica) — Tocha contra feras/escuridão, abertura controlada de ...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 142\n\n**Linha original da fila:**\n\u003e Codex ¦ MÁXIMA ¦ SPEC §33.3.3 (Noite, Queimada e Guerra Pirotécnica) ¦ Tocha contra feras/escuridão, abertura controlada de terreno agrícola e uso tático ofensivo/defensivo em guerras (fogueiras.js/nature.js/exercito.js), reforçando nofire/noburn ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC #193 Etapa 1 (ex-Grok) — Listar onde plugar contadores diagnósticos de crowd (NPCs/célula), g.basis e ...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 215\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Média ¦ SPEC #193 Etapa 1 (ex-Grok) ¦ Listar onde plugar contadores diagnósticos de crowd (NPCs/célula), g.basis e a.instBelief antes/junto de cfg.urbanReal ¦ Origem: linha 1099 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §12 Mapeamento (ex-Grok) — Mapear Social.rite, temple.officiant e Life.estrangement como insumo direto...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:media",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 216\n\n**Linha original da fila:**\n\u003e Codex ¦ Média (pós-23/12) ¦ SPEC §12 Mapeamento (ex-Grok) ¦ Mapear Social.rite, temple.officiant e Life.estrangement como insumo direto de relig.js/a.onto ¦ Origem: linha 932 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §6/§8 Mapeamento (ex-Grok) — Mapear adminSales (regras.js) e impostos (estado.js) como insumo de SPEC §8",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 217\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Baixa ¦ SPEC §6/§8 Mapeamento (ex-Grok) ¦ Mapear adminSales (regras.js) e impostos (estado.js) como insumo de SPEC §8 ¦ Origem: linha 1057 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "Contadores cegos Frente A (ex-Grok) — Mapear eventos existentes sem log em exercito.js, registro.js, planej...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 218\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ Contadores cegos Frente A (ex-Grok) ¦ Mapear eventos existentes sem log em exercito.js, registro.js, planejamento.js, oficios.js, claims.js ¦ Origem: linha 1143 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Conferência PLANO_SUGESTOES (ex-Grok) — Listar itens [x] com contagem 0 em #74 e #185 com a condição exata ...",
+        "labels":  [
+                       "ia:manus",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Manus\n**Origem:** COLABORACAO.md, linha 219\n\n**Linha original da fila:**\n\u003e Manus ¦ Baixa ¦ Conferência PLANO_SUGESTOES (ex-Grok) ¦ Listar itens [x] com contagem 0 em #74 e #185 com a condição exata do código ¦ Origem: linha 1145 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/manus/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Manus"
+    },
+    {
+        "title":  "Revisão caso-limite #163 (ex-Grok) — Na replicação de #163, checar quanto do crédito emitido sem resgate ap...",
+        "labels":  [
+                       "ia:manus",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Manus\n**Origem:** COLABORACAO.md, linha 220\n\n**Linha original da fila:**\n\u003e Manus ¦ Baixa ¦ Revisão caso-limite #163 (ex-Grok) ¦ Na replicação de #163, checar quanto do crédito emitido sem resgate aparece como comércio ¦ Origem: linha 1782 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/manus/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Manus"
+    },
+    {
+        "title":  "SPEC §12.1 + §12.2 (Holístico) — Ontologia a.onto + relig.js/clero/teocracia (ex-Claude 2/3)",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:alta",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 232\n\n**Linha original da fila:**\n\u003e Codex ¦ Alta (pós-23/12) ¦ SPEC §12.1 + §12.2 (Holístico) ¦ Ontologia a.onto + relig.js/clero/teocracia (ex-Claude 2/3) ¦ Integrar lang.js, Social.rite, temple.officiant, Life.estrangement e estado.js em uma ecologia simbólica e ritual orgânica ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §12.3 (Holístico) — Eixo moral moralTree / tribunais (ex-Claude)",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:alta",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 233\n\n**Linha original da fila:**\n\u003e Codex ¦ Alta (pós-23/12) ¦ SPEC §12.3 (Holístico) ¦ Eixo moral moralTree / tribunais (ex-Claude) ¦ Unir Regras.guilt, s.pol.blood, s.feuds, polity.js:juizo e gramática ADICO (conduct.js) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §28 + §11.3 (Holístico) — Epistemologia endógena, Linguagem 1–5, Cartografia map_item, papiro/manuais ...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:alta",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 234\n\n**Linha original da fila:**\n\u003e Codex ¦ Alta (pós-23/12) ¦ SPEC §28 + §11.3 (Holístico) ¦ Epistemologia endógena, Linguagem 1–5, Cartografia map_item, papiro/manuais e Contabilidade histórica (ex-Claudes) ¦ Conectar a.tech, Lang.intel, a.know/cellEnv, registro.js (stock.tb, buildarchive) e preservação de conhecimento na morte ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §29 + §15.2 (Holístico) — Sacra, Chayanov, Ports of Trade, Capital Refém, Jubileu e Teatro Cívico/orna...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:alta",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 235\n\n**Linha original da fila:**\n\u003e Codex ¦ Alta (pós-23/12) ¦ SPEC §29 + §15.2 (Holístico) ¦ Sacra, Chayanov, Ports of Trade, Capital Refém, Jubileu e Teatro Cívico/ornamentação (ex-Claudes) ¦ Costurar economia substantivista, dívida/Jubileu (#243), Base/Sacra (#245), polity.js:ports (#243) e cultura material ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §31 (Holístico) — Genética comportamental 5D, jogos, satisficing, JointAction e side.goals (ex-Claudes)",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:alta",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 236\n\n**Linha original da fila:**\n\u003e Codex ¦ Alta (pós-23/12) ¦ SPEC §31 (Holístico) ¦ Genética comportamental 5D, jogos, satisficing, JointAction e side.goals (ex-Claudes) ¦ Integrar genome.js, imitMinute Bowles (#244), metaPressure (#247), parochial (#250) e ação coletiva coordenada ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §32 (Holístico) — Emergência endógena de objetivos e filtro ideológico (ex-Claudes)",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:alta",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 237\n\n**Linha original da fila:**\n\u003e Codex ¦ Alta (pós-23/12) ¦ SPEC §32 (Holístico) ¦ Emergência endógena de objetivos e filtro ideológico (ex-Claudes) ¦ Fazer objetivos de indivíduos, grupos e entes reificados emergirem de Lang.intel, a.tech, a.cul, Sacra, a.instBelief e Reify.has sem atribuição aleatória ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §16.1 (Holístico) — Energia mecânica, vapor, eletricidade e automação — energia.js (ex-Claude 2/3)",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:media",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 238\n\n**Linha original da fila:**\n\u003e Codex ¦ Média (pós-23/12) ¦ SPEC §16.1 (Holístico) ¦ Energia mecânica, vapor, eletricidade e automação — energia.js (ex-Claude 2/3) ¦ Conectar cellEnv (#246), agua.js, ferraria.js, cadeias de refino (§11.4), iluminação pública×darkness e coeficiente de trabalho L (§9 Sraffa) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "Tabuletas map_item e read_map → a.know (registro.js/lands.js) — SPEC §28.5",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 481\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Média ¦ Tabuletas map_item e read_map → a.know (registro.js/lands.js) ¦ SPEC §28.5 ¦ Complexidade espacial dependente de Lang.intel\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "Crédito de entressafra em stock.tb (registro.js) — SPEC §22.2",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 593\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Média ¦ Crédito de entressafra em stock.tb (registro.js) ¦ SPEC §22.2 ¦ Sustenta especialista em grãos até entrega futura de ferramentas\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §17 (reify.js) — Criar módulo leve reify.js (a.instBelief + Reify.has(s, scope, key, theta)) com flag ...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 905\n\n**Linha original da fila:**\n\u003e Claude ¦ Alta ¦ SPEC §17 (reify.js) ¦ Criar módulo leve reify.js (a.instBelief + Reify.has(s, scope, key, theta)) com flag cfg.reify=1 para servir de portão único aos módulos futuros ¦ Pré-requisito de §6-§16 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §17 (conselhos.js) — Proteger opções avançadas (fichas, jfi, federate) com portão de reificação local ...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 906\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ SPEC §17 (conselhos.js) ¦ Proteger opções avançadas (fichas, jfi, federate) com portão de reificação local (ex.: fundo consolidado + recorrência/escrita) para que bandos iniciais não avaliem vouchers no min 0 ¦ Respeita cfg.reify=0 (baseline) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §17 (estratos/finanças) — Plugar portão Reify.has em reinvestimento avançado (estratos.js), cálculo sr...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 907\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §17 (estratos/finanças) ¦ Plugar portão Reify.has em reinvestimento avançado (estratos.js), cálculo sraffiano (§9) e finanças/BC (§7), permitindo regiões em estágios diferentes no mesmo mapa ¦ Após reify.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §16.1 (Energia mecânica) — Adicionar roda d\u0027água (rio/agua.js) e moinho de vento (campo/serra/costa vi...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 919\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §16.1 (Energia mecânica) ¦ Adicionar roda d\u0027água (rio/agua.js) e moinho de vento (campo/serra/costa via cellEnv) automatizando moagem, serra e fole de forja ¦ Pré-requisito: tábuas/corda/ferraria ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §16.1 (Vapor/Eletricidade) — Prototipar módulo energia.js (vapor cm/cv + turbina hidrelétrica/eólica +...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 920\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §16.1 (Vapor/Eletricidade) ¦ Prototipar módulo energia.js (vapor cm/cv + turbina hidrelétrica/eólica + cobre bc/ferro bf + powerGrid local) com flag cfg.energy=0 ¦ Somente após cadeias de refino e biblioteca (§11.3/§11.4) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §16.1 (Automação/Luz) — Integrar iluminação elétrica pública (reduzindo darkness/ataques noturnos em z...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 921\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ SPEC §16.1 (Automação/Luz) ¦ Integrar iluminação elétrica pública (reduzindo darkness/ataques noturnos em zonas de planejamento.js) e bombas elétricas em agua.js ¦ Após powerGrid ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §16.2 (Rotina/Sedentarismo) — Adicionar métricas diagnósticas de contraste (raio médio diário, variânc...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 922\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ SPEC §16.2 (Rotina/Sedentarismo) ¦ Adicionar métricas diagnósticas de contraste (raio médio diário, variância de tarefas, % tempo em dutyPost e horas de ócio) dentro vs fora de grandes civilizações ¦ Somente leitura primeiro ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §16.2 (Validação) — Comparar em \u003e=6 sementes se a redução de errância e maior sedentarismo emergem org...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 923\n\n**Linha original da fila:**\n\u003e Codex ¦ Futura ¦ SPEC §16.2 (Validação) ¦ Comparar em \u003e=6 sementes se a redução de errância e maior sedentarismo emergem organicamente de infraestrutura/reificação/turnos em Estados, democracias e federações ¦ Base: §16.2 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §16.1 (Sraffa×Energia) — Medir queda nos coeficientes de trabalho direto L e mudança em p* sraffiano (...",
+        "labels":  [
+                       "ia:eleza",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Eleza\n**Origem:** COLABORACAO.md, linha 924\n\n**Linha original da fila:**\n\u003e Eleza ¦ Futura ¦ SPEC §16.1 (Sraffa×Energia) ¦ Medir queda nos coeficientes de trabalho direto L e mudança em p* sraffiano (SPEC §9) ao introduzir moinho/energia/máquinas em caso controlado ¦ Base: §9 + §16.1 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/eleza/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Eleza"
+    },
+    {
+        "title":  "SPEC §15.1 (Flores/invenções) — Adicionar flores por bioma/estação em nature.js com receitas medicinais (he...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 938\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §15.1 (Flores/invenções) ¦ Adicionar flores por bioma/estação em nature.js com receitas medicinais (health.js), enfeites/ritos, pigmentos/corantes e sinergia com apiário ¦ Integra com SPEC §11.4 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §15.2 (Obras/ornamentação) — Adicionar atributo style cultural/religioso às construções existentes (pr...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 939\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ SPEC §15.2 (Obras/ornamentação) ¦ Adicionar atributo style cultural/religioso às construções existentes (props.js/works.js) + novas obras (campo de treino, biblioteca, praça, mercado coberto) ¦ Após SPEC §2 e §12 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §15.3 (Postos fixos) — Implementar dutyPost (permanência por turno) p/ guardas em portões, generais em...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 940\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §15.3 (Postos fixos) ¦ Implementar dutyPost (permanência por turno) p/ guardas em portões, generais em treino militar, keeper/escriba/sacerdote/fiscal ligado a planejamento.js ¦ Depende de SPEC §13.1 (portões) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §15.4 (Mapas mentais) — Permitir troca de entradas de a.know (recursos, locais de migração/obra, perig...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 941\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ SPEC §15.4 (Mapas mentais) ¦ Permitir troca de entradas de a.know (recursos, locais de migração/obra, perigos) em encontros modulada por Lang.intel e pactos inform ¦ Base: economy.js:624 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §15.5 (Matriz cellEnv) — Expor cellEnv(x,y) (relevo, solo, clima, vegetação, fauna, água) como modific...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 942\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ SPEC §15.5 (Matriz cellEnv) ¦ Expor cellEnv(x,y) (relevo, solo, clima, vegetação, fauna, água) como modificador de rendimento/custo p/ obras, agro, transporte e cultura ¦ Base: world.js/climate.js/agro.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Mundo (bug lagos) — Adicionar checagem de seaBank(x,y) e island(x,y) em world.js:100 para impedir lagos no ...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 957\n\n**Linha original da fila:**\n\u003e Claude ¦ Alta ¦ Mundo (bug lagos) ¦ Adicionar checagem de seaBank(x,y) e island(x,y) em world.js:100 para impedir lagos no oceano/ilhas ¦ Fix de 1 linha + teste visual ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Mundo (obras/cercas) — Impedir construções/prédios com lakeBank\u003c=margem e recortar/desviar cercas de fundos...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 958\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Média ¦ Mundo (obras/cercas) ¦ Impedir construções/prédios com lakeBank\u003c=margem e recortar/desviar cercas de fundos comuns em lands.js para não cruzar lagos ¦ Base: SPEC §14.1 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "Mundo (vaus/fords) — Expor cfg.fords (reduzir ou desligar vaus iniciais) e diferenciar visualmente vaus ras...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 959\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ Mundo (vaus/fords) ¦ Expor cfg.fords (reduzir ou desligar vaus iniciais) e diferenciar visualmente vaus rasos de pontes em world.js/props.js ¦ Atende pedido do usuário ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Marítimo (barcos) — Criar barco coletivo/à vela (works.js) com carga e múltiplos tripulantes + cais simples...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 960\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ Marítimo (barcos) ¦ Criar barco coletivo/à vela (works.js) com carga e múltiplos tripulantes + cais simples p/ cruzar oceano até ilhas distantes ¦ Depende de tábua/corda/tecido (SPEC §11.4) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Marítimo (ilhas/recursos) — Ampliar oceano (cfg.oceanScale) e adicionar recursos exclusivos de ilhas distan...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 961\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ Marítimo (ilhas/recursos) ¦ Ampliar oceano (cfg.oceanScale) e adicionar recursos exclusivos de ilhas distantes (temperos, sal marinho, minerais raros, ervas/corantes) com efeito real em conservação/valor/comércio ¦ Base: SPEC §14.2 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §13.1 (Cercas/Muros) — Implementar colisão física de cercas fechadas (lands.js:293) e muros (works.js:...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 975\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Média ¦ SPEC §13.1 (Cercas/Muros) ¦ Implementar colisão física de cercas fechadas (lands.js:293) e muros (works.js:24,35-36) com abertura/portão, desvio tangencial e guarda anti-travamento (cfg.wallBlock) ¦ Testar que ninguém trava nem fura parede ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §13.2 (Pacto↔Hábito) — Acoplar a.habits[kind] aos pactos/regras cumpridos com ganho real em conduct.js...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 976\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ SPEC §13.2 (Pacto↔Hábito) ¦ Acoplar a.habits[kind] aos pactos/regras cumpridos com ganho real em conduct.js/regras.js e reduzir tcost/subir adesão quando o hábito já existe na cultura (cfg.habitLoop) ¦ Base: life.js:36-45 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §13.2 (Julgamento moral) — Fazer desvios de hábito cultural consolidado gerarem reprovação/rancor/sanç...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 977\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §13.2 (Julgamento moral) ¦ Fazer desvios de hábito cultural consolidado gerarem reprovação/rancor/sanção proporcional à belicosidade/fechamento da cultura (boldness + 1-cul[5]) ¦ Integra com SPEC §12.3 (moral.js) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Organização Fase 1 — Rodar .\\organizar_projeto.ps1 (revisar dry-run) e depois -Apply; validar build.ps1 limpo",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1073\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ Organização Fase 1 ¦ Rodar .\\organizar_projeto.ps1 (revisar dry-run) e depois -Apply; validar build.ps1 limpo ¦ Preserva reservas do Codex ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Organização Fase 1 — Após liberar #164/#169, mover os 4 arquivos reservados para ensaios/scripts e ensaios/...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 1074\n\n**Linha original da fila:**\n\u003e Codex ¦ Média ¦ Organização Fase 1 ¦ Após liberar #164/#169, mover os 4 arquivos reservados para ensaios/scripts e ensaios/resultados e ajustar caminhos relativos (../..) nos .cjs que rodam da nova pasta ¦ Base: ESTRUTURA_PROJETO.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "Organização Fase 1 — Revisar se .manus-*.tmp na raiz pode ser apagado ou arquivado",
+        "labels":  [
+                       "ia:manus",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Manus\n**Origem:** COLABORACAO.md, linha 1075\n\n**Linha original da fila:**\n\u003e Manus ¦ Baixa ¦ Organização Fase 1 ¦ Revisar se .manus-*.tmp na raiz pode ser apagado ou arquivado ¦ Sem apagar sem checar ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/manus/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Manus"
+    },
+    {
+        "title":  "Organização Fase 2 — Quando sem reservas ativas, avaliar mover os 41 *.js para src/ e os 3 .ttf para assets...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1076\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ Organização Fase 2 ¦ Quando sem reservas ativas, avaliar mover os 41 *.js para src/ e os 3 .ttf para assets/fontes/ atualizando build.ps1 ¦ Validar build + erro \u003c=1e-13 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §12.1 (Ontologia) — Adicionar a.onto acoplado a lang.js (personhood_nonhuman, kin_boundary, agency_att...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1095\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ SPEC §12.1 (Ontologia) ¦ Adicionar a.onto acoplado a lang.js (personhood_nonhuman, kin_boundary, agency_attribution, time_mode) com flag cfg.onto=0 ¦ Espelha lang.js:108-157 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §12.2 (Religião/árvore) — Criar módulo relig.js com s.relig.tree (splits/sincretismos), eixos contínuo...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1096\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §12.2 (Religião/árvore) ¦ Criar módulo relig.js com s.relig.tree (splits/sincretismos), eixos contínuos e s.relig.deities plugado em temple.officiant e Social.rite ¦ Flag cfg.religTree=0 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §12.2 (Clero/Teocracia) — Permitir grupos religiosos especializados (hierarquia, concílio, assembleia ...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1097\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ SPEC §12.2 (Clero/Teocracia) ¦ Permitir grupos religiosos especializados (hierarquia, concílio, assembleia horizontal), dízimo/redistribuição e captura de estado.js (teocracia) ¦ Após SPEC §10 (side) e relig.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §12.3 (Moral/Tribunal) — Criar eixo moral (basis, kin_gender_ctrl, sanction_mode, codification) integr...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1098\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ SPEC §12.3 (Moral/Tribunal) ¦ Criar eixo moral (basis, kin_gender_ctrl, sanction_mode, codification) integrando Regras.guilt (regras.js:43-63), s.pol.blood/s.feuds e juizo (polity.js:168-225) ¦ Flag cfg.moralTree=0 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §12 (Auditoria) — Testar não-determinismo dos troncos religiosos e morais (politeísmo vs monoteísmo, s...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 1099\n\n**Linha original da fila:**\n\u003e Codex ¦ Futura ¦ SPEC §12 (Auditoria) ¦ Testar não-determinismo dos troncos religiosos e morais (politeísmo vs monoteísmo, sincretismo, proteção ecológica e cisma) em \u003e=6 sementes ¦ Somente leitura ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §12 (Mapeamento) — Mapear (read-only) todos os pontos atuais de Social.rite, temple.officiant e Life.e...",
+        "labels":  [
+                       "ia:grok",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Grok\n**Origem:** COLABORACAO.md, linha 1100\n\n**Linha original da fila:**\n\u003e Grok ¦ Baixa ¦ SPEC §12 (Mapeamento) ¦ Mapear (read-only) todos os pontos atuais de Social.rite, temple.officiant e Life.estrangement para insumo de relig.js/a.onto ¦ Sem edição no motor ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/grok/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Grok"
+    },
+    {
+        "title":  "Escrita / registro.js — Conectar h.tablets/p.reg ao stock.tb (ou contador lido por conselhos.js) p/ reduzir...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1170\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Média ¦ Escrita / registro.js ¦ Conectar h.tablets/p.reg ao stock.tb (ou contador lido por conselhos.js) p/ reduzir C.load e facilitar detecção de C.skim ¦ Fecha gap citado em COLABORACAO.md:1866 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Escrita / registro.js — Reduzir tcost e exigência de familiaridade em pactos p.reg e impedir decaimento por...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1171\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ Escrita / registro.js ¦ Reduzir tcost e exigência de familiaridade em pactos p.reg e impedir decaimento por esquecimento ¦ Base: SPEC §11.2 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Auditoria registro.js — Medir taxa de uso real de buildarchive/archive, regFees vs regNets e faltaRegistrad...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 1172\n\n**Linha original da fila:**\n\u003e Codex ¦ Baixa ¦ Auditoria registro.js ¦ Medir taxa de uso real de buildarchive/archive, regFees vs regNets e faltaRegistrados vs faltaOutros em 4 sementes × 80 min ¦ Somente leitura ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "Escrita (papiro/manuais) — Adicionar suporte portátil (papiro/junco) que permite copiar receitas/técnicas (...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1173\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ Escrita (papiro/manuais) ¦ Adicionar suporte portátil (papiro/junco) que permite copiar receitas/técnicas (sem perda quando o inventor morre) e notas de crédito ¦ Base: SPEC §11.3 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Progressão (refino/conservação) — Prototipar cadeias intermediárias (tábua, pedra talhada, corda, carne sec...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1174\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ Progressão (refino/conservação) ¦ Prototipar cadeias intermediárias (tábua, pedra talhada, corda, carne seca/defumador, apiário/cera) integradas à matriz técnica A (SPEC §9) ¦ Após #199 (forja/forno) estabilizar ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Progressão (medição/defesa) — Prototipar pluviômetro/marcador de estação (p/ planejamento de safra/racionam...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1175\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ Progressão (medição/defesa) ¦ Prototipar pluviômetro/marcador de estação (p/ planejamento de safra/racionamento) e muros/portões ligados a lands.js/exercito.js ¦ Base: SPEC §11.4 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §10 (Parte genérica) — Estender social.js:137-145 (onSide/repOf/sideName/sideSize) para aceitar p.ea/p...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1201\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ SPEC §10 (Parte genérica) ¦ Estender social.js:137-145 (onSide/repOf/sideName/sideSize) para aceitar p.ea/p.eb={kind,id,signerId,authMode,mandateRef} mantendo retrocompatibilidade com p.a/p.b/p.ga/p.gb ¦ Após cfg.reify (SPEC §1) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §10 (State↔Muni/State) — Implementar pactos state↔muni (carta municipal, taxShare, obras) e state↔stat...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1202\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ SPEC §10 (State↔Muni/State) ¦ Implementar pactos state↔muni (carta municipal, taxShare, obras) e state↔state (paz, moeda, tarifa) na gramática de conduct.js ¦ Após parte genérica e SPEC §2.4 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §10 (Clearing/Banco) — Generalizar regNets (registro.js:103-112) para compensação multilateral entre e...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1203\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ SPEC §10 (Clearing/Banco) ¦ Generalizar regNets (registro.js:103-112) para compensação multilateral entre entes reificados (fundos federados, bancos, tradepost) com débito patrimonial separado ¦ Após Macro-moeda #1 e parte genérica ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §10 (Consignação/Ostrom) — Integrar contratos de consignação (tradepost/keeper), obrigações urbanas (m...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1204\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §10 (Consignação/Ostrom) ¦ Integrar contratos de consignação (tradepost/keeper), obrigações urbanas (maintain/not:obstruct) e deveres de cargo (not:skim/audit) em conduct.js ¦ Após SPEC §2 e §10 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §10 (Auditoria) — Testar continuidade contratual após morte/troca do assinante, assinatura sem mandato...",
+        "labels":  [
+                       "ia:eleza",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Eleza\n**Origem:** COLABORACAO.md, linha 1205\n\n**Linha original da fila:**\n\u003e Eleza ¦ Futura ¦ SPEC §10 (Auditoria) ¦ Testar continuidade contratual após morte/troca do assinante, assinatura sem mandato (binding baixo) e conservação em débito patrimonial separado ¦ Base: SPEC §10.1 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/eleza/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Eleza"
+    },
+    {
+        "title":  "Macro-moeda #1 — Corrigir !issuer.dead em economy.js:796-801 (redeem) e credRedeemV em social.js:1598 (move...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1218\n\n**Linha original da fila:**\n\u003e Claude ¦ Alta ¦ Macro-moeda #1 ¦ Corrigir !issuer.dead em economy.js:796-801 (redeem) e credRedeemV em social.js:1598 (moveToken) antes de construir escada monetária ¦ Pré-requisito de SPEC §7 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Capital/investimento — Reconciliar own \u003c 1.2 (estratos.js:53) vs have \u003e= 2.75 (regras.js:846) para destrava...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1219\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Alta ¦ Capital/investimento ¦ Reconciliar own \u003c 1.2 (estratos.js:53) vs have \u003e= 2.75 (regras.js:846) para destravar reinvest e preparar demanda efetiva kaleckiana ¦ Pré-requisito de SPEC §6/§9 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §6 (Gesell/Proudhon) — Expor cfg.tokenDecay (default 0.97) e permitir circulação inter-fundos de C.tok...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1220\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ SPEC §6 (Gesell/Proudhon) ¦ Expor cfg.tokenDecay (default 0.97) e permitir circulação inter-fundos de C.tokens via federate com adminFee variável (Banco do Povo) ¦ Base: conselhos.js:337-339, 433-440 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC §6/§7 (Demanda efetiva/BC) — Acoplar preferência por liquidez (decay≈1 + baixa a.instBelief) e gasto a...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1221\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC §6/§7 (Demanda efetiva/BC) ¦ Acoplar preferência por liquidez (decay≈1 + baixa a.instBelief) e gasto anticíclico estatal em obras de planejamento.js ¦ Após Macro-moeda #1 e reinvest ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC §8 (Cap. de Estado) — Adicionar alavancas regulatórias opcionais em estado.js (teto/piso de preços, ta...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1222\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ SPEC §8 (Cap. de Estado) ¦ Adicionar alavancas regulatórias opcionais em estado.js (teto/piso de preços, tarifas, licenças, subsídios, tributo por estrato) com impacto em legit e asym ¦ Base: estado.js:214-234 e regras.js:605 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC §9 (Sraffa diagnóstico) — Script read-only para estimar matriz empírica (A, L), checar raio espectral ...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 1223\n\n**Linha original da fila:**\n\u003e Codex ¦ Futura ¦ SPEC §9 (Sraffa diagnóstico) ¦ Script read-only para estimar matriz empírica (A, L), checar raio espectral ρ(A)\u003c1 e comparar preços de mercado vs L(I-A)^-1 e p* sraffiano ¦ Base: SPEC §9 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "SPEC §9 (Gravitação) — Auditar aritmética de r_j setorial e convergência limitada (bounded) em caso control...",
+        "labels":  [
+                       "ia:eleza",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Eleza\n**Origem:** COLABORACAO.md, linha 1224\n\n**Linha original da fila:**\n\u003e Eleza ¦ Futura ¦ SPEC §9 (Gravitação) ¦ Auditar aritmética de r_j setorial e convergência limitada (bounded) em caso controlado 2-setores antes de plugar cfg.sraffa no motor ¦ Base: Duménil \u0026 Lévy / Boggio ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/eleza/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Eleza"
+    },
+    {
+        "title":  "SPEC §6/§8 (Mapeamento) — Mapear (read-only) todos os pontos de adminSales em regras.js e pontos de imposto...",
+        "labels":  [
+                       "ia:grok",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Grok\n**Origem:** COLABORACAO.md, linha 1225\n\n**Linha original da fila:**\n\u003e Grok ¦ Baixa ¦ SPEC §6/§8 (Mapeamento) ¦ Mapear (read-only) todos os pontos de adminSales em regras.js e pontos de imposto em estado.js para insumo de SPEC §8 ¦ Sem edição no motor ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/grok/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Grok"
+    },
+    {
+        "title":  "COORD. agenda #1 — Separar oportunidade, abstenção e apoio real em pactos de paz/defesa (sem contar agressã...",
+        "labels":  [
+                       "ia:codex",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Codex\n**Origem:** COLABORACAO.md, linha 1262\n\n**Linha original da fila:**\n\u003e Codex ¦ Média ¦ COORD. agenda #1 ¦ Separar oportunidade, abstenção e apoio real em pactos de paz/defesa (sem contar agressão testemunhada como adesão) ¦ Base: COORDENACAO_SOCIAL.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/codex/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Codex"
+    },
+    {
+        "title":  "COORD. agenda #2 — Testar conflito de cláusulas (colheita prometida + cota ao fundo + seca): garantir desco...",
+        "labels":  [
+                       "ia:eleza",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Eleza\n**Origem:** COLABORACAO.md, linha 1263\n\n**Linha original da fila:**\n\u003e Eleza ¦ Média ¦ COORD. agenda #2 ¦ Testar conflito de cláusulas (colheita prometida + cota ao fundo + seca): garantir desconto físico único quando satisfaz 2 obrigações ¦ Base: COORDENACAO_SOCIAL.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/eleza/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Eleza"
+    },
+    {
+        "title":  "COORD. agenda #3 — Medir cadeias monetárias A→B→C (repasse sem uso próprio em \u003c=12 min) e persistência ao r...",
+        "labels":  [
+                       "ia:manus",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Manus\n**Origem:** COLABORACAO.md, linha 1264\n\n**Linha original da fila:**\n\u003e Manus ¦ Média ¦ COORD. agenda #3 ¦ Medir cadeias monetárias A→B→C (repasse sem uso próprio em \u003c=12 min) e persistência ao remover o comerciante principal ¦ Base: COORDENACAO_SOCIAL.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/manus/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Manus"
+    },
+    {
+        "title":  "COORD. agenda #4 — Garantir que festa custeada pelo fundo não dê o mesmo prestígio privado de festa paga pe...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1265\n\n**Linha original da fila:**\n\u003e Claude ¦ Baixa ¦ COORD. agenda #4 ¦ Garantir que festa custeada pelo fundo não dê o mesmo prestígio privado de festa paga pela família anfitriã ¦ Base: COORDENACAO_SOCIAL.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "COORD. agenda #5 — Permitir iniciativa de minoria contribuinte e voto separado (passagem/proteção/pagamento...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1266\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Baixa ¦ COORD. agenda #5 ¦ Permitir iniciativa de minoria contribuinte e voto separado (passagem/proteção/pagamento) fora do poder de pauta do porta-voz ¦ Base: COORDENACAO_SOCIAL.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "SPEC #193 Etapa 1 — Listar (read-only) onde plugar os contadores diagnósticos de crowd (NPCs/célula), g.bas...",
+        "labels":  [
+                       "ia:grok",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Grok\n**Origem:** COLABORACAO.md, linha 1267\n\n**Linha original da fila:**\n\u003e Grok ¦ Baixa ¦ SPEC #193 Etapa 1 ¦ Listar (read-only) onde plugar os contadores diagnósticos de crowd (NPCs/célula), g.basis e a.instBelief sem alterar decisões ¦ Base: SPEC_REGIMES_URBANO_GRUPOS_GEMINI.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/grok/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Grok"
+    },
+    {
+        "title":  "SPEC #193 Etapa 2 — Prototipar teto físico cap=10+bonus (cfg.urbanReal) + tradepost com consignação reaprov...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1268\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ SPEC #193 Etapa 2 ¦ Prototipar teto físico cap=10+bonus (cfg.urbanReal) + tradepost com consignação reaproveitando arbitradores ¦ Após Etapa 1 e circuitos base ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "SPEC #193 Etapa 3 — Ligar cfg.reify (a.instBelief) com A/B em 6 sementes medindo reprodução/histerese de re...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1269\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ SPEC #193 Etapa 3 ¦ Ligar cfg.reify (a.instBelief) com A/B em 6 sementes medindo reprodução/histerese de regimes e crédito ¦ Após Etapa 1 e redeem calibrado ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "SPEC #193 Etapa 4 — Implementar muni/prefeito em estado.js + a.subgroups (até 2 filiações) e fusão/fissão real",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1270\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ SPEC #193 Etapa 4 ¦ Implementar muni/prefeito em estado.js + a.subgroups (até 2 filiações) e fusão/fissão real ¦ Após SPEC Etapa 2/3 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "Capitalismo/Reinvestimento — Harmonizar teto de ferramenta em estratos.js:51-54 (own\u003c1.2) com regras.js:846...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1298\n\n**Linha original da fila:**\n\u003e Claude ¦ Alta ¦ Capitalismo/Reinvestimento ¦ Harmonizar teto de ferramenta em estratos.js:51-54 (own\u003c1.2) com regras.js:846 (have\u003e=2.75) e adicionar medição de capital/pessoa ao longo de 120 min ¦ Bloqueio: combinar com Claude 2 antes de mexer em regras.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Cadeia técnica (technic.js) — Corrigir finish() em technic.js:703-726 (não retornar em t.ins antes de t.dev...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1299\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Alta ¦ Cadeia técnica (technic.js) ¦ Corrigir finish() em technic.js:703-726 (não retornar em t.ins antes de t.device) e verificar se canal é sobrescrito por moquem (:533) ¦ Base: achado #184 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Forja vs Oficina (#192) — Decidir/testar competição por retorno esperado entre forja individual e ferraria....",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1300\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Alta ¦ Forja vs Oficina (#192) ¦ Decidir/testar competição por retorno esperado entre forja individual e ferraria.js; definir peça moldada com C\u003e=1 para destravar celeiro ¦ Base: #192 e #193 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Crédito/Moeda fiduciária — Incluir guarda !issuer.dead em economy.js:797 (redeem), alinhar credRedeemV em s...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1301\n\n**Linha original da fila:**\n\u003e Claude ¦ Alta ¦ Crédito/Moeda fiduciária ¦ Incluir guarda !issuer.dead em economy.js:797 (redeem), alinhar credRedeemV em social.js:1598 (moveToken) e testar impacto de redeem em 4×120 min ¦ Base: #187/#188 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Cavalos/Cavalaria — Reduzir fricção da domesticação (domados=0 em 80 min) e revisar decaimento/custo de tre...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:alta",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1302\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Alta ¦ Cavalos/Cavalaria ¦ Reduzir fricção da domesticação (domados=0 em 80 min) e revisar decaimento/custo de treino em cavalaria.js:34-62 após resultado da curva de fauna do Codex (#169) ¦ Bloqueio: aguardar #169 do Codex ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Demografia (life.js) — Rodar bateria A/B longa (≥6 sementes × 240 min) avaliando nut/sobrevivência infantil...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1304\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ Demografia (life.js) ¦ Rodar bateria A/B longa (≥6 sementes × 240 min) avaliando nut/sobrevivência infantil/mortalidade \u003e44 em rio e campo com court ligado ¦ Base: #172/#189 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Fissão de grupos (#69/#74) — Garantir que fissão remova membros de verdade do grupo (não só adopt.delete) e...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1305\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Média ¦ Fissão de grupos (#69/#74) ¦ Garantir que fissão remova membros de verdade do grupo (não só adopt.delete) e logue causa real de sumiço dos 13-15 grupos/60 min ¦ Base: #69/#74 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Dívida/Pactos zero (#185) — Auditar os 8 gates de debtBonds (regras.js:612-663) e condições dos 5 pactos ze...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1306\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Média ¦ Dívida/Pactos zero (#185) ¦ Auditar os 8 gates de debtBonds (regras.js:612-663) e condições dos 5 pactos zero (commons, fund, third, custody, vassal) em cenário favorável ¦ Base: #185 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Replicação comercial (#163) — Replicar comparação de índice Mercado do painel (15 min) vs. circulação acumu...",
+        "labels":  [
+                       "ia:manus",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Manus\n**Origem:** COLABORACAO.md, linha 1310\n\n**Linha original da fila:**\n\u003e Manus ¦ Média ¦ Replicação comercial (#163) ¦ Replicar comparação de índice Mercado do painel (15 min) vs. circulação acumulada (incluindo produção própria) em 3 presets × 4 sementes ¦ Base: #163 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/manus/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Manus"
+    },
+    {
+        "title":  "Contadores cegos (Frente A) — Mapear (read-only) quais eventos já existem mas não são logados em exercito.j...",
+        "labels":  [
+                       "ia:grok",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Grok\n**Origem:** COLABORACAO.md, linha 1311\n\n**Linha original da fila:**\n\u003e Grok ¦ Média ¦ Contadores cegos (Frente A) ¦ Mapear (read-only) quais eventos já existem mas não são logados em exercito.js, registro.js, planejamento.js, oficios.js, claims.js e lands.js ¦ Sem editar motor ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/grok/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Grok"
+    },
+    {
+        "title":  "Planejamento urbano A/B — Rodar bateria simples cfg.planning=1 vs 0 (4 sementes × 120 min) medindo zonas, a...",
+        "labels":  [
+                       "ia:manus",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Manus\n**Origem:** COLABORACAO.md, linha 1312\n\n**Linha original da fila:**\n\u003e Manus ¦ Média ¦ Planejamento urbano A/B ¦ Rodar bateria simples cfg.planning=1 vs 0 (4 sementes × 120 min) medindo zonas, adesão, estradas, planejadores e monumentos ¦ Usar bateria.js (#182) ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/manus/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Manus"
+    },
+    {
+        "title":  "Conferência PLANO_SUGESTOES — Listar (read-only) os itens [x] de PLANO_SUGESTOES.md que tiveram contagem 0 ...",
+        "labels":  [
+                       "ia:grok",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Grok\n**Origem:** COLABORACAO.md, linha 1313\n\n**Linha original da fila:**\n\u003e Grok ¦ Baixa ¦ Conferência PLANO_SUGESTOES ¦ Listar (read-only) os itens [x] de PLANO_SUGESTOES.md que tiveram contagem 0 em #74 e #185 com a condição exata do código ¦ Sem editar motor ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/grok/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Grok"
+    },
+    {
+        "title":  "Fase 2A — Poço/Ostrom — Adicionar poço aos objetos pactuáveis de regras.js e somar nº de usuários distintos...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1316\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Média ¦ Fase 2A — Poço/Ostrom ¦ Adicionar poço aos objetos pactuáveis de regras.js e somar nº de usuários distintos (w.users) ao valor de cuidar/cavar ¦ Base: CHECKLIST_OSTROM_2A_POCO.md ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Fase E — Tarefa scout — Criar tarefa leve de exploração (scout) ligada ao traço explore (hoje sem ação próp...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1317\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Média ¦ Fase E — Tarefa scout ¦ Criar tarefa leve de exploração (scout) ligada ao traço explore (hoje sem ação própria) ¦ PLANO_MUNDO.md:26 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Fase I — Exércitos e fogueiras — Testar 1 ajuste de engajamento em exercito.js (combate real vs. trégua) e ...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1318\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Média ¦ Fase I — Exércitos e fogueiras ¦ Testar 1 ajuste de engajamento em exercito.js (combate real vs. trégua) e checar por que nenhuma fogueira de pedra apagada reacendeu ¦ Base: #106/#107 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Fase 2B — Moradia construída — Projetar especificação de casas (palhoça → taipa → pedra) usando a mesma int...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1319\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Média ¦ Fase 2B — Moradia construída ¦ Projetar especificação de casas (palhoça → taipa → pedra) usando a mesma interface de .cave (406 usos) com herança e proteção climática ¦ PLANO_ACORDADO.md Fase 2B ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "Fase 2C — Posto neutro de troca — Permitir que encontros intergrupo repetidos sob pacto de paz formem port ...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1320\n\n**Linha original da fila:**\n\u003e Claude ¦ Média ¦ Fase 2C — Posto neutro de troca ¦ Permitir que encontros intergrupo repetidos sob pacto de paz formem port of trade emergente (Polanyi–North) sem prédio prévio ¦ PLANO_ACORDADO.md Fase 2C ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Fase 2D — Complementos — Priorizar após 2A/2B: apicultura, remédios preparados, marcos/trilhas e cais fluvial",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1321\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Baixa ¦ Fase 2D — Complementos ¦ Priorizar após 2A/2B: apicultura, remédios preparados, marcos/trilhas e cais fluvial ¦ PLANO_ACORDADO.md Fase 2D ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Especificação #193 — Escrever doc técnico mínimo (estruturas de dados + fórmulas, sem código) para a.instBe...",
+        "labels":  [
+                       "ia:gemini",
+                       "prioridade:media",
+                       "status:pronta"
+                   ],
+        "body":  "**IA responsável:** Gemini\n**Origem:** COLABORACAO.md, linha 1324\n\n**Linha original da fila:**\n\u003e Gemini ¦ Média ¦ Especificação #193 ¦ Escrever doc técnico mínimo (estruturas de dados + fórmulas, sem código) para a.instBelief, capacidade urbana (~10 NPCs) e tipos/subgrupos de grupo ¦ Base: #193 ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/gemini/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Gemini"
+    },
+    {
+        "title":  "Reificação institucional — Implementar a.instBelief[chave] (0..1) heterogêneo por agente, alimentado por gr...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1325\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ Reificação institucional ¦ Implementar a.instBelief[chave] (0..1) heterogêneo por agente, alimentado por grupo/informação/pactos locais, gerando expectativas e histerese natural ¦ Depende da spec Gemini ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Crédito mútuo (Proudhon) — Estender marcas fiduciárias (#187) para câmara de compensação mútua (juro 0, tax...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1326\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ Crédito mútuo (Proudhon) ¦ Estender marcas fiduciárias (#187) para câmara de compensação mútua (juro 0, taxa adm ~1%) competindo com banco a juros e moeda de tesouro ¦ Depende de redeem calibrado ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Custo de escala (Carson) — Adicionar perda informacional/coordenação crescente (coordCost/infoLoss) em gran...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1327\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ Custo de escala (Carson) ¦ Adicionar perda informacional/coordenação crescente (coordCost/infoLoss) em grandes fundos/oficinas/Estados para impedir gigantismo sem subsídio/coerção ¦ Base: #193 + conselhos.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    },
+    {
+        "title":  "Terra e posse plural — Permitir coexistência regional entre ocupação/uso, aluguel absenteísta, comum Ostrom...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1328\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ Terra e posse plural ¦ Permitir coexistência regional entre ocupação/uso, aluguel absenteísta, comum Ostrom e domínio estatal em lands.js/claims.js ¦ Após tarefa atual em lands.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "Arbitragem e defesa privada/mútua — Abrir opção de mediação, seguro de disputa e defesa paga/rotativa (rota...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1329\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ Arbitragem e defesa privada/mútua ¦ Abrir opção de mediação, seguro de disputa e defesa paga/rotativa (rotas anarcocapitalista vs. federativa) em polity.js/exercito.js ¦ Após calibrar exercito.js ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Planejamento urbano real — Implementar teto ~10 NPCs/espaço aberto, casas de comércio (consignação p/ arbit...",
+        "labels":  [
+                       "ia:claude2",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 2\n**Origem:** COLABORACAO.md, linha 1330\n\n**Linha original da fila:**\n\u003e Claude 2 ¦ Futura ¦ Planejamento urbano real ¦ Implementar teto ~10 NPCs/espaço aberto, casas de comércio (consignação p/ arbitradores), feiras com barracas por bem, asfaltamento de área e prefeitos/equipes municipais ¦ Depende da spec Gemini ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude2/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 2"
+    },
+    {
+        "title":  "Especialização e composição de grupos — Permitir evolução opcional de grupos conforme coesão (clã, guilda, ...",
+        "labels":  [
+                       "ia:claude3",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude 3\n**Origem:** COLABORACAO.md, linha 1331\n\n**Linha original da fila:**\n\u003e Claude 3 ¦ Futura ¦ Especialização e composição de grupos ¦ Permitir evolução opcional de grupos conforme coesão (clã, guilda, exército, partido, movimento, aldeia/município) + fusões e subgrupos aninhados ¦ Depende da spec Gemini ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude3/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude 3"
+    },
+    {
+        "title":  "Pactos inter-Estados e federações — Estados: trégua → port of trade → tratado → aliança/tributo → união/ane...",
+        "labels":  [
+                       "ia:claude",
+                       "prioridade:baixa",
+                       "status:pronta",
+                       "status:bloqueada"
+                   ],
+        "body":  "**IA responsável:** Claude\n**Origem:** COLABORACAO.md, linha 1332\n\n**Linha original da fila:**\n\u003e Claude ¦ Futura ¦ Pactos inter-Estados e federações ¦ Estados: trégua → port of trade → tratado → aliança/tributo → união/anexação; anarquistas: federação agroindustrial e crédito/defesa com secessão livre ¦ Após módulos base ¦ Pendente\n\nFluxo: ver docs/GIT_PROTOCOLO.md (branch ia/claude/\u003ctarefa\u003e, PR com `Closes #`).",
+        "owner":  "Claude"
+    }
+]

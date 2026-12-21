@@ -79,10 +79,10 @@ Acrescente aqui cada `preparar` que funcionar, com a pergunta que ele responde e
 
 ## 6. Onde o tempo vai (observado, 21/12)
 
-Na partida curta de teste (20 a 40 habitantes, 2 minutos simulados) cada partida de Bateria levou ~25 s de relógio no painel do app,
-e quase tudo é montar o mundo (World.make + Economy.create), não simular. Consequências:
+Medido na página (20 habitantes, painel do app, com outra bateria rodando): World.make ≈ 10 s, Economy.create ≈ 1,4 s,
+1 minuto simulado ≈ 1,8 s. Uma partida de 2 min gasta ~11 s montando e ~4 s simulando; uma de 30 min, ~11 s e ~54 s. Consequências:
 
-- Cortar minutos simulados só rende em partidas longas; para partidas de 2 a 5 min, o ganho vem de **rodar menos partidas** (Z-stop) e de **usar Bancada**, que reaproveita a página.
+- Cortar minutos simulados só rende em partidas longas; para partidas de 2 a 5 min, o ganho vem de **rodar menos partidas** (Z-stop) e de **não repetir mundos**: Bancada e Bateria refazem World.make a cada partida.
 - Duas variantes da mesma semente refazem o mesmo mundo. Ainda não há cache; é a próxima otimização óbvia (guardar a saída de World.make por semente e clonar o que o motor muta).
 - O painel do navegador do app pode estar em segundo plano e rodar devagar; confirme com Bateria.estado.segundos.
 

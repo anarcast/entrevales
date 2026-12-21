@@ -1182,10 +1182,9 @@ const Social = (() => {
       default:return [0,0];
     }
   }
-  function pactUtility(s,me,peer,mine,theirs,Vm,Vp,scale=1){
-    let cost=0,benefit=0,help=0;
-    for(const c of mine){const [k,b]=clauseValue(s,me,peer,c,Vm,Vp);cost+=k;help+=b}
-    for(const c of theirs){const [,b]=clauseValue(s,peer,me,c,Vp,Vm);benefit+=b}
+  // Parte da utilidade de um pacto que depende só da relação entre os dois (não das cláusulas).
+  // propose() calcula uma vez por par e reaproveita em toda a grade de frações (desempenho; mesmo resultado).
+  function pactRel(s,me,peer){
     // Quem mal se entende confia menos no que foi combinado.
     const estrangement=Life.estrangement(me,peer),intel=Lang.intel(me,peer),familiar=familiarity(me,peer,s.frame);
     const R=typeof Regras!=='undefined'?Regras:null;
@@ -1193,12 +1192,20 @@ const Social = (() => {
     const bond=.05+.08*min(2,me.ties.get(peer.id)||0);
     // Modo da relação (regras.js): comunismo cotidiano (sem contas), troca ou costume hierárquico.
     const MA=R?R.modeAdj(s,me,peer):null;
-    if(MA){if(MA.trust!=null)trust=max(trust,MA.trust*(.6+.4*intel));cost*=MA.cost}
+    if(MA&&MA.trust!=null)trust=max(trust,MA.trust*(.6+.4*intel));
     const past=me.experience?.get(peer.id);
     if(past)trust*=1+(past.rate-.5)*min(1,past.n/3);
     const willingness=.5+(me.strategy?.coop??.5);
+    return {trust,bond,costK:MA?MA.cost:null,willingness,pat:R?R.patience(s,me):1,cheat:cheater(me,peer.id)?1.2:0};
+  }
+  function pactUtility(s,me,peer,mine,theirs,Vm,Vp,scale=1,X=null){
+    let cost=0,benefit=0,help=0;
+    for(const c of mine){const [k,b]=clauseValue(s,me,peer,c,Vm,Vp);cost+=k;help+=b}
+    for(const c of theirs){const [,b]=clauseValue(s,peer,me,c,Vp,Vm);benefit+=b}
+    X=X||pactRel(s,me,peer);
+    if(X.costK!=null)cost*=X.costK;
     // Horizonte: quem olha mais longe dá mais valor ao que o pacto devolve depois.
-    return (trust*benefit*1.15*scale)*(R?R.patience(s,me):1)+bond+.22*willingness*me.solidarity*s.cfg.altruism*help-cost-(cheater(me,peer.id)?1.2:0);
+    return (X.trust*benefit*1.15*scale)*X.pat+X.bond+.22*X.willingness*me.solidarity*s.cfg.altruism*help-cost-X.cheat;
   }
 
   // ---------- Desenhos de pacto ----------
@@ -1341,6 +1348,7 @@ const Social = (() => {
     // Ponto de ameaça (melhor alternativa de cada um) e custos de transação por desenho (regras.js).
     const R=typeof Regras!=='undefined'?Regras:null,th=R?R.disagree(s,a,b):null;
     const blood=bloodOpen(s,a,b);
+    const Xa=pactRel(s,a,b),Xb=pactRel(s,b,a);
     for(const d of designs(s,a,b)){
       // Um par pode ter vários pactos, mas não dois do mesmo tipo.
       if(had?.has(d.kind))continue;
@@ -1348,12 +1356,16 @@ const Social = (() => {
       if(blood){const tt=d.make(.2,.2);if([...tt.ta,...tt.tb].some(c=>c.verb==='peace'||c.verb==='aid'||c.verb==='give'||c.verb==='share')){const t=s.tot??={};t.truceRefuse=(t.truceRefuse||0)+1;continue}}
       let best=null,bu=-1e9,bv=-1e9;
       const tx=R?R.txCost(s,a,b,d.kind):null;
+      // Desempenho (mesmo resultado): afinidade, pressão meta, preferência de conduta e parceria não dependem das frações
+      // da grade; são calculadas uma vez por desenho (a diretiva só se alguma combinação for viável).
+      const affA=R?.16*R.affinity(s,a,d.kind)+R.metaPressure(s,a,d.kind):0,affB=R?.16*R.affinity(s,b,d.kind)+R.metaPressure(s,b,d.kind):0;
+      let dirMemo=null;
       for(const x of grid)for(const y of grid){
         const terms=d.make(x||.2,y||.2);
-        const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb)-(tx?tx.a:0)+(R?.16*R.affinity(s,a,d.kind)+R.metaPressure(s,a,d.kind):0),ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va)-(tx?tx.b:0)+(R?.16*R.affinity(s,b,d.kind)+R.metaPressure(s,b,d.kind):0);
+        const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA,ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB;
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
         if(ua<=0||ub<=0)continue;
-        const directive=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
+        const directive=dirMemo??=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
         // Barganha de Nash com ponto de desacordo: vence o desenho que mais soma acima do que cada um teria sem o pacto.
         const sa=th?R.surplus(ua,th.da):ua,sb=th?R.surplus(ub,th.db):ub;
         const learned=x=>x.designResults?.get(d.kind)??.5;

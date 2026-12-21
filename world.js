@@ -50,7 +50,11 @@ function make(cfg){
   const island=(x,y)=>oceanOn&&isleIn(x,y)>0;
   const islandOf=(x,y)=>{if(!oceanOn)return null;for(const I of islands){const dx=(x-I.x)/I.rx,dy=(y-I.y)/I.ry;if(dx*dx+dy*dy<1.6)return I}return null};
   const fresh=(x,y)=>min(rbank(x,y),lakeBank(x,y));
-  const bank=(x,y)=>min(rbank(x,y),lakeBank(x,y),seaBank(x,y));
+  // Desempenho (mesmo resultado): o mar só pesa perto da borda. Um piso garantido da distância ao mar
+  // (borda − maior recuo possível do litoral − maior alargamento por ilha − folga) basta para dispensar o cálculo caro
+  // quando o rio ou a lagoa já estão mais perto: o mínimo não muda.
+  const seaFloorCut=oceanOn?260*SK+islands.reduce((v,I)=>max(v,I.rx+260*SK),0)+1:0;
+  const bank=(x,y)=>{const m=min(rbank(x,y),lakeBank(x,y));if(min(x,w-x,y,h-y)-seaFloorCut>=m)return m;return min(m,seaBank(x,y))};
   const er=random(cfg.seed+'relevo'),elevN=field(er,w,h,260*K/1.6),elevM=field(er,w,h,90),moistN=field(er,w,h,300*K/1.6),tempN=field(er,w,h,420*K/1.6);
   const elev=(x,y)=>.72*elevN(x,y)+.28*elevM(x,y)-.22*max(0,1-max(0,bank(x,y))/420);
   const moist=(x,y)=>1.25*(moistN(x,y)-.5)+.5+.25*max(0,1-max(0,bank(x,y))/300);

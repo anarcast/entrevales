@@ -708,8 +708,15 @@ const Economy = (() => {
     const seed=a.stock.f+a.cave.stock.f+a.stock.g+a.cave.stock.g;
     const hoe=toolTier(a,'hoe');
     let plots=[];
-    for(const cell of W.cells){
-      if(!cell.arable)continue;
+    // Desempenho (mesmo resultado): só as células dentro dos dois quadrados onde as condições abaixo podem valer
+    // (colher a < 420 px da pessoa, plantar a < 300 px do abrigo), visitadas na mesma ordem de id da lista completa.
+    const near=[],CS=W.CELL,box=(x,y,R)=>{const c0=max(0,floor((x-R)/CS)-1),c1=min(W.cols-1,floor((x+R)/CS)+1),r0=max(0,floor((y-R)/CS)-1),r1=min(W.rows-1,floor((y+R)/CS)+1);for(let r=r0;r<=r1;r++)for(let q=c0;q<=c1;q++)near.push(r*W.cols+q)};
+    box(a.x,a.y,420);if(seed>=.4)box(a.cave.x,a.cave.y,300);
+    near.sort((p,q)=>p-q);
+    for(let i=0;i<near.length;i++){
+      if(i&&near[i]===near[i-1])continue;
+      const cell=W.cells[near[i]];
+      if(!cell||!cell.arable)continue;
       const d=dist(a.cave,cell);
       if(cell.crop&&cell.crop.growth>=1&&dist(a,cell)<420)plots.push(['harvest',cell,dist(a,cell)]);
       else if(!cell.crop&&d<300&&seed>=.4)plots.push([blockers(cell).length?'clearplot':'plant',cell,d]);
@@ -1699,10 +1706,12 @@ const Economy = (() => {
     Social.update(s);
     const list=s.agents.slice(),n=list.length,start=n?s.frame%n:0;
     for(let i=0;i<n;i++)tick(s,list[(start+i)%n]);
+    // Desempenho (mesmo resultado): a lista de feras soltas é montada uma vez por subpasso, na mesma ordem.
+    const preds=[];for(const w of s.world.animals)if(!w.dead&&w.wild&&Nature.SPECIES[w.species]?.predator)preds.push(w);
     for(const a of s.agents){
       m.gross+=a.capacity/FPM;
       a.danger=max(0,(a.danger||0)*.999);
-      if((s.frame+a.id)%4===0)for(const w of s.world.animals)if(!w.dead&&w.wild&&Nature.SPECIES[w.species]?.predator&&abs(w.x-a.x)<120&&dist(w,a)<120){a.danger=min(1,(a.danger||0)+.04)}
+      if((s.frame+a.id)%4===0)for(const w of preds)if(abs(w.x-a.x)<120&&dist(w,a)<120){a.danger=min(1,(a.danger||0)+.04)}
     }
     if(s.frame%FPM===0){
       m.tick=s.tick;
