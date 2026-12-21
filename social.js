@@ -104,9 +104,13 @@ const Social = (() => {
         let t=dst.rep.get(j);if(!t){t={g:0,b:0};dst.rep.set(j,t)}
         t.g+=r.g*w*.5;t.b+=r.b*w;
       }
-      if(full||src.group>=0&&src.group===dst.group){
+      // Conhecimento do terreno (SPEC §15.4): dentro do grupo como antes; entre grupos só com laço >0,45 ou pacto de informar/ajudar entre os dois, e pesado pela inteligibilidade (Lang.intel) e pela confiança. cfg.knowShare=0 volta ao antigo.
+      const mesmo=full||src.group>=0&&src.group===dst.group;
+      const ponte=!mesmo&&s.cfg.knowShare!==0&&((src.ties.get(dst.id)||0)>.45||s.pacts.some(p=>isIndividual(p)&&((p.a===src.id&&p.b===dst.id)||(p.a===dst.id&&p.b===src.id))&&p.ta.concat(p.tb).some(c=>c.verb==='report'||c.verb==='aid')));
+      if(mesmo||ponte){
+        const f=mesmo?.6:.6*Lang.intel(src,dst)*(.4+.6*rel(dst,src.id));
         let n=0;
-        for(const [cell,kn] of src.know){if(n++>6)break;const d=dst.know.get(cell)||{sum:0,n:0};if(d.n<kn.n){d.sum+=kn.sum/kn.n*.6;d.n+=.6;dst.know.set(cell,d)}}
+        for(const [cell,kn] of src.know){if(n++>6)break;const d=dst.know.get(cell)||{sum:0,n:0};if(d.n<kn.n){d.sum+=kn.sum/kn.n*f;d.n+=f;dst.know.set(cell,d);if(ponte){const T=s.tot??={};T.knowEntreGrupos=(T.knowEntreGrupos||0)+1}}}
       }
     }
     s.acc.gossip++;tie(a,b,.08);
