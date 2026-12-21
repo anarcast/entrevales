@@ -48,4 +48,5 @@ const Spots = (() => {
     return {jazidas:(s.world.deposits||[]).length,conhecidasPorAdulto:+(ag.reduce((v,a)=>v+(a.spots?.size||0),0)/max(1,ag.length)).toFixed(2),vistas:t.spotSeen||0,contadas:t.spotShared||0};
   }
   return {init,minute,knows,tell,summary};
-})();
+})();// Registro do módulo sem editar a linha MODS de economy.js (docs/GIT_PROTOCOLO.md §7.3).
+(globalThis.EntrevalesMods??=[]).push({nome:'Spots',ordem:100,mod:Spots});
