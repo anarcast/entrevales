@@ -258,5 +258,3 @@ Claude encontrou parâmetros pouco sensíveis, ações raras e fluxos zerados. C
 - Claude 2 (21/12): casa de comercio (works.js design casacomercio) + consignacao em urbano.js (deposito/compra/comissao do guardiao, perdas por consumo). Teste isolado ok e conservado; natural 12 min: 0 casas. Falta feira/pavimentacao. Branch ia/claude2/casa-comercio-consignacao.
 
 - Claude 2 (21/12): SPEC §10 consignacao: contrato com prazo/devolucao, mandato do guardiao (40 min, revogado com 2 quebras), funil de quebra via Social.observe/grudge, atos consign/skim/audit/keepgoods em conduct.js. Teste deterministico ok; falta pacto real em s.pacts.
-
-- Claude 2 (21/12): SPEC 15.4: gossip em social.js passa a.know entre grupos (laco>0,45 ou pacto report/aid; peso Lang.intel x confianca; cfg.knowShare). Teste: par montado 7 celulas, controle 0; natural 12 min sem know. Falta conteudo alem de fertilidade.
