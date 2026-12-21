@@ -319,6 +319,13 @@ const Genome = (() => {
       const collective=group?.mapGoal&&group.mapGoal.until>s.frame;
       side.goal=need<2?{kind:'survival',until:s.frame+2*FPM}:kinNeed?{kind:'care',until:s.frame+FPM}:collective?{kind:'collective',purpose:group.mapGoal.purpose,until:group.mapGoal.until}:{kind:a.cul?.[2]>.7?'ritual':'craft',until:s.frame+2*FPM};
     }
+    for(const g of s.groups){
+      const members=g.members.map(id=>s.all[id]).filter(a=>a&&!a.dead&&a.adult);
+      const counts=new Map();
+      for(const a of members){const key=a.side?.goal?.kind;if(key)counts.set(key,(counts.get(key)||0)+1)}
+      const choice=[...counts].sort((a,b)=>b[1]-a[1])[0];
+      g.jointAction=choice&&members.length>=3&&choice[1]>=Math.ceil(members.length*.6)?{kind:choice[0],until:s.frame+FPM}:null;
+    }
     for(const a of s.agents){
       if(!a.genome&&a.adult)found(s,a);
       if(!a.prog)continue;
@@ -391,6 +398,8 @@ const Genome = (() => {
     return a.prog.map(r=>({text:text(s,r,a),on:r.on,w:r.w,rig:r.rig,hex:r.hex}));
   }
   function goalBias(s,a,o){
+    const joint=s.groups.find(g=>g.id===a.group)?.jointAction;
+    if(joint?.until>s.frame){const matches=joint.kind==='survival'?['gather','harvest','hunt','fish','cook','fund']:joint.kind==='care'?['gift','deliver','fund']:joint.kind==='share'?['gift','contribute','fund']:joint.kind==='rite'?['ritual','rite','plaza']:joint.kind==='craft'?['craft','process','build']:[];if(matches.includes(o.kind))return .06}
     const goal=a.side?.goal;if(!goal||goal.until<=s.frame)return 0;
     if(goal.kind==='survival')return ['gather','harvest','hunt','fish','cook','fund'].includes(o.kind)?.16:0;
     if(goal.kind==='care')return ['share','gift','deliver','fund'].includes(o.kind)?.12:0;
