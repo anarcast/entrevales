@@ -2,6 +2,8 @@
 
 ## Retomada rápida
 
+**21/12 — SPEC 12.1-12.2 Issue #21, branch ontologia-religiao.** Dez itens #254 publicados. Ontologia, ritos, deidades, clero e teocracia integrados a sistemas atuais. Próxima 12.3 moral; depois epistemologia, #251 restante, #255, análise final. Monitorar conflitos conforme merges.
+
 **21/12 — Retomada antecipada, SPEC §33.1.1.** Prioridade #254 antes de #251 e #255. Worktree isolado `ia/codex/reify-conselhos-estratos`, Issue GitHub #1. Reify.gate usa média dos participantes efetivos (0,55); conselhos aplica na adoção de regimes, fiscalização, federação e crédito mútuo; estratos na delegação; registro na auditoria. `cfg.reifyGate=0` recupera os requisitos anteriores. Saldos e regimes existentes preservados. Testes curtos exclusivamente. Próxima tarefa §33.1.2: Lang.intel atualmente retorna inteligibilidade 0–1 entre pessoas, não nível cognitivo 1–5; projetar ponte antes de alterar pactos/ADICO. Baterias transferidas ao Manus.
 
 **18/12 10:17 — indicadores comerciais.** Comparação #121 concluída e devolvida em #163. Claude recebeu a proposta de apresentação, Manus o pedido de replicação e Grok o caso-limite do crédito. A decisão demográfica #162 está com o usuário.
@@ -70,6 +72,8 @@ Entrevales é um simulador de sociedades com agentes individuais, recursos finit
 - Em trabalho simultâneo, reservar funções específicas e reler o painel antes de editar. Atualizar somente os próprios trechos da comunicação. Conferir mudanças recentes no build e nos ensaios quando Claude estiver incluindo módulos.
 
 ## Histórico
+
+- 21/12 — SPEC 12.1-12.2 relig.js, life.js, social.js, economy.js, build.ps1. Rito sintético gerou deidade/clero, cluster cindiu e fundiu. a1 3 min pop 25, 4 tradições, erro 1,02e-14, build 1767 KB; controle rito erro 1,51e-14. Dízimo efetivo, heresia/motim, igreja como side diplomático e teocracia ainda por verificar/completar.
 
 - 21/12 — §33.1.1 (#258/Issue #1), arquivos reify.js, conselhos.js, estratos.js, registro.js. Build 1755 KB e sintaxe OK. 12 asserções sintéticas (limiar, federação, crédito e prontidão de auditoria). Uma partida a1, 3 min, pop 25, erro máx. 1,02e-14, alerta falso, sem dotação/choque. Frequências, adoção natural, delegação e auditoria efetiva ainda por verificar. Reserva liberada e entrega em branch própria.
 
