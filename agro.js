@@ -248,6 +248,12 @@ const Agro = (() => {
       const cr=c.crop;
       if(!cr){c.N=min(.55+.35*min(1.5,c.base),c.N+.012);c.pest*=.85;c.org=min(.8,c.org+.004);continue}
       const k=cr.kind||'g';
+      // Janela rígida da safra (SPEC §23.1, #94): lavoura madura que ninguém colhe apodrece no pé. Passados 3 min de madura, perde cfg.ripeDecay (.06)
+      // do rendimento por minuto (some de vez aos 9 min, em economy.js). O que se perde é a oportunidade de quem estava ocupado em outra coisa:
+      // s.tot.safraAtrasoPerda soma a comida que deixou de ser colhida por atraso. cfg.ripeDecay=0 volta ao corte seco.
+      if(cr.growth>=1&&(cr.ripe||0)>3*120&&(s.cfg.ripeDecay??.06)>0){
+        const d=cr.yield*(s.cfg.ripeDecay??.06);cr.yield-=d;const T=s.tot??={};T.safraAtrasoPerda=(T.safraAtrasoPerda||0)+d;
+      }
       cr.fit+=fit(s,k,c);cr.fitN++;
       // O feijão põe nitrogênio no lote e nos vizinhos.
       if(k==='y'){c.N=min(1.8,c.N+.02);for(const n of neighbors(s,c))if(n.N!=null)n.N=min(1.8,n.N+.006)}
