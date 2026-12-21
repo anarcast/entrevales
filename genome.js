@@ -1,4 +1,4 @@
-/* Genoma e programa de comportamento.
+﻿/* Genoma e programa de comportamento.
    Cada pessoa tem um genoma: um punhado de "hashes" em hexadecimal, um para cada tipo de informação.
      corpo         apetite, esforço, vigor, libido, talento do corpo
      aptidão       destreza em frutas, madeira, ferramentas, pedra, grãos e caça, talento para o trabalho
@@ -37,7 +37,7 @@ const Genome = (() => {
   const clamp=(x,l=0,h=1)=>min(h,max(l,x));
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const FPM=120,RULES=6,HEX='0123456789abcdef';
-  const GENES={corpo:5,aptidao:7,temperamento:8,aparencia:2};
+  const GENES={corpo:5,aptidao:7,temperamento:14,aparencia:2};
   const KINDS=new Set(['roam']);
 
   // ---------- Classes de coisas do mundo ----------
@@ -96,7 +96,7 @@ const Genome = (() => {
 
   // ---------- Hex ----------
   const rhex=(rng,n)=>{let h='';for(let i=0;i<n;i++)h+=HEX[floor(rng()*16)];return h};
-  const field=(g,i)=>parseInt(g.substr(i*3,3),16)/4095;
+  const field=(g,i)=>{const v=parseInt((g||'').substr(i*3,3),16);return Number.isFinite(v)?v/4095:.5};
   // Uma mutação pequena: inverte um bit, quase sempre um dos baixos.
   function flip(rng,g,pos,bits){
     const d=parseInt(g[pos],16),b=floor(bits*rng()**2.2)%4;
@@ -123,12 +123,15 @@ const Genome = (() => {
   }
   // ---------- Expressão: dos genes aos atributos ----------
   function express(s,a){
-    const G=a.genome,u=(k,i)=>field(G[k],i);
+    a.genome??={};
+    const G=a.genome;for(const [k,n] of Object.entries(GENES)){G[k]??='';G[k]=G[k].padEnd(n*3,'800').slice(0,n*3)}
+    const u=(k,i)=>field(G[k],i);
     a.appetite=.8+.4*u('corpo',0);a.effort=.8+.4*u('corpo',1);a.libido=.5+u('corpo',3);
     a.talent={work:.6+.8*u('aptidao',6),pact:.6+.8*u('temperamento',7),body:.6+.8*u('corpo',4)};
     ['f','w','k','s','g','h'].forEach((k,i)=>{a.skill[k]=clamp(.72+.6*u('aptidao',i),.5,1.6)});
     a.solidarity=.2+1.6*u('temperamento',0);a.boldness=.3+1.2*u('temperamento',1);a.curiosity=.35+1.15*u('temperamento',2);
     a.traits={vigor:.85+.3*u('corpo',2),attention:u('temperamento',3),wander:u('temperamento',4),haste:u('temperamento',5),calm:u('temperamento',6)};
+    a.behavior5D={parochialism:u('temperamento',8),inequityAlpha:2*u('temperamento',9),inequityBeta:2*u('temperamento',10),strongReciprocity:u('temperamento',11),riskAversion:u('temperamento',12),discountRate:u('temperamento',13)};
     a.look={tone:floor(u('aparencia',0)*10)%10,height:.92+.16*u('aparencia',1)};
     a.prog=[];for(let i=0;i<RULES;i++)a.prog.push(decode(G.comportamento.substr(i*16,16)));
     a.whereT=new Array(13).fill(0);a.succPrev=null;a.dBase=0;
