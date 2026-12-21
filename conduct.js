@@ -267,7 +267,7 @@ const Conduct = (() => {
     const want=(b,why,v,clause=null)=>{if(!b||b===a||b.dead||!b.adult&&why!=='duty')return;const x=cands.get(b.id);if(!x||x.v<v)cands.set(b.id,{b,why,v,clause})};
     // Rancor: revide pessoal.
     // O valor do revide: acertar a conta (rancor) e dissuadir novas ofensas (quanto mais a pessoa já sofreu, mais vale mostrar que revida).
-    for(const [j,w] of a.grudge){if(w<.6)continue;const b=s.all[j];if(b&&dist(a,b)<420)want(b,'grudge',(.5*min(4,w)+.25*min(2,a.victimized||0)+.2*min(2,a.threat||0))*(.55+.7*a.boldness))}
+    for(const [j,w] of a.grudge){if(w<.6)continue;const b=s.all[j];if(b&&dist(a,b)<420)want(b,'grudge',(.5*min(4,w)+.25*min(2,a.victimized||0)+.2*min(2,a.threat||0))*(.55+.7*a.boldness)*(typeof Moral!=='undefined'?Moral.revengeFactor(s,a):1))}
     // Guerra: inimigos próximos.
     const w=typeof Polity!=='undefined'?Polity.warOf(s,a):null;
     if(w){const enemy=a.group===w.a?w.b:w.a;for(const b of s.agents)if(b.group===enemy&&b.adult&&dist(a,b)<380)want(b,'war',.6*(s.cfg.war??1))}
@@ -392,6 +392,7 @@ const Conduct = (() => {
       if(t.kind==='raid'){witness(s,a,v,t.site.kind==='fund'?'fundraid':'raid',t.site);if(v&&!v.dead&&dist(v,t.site)<80)attacked(s,a,v,t.site);if(got>0&&!a.dead)caught(s,a,v,t.site,t.loot||{[t.r||'f']:got})}
       if(t.site.kind==='fund')for(const b of s.agents)if(b!==a&&b.fund===t.site.id&&dist(b,t.site)<250)Social.record(s,b,'nofundraid');
       if(got>0)sacraViolation(s,a,t.site);
+      if(got>0&&t.why==='grudge'&&typeof Moral!=='undefined')Moral.sanction(s,a,v,'private');
       if(v&&v.group>=0&&v.group===a.group)for(const b of s.agents)if(b!==a&&b.group===a.group&&dist(b,a)<200)Social.record(s,b,t.kind==='raid'?'nosteal':'noassault');
     }
     for(const it of list){
