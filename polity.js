@@ -48,6 +48,15 @@ const Polity = (() => {
   const kinOrClose=(a,b)=>Life.kin(a,b)||(a.ties.get(b.id)||0)>1.2;
   const foodKeys=s=>s.econ.FOOD;
   function foodOf(s,a){let n=0;for(const k of foodKeys(s))n+=a.stock[k]+a.cave.stock[k];return n}
+  // COORD. agenda #4 (Issue #157): fração da comida de quem oferece banquete que saiu do fundo comum nos últimos 10 min
+  // (retiradas registradas em a.ledger[fundo].drawn). Banquete custeado pelo fundo não rende o prestígio privado
+  // de um banquete pago pela família anfitriã. cfg.feastFundCredit=0 desliga (todo o banquete conta como dádiva do anfitrião).
+  function fundShare(s,a,food){
+    const k0=s.cfg.feastFundCredit??1;if(!(k0>0)||!(food>0)||!a.ledger)return 0;
+    const since=s.frame-10*FPM,keys=foodKeys(s);let got=0;
+    for(const z of a.ledger)if(z?.drawn)for(const k of keys)for(const d of z.drawn[k]||[])if(d.frame>=since)got+=d.qty;
+    return k0*min(1,got/food);
+  }
   function payFood(s,from,to,amt){
     let left=amt,paid=0;
     for(const k of foodKeys(s)){if(left<=EPS)break;const x=s.econ.use(from,k,left);to.stock[k]+=x;paid+=x;left-=x}
@@ -337,6 +346,7 @@ const Polity = (() => {
   }
   function raidPenalty(s,a,victim,site,pen){
     const c=s.cfg;
+    if(typeof Postos!=='undefined'&&Postos.gate(s,site))pen+=.8*c.pressure;
     if(siteRule(s,'peace',a)||siteRule(s,'market',a)||(site.kind!=='agent'&&siteRule(s,'peace',site)))pen+=.9*c.pressure;
     if(Social.rule(s,'market',a)&&s.pol.markets.some(m=>dist(m,a)<160))pen+=.6*c.pressure;
     // Lugar neutro de troca: onde há comércio regular entre vários pares a violência é malvista, mesmo sem norma escrita (regras.js).
@@ -431,7 +441,9 @@ const Polity = (() => {
     if(!night&&food>=7&&P.feasts.filter(f=>!f.done).length<3&&!P.feasts.some(f=>!f.done&&f.host===a.id)){
       const f=s.world.funds.find(f=>f.built&&dist(f,a.cave)<320)||a.cave;
       const rule=Social.rule(s,'feast',a);
-      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+(typeof Regras!=='undefined'?Regras.rivalry(s,a):0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
+      // A parte que veio do fundo não rende prestígio próprio (Issue #157): quem sabe disso espera menos do banquete.
+      const notOwn=fundShare(s,a,food),rival=typeof Regras!=='undefined'?Regras.rivalry(s,a):0;
+      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+rival-(notOwn>0?(.55*(1-a.status)+rival)*notOwn:0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
       ctx.consider({kind:'feast',site:f,t:.4},v-ctx.work(.4)-ctx.travel(f)*.5);
     }
     for(const fe of P.feasts){
@@ -517,7 +529,7 @@ const Polity = (() => {
     switch(t.kind){
       case 'feast':{
         const food=foodOf(s,a);if(food<4){a.detail='Não tinha comida suficiente para o banquete.';return 0}
-        const fe={host:a.id,site:t.site,pot:min(food*.55,12),served:0,until:s.frame+2.5*FPM,guests:new Set()};
+        const fe={host:a.id,site:t.site,pot:min(food*.55,12),served:0,until:s.frame+2.5*FPM,guests:new Set(),fund:fundShare(s,a,food)};
         P.feasts.push(fe);P.feasts_n++;m.feasts=(m.feasts||0)+1;
         Social.record(s,a,'feast');
         s.emit('ritual',a.id,a.name+' ofereceu um banquete '+(t.site.kind==='fund'?'no fundo '+(t.site.id+1):'em seu abrigo')+'.',fe.pot);
@@ -528,9 +540,14 @@ const Polity = (() => {
         const fe=t.feast,h=s.all[fe.host];
         if(fe.done||!h||h.dead){a.detail='O banquete já tinha acabado.';return 0}
         const x=payFood(s,h,a,min(1.3,fe.pot-fe.served));
-        fe.served+=x;fe.guests.add(a.id);m.flows.gift+=x;h.given+=x;
-        a.debtTo.set(h.id,(a.debtTo.get(h.id)||0)+x);
-        Social.tie(a,h,.35);addDefer(a,h,'partilha',.5*x);Social.observe(s,a,h.id,true,.4);
+        // Só a parte paga pela família anfitriã é dádiva dela (Issue #157): prestígio (given), dívida de retribuição e deferência.
+        // A parte que veio do fundo é bem comum repassado: conta como fluxo comum e deixa só um laço pessoal mais fraco.
+        const shared=fe.fund>0,own=shared?1-fe.fund:1,fx=shared?x*own:x;
+        fe.served+=x;fe.guests.add(a.id);m.flows.gift+=fx;h.given+=fx;
+        if(shared){m.flows.common+=x-fx;P.feastFund=(P.feastFund||0)+x-fx}
+        P.feastOwn=(P.feastOwn||0)+fx;
+        if(!shared||fx>0)a.debtTo.set(h.id,(a.debtTo.get(h.id)||0)+fx);
+        Social.tie(a,h,shared?.35*(.4+.6*own):.35);addDefer(a,h,'partilha',.5*fx);Social.observe(s,a,h.id,true,shared?.4*max(.1,own):.4);
         for(const id of fe.guests){const g=s.all[id];if(g&&g!==a)Social.tie(a,g,.06)}
         a.sat=clamp(a.sat+3+2*a.cul[2],0,100);
         a.detail='Comeu '+fmt(x)+' no banquete de '+h.name+'.';

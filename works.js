@@ -417,6 +417,14 @@ const Works = (() => {
       const P=t.site;if(!P||(P.orn||0)>=3||!has(a,'c',t.n))return 0;
       m.input.c+=s.econ.use(a,'c',t.n);P.orn=(P.orn||0)+1;s.wstats.orn=(s.wstats.orn||0)+1;
       s.emit('build',a.id,a.name+' enfeitou '+(P.kind==='temple'?'o templo do fundo '+(P.fund+1):'a praça do fundo '+(P.fund+1))+' com conchas (ornamento '+P.orn+').',1,P.x,P.y);
+      // Força simbólica (SPEC §15.2): o enfeite carrega a tradição de quem o fez (P.religId, de a.religId) e reforça a crença no ente entre quem mora perto
+      // e se identifica com ela (mesma tradição, ou sem tradição); quanto mais enfeitado, maior o reforço. cfg.ornSimbolo=0 desliga.
+      if(s.cfg.ornSimbolo!==0&&typeof Reify!=='undefined'){
+        if(a.religId!=null&&P.religId==null)P.religId=a.religId;
+        const key=(P.kind==='temple'?'temple:':'praca:')+P.id;let n=0;
+        for(const b of s.agents)if(!b.dead&&b.adult&&dist(b,P)<450&&(P.religId==null||b.religId==null||b.religId===P.religId)){Reify.bump(b,key,.02*P.orn);n++}
+        s.wstats.ornCrentes=(s.wstats.ornCrentes||0)+n;
+      }
       a.detail='Enfeitou '+(P.kind==='temple'?'o templo':'a praça')+'.';return .25;
     }
     if(t.kind==='rite'){
