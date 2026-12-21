@@ -667,6 +667,7 @@ const Economy = (() => {
       value+=clamp((a.learn[o.kind]||0)*.3,-.2,.2)*c.learning;
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
+      if(typeof Genome!=='undefined')value+=Genome.goalBias(s,a,o);
       if(typeof Relig!=='undefined')value+=Relig.actionBias(s,a,o);
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
       if(s.est?.states.length&&typeof Estado!=='undefined')value+=Estado.adjust(s,a,o);

@@ -308,6 +308,18 @@ const Genome = (() => {
     s0=s;
     const W=s.world;let changed=0,copied=0,active=0,rules=0;
     for(const a of s.agents){
+      if(a.dead||!a.adult)continue;
+      const side=a.side??={};
+      const goal=side.goal;
+      if(goal&&goal.until>s.frame)continue;
+      const need=s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
+      const family=s.agents.filter(b=>!b.dead&&b.cave===a.cave);
+      const kinNeed=family.some(b=>b!==a&&b.energy<38);
+      const group=s.groups.find(g=>g.id===a.group);
+      const collective=group?.mapGoal&&group.mapGoal.until>s.frame;
+      side.goal=need<2?{kind:'survival',until:s.frame+2*FPM}:kinNeed?{kind:'care',until:s.frame+FPM}:collective?{kind:'collective',purpose:group.mapGoal.purpose,until:group.mapGoal.until}:{kind:a.cul?.[2]>.7?'ritual':'craft',until:s.frame+2*FPM};
+    }
+    for(const a of s.agents){
       if(!a.genome&&a.adult)found(s,a);
       if(!a.prog)continue;
       // Onde a pessoa passa o tempo (para os fatos de "parte do meu tempo").
@@ -378,9 +390,19 @@ const Genome = (() => {
     if(!a.prog)return [];
     return a.prog.map(r=>({text:text(s,r,a),on:r.on,w:r.w,rig:r.rig,hex:r.hex}));
   }
+  function goalBias(s,a,o){
+    const goal=a.side?.goal;if(!goal||goal.until<=s.frame)return 0;
+    if(goal.kind==='survival')return ['gather','harvest','hunt','fish','cook','fund'].includes(o.kind)?.16:0;
+    if(goal.kind==='care')return ['share','gift','deliver','fund'].includes(o.kind)?.12:0;
+    if(goal.kind==='ritual')return ['ritual','rite','plaza'].includes(o.kind)?.08:0;
+    if(goal.kind==='craft')return ['craft','build','process'].includes(o.kind)?.06:0;
+    if(goal.kind==='collective'&&goal.purpose==='rota')return ['pave','market'].includes(o.kind)?.1:0;
+    if(goal.kind==='collective'&&goal.purpose==='moradia')return ['settle','migrate','build'].includes(o.kind)?.1:0;
+    return goal.kind==='collective'&&goal.purpose==='lavoura'&&['plant','harvest'].includes(o.kind)?.1:0;
+  }
   function init(s){
     s0=s;
     for(const a of s.agents)if(!a.genome)found(s,a);
   }
-  return {KINDS,CLASSES,REGIONS,VERBS,init,found,birth,express,every10,options,finish,label,minute,describe,text,decode};
+  return {KINDS,CLASSES,REGIONS,VERBS,init,found,birth,express,every10,options,finish,label,minute,goalBias,describe,text,decode};
 })();
