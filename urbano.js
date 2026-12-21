@@ -72,6 +72,9 @@ const Urbano = (() => {
       });
       // A mercadoria fica no abrigo do guardião e ele pode comer/usar: o que falta lá dentro do prazo é desvio (quebra), não só perda.
       {const cnt={};w.cons=w.cons.filter(e=>{cnt[e.k]=(cnt[e.k]||0)+1;if(cnt[e.k]<=Math.floor(K.cave.stock[e.k]||0))return true;t.consLost=(t.consLost||0)+1;quebra(s.all[e.o],K);return false})}
+      // Sem guardião no posto (turno cumprido há <1,5 min ou ele a <85 px) a casa não atende: ninguém deposita nem compra.
+      const aberto=s.cfg.dutyPost===0||(w.onDuty&&s.frame-w.onDuty.frame<1.5*FPM)||hypot(K.x-w.x,K.y-w.y)<85;
+      if(!aberto){t.consFechada=(t.consFechada||0)+1;continue}
       const near=s.agents.filter(a=>!a.dead&&a.adult&&a!==K&&hypot(a.x-w.x,a.y-w.y)<85);
       for(const a of near){
         const have=k=>(a.stock[k]||0)+(a.cave.stock[k]||0);
@@ -88,9 +91,39 @@ const Urbano = (() => {
         if(bought||w.cons.length>=12)continue;
         const k=KEYS.find(k=>(a.stock[k]||0)>=3&&!s.econ.GOODS?.[k]?.symbolic);
         // Quem já foi lesado por este guardião não deixa mais nada com ele.
-        if(k&&s.rng()<.3&&(K.cave.stock[k]!=null)&&!(typeof Social!=='undefined'&&Social.cheater?.(a,K.id))){G(a,K.cave,k,1);w.cons.push({o:a.id,k,t0:s.frame});t.consDep=(t.consDep||0)+1}
+        if(k&&s.rng()<.3*(typeof Postos!=='undefined'&&Postos.on(s,w)?1.7:1)&&(K.cave.stock[k]!=null)&&!(typeof Social!=='undefined'&&Social.cheater?.(a,K.id))){G(a,K.cave,k,1);w.cons.push({o:a.id,k,t0:s.frame});t.consDep=(t.consDep||0)+1}
       }
     }
-  }  const _min=minute;
-  return {minute:(s,m)=>{_min(s,m);consign(s)}};
+  }  // ---------- Postos fixos com turno (SPEC §15.3, dutyPost) ----------
+  // Um posto é um ponto onde alguém precisa ESTAR para a função existir. Hoje: o guardião da casa de comércio (sem ele ali, ninguém deposita nem compra).
+  // O turno é uma tarefa 'duty' que o agente escolhe como qualquer outra: vale a comissão esperada (mercadoria à espera e fregueses por perto) menos trabalho e viagem,
+  // e só de dia. Cada turno cumprido marca o posto como atendido por 1,5 min; o horário vago é custo real, medido em s.tot.dutyVago.
+  const KINDS=new Set(['duty']);
+  const posto=(s,w)=>w.onDuty&&s.frame-w.onDuty.frame<1.5*120;
+  function options(s,a,ctx){
+    if(!a.adult||Life.isNight(s)||s.cfg.dutyPost===0)return;
+    for(const w of s.works){
+      if(w.type!=='casacomercio'||!w.done||w.keeper!==a.id)continue;
+      const d=s.world.reach?s.world.reach(a,w):hypot(a.x-w.x,a.y-w.y);if(d>900)continue;
+      const fila=w.cons?.length||0,gente=s.agents.reduce((n,b)=>n+(!b.dead&&b!==a&&b.adult&&hypot(b.x-w.x,b.y-w.y)<260?1:0),0);
+      // Escala: o que vale uma tarefa típica de quem decide (vAvg, em torno de 3-4). Casa sem mercadoria nem gente rende pouco (.35·vAvg); cheia, mais que a média (até 1,25·vAvg).
+      const act=min(1,.22*fila+.07*gente+(posto(s,w)?0:.12)+.15*(a.cul?.[5]||0));
+      const v=(a.vAvg??1)*(.35+.9*act)-ctx.work(.5)*.6-ctx.travel(w);
+      ctx.consider({kind:'duty',site:w,post:w,t:.5},v);
+    }
+  }
+  const label=(s,a,t)=>['De turno na casa de comércio','work'];
+  function finish(s,a,t){
+    const w=t.post;if(!w||!w.done||hypot(a.x-w.x,a.y-w.y)>90||w.keeper!==a.id)return 0;
+    w.onDuty={id:a.id,frame:s.frame};
+    const T=s.tot??={};T.dutyMin=(T.dutyMin||0)+.5;T.dutyTurnos=(T.dutyTurnos||0)+1;
+    a.detail='Cumpriu um turno na casa de comércio.';return .5;
+  }
+  const _min=minute;
+  return {minute:(s,m)=>{
+      _min(s,m);
+      // Posto vago de dia com mercadoria à espera: tempo em que a casa não atende (custo de não ter quem fique).
+      if(!Life.isNight(s))for(const w of s.works)if(w.type==='casacomercio'&&w.done&&w.cons?.length&&!posto(s,w)){const T=s.tot??={};T.dutyVago=(T.dutyVago||0)+1}
+      consign(s);
+    },options,label,finish,KINDS};
 })();

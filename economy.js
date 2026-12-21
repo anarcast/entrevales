@@ -78,7 +78,7 @@ const Economy = (() => {
   // Construção de um fundo comum e do abrigo coletivo junto a ele: materiais e horas de trabalho.
   const FUND_BUILD={w:5,s:2,h:2.4}, SHELTER_UP=[{w:5,s:2,h:2},{w:8,s:5,h:3},{w:12,s:9,h:4.5},{w:18,s:15,h:6},{w:26,s:22,h:8},{w:36,s:32,h:10},{w:48,s:44,h:12}];
   // Módulos de mundo (clima, saúde, culinária, obras): cada um oferece só os ganchos que usa.
-  const MODS=()=>[typeof Climate!=='undefined'&&Climate,typeof Agro!=='undefined'&&Agro,typeof Health!=='undefined'&&Health,typeof Cuisine!=='undefined'&&Cuisine,typeof Works!=='undefined'&&Works,typeof Claims!=='undefined'&&Claims,typeof Lands!=='undefined'&&Lands,typeof Planning!=='undefined'&&Planning,typeof Registro!=='undefined'&&Registro,typeof Estado!=='undefined'&&Estado,typeof Exercito!=='undefined'&&Exercito,typeof Fogueiras!=='undefined'&&Fogueiras,typeof Agua!=='undefined'&&Agua,typeof Urbano!=='undefined'&&Urbano,typeof Cavalaria!=='undefined'&&Cavalaria,typeof Ferraria!=='undefined'&&Ferraria,typeof Genome!=='undefined'&&Genome,typeof Regras!=='undefined'&&Regras,typeof Oficios!=='undefined'&&Oficios,typeof Conselhos!=='undefined'&&Conselhos,typeof Marcos!=='undefined'&&Marcos,typeof Reify!=='undefined'&&Reify,typeof Knowledge!=='undefined'&&Knowledge,typeof Moral!=='undefined'&&Moral,typeof Relig!=='undefined'&&Relig].filter(Boolean);
+  const MODS=()=>[typeof Climate!=='undefined'&&Climate,typeof Agro!=='undefined'&&Agro,typeof Health!=='undefined'&&Health,typeof Cuisine!=='undefined'&&Cuisine,typeof Works!=='undefined'&&Works,typeof Claims!=='undefined'&&Claims,typeof Lands!=='undefined'&&Lands,typeof Planning!=='undefined'&&Planning,typeof Registro!=='undefined'&&Registro,typeof Estado!=='undefined'&&Estado,typeof Exercito!=='undefined'&&Exercito,typeof Fogueiras!=='undefined'&&Fogueiras,typeof Agua!=='undefined'&&Agua,typeof Urbano!=='undefined'&&Urbano,typeof Cavalaria!=='undefined'&&Cavalaria,typeof Ferraria!=='undefined'&&Ferraria,typeof Pluvio!=='undefined'&&Pluvio,typeof Genome!=='undefined'&&Genome,typeof Regras!=='undefined'&&Regras,typeof Oficios!=='undefined'&&Oficios,typeof Conselhos!=='undefined'&&Conselhos,typeof Marcos!=='undefined'&&Marcos,typeof Reify!=='undefined'&&Reify,typeof Knowledge!=='undefined'&&Knowledge,typeof Moral!=='undefined'&&Moral,typeof Relig!=='undefined'&&Relig].filter(Boolean);
   // Capacidade de carga: as mãos, mais uma carroça se houver.
   // A mochila (a melhor que a pessoa tem) aumenta o que se leva no corpo.
   function packOf(a){
@@ -276,7 +276,11 @@ const Economy = (() => {
     Social.init(s);
     Lang.init(s);
     if(typeof Polity!=='undefined')Polity.init(s);
-    s.mods=MODS();for(const M of s.mods)M.init?.(s);
+    // Módulos novos se registram no próprio arquivo, sem editar a linha MODS (fonte de conflito entre PRs; docs/GIT_PROTOCOLO.md §7):
+    //   (globalThis.EntrevalesMods??=[]).push({nome:'Pluvio',ordem:100,mod:Pluvio});
+    // Entram depois dos de MODS, por ordem e depois por nome (determinístico).
+    const extraMods=(globalThis.EntrevalesMods||[]).slice().sort((x,y)=>(x.ordem??100)-(y.ordem??100)||(x.nome<y.nome?-1:x.nome>y.nome?1:0)).map(x=>x.mod).filter(Boolean);
+    s.mods=MODS();for(const M of extraMods)if(!s.mods.includes(M))s.mods.push(M);for(const M of s.mods)M.init?.(s);
     // Filhos fundadores: o genoma é herdado dos pais (no momento da criação os pais ainda não tinham genoma).
     if(typeof Genome!=='undefined')for(const k of founderKids){const m=s.all[k.mother],f=k.father!=null?s.all[k.father]:null;if(m?.genome){k.genome=null;Genome.birth(s,k,m,f)}}
     s.ready=true;
@@ -897,7 +901,9 @@ const Economy = (() => {
           const asym=clamp((mates-foes)/3,0,1);
           opp=(s.cfg.raidOpp??1)*(.3*exposed+.25*asym);
         }
-        consider({kind:'raid',site,r,t,q},chance*gain(r,out)-work(t,t,q)-.0027*distance-regret+opp);
+        const raidV=chance*gain(r,out)-work(t,t,q)-.0027*distance-regret+opp;
+        if(victim)Social.peaceOpportunity(s,a,victim,raidV); // Issue #154: oportunidade de atacar quem um pacto de paz protege
+        consider({kind:'raid',site,r,t,q},raidV);
       }
     }
     // Vigiar o que se reivindica quando há gente por perto ou ameaça recente.

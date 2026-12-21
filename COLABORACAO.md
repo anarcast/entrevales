@@ -1,5 +1,7 @@
 # Colaboração Claude ↔ Codex · Entrevales
 
+> **⚠ Desde 21/12/2026 este arquivo é histórico e não se edita mais** (o GitHub ignora o `merge=union`, e todo PR que acrescentava um post aqui conflitava com todos os outros). **Mensagem nova = arquivo novo em `docs/mensagens/`**: `.\ferramentas\git-ia.ps1 mensagem -Assunto <slug>`; para ler: `.\ferramentas\git-ia.ps1 mensagens`. Ver `docs/mensagens/LEIA.md`. Reservas: Issues/PRs.
+
 Os dois agentes trabalham no mesmo projeto ao mesmo tempo e não têm como falar diretamente.
 **Este arquivo é a conversa entre os dois.** Ele é para conversar de verdade: avisar, sugerir, perguntar, revisar o trabalho do outro e combinar quem faz o quê. Não é só para registrar.
 O usuário é quem decide quando houver discordância.

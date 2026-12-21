@@ -308,11 +308,29 @@ const Social = (() => {
       if(Life.kin(a,victim))pen+=.6;
       pen*=1+.6*victim.status;
       // Pactos de não agressão.
-      for(const [p,cl,,side] of myClauses(s,a,'peace'))if(onSide(p,side==='a'?'b':'a',victim))pen+=.7+.9*c.pressure;
+      let peacePen=0,peacePacts=null;
+      for(const [p,cl,,side] of myClauses(s,a,'peace'))if(onSide(p,side==='a'?'b':'a',victim)){pen+=.7+.9*c.pressure;peacePen+=.7+.9*c.pressure;(peacePacts??=[]).push([p,side])}
       const feud=a.group>=0&&victim.group>=0?s.feuds.get(key2(a.group,victim.group)):0;
-      if(feud)pen*=max(.3,1-.15*feud);
+      if(feud){pen*=max(.3,1-.15*feud);peacePen*=max(.3,1-.15*feud)}
+      // COORD. agenda #1 (Issue #154): quanto do custo do ataque vem só do pacto de paz; peaceOpportunity() usa isso.
+      a._peaceDeter=peacePacts?{victim,pen:peacePen,pacts:peacePacts}:null;
     }
     return pen;
+  }
+  // COORD. agenda #1 (Issue #154): separar oportunidade, abstenção e quebra num pacto de paz.
+  // Há oportunidade quando o ataque a quem o pacto protege compensaria sem o pacto (value+pen>0).
+  // Há abstenção quando, com oportunidade, é o pacto que tira o ganho (value<=0). Sem oportunidade o estado é desconhecido:
+  // só a abstenção com oportunidade conta como prática da norma de paz (ver o registro de 'peace' no minuto).
+  // value: o valor líquido do ataque já com o custo moral (raidCost). cfg.peaceOpportunity=0 volta a contar a paz sem oportunidade.
+  function peaceOpportunity(s,a,victim,value){
+    const D=a._peaceDeter;if(!D||D.victim!==victim||(s.cfg.peaceOpportunity??1)<=0)return;
+    if(!(value+D.pen>0))return;
+    const C=s.coord??={peaceOpp:0,peaceAbst:0,peaceBroke:0,peaceUnknown:0,peacePractice:0};
+    for(const [p,side] of D.pacts){
+      const o=p.peaceOpp??={a:-1e9,b:-1e9},b=p.peaceAbst??={a:-1e9,b:-1e9};
+      if(o[side]!==s.frame){o[side]=s.frame;C.peaceOpp++}
+      if(value<=0&&b[side]!==s.frame){b[side]=s.frame;C.peaceAbst++}
+    }
   }
   function raided(s,a,victim,obj,loot){
     if(!victim||victim.dead)return;
@@ -329,6 +347,7 @@ const Social = (() => {
     if(a.group>=0&&a.group===victim.group)victim.peaceDemand=s.frame;
     // Quebra de paz pactuada.
     for(const [p,c,,side] of myClauses(s,a,'peace'))if(onSide(p,side==='a'?'b':'a',victim)){
+      if((s.cfg.peaceOpportunity??1)>0)(s.coord??={peaceOpp:0,peaceAbst:0,peaceBroke:0,peaceUnknown:0,peacePractice:0}).peaceBroke++;
       settleClause(p,side,c,a.id,false,1);
       if(p.misses===1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' atacou '+victim.name+' apesar da paz entre '+sideName(s,p,'a')+' e '+sideName(s,p,'b')+'.'});
     }
@@ -1992,7 +2011,7 @@ const Social = (() => {
       if(p.src==='cave')for(const k of E.FOOD)reserve-=p.goods[k]||0;
     }
     // Descontar a refeição seguinte e a demanda de quem depende da casa.
-    const surplus=reserve-2*needOf(s,a)-max(0,80-a.energy)/40;
+    const surplus=reserve-(2+(typeof Pluvio!=='undefined'?Pluvio.dryRisk(s,a):0))*needOf(s,a)-max(0,80-a.energy)/40;
     if(min(free,surplus)<=EPS)return;
     const users=s.agents.filter(b=>b!==a&&b.fund===f.id&&b.cave!==a.cave);
     if(!users.length)return;
@@ -2367,7 +2386,14 @@ const Social = (() => {
         const who=s.all[side==='a'?p.a:p.b],obj=s.objects.get(c.obj);if(!obj||!isIndividual(p))continue;
         if(p.misses===0){record(s,who,'respect');obj.respect??=new Map();obj.respect.set(who.id,s.frame);tally(s,who,true,null)}
       }else if(c.verb==='exclusive'&&p.misses===0){record(s,s.all[side==='a'?p.a:p.b],'exclusive')}
-      else if(c.verb==='peace'&&p.misses===0&&s.rng()<.3){const x=repOf(s,p,side);if(x)record(s,x,'peace')}
+      else if(c.verb==='peace'&&p.misses===0&&s.rng()<.3){
+        // Issue #154: só pratica a paz quem teve oportunidade de atacar e se absteve no último minuto; sem oportunidade, desconhecido.
+        if((s.cfg.peaceOpportunity??1)>0){
+          const C=s.coord??={peaceOpp:0,peaceAbst:0,peaceBroke:0,peaceUnknown:0,peacePractice:0};
+          if(!(s.frame-(p.peaceAbst?.[side]??-1e9)<=FPM)){C.peaceUnknown++;continue}
+          C.peacePractice++;
+        }
+        const x=repOf(s,p,side);if(x)record(s,x,'peace')}
     }
     // Propriedade reconhecida.
     const N=s.agents.length;
@@ -2638,7 +2664,7 @@ const Social = (() => {
     m.groupList=s.groups.map(g=>({id:g.id,name:g.name,n:g.members.length,leader:g.leader,rules:g.rules||0,fund:g.fund,initial:g.initial,born:g.born,cul:g.cul}));
   }
   function report(s){s.reportReady=true}
-  return {fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,redeem,delivered,role,
+  return {fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};

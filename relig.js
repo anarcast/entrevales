@@ -129,8 +129,30 @@ const Relig=(()=>{
     }
     t.church.tithes+=total;state(s).stats.tithes+=total;s.acc.flows.common+=total;
   }
-  function stateReligion(s){
-    for(const st of s.states||[]){
+  // Heresia e motim: numa igreja organizada (clero), quem se afastou do credo do templo é dissidente. O rigor da sanção vem do próprio credo
+  // (moralizing do templo: deus que vigia a ética); sem moralização ninguém é punido. O dissidente ganha rancor contra o oficiante e, se o rancor
+  // passa do que o laço sustenta, deixa de frequentar (sai de t.attendance). Se os dissidentes são muitos e o templo sustenta um Estado (teocracia),
+  // a legitimidade cai em proporção à parcela deles. Não cria cisma: quem sai e se agrupa é pego por cluster() como nova tradição. cfg.heresia=0 desliga.
+  function heresy(s,t){
+    if(s.cfg.heresia===0||t.religOrganization!=='clero'||!t.church)return;
+    const ms=members(s,t),officer=s.all[t.officiant];if(ms.length<3||!officer||officer.dead)return;
+    const R=state(s),rigor=t.religVec.moralizing;let her=0;
+    for(const a of ms){
+      if(a===officer||!a.religVec)continue;
+      const d=distance(a.religVec,t.religVec,AXES);if(d<=.2)continue;
+      her++;const g=(d-.2)*rigor;
+      if(g>.01)Social.grudge?.(a,officer.id,g);
+      a.religDissent=((a.religDissent||0)+g);
+      if(a.religDissent>.5){t.attendance.delete(a.id);a.religDissent=0;R.stats.saidas=(R.stats.saidas||0)+1}
+    }
+    t.church.heretics=her;R.stats.heresias=(R.stats.heresias||0)+her;
+    const share=her/ms.length;
+    if(share>.3){
+      R.stats.motins=(R.stats.motins||0)+1;
+      for(const st of s.states||[])if(!st.dead&&st.theocracy===t.id)st.legit=clamp(st.legit-.03*(share-.3));
+    }
+  }
+  function stateReligion(s){    for(const st of s.states||[]){
       st.theocracy=null;if(st.dead)continue;
       const t=s.temples.find(t=>t.religOrganization==='clero'&&t.officiant===st.ruler&&st.groups.has(t.group));
       if(!t)continue;
@@ -157,9 +179,9 @@ const Relig=(()=>{
     const R=state(s);for(const a of s.agents){if(a.dead)continue;ensure(s,a);experience(s,a);if(s.cfg.religTree!==0){for(const id of Object.keys(a.beliefs||{}))a.beliefs[id]*=.997}}
     if(s.cfg.religTree===0)return;
     if(s.tick%4===0)cluster(s);
-    for(const t of s.temples||[]){if(!t.religVec)continue;organize(s,t);if(s.tick%5===0)tithe(s,t)}
+    for(const t of s.temples||[]){if(!t.religVec)continue;organize(s,t);if(s.tick%5===0){tithe(s,t);heresy(s,t)}}
     stateReligion(s);m.religions=R.list.length;m.deities=R.deities.length;m.churches=(s.temples||[]).filter(t=>t.religOrganization==='clero').length;
   }
-  function summary(s){const R=state(s);return {...R.stats,tradicoes:R.list.length,entidades:R.deities.length,igrejas:(s.temples||[]).filter(t=>t.religOrganization==='clero').length,teocracias:(s.states||[]).filter(st=>!st.dead&&st.theocracy!=null).length}}
+  function summary(s){const R=state(s);return {...R.stats,tradicoes:R.list.length,entidades:R.deities.length,heresias:R.stats.heresias||0,saidas:R.stats.saidas||0,motins:R.stats.motins||0,igrejas:(s.temples||[]).filter(t=>t.religOrganization==='clero').length,teocracias:(s.states||[]).filter(st=>!st.dead&&st.theocracy!=null).length}}
   return {init,minute,meet,rite,estrangement,actionBias,cluster,summary,ONTO,AXES};
 })();
