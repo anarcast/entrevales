@@ -1005,6 +1005,7 @@ const Social = (() => {
     // Espelho da endogamia: onde vale o dever de se unir a gente de fora do grupo, quem é de dentro pesa menos.
     const rx=rule(s,'exogamy',x);
     if(rx&&x.group>=0)u+=(y.group!==x.group?.4:-.25)*(.5+rx.opinion)*c.pressure;
+    if(typeof Moral!=='undefined')u+=Moral.kinBias(s,x,ex!=null&&ex!==y.id,!!(r&&x.group>=0&&y.group!==x.group&&!rx&&!wedBetween(s,x.group,y.group)));
     // Quem pode engravidar pesa o custo de mais uma criança sem apoio.
     if(x.sex==='f'&&Life.fertile(s,x)){
       const care=myClauses(s,y,'care').some(([p])=>onSide(p,sideOf(p,y)==='a'?'b':'a',x));
@@ -1740,6 +1741,7 @@ const Social = (() => {
     a.busyUntil=b.busyUntil=s.frame+24;
     a.retryContact=b.retryContact=s.frame+200;
     Lang.meet(s,a,b);
+    if(typeof Moral!=='undefined')Moral.meet(s,a,b);
     gossip(s,a,b);
     // Cultura circula em cada encontro, e mais entre quem se parece.
     Life.influence(s,a,b);Life.influence(s,b,a);

@@ -168,7 +168,7 @@ const Polity = (() => {
     const g=G(s,off.group),judge=holderOf(s,g,'juizo');
     const local=siteRule(s,'fine',off),general=Social.rule(s,'fine',off);
     let monitor=null;
-    if(judge&&judge!==off&&dist(judge,obj)<450)monitor=judge;
+    if(judge&&judge!==off&&dist(judge,obj)<450&&(!victim||typeof Moral==='undefined'||Moral.preferCourt(s,victim)))monitor=judge;
     else if(victim&&victim!==off&&!victim.dead&&dist(victim,obj)<240)monitor=victim;
     else for(const b of s.agents){if(b===off||b.dead||!b.adult||dist(b,obj)>150)continue;if((b.group>=0&&b.group===off.group)||local||Social.rule(s,'fine',b)){monitor=b;break}}
     if(!monitor)return;
@@ -189,6 +189,7 @@ const Polity = (() => {
       if(paid<fine-EPS)paid+=payAny(s,off,monitor,fine-paid);
       if(paid<=EPS)return;
       s.acc.punish++;s.acc.fines=(s.acc.fines||0)+1;s.pol.fines++;s.acc.flows.tribute+=paid;
+      if(typeof Moral!=='undefined')Moral.sanction(s,monitor,off,monitor===judge?'court':'public');
       Social.record(s,monitor,'fine');
       for(const b of s.agents)if(b!==monitor&&b.group>=0&&b.group===monitor.group&&dist(b,monitor)<220)addDefer(b,monitor,'juizo',.25);
       if(s.rng()<.3)s.emit('punish',monitor.id,monitor.name+' cobrou de '+off.name+' uma multa de '+fmt(paid)+(lvl>0?' (reincidência '+(lvl+1)+')':'')+'.',paid);
@@ -450,7 +451,7 @@ const Polity = (() => {
       const rule=Social.rule(s,'wergeld',a);
       const have=food+a.stock.c+a.cave.stock.c;if(have<1)continue;
       const v=.2+.45*log1p(b.kin.length)*s.cfg.pressure+.25*grudge+(rule?.45:0)+.2*(a.group>=0&&a.group===s.all[b.victim]?.group?1:0)-.25*V.f*min(2,b.due-b.paid,have);
-      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave));
+      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave)+(typeof Moral!=='undefined'?Moral.compensationBias(s,a):0));
     }
     // Ir ao mercado com sobras.
     if(P.markets.length&&!night&&s.frame-(a.atMarket??-1e9)>=2*FPM){
@@ -551,6 +552,7 @@ const Polity = (() => {
         const b=t.blood;if(b.done||t.to.dead||t.to===a)return 0;
         const x=payAny(s,a,t.to,min(b.due-b.paid,2));
         b.paid+=x;m.flows.compensation+=x;
+        if(x>0&&typeof Moral!=='undefined')Moral.sanction(s,a,t.to,'compensation');
         if(b.paid>=b.due-.05){
           b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;
           for(const id of b.kin){const k=s.all[id];if(!k)continue;k.grudge.delete(a.id);Social.observe(s,k,a.id,true,.8);Social.record(s,k,'wergeld')}

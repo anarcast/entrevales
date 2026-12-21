@@ -42,7 +42,7 @@ const Regras = (() => {
   // Culpa/vergonha: o que a norma pesa para quem a levou para dentro, mesmo sem ninguém olhando.
   function guilt(s,a,r){
     const w=of(s,a).intern[r.kind]||0;
-    return .55*w;
+    return .55*w*(typeof Moral!=='undefined'?Moral.guiltWeight(s,a,r):1);
   }
   function inwardMinute(s,a){
     const R=of(s,a),N=s.agents.length;
