@@ -1039,6 +1039,8 @@ const Social = (() => {
     const rx=rule(s,'exogamy',x);
     if(rx&&x.group>=0)u+=(y.group!==x.group?.4:-.25)*(.5+rx.opinion)*c.pressure;
     if(typeof Moral!=='undefined')u+=Moral.kinBias(s,x,ex!=null&&ex!==y.id,!!(r&&x.group>=0&&y.group!==x.group&&!rx&&!wedBetween(s,x.group,y.group)));
+    // Quem prevê pouca ajuda familiar futura valoriza formar uma família enquanto ainda é fértil.
+    if(Life.fertile(s,x)&&Life.fertile(s,y))u+=.18*Life.reproductivePlan(s,x);
     // Quem pode engravidar pesa o custo de mais uma criança sem apoio.
     if(x.sex==='f'&&Life.fertile(s,x)){
       const care=myClauses(s,y,'care').some(([p])=>onSide(p,sideOf(p,y)==='a'?'b':'a',x));
@@ -1988,10 +1990,12 @@ const Social = (() => {
     for(const b of near){
       if(b.dead||cheater(a,b.id)||(r.scope!=null&&b.group!==r.scope))continue;
       const stock=s.econ.foodOf(b.cave.stock)+s.econ.foodOf(b.stock);
-      if(stock>=1)continue;
+      const elderNeed=Life.careNeed(s,b);
+      if(stock>=1&&elderNeed<.65)continue;
+      if(stock>=2)continue;
       const last=a.lastHelp.get(b.id);
       const recognition=last==null?0:Math.pow(.5,(s.frame-last)/(10*FPM));
-      const priority=1-stock+clamp((60-b.energy)/60)+.15*recognition;
+      const priority=1-stock+clamp((60-b.energy)/60)+.4*elderNeed+.15*recognition;
       if(priority>score){best=b;score=priority}
     }
     return best;
