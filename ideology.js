@@ -22,9 +22,21 @@ const Ideology=(()=>{
       const [kind,n]=[...counts].sort((a,b)=>b[1]-a[1])[0]||[];
       g.goals=kind&&n>=Math.max(2,Math.ceil(goals.length*.6))?[{kind,share:n/Math.max(1,goals.length)}]:[];
     }
+    for(const st of s.states||[]){
+      if(st.dead||st.fallen)continue;
+      const groups=[...st.groups||[]],members=s.agents.filter(a=>!a.dead&&a.group>=0&&groups.includes(a.group));
+      const real=groups.some(id=>typeof Reify!=='undefined'&&Reify.has(s,id,'state:'+st.id,.55,3));
+      if(!real||members.length<3){st.goals=[];continue}
+      const publicWork=members.filter(a=>a.ideologyGoal?.kind==='publicWork').length;
+      st.goals=publicWork>=Math.ceil(members.length*.5)?[{kind:'civicWorks',share:publicWork/members.length}]:[{kind:'legitimacy',share:1}];
+    }
   }
   function bias(s,a,o){
     if(s.cfg.ideology===0)return 0;
+    const st=(s.states||[]).find(x=>!x.dead&&!x.fallen&&x.groups?.has(a.group));
+    const stateGoal=st?.goals?.[0]?.kind;
+    if(stateGoal==='civicWorks'&&['contribute','construct','found','build'].includes(o.kind))return .05;
+    if(stateGoal==='legitimacy'&&['share','gift','rite','ritual'].includes(o.kind))return .05;
     const kind=a.ideologyGoal?.kind;
     if(kind==='survive'||kind==='subsistence')return ['gather','harvest','hunt','fish','cook','fund'].includes(o.kind)?.16:0;
     if(kind==='share')return ['gift','deliver','contribute','fund'].includes(o.kind)?.1:0;
@@ -33,6 +45,6 @@ const Ideology=(()=>{
     if(kind==='exchange')return ['market','barter','trade'].includes(o.kind)?.1:0;
     return 0;
   }
-  function init(s){s.ideology={goals:0};if(s.cfg.ideology===0)return}
+  function init(s){s.ideology={goals:0};if(s.cfg.ideology===0)return;for(const st of s.states||[])st.goals=[]}
   return {init,minute,bias,derive};
 })();
