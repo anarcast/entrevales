@@ -246,6 +246,7 @@ const Technic = (() => {
     if(!a.tech)a.tech=new Set();
     if(a.tech.has(r.id))return false;
     a.tech.add(r.id);r.known++;
+    if(r.manualOnly){r.manualOnly=false;revive(r)}
     if(from&&typeof Polity!=='undefined')Polity.learned(s,a,from);
     if(from){s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1}
     return true;
@@ -256,15 +257,19 @@ const Technic = (() => {
     for(const id of a.tech){
       const r=s.tech.byId.get(id);if(!r)continue;
       r.known=max(0,r.known-1);
-      if(r.known===0&&!r.lostAt){
-        r.lostAt=s.frame;s.tech.stats.lost++;s.acc.techLost=(s.acc.techLost||0)+1;
-        s.tech.lost.push(r.id);
-        s.emit('death',a.id,'A técnica de fazer '+s.econ.GOODS[r.out].name+' se perdeu com '+a.name+'.',0);
+      if(r.known===0&&r.lostAt==null){
+        if(typeof Registro!=='undefined'&&Registro.hasManual?.(s,r.id)){r.manualOnly=true;continue}
+        markLost(s,r,a);
       }
     }
   }
+  function markLost(s,r,a=null){
+    if(r.lostAt!=null)return;
+    r.manualOnly=false;r.lostAt=s.frame;s.tech.stats.lost++;s.acc.techLost=(s.acc.techLost||0)+1;s.tech.lost.push(r.id);
+    s.emit('death',a?.id??null,'A técnica de fazer '+s.econ.GOODS[r.out].name+(a?' se perdeu com '+a.name:' se perdeu com a destruição do último manual')+'.',0);
+  }
   // Volta a existir quando alguém a redescobre.
-  function revive(r){if(r.lostAt)r.lostAt=null}
+  function revive(r){if(r.lostAt!=null)r.lostAt=null}
   // ---------- Valor dos bens ----------
   function haveTier(s,a,kind){return s.econ.toolTier(a,kind)}
   function value(s,a,k,V,ctx){
@@ -939,7 +944,8 @@ const Technic = (() => {
     }
     // Conhecimento vivo: técnicas distintas conhecidas por alguém vivo.
     const live=new Set();for(const a of s.agents)if(a.tech)for(const id of a.tech)live.add(id);
-    m.techKnown=live.size;m.techTotal=s.tech.recipes.length;
+    for(const r of s.tech.recipes)if(r.manualOnly&&r.known===0&&!(typeof Registro!=='undefined'&&Registro.hasManual?.(s,r.id)))markLost(s,r);
+    m.techKnown=live.size;m.techWritten=s.tech.recipes.filter(r=>r.manualOnly).length;m.techTotal=s.tech.recipes.length;
     m.devices=s.tech.devices.filter(d=>!d.dead).length;
     m.goodsKinds=s.econ.KEYS.length;
     entropy(s,m);
