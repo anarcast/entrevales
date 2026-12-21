@@ -42,21 +42,39 @@ const Urbano = (() => {
   // próximo); quem está sem um bem e tem sobra de outro compra 1 unidade, pagando 1 do bem que sobra ao dono e 1 de comissão ao guardião.
   // Tudo por s.econ.give (conservação preservada); sem preço em moeda, sem sorteio de sucesso além de quem passa por lá.
   function consign(s){
-    const G=s.econ.give,KEYS=s.econ.KEYS,t=s.tot??={};
+    const G=s.econ.give,KEYS=s.econ.KEYS,t=s.tot??={},FPM=120;
+    const PRAZO=10*FPM,MANDATO=40*FPM;
+    // Quebra do contrato (SPEC §10.3): o guardião desvia ou não devolve. Reputação junto ao consignante, rancor, contagem que pesa na escolha do próximo guardião.
+    const quebra=(O,K)=>{t.consBreach=(t.consBreach||0)+1;K.consBreach=(K.consBreach||0)+1;if(O&&!O.dead&&typeof Social!=='undefined'){Social.observe?.(s,O,K.id,false,1);Social.grudge?.(O,K.id,.3)}};
     for(const w of s.works){
       if(w.type!=='casacomercio'||!w.done)continue;
       w.cons??=[];
       let K=w.keeper!=null?s.all[w.keeper]:null;
-      if(!K||K.dead||hypot(K.cave.x-w.x,K.cave.y-w.y)>160){
-        K=null;let bd=160;for(const a of s.agents){if(a.dead||!a.adult)continue;const d=hypot(a.cave.x-w.x,a.cave.y-w.y);if(d<bd){bd=d;K=a}}
-        w.keeper=K?K.id:null;if(!K)continue;
+      // Cargo com mandato: guardião dura 40 min (rodízio) e é revogado ao passar de 1 quebra; o sucessor é o vizinho com menos quebras, depois o mais perto.
+      const vencido=K&&(s.frame-(w.keeperSince||0)>MANDATO||(K.consBreach||0)>=2);
+      if(!K||K.dead||vencido||hypot(K.cave.x-w.x,K.cave.y-w.y)>160){
+        const velho=K;K=null;let best=1e9;
+        for(const a of s.agents){if(a.dead||!a.adult||a===velho)continue;const d=hypot(a.cave.x-w.x,a.cave.y-w.y);if(d>160)continue;const sc=1000*(a.consBreach||0)+d;if(sc<best){best=sc;K=a}}
+        if(!K&&velho&&!velho.dead&&hypot(velho.cave.x-w.x,velho.cave.y-w.y)<=160)K=velho;
+        if(K&&K!==velho){t.consRevezamento=(t.consRevezamento||0)+1;
+          // Troca de guardião: o que estava consignado passa ao abrigo do novo (ou volta ao dono se o velho já não pode).
+          if(velho&&!velho.dead)for(const e of w.cons){if((velho.cave.stock[e.k]||0)>=1){velho.cave.stock[e.k]-=1;K.cave.stock[e.k]=(K.cave.stock[e.k]||0)+1}}}
+        w.keeper=K?K.id:null;w.keeperSince=s.frame;if(!K)continue;
       }
-      // A mercadoria fica no abrigo do guardião e ele pode comer/usar: promessas além do que resta lá caem (perda de quem consignou).
-      {const cnt={};w.cons=w.cons.filter(e=>{cnt[e.k]=(cnt[e.k]||0)+1;if(cnt[e.k]<=Math.floor(K.cave.stock[e.k]||0))return true;t.consLost=(t.consLost||0)+1;return false})}
+      // Devolução no prazo (prestação de contas): o que não vendeu volta ao dono; se o guardião já gastou, é desvio.
+      w.cons=w.cons.filter(e=>{
+        e.t0??=s.frame;
+        const O=s.all[e.o],ok=O&&!O.dead;
+        if(s.frame-e.t0<PRAZO)return true;
+        if((K.cave.stock[e.k]||0)>=1){K.cave.stock[e.k]-=1;(ok?O.cave:K.cave).stock[e.k]=((ok?O.cave:K.cave).stock[e.k]||0)+1;t.consReturn=(t.consReturn||0)+1;if(ok&&typeof Social!=='undefined')Social.observe?.(s,O,K.id,true,.6)}
+        else{t.consLost=(t.consLost||0)+1;quebra(O,K)}
+        return false;
+      });
+      // A mercadoria fica no abrigo do guardião e ele pode comer/usar: o que falta lá dentro do prazo é desvio (quebra), não só perda.
+      {const cnt={};w.cons=w.cons.filter(e=>{cnt[e.k]=(cnt[e.k]||0)+1;if(cnt[e.k]<=Math.floor(K.cave.stock[e.k]||0))return true;t.consLost=(t.consLost||0)+1;quebra(s.all[e.o],K);return false})}
       const near=s.agents.filter(a=>!a.dead&&a.adult&&a!==K&&hypot(a.x-w.x,a.y-w.y)<85);
       for(const a of near){
         const have=k=>(a.stock[k]||0)+(a.cave.stock[k]||0);
-        // compra
         let bought=false;
         for(const e of w.cons){
           if(e.o===a.id||have(e.k)>=.5)continue;
@@ -68,12 +86,11 @@ const Urbano = (() => {
           w.cons.splice(w.cons.indexOf(e),1);t.consSale=(t.consSale||0)+1;bought=true;break;
         }
         if(bought||w.cons.length>=12)continue;
-        // depósito
         const k=KEYS.find(k=>(a.stock[k]||0)>=3&&!s.econ.GOODS?.[k]?.symbolic);
-        if(k&&s.rng()<.3&&(K.cave.stock[k]!=null)){G(a,K.cave,k,1);w.cons.push({o:a.id,k});t.consDep=(t.consDep||0)+1}
+        // Quem já foi lesado por este guardião não deixa mais nada com ele.
+        if(k&&s.rng()<.3&&(K.cave.stock[k]!=null)&&!(typeof Social!=='undefined'&&Social.cheater?.(a,K.id))){G(a,K.cave,k,1);w.cons.push({o:a.id,k,t0:s.frame});t.consDep=(t.consDep||0)+1}
       }
     }
-  }
-  const _min=minute;
+  }  const _min=minute;
   return {minute:(s,m)=>{_min(s,m);consign(s)}};
 })();
