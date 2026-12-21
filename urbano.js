@@ -91,7 +91,7 @@ const Urbano = (() => {
         if(bought||w.cons.length>=12)continue;
         const k=KEYS.find(k=>(a.stock[k]||0)>=3&&!s.econ.GOODS?.[k]?.symbolic);
         // Quem já foi lesado por este guardião não deixa mais nada com ele.
-        if(k&&s.rng()<.3&&(K.cave.stock[k]!=null)&&!(typeof Social!=='undefined'&&Social.cheater?.(a,K.id))){G(a,K.cave,k,1);w.cons.push({o:a.id,k,t0:s.frame});t.consDep=(t.consDep||0)+1}
+        if(k&&s.rng()<.3*(typeof Postos!=='undefined'&&Postos.on(s,w)?1.7:1)&&(K.cave.stock[k]!=null)&&!(typeof Social!=='undefined'&&Social.cheater?.(a,K.id))){G(a,K.cave,k,1);w.cons.push({o:a.id,k,t0:s.frame});t.consDep=(t.consDep||0)+1}
       }
     }
   }  // ---------- Postos fixos com turno (SPEC §15.3, dutyPost) ----------
