@@ -3,6 +3,7 @@
 ## Retomada rápida
 
 **21/12 — Retomada antecipada, SPEC §33.1.1.** Prioridade #254 antes de #251 e #255. Worktree isolado `ia/codex/reify-conselhos-estratos`, Issue GitHub #1. Reify.gate usa média dos participantes efetivos (0,55); conselhos aplica na adoção de regimes, fiscalização, federação e crédito mútuo; estratos na delegação; registro na auditoria. `cfg.reifyGate=0` recupera os requisitos anteriores. Saldos e regimes existentes preservados. Testes curtos exclusivamente. Próxima tarefa §33.1.2: Lang.intel atualmente retorna inteligibilidade 0–1 entre pessoas, não nível cognitivo 1–5; projetar ponte antes de alterar pactos/ADICO. Baterias transferidas ao Manus.
+**21/12 — §33.1.2 entregue na Issue #3, branch `ia/codex/linguagem-adico`.** Lang.level 1–5 separado de Lang.intel (0–1); portão de complexidade em pactos, normas e votos. Próximo §33.1.3 manuais, demais reformas, #251, #255. Pedido novo do usuário: depois de tudo aprimorar menu de análise com entes reificados e fenômenos novos. Testes exclusivamente curtos. PR #2 ainda em revisão.
 
 **18/12 10:17 — indicadores comerciais.** Comparação #121 concluída e devolvida em #163. Claude recebeu a proposta de apresentação, Manus o pedido de replicação e Grok o caso-limite do crédito. A decisão demográfica #162 está com o usuário.
 
@@ -72,6 +73,7 @@ Entrevales é um simulador de sociedades com agentes individuais, recursos finit
 ## Histórico
 
 - 21/12 — §33.1.1 (#258/Issue #1), arquivos reify.js, conselhos.js, estratos.js, registro.js. Build 1755 KB e sintaxe OK. 12 asserções sintéticas (limiar, federação, crédito e prontidão de auditoria). Uma partida a1, 3 min, pop 25, erro máx. 1,02e-14, alerta falso, sem dotação/choque. Frequências, adoção natural, delegação e auditoria efetiva ainda por verificar. Reserva liberada e entrega em branch própria.
+- 21/12 — Lang.level/effective, Conduct.languageLevel/canEncode, Social.designs/groupDesigns/record/vote, Regras.compose, Polity.localVotes. Inicial 3 configurável; nível 5 exige escrita; cfg.langAdicoGate=0. Build 1757 KB, 13 asserções sintéticas, a1 3 min, população 25, erro 7,99e-15, sem choque/dotação. Progressão espontânea e frequência dos regimes não medidas.
 
 - 18/12 10:17 — Medidas em memória, sem editar o simulador. Na semente a1 ao minuto 30, share/market/clans deram índices do painel 59,4/51,6/83,2%, comércio na circulação 30,9/60,6/72,8% e comércio no total incluindo produção própria 10,3/8,5/8,1%. Fórmulas em analysis.js:regimes e conselhos.js:system. Tabela e limites em COLABORACAO.md #163. Falta separar intra/intergrupo para concluir sobre alocação interna.
 

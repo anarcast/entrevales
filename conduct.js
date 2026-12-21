@@ -45,6 +45,27 @@ const Conduct = (() => {
   };
   // A cláusula de uma norma: do catálogo, ou composta (a norma carrega a própria cláusula, com condições e especialidade).
   const normOf=r=>r.clause?{label:r.label,c:r.clause}:NORMS[r.kind];
+  // Complexidade semantica da clausula, avaliada antes de criar um compromisso.
+  function languageLevel(c){
+    if(c.proof==='tablet_record'||c.proof==='inventory_audit'||c.writing_system)return 5;
+    if(c.mandateRef||c.excuse||typeof c.orElse==='object'||c.sig||c.actorRole||['formPact','claimgroup','archive'].includes(c.act)||c.tgt?.type==='rulebreaker')return 4;
+    if(c.cond?.items?.length>1||c.cond?.items?.some(x=>x.items?.length))return 4;
+    if(c.cond?.items?.length||(c.cond?.type&&c.cond.type!=='always'))return 3;
+    if(c.verb==='peace')return 1;
+    if(['aid','report'].includes(c.verb))return 2;
+    if(['do','not'].includes(c.verb)&&['assault','raid'].includes(c.act)&&['agent','any'].includes(c.tgt?.type))return c.verb==='not'||c.once?2:3;
+    return 3;
+  }
+  function pactLanguageLevel(terms){
+    return max(terms.ta.length>1||terms.tb.length>1?4:1,...terms.ta.map(languageLevel),...terms.tb.map(languageLevel));
+  }
+  function canEncode(s,a,b,terms){
+    return s.cfg.langAdicoGate===0||typeof Lang==='undefined'||Lang.effective(s,a,b)>=pactLanguageLevel(terms);
+  }
+  function normLanguageLevel(r){
+    const n=normOf(r);
+    return languageLevel(n?{...n.c,cond:r.cond||n.c.cond}:{verb:r.kind,cond:r.cond});
+  }
   // Normas de conduta que podem emergir (o rótulo e a cláusula; a adoção vem das convenções).
   const NORMS={
     avenge:{label:'Revidar contra quem atacar um parente',c:{verb:'do',act:'assault',tgt:{type:'attacker',of:'kin'},cond:{type:'attacked',of:'kin'}}},
@@ -577,5 +598,5 @@ const Conduct = (() => {
     return null;
   }
   const opposite=k=>MIRROR[k]||Object.keys(MIRROR).find(n=>MIRROR[n]===k)||null;
-  return {sacraViolation,sacraKey,ACTS,NORMS,MIRROR,opposite,normOf,items,adjust,options,finish,after,minute,designs,value,pactPreference,describe,describeTarget,witness,share,attacked,label};
+  return {languageLevel,pactLanguageLevel,canEncode,normLanguageLevel,sacraViolation,sacraKey,ACTS,NORMS,MIRROR,opposite,normOf,items,adjust,options,finish,after,minute,designs,value,pactPreference,describe,describeTarget,witness,share,attacked,label};
 })();
