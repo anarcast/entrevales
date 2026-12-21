@@ -140,7 +140,7 @@ const Polity = (() => {
     // Revisão: uma norma local existente pode cair; ou uma nova é proposta.
     const existing=s.rules.filter(r=>r.site===f.id);
     const g=G(s,f.group);
-    const ballot=(kind)=>{let yes=0;const b=new Map();for(const a of users){const u=localUtility(s,a,kind,f)+(a.cul[4]-.5)*.05;b.set(a.id,u>0);if(u>0)yes++}return tally(s,g&&users.filter(a=>a.group===g.id).length>=users.length*.6?g:null,'juizo',yes,users.length,b)};
+    const ballot=(kind,proposer=null)=>{let yes=0;const b=new Map();for(const a of users){if(proposer&&s.cfg.langAdicoGate!==0&&Lang.effective(s,a,proposer)<max(3,Conduct.normLanguageLevel({kind}))){b.set(a.id,false);continue}const u=localUtility(s,a,kind,f)+(a.cul[4]-.5)*.05;b.set(a.id,u>0);if(u>0)yes++}return tally(s,g&&users.filter(a=>a.group===g.id).length>=users.length*.6?g:null,'juizo',yes,users.length,b)};
     if(existing.length&&s.rng()<.4){
       const r=existing[floor(s.rng()*existing.length)];
       const v=ballot(r.kind);s.acc.votes++;s.pol.localVotes++;
@@ -153,7 +153,7 @@ const Polity = (() => {
     const proposer=users[floor(s.rng()*users.length)];
     const kind=cand.sort((x,y)=>localUtility(s,proposer,y,f)-localUtility(s,proposer,x,f))[0];
     if(localUtility(s,proposer,kind,f)<=0)return;
-    const v=ballot(kind);s.acc.votes++;s.pol.localVotes++;
+    const v=ballot(kind,proposer);s.acc.votes++;s.pol.localVotes++;
     if(v.ok){
       const r=Social.register(s,kind==='share'?'give':kind,kind==='share'?.15:0,true,{label:'Fundo '+(f.id+1)+': '+LOCAL_TEXT[kind],site:f.id,local:kind,res:kind==='share'?'food':'all'});
       s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:proposer.id,text:'Votação no fundo '+(f.id+1)+' ('+v.yes+' de '+v.n+', '+MODE_TEXT[v.mode]+'): '+LOCAL_TEXT[kind]+'. Vale só ali.'});

@@ -986,7 +986,7 @@ const Regras = (() => {
   }
   // Desenhos compostos para um encontro: vários temas, cada um com condições e ofícios diferentes.
   function compose(s,a,b,C){
-    const R=s.reg;if(!R)return [];
+    const R=s.reg;if(!R||s.cfg.langAdicoGate!==0&&typeof Lang!=='undefined'&&Lang.effective(s,a,b)<4)return [];
     const ca=Cond.craftOf(s,a),cb=Cond.craftOf(s,b),out=[];
     const mk=(theme,ta,tb)=>out.push({kind:theme,composed:true,make:()=>({ta:ta.map(c=>({...c,cond:{...c.cond,items:c.cond.items.map(x=>({...x}))},tgt:{...c.tgt}})),tb:tb.map(c=>({...c,cond:{...c.cond,items:c.cond.items.map(x=>({...x}))},tgt:{...c.tgt}}))})});
     // 1. Ofícios complementares: cada um se obriga a produzir o seu bem quando alguém passa necessidade e ele está bem.

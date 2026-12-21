@@ -417,6 +417,11 @@ const Social = (() => {
   }
   function record(s,a,key,frac=0){
     if(!s.cfg.evolve||!a||a.dead)return;
+    if(s.cfg.langAdicoGate!==0&&typeof Lang!=='undefined'){
+      const [kind,sig]=key.split(':');
+      const def=kind==='composed'?s.composedDefs?.[sig]:null;
+      if(Lang.level(s,a)<Conduct.normLanguageLevel({kind,clause:def?.clause}))return;
+    }
     if(typeof Regras!=='undefined'&&!Regras.adopts(s,a,key))return;
     if(!s.conventions[key])s.conventions[key]={votes:{},cool:{}};
     s.conventions[key].votes[a.id]={at:time(s),frac};
@@ -1305,7 +1310,7 @@ const Social = (() => {
     out.push(...Conduct.designs(s,a,b,C));
     // Pactos compostos: ofício e várias condições juntas (regras.js).
     if(typeof Regras!=='undefined'&&s.cfg.compose!==0)out.push(...Regras.compose(s,a,b,C));
-    return out;
+    return s.cfg.langAdicoGate===0?out:out.filter(d=>Conduct.canEncode(s,a,b,d.make(.2,.2)));
   }
   function areaFor(s,a,cell){
     let r=0;
@@ -1454,7 +1459,7 @@ const Social = (() => {
     }
     if(A&&!B&&fa)out.push({kind:'admission',grid:true,make:(x,y)=>({ta:[C('grant',0,{obj:fa.uid}),C('peace',0)],tb:[C('adopt',0,{group:A.id}),C('deposit',y,{fund:fa.id})]})});
     if(typeof Claims!=='undefined')out.push(...Claims.groupDesigns(s,A,B,a,b));
-    return out;
+    return s.cfg.langAdicoGate===0?out:out.filter(d=>Conduct.canEncode(s,a,b,d.make(.2,.2)));
   }
   // Utilidade de um membro do lado `side` num pacto de grupo: arca com as cláusulas do seu lado
   // e recebe uma fração do que o outro lado entrega (cada membro do outro lado cumpre a sua parte).
@@ -1484,6 +1489,7 @@ const Social = (() => {
     const ballots=new Map();
     for(const id of g.members){
       const x=s.all[id];if(!x||x.dead||!Life.canPact(x))continue;
+      if(!Conduct.canEncode(s,x,leader||other,{ta,tb})){ballots.set(x.id,false);continue}
       let u=memberUtility(s,x,p,side,ta,tb,other);
       if(leader&&x!==leader)u+=.1*(rel(x,leader.id)-.45)+.06*min(1,x.ties.get(leader.id)||0);
       ballots.set(x.id,u>0);

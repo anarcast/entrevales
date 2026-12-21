@@ -23,6 +23,22 @@ const Lang = (() => {
     for(const k of b.known||[])v=max(v,k.c*near(d2(k.v,a.lang)));
     return v;
   }
+  // A complexidade da fala e a inteligibilidade entre falantes sao grandezas distintas.
+  function level(s,a){
+    const skill=clamp(a?.langLevel??a?.langSkill??s.cfg.langStartLevel??3,1,5);
+    return floor(min(skill,a?.writing_system?5:4));
+  }
+  function effective(s,a,b){
+    if(s.cfg.langAdicoGate===0)return 5;
+    const it=intel(a,b),bucket=it>=.8?5:it>=.6?4:it>=.35?3:it>=.15?2:1;
+    return min(level(s,a),level(s,b),bucket);
+  }
+  function advanceSpeech(s,a,b,it,tie){
+    if(s.cfg.langAdicoGate===0||a.langLevel!=null||it<.35)return;
+    const skill=a.langSkill??s.cfg.langStartLevel??3;
+    const model=level(s,b),cap=a.writing_system?5:4;
+    a.langSkill=clamp(skill+.025*it*tie*(a.adult?1:2)*(model>skill?2:1),1,cap);
+  }
   const SYL=['ta','mu','ri','ka','lo','ne','si','po','ra','ul','em','ko','ba','di','ya','we','an','ti','ga','ho','ze','qu','ma','ir'];
   let taken=new Set();
   function nameOf(v,serial){
@@ -51,6 +67,7 @@ const Lang = (() => {
       else{let bd=Infinity;seeds.forEach((p,i)=>{const d=Math.hypot(p.x-a.cave.x,p.y-a.cave.y);if(d<bd){bd=d;li=i}})}
       a.lang=centers[li].map(x=>clamp(x+(rng()-.5)*.05));a.langId=li;
       a.known=[];a.langApt=a.langApt??(.3+1.4*rng());
+      a.langSkill=clamp(s.cfg.langStartLevel??3,1,4);
     }
     for(let i=0;i<L;i++){const id=s.lang.serial++;/* ids 0..L-1 coincidem com os índices */s.lang.list.push({id,name:nameOf(centers[i],id),centroid:centers[i],parents:[],born:0,died:null,n:0,initial:true})}
     s.lang.tree=s.lang.list.map(x=>({...x}));
@@ -62,6 +79,7 @@ const Lang = (() => {
     const m=s.all[a.mother],f=s.all[a.father];
     const base=m?.lang||f?.lang||s.agents.find(b=>b.lang)?.lang||Array(DIM).fill(.5);
     a.lang=base.map((x,i)=>clamp((f?.lang&&s.rng()<.3?(x+f.lang[i])/2:x)+(s.rng()-.5)*.02));
+    a.langSkill=1;
     a.known=[];a.langApt=m?.langApt!=null?clamp(m.langApt+(s.rng()-.5)*.6,.2,1.8):.3+1.4*s.rng();
   }
   // Uma conversa: acomodação entre quem se entende, aprendizado entre quem não se entende.
@@ -70,6 +88,7 @@ const Lang = (() => {
     const it=intel(a,b),tie=min(2,(a.ties.get(b.id)||0)+.3);
     const sim=1-(Life.estrangement?min(1,2*Life.estrangement(a,b)):0);
     const drift=s.cfg.langDrift??1;
+    advanceSpeech(s,a,b,it,tie);advanceSpeech(s,b,a,it,tie);
     for(const [x,y] of [[a,b],[b,a]]){
       if(it>.35){
         const r=.006*tie*(x.adult?1:4)*drift;
@@ -101,6 +120,18 @@ const Lang = (() => {
       // Crianças convergem para quem convive com elas.
       if(!a.adult){const c=s.all[a.mother];if(c?.lang)for(let i=0;i<DIM;i++)a.lang[i]+=.05*(c.lang[i]-a.lang[i])}
     }
+    if(s.cfg.langAdicoGate!==0){
+      for(const h of s.arch?.houses||[]){
+        const writer=s.all[h.keeper];
+        if(!h.dead&&h.regs>0&&writer&&!writer.dead&&writer.admin===h.id&&level(s,writer)>=4)writer.writing_system=true;
+      }
+      for(const a of s.agents)if(!a.adult){
+        const mother=s.all[a.mother];
+        if(mother&&!mother.dead&&level(s,mother)>level(s,a))advanceSpeech(s,a,mother,intel(a,mother),1);
+      }
+    }
+    const levels=[0,0,0,0,0];for(const a of s.agents)levels[level(s,a)-1]++;
+    s.lang.levels=levels;m.langLevels=levels;
     if(s.tick%2===0)cluster(s,m);
     m.languages=s.lang.list.length;m.langGray=s.lang.gray;
   }
@@ -157,5 +188,5 @@ const Lang = (() => {
   }
   const nm=(s,id)=>s.lang.tree.find(x=>x.id===id)?.name||'?';
   function nameOfAgent(s,a){return s.lang?.list.find(L=>L.id===a.langId)?.name||'—'}
-  return {init,meet,minute,intel,fields,nameOfAgent,d2,DIM};
+  return {init,meet,minute,intel,level,effective,fields,nameOfAgent,d2,DIM};
 })();
