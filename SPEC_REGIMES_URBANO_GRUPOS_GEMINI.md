@@ -1285,3 +1285,94 @@ Estende `§§1, 10, 28, 29 e 31` eliminando qualquer sorteio de metas: todo obje
 3. **Reforma 3 (Reconciliar `own < 1.2` vs `have >= 2.75`, `truceBloodLock` em `polity.js`, ponte `agua.js`↔`lands.js`).**
 4. **Reforma 4 (Diferencial do celeiro comum, perecibilidade diferenciada `salgar`/defumar/vaso, estresse térmico `costurar` e fogo/patrulha noturna).**
 - **Critério global:** conservar bens fisicamente (`|m.error| < 1e-9`), manter flags `cfg.*` desligáveis para A/B, **reaproveitar** os ganchos já existentes (`cellEnv`, `instBelief`, `mandateRef`, `Base/Sacra`, `actMatches`, `imitMinute`, `metaPressure`, `wellRules`, `parochial`, `urbano.js`), e validar com testes curtos (sem baterias longas até nova ordem do usuário).
+
+---
+
+## 34. Sistema Endógeno de Ideologia, Reificação Ideológica, Coevolução Linguístico-Cultural e Dinâmica de Partidos e Cultos
+
+> **Atribuição:** **ÚLTIMA POSIÇÃO da fila do Codex** (`COLABORACAO.md #255`, *após* `#254` `SPEC §33` e a fila `#251`), **sem prioridade máxima**. **Orientação criativa:** o Codex **não precisa se restringir** apenas às tarefas listadas — deve buscar ativamente **novas ideias** e **pontes com mecanismos já existentes** que produzam resultados ainda mais orgânicos quando ligados à ideologia.
+
+Fundamentação: Maurice Godelier (*Idéel* e *Matériel*), Joseph Henrich (*CREDs*), Sraffa/Polanyi/Cesaratto (excedente e legitimidade sacerdotal/estatal), Victor Nee (mudança institucional endógena e acomodação estatal) e T. Hashimoto (duplo laço linguagem–cultura).
+
+```text
+                                  ┌─────────────────────────────────────────┐
+                                  │   ARQUITETURA DE IDEOLOGIA ENDÓGENA     │
+                                  └────┬───────────────────────────────┬────┘
+                                       │                               │
+         ┌─────────────────────────────┼───────────────────────────────┼─────────────────────────────┐
+         ▼                             ▼                               ▼                             ▼
+┌───────────────────────────┐ ┌───────────────────────────┐ ┌───────────────────────────┐ ┌───────────────────────────┐
+│ EIXO I: ESCADA LINGUÍSTICA│ │ EIXO II: ÁRVORE E CISMA   │ │ EIXO III: REIFICAÇÃO      │ │ EIXO IV: CREDs, RITUAIS E │
+│ DA COMPLEXIDADE IDEOLÓGICA│ │ DE IDEOLOGIAS (`a.onto`)  │ │ E AUTONOMIA DO ENTE (`side`)│ │ TRANSFORMAÇÃO DO "IDÉEL" │
+├───────────────────────────┤ ├───────────────────────────┤ ├───────────────────────────┤ ├───────────────────────────┤
+│ • Nível 1: Tabus e Totem. │ │ • Árvore de ideologias.   │ │ • Limiar θ >= 0.55 em     │ │ • CREDs (Henrich).        │
+│ • Nível 2: Culto Ancestral│ │ • Cisma por escassez ou   │ │   `a.instBelief`.         │ │ • Práticas Simbólicas e   │
+│ • Nível 3: Moral Teocrática│   tributação abusiva.     │ │ • Ideologia como Ente que │ │   Ritos de Godelier.      │
+│ • Nível 4: Leis e Estado  │ │ • Matriz de compatibi-    │ │   subjuga o próprio líder │ │ • Martírio e conversão    │
+│ • Nível 5: Partidos/Filos.│   lidade com `a.cul`.     │ │   (`side.kind='ideology'`).│   de seguidores.          │
+└───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘
+```
+
+### 34.1 Eixo I — Escada Linguístico-Cognitiva das Ideologias (`lang.js` / `writing_system`)
+| Nível | Estágio Linguístico | Estrutura Ideológica Emergente | Capacidade de Abstração |
+| --- | --- | --- | --- |
+| 1 | Protolinguagem (gestual) | Totemismo / Tabus | Prescrições binárias simples (`MUST_NOT` de 1 campo) |
+| 2 | Linguagem Rústica (nominal) | Mitos nominais de linhagem e Caverna Base | Narrativas de ancestrais e tabus sobre *Sacra* |
+| 3 | Linguagem Articulada (procedimental) | Cultos teocráticos e ritos do fundo comum | Moralismos sobre redistribuição, doações e penalidades |
+| 4 | Linguagem Formal (institucional) | Doutrinas de Estado e códigos | Ideologias escritas em tabuletas; ordens jurídicas rígidas |
+| 5 | Filosófica / Científica | Ideologias seculares, partidos e sistemas | Teorias do excedente, partidos concorrentes, Utilitarismo, Comunismo da Base, Anarquismo Racional |
+
+- **Travamento semântico:** fundar facção/culto de nível 4 com `Lang.intel < 4` falha com atrito *"Incapacidade de Abstração Ideológica para o Nível de Linguagem Atual"*.
+
+### 34.2 Eixo II — Árvore Endógena (`IdeologyTree`) e Cismas por Contradição Material
+Ramos emergem do **Totemismo Primordial (Fogueira/Base)** → *Culto Teocrático do Celeiro* / *Comunismo da Base Egalitário* → *Estado Imperial Tributário* / *Anarquismo Autônomo e Eco-Sacro*.
+- **4 gatilhos de cisma:** (1) abuso de cota/tributo sem retribuição (`quotaFission`, `m.grievance >= 6`); (2) perda/profanação de *Sacra* inalienáveis; (3) escassez extrema/fome (egoísmo corporativo de clã); (4) contágio cultural e sinalização por prestígio (`influence`).
+- **Filtro de afinidade cultural:**
+  $$\text{Afinidade}(\text{Agente},\, \text{Ideologia}) = 1 - \frac{1}{6} \sum_{i=0}^{5} \big| \text{a.cul}[i] - \text{Ideology.targetCul}[i] \big|$$
+  Se `< 0.35`, o agente rejeita a doutrina.
+
+### 34.3 Eixo III — Reificação Ideológica (`reify.js` / `side`)
+1. **Ideia Imaginária** (`a.instBelief['ideol:x'].s < 0.3`): crença privada sem impacto formal.
+2. **Prática Simbólica** (`>= 0.4` + `didRitual`): ritos públicos e doações ao celeiro.
+3. **Ideologia Reificada** (`Reify.has(s, scope, 'ideol:x', theta=0.55, k=3)`): ganha personalidade jurídica (`side = {kind:'ideology'}`) e `side.goals` autônomos — inclusive **subjugando o próprio criador** (acusação de heresia se o líder tentar alterar dogma fundacional para ganho próprio).
+
+### 34.4 Eixo IV — CREDs (Henrich), Rituais (Godelier) e Martírio
+- **4 CREDs principais:** *Banquete de Generosidade* (doação total de grãos na praça), *Construção de Monumento* (trabalho intenso na estela), *Voto de Pobreza* (recusa de propriedade individual) e *Martírio de Sangue* (morte indefesa em defesa de *Sacra*).
+- **Choque de conversão por martírio:** quando agente com `a.instBelief >= 0.8` morre defendendo Fogueira Ancestral ou Estela de Leis, testemunhas em `150 px` recebem:
+  $$\Delta \text{instBelief}_{\text{testemunhas}} = +0.35 \times \text{prestígio}(\text{mártir})$$
+
+### 34.5 Eixo V — Partidos, Acomodação Estatal e Guerras Ideológicas (`polity.js` / `estado.js`)
+- **Partidos/Facções internas:** 2+ ideologias com `> 25%` de adesão disputam assentos no conselho (`dutyPost: councillor`).
+- **Acomodação estatal (Nee):** ideologia divergente com maioria absoluta reescreve normas ADICO sem guerra.
+- **Guerra santa / revolução:** Estado tenta proibir culto de ideologia reificada forte → conflito civil e `warpact`.
+
+### 34.6 Estruturas de Dados (`ideology.js` / `reify.js`)
+```js
+const IdeologyEngine = (() => {
+  'use strict';
+
+  function createIdeologyNode(id, parentId, name, level, targetCul, adicoRules) {
+    return {
+      id, parentId, name, level, targetCul, adicoRules,
+      credScore: 0, reified: false
+    };
+  }
+
+  function applyIdeologicalBias(agent, action, baseUtility) {
+    if (!agent.ideologyId) return baseUtility;
+    const B = agent.instBelief?.[agent.ideologyId];
+    if (!B || B.s < 0.35) return baseUtility;
+    if (action.kind === 'gather' && action.site?.isSacredForest && agent.ideologyId.includes('eco'))
+      return baseUtility - (1.5 * B.s * B.trust);
+    if (action.kind === 'deposit' && agent.ideologyId.includes('commune'))
+      return baseUtility + (0.8 * B.s * B.trust);
+    return baseUtility;
+  }
+
+  return { createIdeologyNode, applyIdeologicalBias };
+})();
+```
+
+### 34.7 Pontes Sugeridas (Exploração Livre para o Codex)
+- Ligar `IdeologyEngine` ao **excedente material/celeiro** (`§33.2.3`), à **dívida/Jubileu** (`#243`), às **regras Ostrom do poço** (`#245`/`#250`), ao **altruísmo paroquial** (`#250`), à **fissão por cota** (`quotaFission` `#249`), à **trava de sangue** (`bloodLock`), ao **custo de escala Carson** (`#243`), à **imitação por prestígio Bowles** (`#244`), à **pressão da vizinhança** (`metaPressure` `#247`) e ao **sistema `urbano.js`** (`#253`).
+- *(O Codex tem liberdade total para propor e acoplar novos elos emergentes que deixem a dinâmica ideológica ainda mais orgânica.)*

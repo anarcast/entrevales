@@ -68,18 +68,23 @@ Meça só o que a pergunta exige: `chaves` curtas no Z-stop (3 a 6 chaves), sen�
   funções, Maps, Sets e o gerador aleatório presos em closures; não dá para serializar nem clonar (`structuredClone` falha).
   O que existe é o **aquecimento sintético**: `dotar` + `preparar` (função que monta o estado em t0, ex.: casa de tabuletas, fogueira)
   + `choques`. Para montar um cenário, escreva um `preparar` e deixe-o em `PROTOCOLO_TESTES.md` seção 5.
-- **Fidelidade mista** (macro/micro): só há uma implementação segura, a da fase de trabalho parado (`cfg.fidMista`, ver seção 6).
-  A caminhada e a escolha de tarefa não podem ser puladas sem mudar a dinâmica; não foi feito.
+- **Fidelidade mista** (macro/micro, pular a rotina): NÃO implementada. O trabalho parado já custa quase nada por tique;
+  o custo está na escolha de tarefa (choose), em Social.update e na caminhada, e pular qualquer um deles muda a dinâmica
+  (e a sequência do gerador aleatório). Só vale tentar depois de medir onde o tempo vai e de comparar com a fidelidade total.
 - **Z-score em tempo real durante a partida**: o Z-stop age entre partidas (depois de `minimo` sementes), não dentro de uma.
 
 ## 5. Cenários sintéticos (preparar)
 
 Acrescente aqui cada `preparar` que funcionar, com a pergunta que ele responde e o minuto em que foi verificado.
 
-## 6. Fidelidade mista (opt-in, não é o padrão)
+## 6. Onde o tempo vai (observado, 21/12)
 
-Ver a seção correspondente no registro de COLABORACAO (#254). Enquanto não houver comparação de equivalência com a fidelidade
-total, **resultados com `fidMista` não podem ser misturados com resultados sem ela**.
+Na partida curta de teste (20 a 40 habitantes, 2 minutos simulados) cada partida de Bateria levou ~25 s de relógio no painel do app,
+e quase tudo é montar o mundo (World.make + Economy.create), não simular. Consequências:
+
+- Cortar minutos simulados só rende em partidas longas; para partidas de 2 a 5 min, o ganho vem de **rodar menos partidas** (Z-stop) e de **usar Bancada**, que reaproveita a página.
+- Duas variantes da mesma semente refazem o mesmo mundo. Ainda não há cache; é a próxima otimização óbvia (guardar a saída de World.make por semente e clonar o que o motor muta).
+- O painel do navegador do app pode estar em segundo plano e rodar devagar; confirme com Bateria.estado.segundos.
 
 ## 7. Checklist antes de postar um resultado
 
