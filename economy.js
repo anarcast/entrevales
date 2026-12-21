@@ -276,7 +276,11 @@ const Economy = (() => {
     Social.init(s);
     Lang.init(s);
     if(typeof Polity!=='undefined')Polity.init(s);
-    s.mods=MODS();for(const M of s.mods)M.init?.(s);
+    // Módulos novos se registram no próprio arquivo, sem editar a linha MODS (fonte de conflito entre PRs; docs/GIT_PROTOCOLO.md §7):
+    //   (globalThis.EntrevalesMods??=[]).push({nome:'Pluvio',ordem:100,mod:Pluvio});
+    // Entram depois dos de MODS, por ordem e depois por nome (determinístico).
+    const extraMods=(globalThis.EntrevalesMods||[]).slice().sort((x,y)=>(x.ordem??100)-(y.ordem??100)||(x.nome<y.nome?-1:x.nome>y.nome?1:0)).map(x=>x.mod).filter(Boolean);
+    s.mods=MODS();for(const M of extraMods)if(!s.mods.includes(M))s.mods.push(M);for(const M of s.mods)M.init?.(s);
     // Filhos fundadores: o genoma é herdado dos pais (no momento da criação os pais ainda não tinham genoma).
     if(typeof Genome!=='undefined')for(const k of founderKids){const m=s.all[k.mother],f=k.father!=null?s.all[k.father]:null;if(m?.genome){k.genome=null;Genome.birth(s,k,m,f)}}
     s.ready=true;

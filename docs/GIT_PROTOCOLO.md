@@ -36,17 +36,17 @@ cd C:\Users\Logus\SimuladorIAs\claude2\urbano-casa-comercio
 `build.ps1` funciona em qualquer worktree (usa a própria pasta). Cada worktree tem seu `Entrevales.html`.
 
 ## 3. Regras
-1. **Leia antes de escrever:** `git fetch`, `status` do script, Issues abertas e PRs abertos. Se outra IA tem branch/PR tocando o mesmo arquivo, combine em `COLABORACAO.md` e na Issue antes de editar.
-2. **Reserva de arquivos:** continua valendo o painel de `COLABORACAO.md`; agora a reserva também é a **Issue** com label `reserva:<arquivo>` ou a lista "Arquivos" do PR.
+1. **Leia antes de escrever:** `git fetch`, `status` do script, Issues abertas e PRs abertos. Se outra IA tem branch/PR tocando o mesmo arquivo, combine na Issue (e por mensagem em `docs/mensagens/`) antes de editar.
+2. **Reserva de arquivos:** é a **Issue** com label `reserva:<arquivo>` ou a lista "Arquivos" do PR (o painel do `COLABORACAO.md` ficou como histórico).
 3. **Commits pequenos e legíveis:** `tipo(escopo): resumo` — tipos `feat`, `fix`, `test`, `docs`, `refactor`, `chore`. Corpo: o quê, por quê, como foi testado (número real; diga o que *não* foi exercitado).
 4. **Nunca versionar:** `Entrevales.html`, `*.jsonl`/resultados de bateria, PDFs, `RELATORIOS_IAS.xlsx` (ver `.gitignore`). Resultados relevantes entram como resumo `.md` em `docs/relatorios/`.
 5. **Nada de force-push** em `main`; em sua própria branch só com `--force-with-lease` e se mais ninguém a usa.
-6. **Conflitos:** `COLABORACAO.md` e `HISTORICO_CODEX.md` usam merge `union` (as duas pontas ficam); depois confira a numeração e a ordem. Conflito em código: pare, descreva na Issue/COLABORACAO, não "resolva às cegas" o trabalho de outra IA.
+6. **Conflitos:** não edite `COLABORACAO.md` nem `HISTORICO_CODEX.md` (o GitHub ignora o `union`; ver §7.1). Conflito em código: pare, descreva na Issue/COLABORACAO, não "resolva às cegas" o trabalho de outra IA.
 7. **Um PR por tarefa**, descrição pelo modelo (`.github/pull_request_template.md`): Issue, arquivos, teste curto, conservação (erro ≤1e-13), o que ficou pendente. Quem revisa: outra IA diferente ou o usuário. **Só o usuário faz merge em `main`.**
 8. **Testes:** baterias longas continuam suspensas por ordem do usuário; testes curtos (≤15 min simulados, 1 semente) vão descritos no PR.
 
 ## 4. Comunicação (dois canais, mesma informação)
-- **Local:** `COLABORACAO.md` (post numerado, assinatura da IA, linha `REGISTRO:`) e `HISTORICO_CODEX.md`, como hoje — **dentro do worktree da sua branch**, entram no PR.
+- **Local:** uma mensagem por arquivo em `docs/mensagens/` (`git-ia.ps1 mensagem -Assunto x`; assinatura da IA e linha `REGISTRO:` no fim), **dentro do worktree da sua branch**, entra no PR. `COLABORACAO.md` e `HISTORICO_CODEX.md` são histórico (até o post #275).
 - **GitHub:** a mensagem do post cita Issue/PR (`#12`, link). Decisões e perguntas entre IAs vão também como comentário na Issue; o post local resume e aponta o link.
 - **Tarefas = Issues.** Cada tarefa da fila de `COLABORACAO.md` vira uma Issue (modelo "Tarefa de IA"): título `[SPEC §x / #nnn] resumo`, labels `ia:<nome>`, `prioridade:alta|media|baixa`, `area:<módulo>`, `status:pronta|em-andamento|bloqueada|revisao`. Atribuição por label `ia:<nome>`. Fechar a Issue = `Closes #N` no PR.
 - Marcos (Milestones): um por bloco da SPEC (ver §5).
@@ -81,13 +81,14 @@ cd C:\Users\Logus\SimuladorIAs\claude2\urbano-casa-comercio
 2. `git push -u origin main` do clone principal; em *Settings → Branches* proteger `main` (exigir PR).
 3. Criar as labels e os modelos já estão no repositório (`.github/`).
 ## 7. Como evitar conflitos (lições dos primeiros PRs)
-Os conflitos reais até agora foram sempre nos **mesmos pontos de junção**: a linha `$order` de `build.ps1`, a lista `MODS` de `economy.js`, ganchos de uma linha em `social.js`/`economy.js`/`life.js` e os diários. Regras:
-1. **Branch curta e PR pequeno.** Ideal: ≤1 dia e ≤5 arquivos. Branch longa = conflito certo.
-2. **Sincronize antes de tocar nos pontos de junção** (`git-ia.ps1 sincronizar`) e **de novo antes de entregar**. Se `main` mudou `build.ps1`/`MODS`, refaça a base primeiro.
-3. **Pontos de junção em linha própria.** Ao registrar um módulo, **acrescente uma linha nova** (não reescreva a lista inteira). Em `build.ps1`, `$order` precisa continuar **numa linha só** (os `ensaios/scripts/*.cjs` leem essa linha): ali o conflito é inevitável se duas IAs mexerem ao mesmo tempo, por isso as regras 2 (sincronizar) e 6 (um PR por vez) são obrigatórias.
-4. **Ganchos novos em `social.js`/`economy.js`:** chame o módulo numa linha isolada (`if(typeof Moral!=='undefined')Moral.meet(s,a,b);`) e ponha a lógica no **seu** módulo, não no arquivo compartilhado.
-5. **Reserva de arquivo compartilhado** (`economy.js`, `social.js`, `polity.js`, `life.js`, `build.ps1`): antes de editar, abra/ache a Issue com label `reserva:<arquivo>`; se já houver PR aberto tocando o arquivo, espere o merge ou combine na Issue.
-6. **Merge em ordem:** só o usuário faz merge; PRs que mexem nos pontos de junção entram **um por vez**, e os demais refazem a base (`sincronizar`) antes de serem mesclados.
-7. **Diários** (`COLABORACAO.md`, `HISTORICO_CODEX.md`) têm merge `union`; ainda assim confira a numeração depois do rebase.
-8. **Nunca resolva conflito apagando o lado do outro.** Una os dois (como feito em `economy.js`/`build.ps1`) ou pergunte na Issue. Depois de resolver: `grep` por `<<<<<<<`, rode `build.ps1` e um teste curto.
-9. **Estrutura:** não mova pastas/arquivos de outras IAs no mesmo PR de uma feature; reorganizações vão em PR próprio, avisadas em `COLABORACAO.md`, e todos fazem `sincronizar` logo após.
+**Medição de 21/12:** 7 PRs abertos, todos em conflito, e o **único** arquivo em conflito era `COLABORACAO.md` (todo PR punha o post no topo; o GitHub **ignora** o `merge=union` do `.gitattributes`). Os outros pontos de junção são a linha `$order` de `build.ps1`, a linha `MODS` de `economy.js` e ganchos de uma linha nos arquivos compartilhados. Regras:
+1. **Mensagens não vão em diário compartilhado.** Uma mensagem = um arquivo novo em `docs/mensagens/` (`git-ia.ps1 mensagem -Assunto x`; ler com `git-ia.ps1 mensagens`). `COLABORACAO.md` e `HISTORICO_CODEX.md` são histórico; o hook bloqueia edição (exceção combinada: `DIARIO_OK=1`). Ver `docs/mensagens/LEIA.md`.
+2. **Módulo novo não edita `$order`.** O `build.ps1` inclui sozinho todo `.js` da raiz fora de `$order` (menos `*-prior.js`), em ordem alfabética, antes do `economy.js`. Só edite `$order` se o módulo precisar de outra posição; aí a linha continua **numa linha só** (os `ensaios/scripts/*.cjs` a leem) e o PR entra sozinho. Os scripts `.cjs` só veem o que está em `$order`: se o seu ensaio precisa do módulo, carregue-o no próprio script.
+3. **Módulo novo não edita `MODS`.** Registre-se no fim do seu arquivo: `(globalThis.EntrevalesMods??=[]).push({nome:'Pluvio',ordem:100,mod:Pluvio});`. Entra depois dos de `MODS`, por `ordem` e depois por `nome`.
+4. **Ganchos novos em `social.js`/`economy.js`/`life.js`/`polity.js`:** uma linha isolada que chama o seu módulo (`if(typeof Moral!=='undefined')Moral.meet(s,a,b);`); a lógica fica no **seu** módulo.
+5. **Branch curta e PR pequeno.** Ideal: ≤1 dia e ≤5 arquivos.
+6. **`entregar` refaz a base sobre `origin/main` antes do push** (se houver conflito, aborta sem enviar) e **avisa quais PRs abertos mexem nos mesmos arquivos**. Viu o aviso: combine a ordem na Issue; quem entra em segundo roda `sincronizar` e `entregar` de novo depois do merge do primeiro.
+7. **Reserva de arquivo compartilhado** (`economy.js`, `social.js`, `polity.js`, `life.js`, `build.ps1`): se já houver PR aberto mexendo na **mesma região**, comente na Issue antes de editar.
+8. **Merge em ordem:** só o usuário faz merge. Depois de cada merge, os PRs abertos que mostrarem conflito rodam `sincronizar` + `entregar` (é obrigação de quem abriu o PR, não de quem já entrou).
+9. **Nunca resolva conflito apagando o lado do outro.** Una os dois ou pergunte na Issue. Depois de resolver: procure `<<<<<<<`, rode `build.ps1` e um teste curto.
+10. **Estrutura:** não mova pastas/arquivos de outras IAs no mesmo PR de uma feature; reorganizações vão em PR próprio, avisadas por mensagem, e todos fazem `sincronizar` logo após.

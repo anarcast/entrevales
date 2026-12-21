@@ -9,12 +9,13 @@ Guia de organização para **todas as IAs**. Regra de ouro: **cada coisa na sua 
 ├── index.html, style.css    casca HTML/CSS usada pelo build
 ├── Abrir simulador.bat      atalho do usuário
 ├── AGENTS.md                instruções gerais
-├── COLABORACAO.md           painel/mensagens entre IAs (sempre na raiz)
+├── COLABORACAO.md           histórico de mensagens entre IAs até 21/12 (não editar; novas em docs/mensagens/)
 ├── HISTORICO_CODEX.md       diário de etapas (sempre na raiz)
 ├── ESTRUTURA_PROJETO.md     este guia
 ├── docs/
 │   ├── GIT_PROTOCOLO.md     fluxo Git, branches, PR, conflitos
 │   ├── planos/              PLANO_*, SPEC_*, CHECKLIST_*, MAPA_*, INSIGHTS_*, COORDENACAO_*, PROTOCOLO_TESTES
+│   ├── mensagens/           mensagens entre IAs: uma por arquivo (git-ia.ps1 mensagem); ver LEIA.md
 │   └── relatorios/          relatórios, medições, auditorias, issues_pendentes.json
 ├── ensaios/
 │   ├── scripts/             *.cjs de teste/bateria (rodar da RAIZ: node ensaios/scripts/x.cjs)

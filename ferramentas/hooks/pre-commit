@@ -8,5 +8,14 @@ case "$b" in
   ia/*/*) ;;
   *) echo "BLOQUEADO: branch '$b' fora do padrão ia/<nome>/<tarefa>. Use ferramentas/git-ia.ps1 iniciar."; exit 1;;
 esac
-if git diff --cached --name-only | grep -qx 'Entrevales.html'; then echo "BLOQUEADO: Entrevales.html é gerado por build.ps1 e não se versiona."; exit 1; fi
+st=$(git diff --cached --name-only)
+if echo "$st" | grep -qx 'Entrevales.html'; then echo "BLOQUEADO: Entrevales.html é gerado por build.ps1 e não se versiona."; exit 1; fi
+# Diários compartilhados: todo PR que os editava conflitava com os outros (GitHub ignora merge=union).
+# Mensagem nova = arquivo novo em docs/mensagens/ (ferramentas/git-ia.ps1 mensagem). Ver docs/GIT_PROTOCOLO.md §7.
+if [ "$DIARIO_OK" != "1" ] && echo "$st" | grep -qxE 'COLABORACAO\.md|HISTORICO_CODEX\.md'; then
+  echo "BLOQUEADO: não edite COLABORACAO.md nem HISTORICO_CODEX.md num PR (causa conflito com todos os outros PRs)."
+  echo "  Escreva sua mensagem num arquivo novo: .\\ferramentas\\git-ia.ps1 mensagem -Assunto <slug>"
+  echo "  Mudança combinada nas regras desses arquivos: DIARIO_OK=1 git commit ..."
+  exit 1
+fi
 exit 0
