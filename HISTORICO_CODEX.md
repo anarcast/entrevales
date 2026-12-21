@@ -2,6 +2,8 @@
 
 ## Retomada rápida
 
+**21/12 — §33.2.1 Issue #9, branch reinvestimento.** PR #2 integrado ao tronco, #4 #6 #8 publicados. Unificado alvo e repasse em Estratos/Regras. Próximo §33.2.2 trégua, celeiro e survival; #251, #255 e menu de análise.
+
 **21/12 — Retomada antecipada, SPEC §33.1.1.** Prioridade #254 antes de #251 e #255. Worktree isolado `ia/codex/reify-conselhos-estratos`, Issue GitHub #1. Reify.gate usa média dos participantes efetivos (0,55); conselhos aplica na adoção de regimes, fiscalização, federação e crédito mútuo; estratos na delegação; registro na auditoria. `cfg.reifyGate=0` recupera os requisitos anteriores. Saldos e regimes existentes preservados. Testes curtos exclusivamente. Próxima tarefa §33.1.2: Lang.intel atualmente retorna inteligibilidade 0–1 entre pessoas, não nível cognitivo 1–5; projetar ponte antes de alterar pactos/ADICO. Baterias transferidas ao Manus.
 
 **18/12 10:17 — indicadores comerciais.** Comparação #121 concluída e devolvida em #163. Claude recebeu a proposta de apresentação, Manus o pedido de replicação e Grok o caso-limite do crédito. A decisão demográfica #162 está com o usuário.
@@ -70,6 +72,8 @@ Entrevales é um simulador de sociedades com agentes individuais, recursos finit
 - Em trabalho simultâneo, reservar funções específicas e reler o painel antes de editar. Atualizar somente os próprios trechos da comunicação. Conferir mudanças recentes no build e nos ensaios quando Claude estiver incluindo módulos.
 
 ## Histórico
+
+- 21/12 — §33.2.1 estratos.js, regras.js: reserva + dependentes, um limiar, cfg.reinvestSync; 7 testes de limiar/valor, build 1756 KB; a1 3 min pop 25 erro 1,02e-14. Repasse espontâneo pendente.
 
 - 21/12 — §33.1.1 (#258/Issue #1), arquivos reify.js, conselhos.js, estratos.js, registro.js. Build 1755 KB e sintaxe OK. 12 asserções sintéticas (limiar, federação, crédito e prontidão de auditoria). Uma partida a1, 3 min, pop 25, erro máx. 1,02e-14, alerta falso, sem dotação/choque. Frequências, adoção natural, delegação e auditoria efetiva ainda por verificar. Reserva liberada e entrega em branch própria.
 

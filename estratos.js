@@ -42,6 +42,10 @@ const Estratos=(()=>{
     }
     return [...rows.values()].sort((a,b)=>b.liquid-a.liquid||b.seen-a.seen);
   }
+  const reinvestDependent=v=>!!v&&v.kind!=='cativeiro'&&v.kind!=='guarda paga';
+  const needsTool=(a,k)=>a.stock[k]+a.cave.stock[k]<.75;
+  // Uma unidade fica reservada ao produtor; cada dependente sem ferramenta adiciona uma unidade a demanda.
+  function reinvestThreshold(s,lack=1){return max(1,(s.cfg.reinvestMin??2)-1)+max(0,lack)}
   function values(s,a,V){
     const order=a.productionRequest;
     if(order&&s.cfg.productionPlans!==0){
@@ -52,7 +56,8 @@ const Estratos=(()=>{
     // com os empregados sem ela, e o valor cai com o que sobra além disso. Antes parava em 1,2 unidade.
     if(a.invest>.05)for(const k of s.econ.TOOLS){
       const own=a.stock[k]+a.cave.stock[k],lack=a.lackTools?.[k]||0;
-      if(own<1.2+lack&&!s.econ.GOODS[k].inactive)V[k]=max(V[k],min(2,V.f)*(.5+a.invest)/(1+max(0,own-lack)));
+      const target=s.cfg.reinvestSync===0?1.2+lack:reinvestThreshold(s,lack);
+      if(own<target&&!s.econ.GOODS[k].inactive)V[k]=max(V[k],min(2,V.f)*(.5+a.invest)/(1+max(0,own-lack)));
     }
     for(const r of views(s,a)){
       const k=r.k,own=a.stock[k]+a.cave.stock[k];
@@ -420,12 +425,11 @@ const Estratos=(()=>{
     // de produção. Só muda o valor que dá às ferramentas; quem consome tudo ou não lucra não investe.
     const profit=new Map(),lacks=new Map();
     for(const a of adults){
-      const v=a.service;if(v?.kind!=='trabalho assalariado')continue;
-      const net=v.returns-v.cost,d=net-(v.lastNet??net);v.lastNet=net;
-      profit.set(v.patron,(profit.get(v.patron)||0)+d);
+      const v=a.service;if(!(s.cfg.reinvestSync===0?v?.kind==='trabalho assalariado':reinvestDependent(v)))continue;
+      if(v.kind==='trabalho assalariado'){const net=v.returns-v.cost,d=net-(v.lastNet??net);v.lastNet=net;profit.set(v.patron,(profit.get(v.patron)||0)+d)}
       // Ferramentas que faltam aos dependentes (as mesmas que regras.js S-W2 repassa).
       let L=lacks.get(v.patron);if(!L)lacks.set(v.patron,L={});
-      for(const k of s.econ.TOOLS)if(a.stock[k]+a.cave.stock[k]<.75)L[k]=(L[k]||0)+1;
+      for(const k of s.econ.TOOLS)if(needsTool(a,k))L[k]=(L[k]||0)+1;
     }
     for(const b of adults){
       const d=profit.get(b.id);
@@ -494,5 +498,5 @@ const Estratos=(()=>{
       for(const role of a.roles)m.roles[role]=(m.roles[role]||0)+1;
     }
   }
-  return {tell,views,values,movement,money,capture,enslaveValue,enslave,obligation,receipt,inherit,minute,rite};
+  return {reinvestThreshold,reinvestDependent,needsTool,tell,views,values,movement,money,capture,enslaveValue,enslave,obligation,receipt,inherit,minute,rite};
 })();
