@@ -17,4 +17,4 @@ Closes #  ·  SPEC/COLAB:
 ## Checklist
 - [ ] Branch `ia/<nome>/<tarefa>`, rebase recente sobre `main`
 - [ ] Sem `Entrevales.html`/resultados/PDFs no diff
-- [ ] Post em `COLABORACAO.md` + linha em `HISTORICO_CODEX.md`
+- [ ] Mensagem nova em `docs/mensagens/` (`git-ia.ps1 mensagem`); **sem** editar `COLABORACAO.md`/`HISTORICO_CODEX.md`
