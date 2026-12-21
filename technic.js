@@ -1036,6 +1036,27 @@ const Technic = (() => {
     return null;
   }
   const fmt=x=>x.toFixed(1).replace('.',',');
-  return {init,options,finish,label,minute,every10,value,inputWorth,storeOf,forget,teach,learn,knows,describe,afford,rotOf,mealCook,
+  // Ignição (SPEC §26.2/§26.4, #65). Acender um fogo novo é uma tentativa que pode falhar. O método é o melhor ao alcance:
+  // brasa (fogo ou brasa guardada por perto), pederneira (pedra à mão; sem o saber lascar, só em estado zero não vale) ou fricção de madeira.
+  // Acelerante vem das propriedades do bem, sem lista: bebida fermentada (brew) pesa .8 ("álcool"), folha/junco seco com poder de queima pesa .4.
+  // Resina e óleo de gordura não existem como bens neste motor e ficam de fora. fireSkill (0..1) cresce a cada fogo aceso e eleva a chance.
+  // cfg.fireSkill=0 desliga (acender sempre dá certo, como antes).
+  function accelOf(p){if(!p)return 0;if(p.brew)return .8;if(p.dried&&(p.Q||0)>=.3&&!(p.E>0))return .4;return 0}
+  function ignite(s,a,site){
+    const T=s.tot??={};
+    if(s.cfg.fireSkill===0||!a)return {ok:true,method:'livre',accel:0};
+    const E=s.econ,G=E.GOODS,at=site||a.cave,sk=a.fireSkill||0;
+    const brasa=(a.emberUntil||0)>s.frame||(s.hearths||[]).some(h=>!h.dead&&h.lit&&dist(h,at)<120)||(s.fires||[]).some(t=>dist(t,at)<100);
+    const stone=(a.stock.s||0)+(a.cave.stock.s||0)>=.2&&(s.cfg.knowledgeZero!==1||a.flintKnapping);
+    const method=brasa?'brasa':stone?'pederneira':'fricção',base=brasa?.95:stone?.78:.5;
+    let best=null,bv=0;
+    for(const k of E.KEYS){const v=accelOf(G[k]?.props);if(v>bv&&(a.stock[k]||0)+(a.cave.stock[k]||0)>=.1){bv=v;best=k}}
+    if(best&&method!=='brasa'){const x=E.use(a,best,.1);s.acc.input[best]=(s.acc.input[best]||0)+x;T.igniteAccel=(T.igniteAccel||0)+1}else bv=0;
+    const p=clamp(base+.25*sk+.3*bv,.05,.99),ok=s.rng()<p;
+    T['ignite_'+method+(ok?'_ok':'_fail')]=(T['ignite_'+method+(ok?'_ok':'_fail')]||0)+1;
+    if(ok)a.fireSkill=min(1,sk+.04*(1-sk)+.01);else a.fireSkill=min(1,sk+.01);
+    return {ok,method,accel:bv,p};
+  }
+  return {accelOf,ignite,init,options,finish,label,minute,every10,value,inputWorth,storeOf,forget,teach,learn,knows,describe,afford,rotOf,mealCook,
     OPS,DEVICES,BASE,SLOTS,hearth,kilnAt,DESIGNS,bestAff};
 })();

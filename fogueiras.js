@@ -189,6 +189,7 @@ const Fogueiras = (() => {
     const E=s.econ;
     if(t.kind==='buildfire'){
       if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
+      if(typeof Technic!=='undefined'&&Technic.ignite){const ig=Technic.ignite(s,a,t.site);if(!ig.ok){a.detail='Tentou acender uma fogueira por '+ig.method+', sem conseguir.';return 0}}
       const type=t.ftype==='stone'?'stone':'wood';
       const w=(a.stock.w||0)+(a.cave.stock.w||0),st=(a.stock.s||0)+(a.cave.stock.s||0);
       if(live(s).some(h=>dist(h,t.site)<110))return 0;
@@ -213,6 +214,7 @@ const Fogueiras = (() => {
     if(t.kind==='relight'){
       if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
       if(h.lit)return 0;
+      if(typeof Technic!=='undefined'&&Technic.ignite){const ig=Technic.ignite(s,a,h);if(!ig.ok){a.detail='Tentou reacender a fogueira por '+ig.method+', sem conseguir.';return 0}}
       const x=E.use(a,'w',.5);if(x<EPS)return 0;
       s.acc.input.w+=x;h.fuel=2+x*PER_WOOD;h.lit=true;used(s,a,h);
       tally(s,'fireRelit');tally(s,'fireWood',x);
