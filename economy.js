@@ -601,7 +601,9 @@ const Economy = (() => {
   const raidPower=(a,t,k)=>power(a,t,k)*(1+.32*(1-exp(-(a.exp?.raid||0)/6)));
   const success=(p,res)=>p/(p+.66*res+.09);
   function resistance(s,site,a){
-    if(site.kind==='agent')return site.strength*(1+.35*toolTier(site,'spear'));
+    // Carregado no caminho (SPEC §18.1, Issue #117): quem leva carga além de mãos e mochila anda mais devagar e se defende pior,
+    // na mesma proporção do passo (cfg.loadSlow). cfg.carryRisk=0 desliga; sem excesso de carga o fator é exatamente 1.
+    if(site.kind==='agent')return site.strength*(1+.35*toolTier(site,'spear'))*(s.cfg.carryRisk===0||site.task?.phase!=='walk'?1:1/(1+.15*max(0,quantity(site.carry)-1-(PACKS.length&&packOf(site)?GOODS[packOf(site)].aff.pack||0:0))));
     let d=0;
     if(site.kind==='cave'&&!site.abandoned){const o=site.owner;d+=.55*o.strength*(dist(o,site)<70?1:.45)+.35*site.level}
     if(s.wallAt)d+=s.wallAt(site);
