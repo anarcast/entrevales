@@ -19,6 +19,9 @@ const Works = (() => {
     fornalha:{name:'fornalha',cost:{s:3,a:2},h:1.1,home:true},
     decantador:{name:'decantador',cost:{a:2,j:1},h:.8,home:true},
     poco:{name:'poço',cost:{s:3},h:2,home:true,tool:'pick'},
+    // Defesa da entrada da caverna (SPEC §24.6): portão reforçado (+.3 de defesa) e armadilhas de entrada (+.1 cada, até 3; 4 cargas que se gastam com o tempo).
+    portao:{name:'portão reforçado',cost:{w:6,s:2},h:3.5,home:true,gate:true},
+    armadilha:{name:'armadilha de entrada',cost:{w:2,s:1},h:1.2,home:true,trap:true},
     carroca:{name:'carroça com rodas',cost:{w:5},h:1.2,good:'cr',tool:'axe'},
     escavacao:{name:'escavação',cost:{},h:1.4,tool:'pick'},
     muro:{name:'muro',cost:{s:8,w:2},h:2.5,collective:true,max:3},
@@ -34,7 +37,8 @@ const Works = (() => {
     for(const a of s.agents)prep(s,a,true);
     s.stationNear=(a,type)=>s.works.some(w=>w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60));
     s.wellNear=cave=>s.works.some(w=>w.done&&w.type==='poco'&&dist(w,cave)<140);
-    s.wallAt=site=>site?.kind==='fund'?.35*(site.wall||0):site?.kind==='cave'?.15*max(0,...s.world.funds.filter(f=>f.wall&&dist(f,site)<110).map(f=>f.wall),0):0;
+    s.entryDef=site=>{let d=0,n=0;for(const w of s.works)if(w.done&&dist(w,site)<45){if(DESIGNS[w.type]?.gate)d+=.3;else if(DESIGNS[w.type]?.trap&&(w.charges??4)>0&&n++<3)d+=.1}return d};
+    s.wallAt=site=>site?.kind==='fund'?.35*(site.wall||0):site?.kind==='cave'?.15*max(0,...s.world.funds.filter(f=>f.wall&&dist(f,site)<110).map(f=>f.wall),0)+(s.cfg.portao===0?0:s.entryDef(site)):0;
     s.walled=a=>s.world.funds.some(f=>f.wall&&abs(f.x-a.x)<70&&dist(f,a)<60+8*f.wall);
   }
   function prep(s,a,first=false){
@@ -78,6 +82,7 @@ const Works = (() => {
   }
   function minute(s,m){
     const rng=s.rng,inn=s.cfg.innovation??1,W=s.world;
+    if(s.frame%(1440*FPM)<FPM)for(const w of s.works)if(DESIGNS[w.type]?.trap&&w.done)w.charges=max(0,(w.charges??4)-.2);
     s.recentDeaths=.7*(s.recentDeaths||0)+(s.acc.deaths||0);
     for(const a of s.agents){
       prep(s,a);if(!a.adult)continue;
@@ -91,6 +96,8 @@ const Works = (() => {
       if(!a.designs.has('carroca')&&tier('axe')>0&&(a.hauls>4||a.mount)&&rng()<p*(1+(W.road[W.cellOf(a.x,a.y)]?1:0))*(a.mount?6:1))conceive(s,a,'carroca',a.mount?'ao ver o cavalo aguentar peso':'de tanto carregar peso');
       if(!a.designs.has('ponte')&&a.crossNeed>.35&&rng()<p*2)conceive(s,a,'ponte','de tanto contornar o rio');
       if(!a.designs.has('muro')&&(a.threat+(a.danger||0))>.6&&rng()<p*2)conceive(s,a,'muro','depois de tantos ataques');
+      if(!a.designs.has('portao')&&(a.threat+(a.danger||0))>.45&&rng()<p*2)conceive(s,a,'portao','de tanto temer a entrada aberta');
+      if(a.designs.has('portao')&&!a.designs.has('armadilha')&&(a.threat+(a.danger||0))>.35&&rng()<p*2)conceive(s,a,'armadilha','para guardar a entrada quando não há ninguém');
       if(!a.designs.has('poco')&&(bio==='deserto'||bio==='savana'||a.ills?.disenteria)&&rng()<p*2)conceive(s,a,'poco',bio==='deserto'?'para ter água no deserto':'depois de adoecer da água');
       if(!a.designs.has('panela')&&has(a,'a',.5)&&rng()<p*2)conceive(s,a,'panela','mexendo com argila');
       if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
@@ -149,6 +156,8 @@ const Works = (() => {
       case 'panela':return .45+.3*(a.curiosity||.6)+.15*min(4,a.cook?.size||0)/4;
       case 'fornalha':return homeWork(s,a,'panela')?.35+.25*(a.curiosity||.6)+.1*(a.tech?.size||0)/5:0;
       case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(Object.keys(a.ills||{}).length?.3:0):0;
+      case 'portao':return s.cfg.portao===0?0:.1+.9*clamp((a.threat||0)+(a.danger||0))+.4*clamp(s.econ.quantity(a.cave.stock)/20);
+      case 'armadilha':return s.cfg.portao===0?0:.1+.7*clamp((a.threat||0)+(a.danger||0))+(homeWork(s,a,'portao')?.2:0);
       case 'poco':return .25+(bio==='deserto'?1.2:bio==='savana'?.6:0)+(a.ills?.disenteria?1:0)+.04*s.agents.filter(b=>dist(b.cave,a.cave)<180).length;
       case 'carroca':return .25+.09*min(12,a.hauls)+(W.road[W.cellOf(a.cave.x,a.cave.y)]?.3:0)+(a.mount?2:0);
       case 'moinho':return .35+.12*min(8,s.agents.filter(b=>!b.dead&&dist(b,a.cave)<240).length)+(s.world.biome(a.cave.x,a.cave.y)==='campo'?.25:0);
