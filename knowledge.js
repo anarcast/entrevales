@@ -4,7 +4,7 @@ const Knowledge=(()=>{
   'use strict';
   const {min,max,exp}=Math,FPM=120;
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  const KINDS=new Set(['writeMap','readMap','writeTally','writeLedger','writePortableManual','studyPortableManual','recite','mapCouncil','apprentice']);
+  const KINDS=new Set(['writeMap','readMap','writeTally','writeLedger','writePortableManual','studyPortableManual','writeCensus','recite','mapCouncil','apprentice']);
   const active=s=>s.cfg.epistemology!==0;
   const zero=s=>active(s)&&s.cfg.knowledgeZero===1;
   const level=(s,a)=>typeof Lang!=='undefined'&&Lang.level?Lang.level(s,a):(a.langLevel??(a.writing_system?4:3));
@@ -55,6 +55,7 @@ const Knowledge=(()=>{
     for(const p of K.apprentices||[]){const teacher=s.all[p.teacher];if(!p.done&&p.student===a.id&&p.next<=s.frame&&teacher&&!teacher.dead&&teacher.tech?.has(p.recipe)&&s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock)>1)ctx.consider({kind:'apprentice',site:teacher,pact:p,t:.4},1+.3*(a.curiosity||.5)-work-travel(teacher))}
     if(L>=2&&medium&&a.mapMemory?.size>=4&&!records.some(r=>r.kind==='map'&&r.holder===a.id))ctx.consider({kind:'writeMap',site:a.cave,support:medium,t:.4},.6+.04*min(12,a.mapMemory.size)-work-travel(a.cave));
     if(s.cfg.techManuals!==0&&L>=4&&medium)for(const id of a.tech||[]){const r=s.tech.byId.get(id);if(r&&!records.some(m=>m.kind==='manual'&&m.recipe===id&&m.holder===a.id))ctx.consider({kind:'writePortableManual',site:a.cave,support:medium,recipe:id,t:.4},.4+1.2/(1+r.known)-work-travel(a.cave))}
+    if(L>=4&&affordable(a,'wood')&&!records.some(r=>r.kind==='census'&&r.holder===a.id&&s.frame-r.born<10*FPM))ctx.consider({kind:'writeCensus',site:a.cave,support:'wood',t:.3},.55+.02*min(20,s.agents.length)-ctx.work(.3)-travel(a.cave));
     if(L>=2&&affordable(a,'wood')&&!records.some(r=>r.kind==='tally'&&r.holder===a.id)&&a.ledger?.some(x=>x&&Object.keys(x.sum||{}).length))ctx.consider({kind:'writeTally',site:a.cave,support:'wood',t:.2},.6-ctx.work(.2)-travel(a.cave));
     if(L>=4)for(const h of s.arch?.houses||[]){
       if(h.dead||h.keeper!==a.id)continue;const support=['clay','stone'].find(k=>affordable(a,k));if(!support)continue;
@@ -81,6 +82,7 @@ const Knowledge=(()=>{
     }
     if(t.kind==='writeMap'&&L>=2&&['reed','leather'].includes(t.support)&&a.mapMemory?.size>=4){const entries=[...a.mapMemory.values()].slice(-12).map(e=>L>=4?{...e}:{id:e.id,x:e.x,y:e.y,fert:e.fert});if(!record(s,a,'map',t.support,{entries}))return 0;K.stats.maps++;return 1}
     if(t.kind==='writePortableManual'&&L>=4&&['reed','leather'].includes(t.support)&&s.cfg.techManuals!==0&&a.tech?.has(t.recipe)&&!K.records.some(r=>r.kind==='manual'&&r.recipe===t.recipe&&r.holder===a.id&&valid(s,r))){if(!record(s,a,'manual',t.support,{recipe:t.recipe}))return 0;K.stats.manuals++;return 1}
+    if(t.kind==='writeCensus'&&L>=4&&t.support==='wood'&&!K.records.some(r=>r.kind==='census'&&r.holder===a.id&&valid(s,r))){const people=s.agents.filter(b=>!b.dead&&b.group===a.group&&dist(b,a.cave)<500);if(!people.length||!record(s,a,'census','wood',{group:a.group,counts:{people:people.length,adults:people.filter(b=>b.adult).length,children:people.filter(b=>!b.adult).length,households:new Set(people.map(b=>b.cave?.id).filter(x=>x!=null)).size}}))return 0;K.stats.censuses=(K.stats.censuses||0)+1;return 1}
     if(t.kind==='writeTally'&&L>=2){const entries=(a.ledger||[]).map((l,id)=>l?{fund:id,deposits:{...l.sum}}:null).filter(Boolean);if(!entries.length||!record(s,a,'tally','wood',{entries}))return 0;K.stats.tallies++;return 1}
     if(t.kind==='writeLedger'&&L>=4&&['clay','stone'].includes(t.support)){const f=s.world.funds[t.fund],h=t.site;if(!f?.built||!h||h.dead||h.keeper!==a.id)return 0;const entries=s.agents.flatMap(b=>{const l=b.ledger?.[f.id];return l?[{id:b.id,deposits:{...l.sum},withdrawals:Object.fromEntries(Object.entries(l.drawn||{}).map(([k,v])=>[k,v.reduce((n,x)=>n+x.qty,0)]))}]:[]});if(!record(s,a,'ledger',t.support,{site:h,fund:f.id,stock:{...f.stock},entries}))return 0;K.stats.ledgers++;return 1}
     if(t.kind==='readMap'||t.kind==='studyPortableManual'){
@@ -120,7 +122,7 @@ const Knowledge=(()=>{
     const old=K.records.length;K.records=K.records.filter(r=>valid(s,r));K.stats.losses+=old-K.records.length;m.records=K.records.length;
     K.apprentices=(K.apprentices||[]).filter(p=>!p.done&&p.until>=s.frame&&!s.all[p.teacher]?.dead&&!s.all[p.student]?.dead&&!s.all[p.student]?.tech?.has(p.recipe));
   }
-  function label(s,a,t){return [{writeMap:'Desenhando mapa',readMap:'Lendo mapa',writeTally:'Marcando contas',writeLedger:'Registrando o fundo',writePortableManual:'Escrevendo receita',studyPortableManual:'Estudando receita',recite:'Recitando palavras',mapCouncil:'Deliberando sobre mapas',apprentice:'Aprendendo um oficio'}[t.kind],'build']}
+  function label(s,a,t){return [{writeMap:'Desenhando mapa',readMap:'Lendo mapa',writeTally:'Marcando contas',writeCensus:'Contando moradores',writeLedger:'Registrando o fundo',writePortableManual:'Escrevendo receita',studyPortableManual:'Estudando receita',recite:'Recitando palavras',mapCouncil:'Deliberando sobre mapas',apprentice:'Aprendendo um oficio'}[t.kind],'build']}
   function summary(s){const K=state(s);return {...K.stats,ativos:K.records.length,fireKnown:s.agents.filter(a=>a.fireControl).length}}
   return {KINDS,init,every10,minute,options,finish,label,canTeach,canIgnite,canCraft,discovery,startApprenticeship,hasManual,accounting,mapBias,summary};
 })();
