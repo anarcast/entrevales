@@ -51,6 +51,7 @@ const Reify = (() => {
   function minute(s, m) {
     S = s; const R = s.reify; R.cache.clear(); R.turn++;
     if (s.cfg.routineStats !== 0) routine(s);
+    const archives = new Map((s.arch?.houses || []).filter(h => !h.dead).map(h => [h.id, h]));
     // 1. Pactos: cumprir conta como uso; falhar (misses subiu) é quebra para os dois lados.
     for (const p of s.pacts || []) {
       if (!p || p.dead || p.ended) continue;
@@ -59,6 +60,12 @@ const Reify = (() => {
       const miss = (p.misses || 0) > (p._reifyMiss || 0); p._reifyMiss = p.misses || 0;
       const w = p.ga != null || p.gb != null ? A_OBS * .4 : A_OBS * .6;
       for (const a of sideA.concat(sideB)) { if (!a || a.dead) continue; if (miss) shock(a, key); else bump(a, key, w) }
+      // O uso continuado de pactos registrados torna a casa conhecida pelas partes e pelo zelador.
+      const archive = s.cfg.reifyGate !== 0 && archives.get(p.reg?.by);
+      if (archive) {
+        const users = new Set([...sideA, ...sideB, s.all[archive.keeper]]);
+        for (const a of users) bump(a, 'house:' + archive.id, A_OBS * .4);
+      }
     }
     // 2. Estados: pertencer a um grupo de um Estado vivo.
     for (const st of s.states || []) {
@@ -123,6 +130,12 @@ const Reify = (() => {
   // Grau médio de realidade da instituição no escopo: uma pessoa, um grupo (número) ou um lugar {x, y, r}.
   function level(s, scope, key) {
     if (scope?.kind === 'agent') { const b = scope.instBelief?.[key]; return { s: b ? b.s : 0, n: 1 } }
+    // Escopo explícito: participantes reais, independentemente de residência ou grupo.
+    if (Array.isArray(scope)) {
+      const list = [...new Set(scope)].filter(a => a && !a.dead);
+      const total = list.reduce((sum, a) => sum + (a.instBelief?.[key]?.s || 0), 0);
+      return { s: list.length ? total / list.length : 0, n: list.length };
+    }
     const ck = (typeof scope === 'number' ? 'g' + scope : scope ? scope.x + ',' + scope.y + ',' + scope.r : '*') + '|' + key;
     const R = s.reify; if (R?.cache.has(ck)) return R.cache.get(ck);
     let list;
@@ -140,7 +153,9 @@ const Reify = (() => {
     const L = level(s, scope, key);
     return L.s >= theta && (L.n === 1 || L.n >= k);
   }
+  // SPEC 33.1.1: chave separada para os novos requisitos institucionais.
+  function gate(s, scope, key) { return s.cfg.reifyGate === 0 || has(s, scope, key, THETA) }
   // Chaves de uma pessoa ordenadas pela força, para inspeção.
   function of(a) { return Object.entries(a?.instBelief || {}).sort((x, y) => y[1].s - x[1].s).map(([k, b]) => k + ' ' + b.s.toFixed(2)) }
-  return { init, minute, has, level, of, bump, shock, THETA };
+  return { init, minute, has, gate, level, of, bump, shock, THETA };
 })();

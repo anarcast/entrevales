@@ -357,7 +357,7 @@ const Estratos=(()=>{
       if(!boss){
         const office=Social.G(s,a.group)?.gov?.oficio;
         const delegates=(office?.holders||[]).map(id=>s.all[id]).filter(x=>x&&voters.includes(x)&&(a.defer?.oficio?.get(x.id)||0)>1);
-        mandate=delegates.length>0;
+        mandate=delegates.length>0 && (typeof Reify==='undefined'||Reify.gate(s,a.group,'group:'+a.group));
         if(mandate)voters.splice(0,voters.length,...delegates);
         else voters.push(a);
       }
