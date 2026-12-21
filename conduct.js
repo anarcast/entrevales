@@ -34,7 +34,8 @@ const Conduct = (() => {
     claimland:'tomar terra',landrule:'ditar regra de terra',fenceland:'cercar terra',placebox:'pôr caixas',commonize:'tornar terra comum',foundfund:'fundar fundos',
     mendbridge:'consertar pontes',plan:'planejar obras',monument:'erguer monumentos',compensate:'compensar',migrate:'migrar',buildarchive:'erguer casas de tabuletas',
     archive:'cuidar das tabuletas',found:'fundar obras coletivas',rite:'ir aos ritos',plaza:'visitar praças',adorn:'ornamentar obras',roam:'vagar',
-    tinker:'mexer em engenhos',plant:'plantar',harvest:'colher plantações',cook:'cozinhar'
+    tinker:'mexer em engenhos',plant:'plantar',harvest:'colher plantações',cook:'cozinhar',
+    consign:'deixar mercadoria em consignação',skim:'desviar o que guarda',audit:'prestar contas',keepgoods:'guardar mercadoria alheia'
   };
   for(const k in MORE)if(!ACTS[k])ACTS[k]=MORE[k];
   // Famílias: uma cláusula sobre a família vale para qualquer tarefa dela (ex.: "construir" cobre fundar, contribuir, erguer forja...).
