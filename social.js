@@ -369,6 +369,7 @@ const Social = (() => {
   // ---------- Normas ----------
   const RULES={
     aid:{label:f=>'Socorrer o vizinho sem comida com '+pct(f)+' das reservas'},
+    brigade:{label:()=>'Acudir juntos aos incêndios num raio de 300 px'},
     give:{label:(f,r)=>'Partilhar '+pct(f)+' da produção'+(r&&r!=='all'?' de '+res(r):'')+' com o vizinho mais pobre'},
     deposit:{label:(f,r)=>'Destinar '+pct(f)+' da produção'+(r&&r!=='all'?' de '+res(r):'')+' ao fundo comum'},
     guard:{label:f=>'Vigiar o fundo comum com '+pct(f)+' do trabalho'},
@@ -1206,6 +1207,7 @@ const Social = (() => {
         return [amt*Va.f*(1-mine),amt*Vp.f*needOf(s,partner)];
       }
       case 'peace':return [.06+.1*actor.boldness*(1-actor.solidarity/2.5),.12+.3*min(1,partner.threat+(partner.danger||0)*.5)+(s.frame-partner.peaceDemand<6*FPM?.14:0)];
+      case 'brigade':return [.05+.05*(actor.danger||0),.1+.12*min(1,partner.claims.size/4)+(s.fires.length?.1:0)]; // brigada de incêndio (SPEC §27.3, #60): custa pouco, vale pelo que o parceiro protege
       case 'noburn':{const obj=s.objects.get(c.obj);return [.02+.08*actor.boldness*(s.econ.toolTier(actor,'torch')?1:.3),.1+.06*(partner.claims.size)+(obj?.crop?.2:0)]}
       case 'ritual':return [.04+.05*(1-actor.cul[2]),.05+.22*partner.cul[2]];
       case 'adopt':{const n=s.rules.filter(r=>r.scope===c.group).length;return [.04*n+.1*(1-actor.cul[5])*.5,.08+.03*n]}
@@ -1315,6 +1317,12 @@ const Social = (() => {
     const ca=s.world.cellAt(a.cave.x,a.cave.y),cb=s.world.cellAt(b.cave.x,b.cave.y);
     if(s.fires.length||s.econ.toolTier(a,'torch')||s.econ.toolTier(b,'torch'))
       out.push({kind:'nofire',make:()=>({ta:[C('noburn',0,{obj:cb.uid,area:2})],tb:[C('noburn',0,{obj:ca.uid,area:2})]})});
+    // Brigada de incêndio e contrato de lenha (SPEC §27.3, #60). cfg.firePacts=0 desliga. arson_raid fica para quando houver incêndio doloso (#66).
+    if(s.cfg.firePacts!==0&&typeof Fogueiras!=='undefined'){
+      if(s.fires.length||Fogueiras.live(s).length)out.push({kind:'brigade',make:()=>({ta:[C('brigade',0,{r:300})],tb:[C('brigade',0,{r:300})]})});
+      const hb=Fogueiras.live(s).find(h=>h.lit&&h.owner===b.id&&h.owner!==a.id);
+      if(hb&&(a.stock.w||0)+(a.cave.stock.w||0)>=2)out.push({kind:'fuel',grid:true,make:(x,y)=>({ta:[C('give',x*.5,{res:'w',to:b.id})],tb:[C('give',y*.5,{res:'food',to:a.id})]})});
+    }
     out.push({kind:'peace',make:()=>({ta:[C('peace',0)],tb:[C('peace',0)]})});
     const leader=s.agents.filter(c=>c!==a&&c!==b&&c.adult&&dist(c,a)<500).sort((x,y)=>y.status-x.status)[0];
     if(leader&&leader.status>.55)out.push({kind:'third',grid:true,third:leader.id,make:(x,y)=>({ta:[C('give',x,{to:leader.id})],tb:[C('give',y,{to:leader.id})]})});
@@ -1585,7 +1593,7 @@ const Social = (() => {
     s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:'Acordo de '+kindName(p.kind)+' ('+vt+') · '+p.label});
     return p;
   }
-  const kindName=k=>({peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
+  const kindName=k=>({brigade:'brigada de incêndio',fuel:'contrato de lenha',peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
   // Pacto entre grupos que resulta de uma guerra ou de uma submissão: os dois lados já aceitaram.
   function imposePact(s,A,B,ta,tb,kind,len=25){
     const a=s.all[A.leader],b=s.all[B.leader];if(!a||!b||a.dead||b.dead)return null;
@@ -2673,7 +2681,17 @@ const Social = (() => {
     m.groupList=s.groups.map(g=>({id:g.id,name:g.name,n:g.members.length,leader:g.leader,rules:g.rules||0,fund:g.fund,initial:g.initial,born:g.born,cul:g.cul}));
   }
   function report(s){s.reportReady=true}
-  return {fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
+  // Quantos parceiros de brigada de a têm abrigo a menos de 300 px do fogo (economy.js valoriza apagar por eles).
+  function brigade(s,a,fire){
+    if(s.cfg.firePacts===0||!fire)return 0;let n=0;
+    for(const p of s.pacts){
+      if(!isIndividual(p)||(p.a!==a.id&&p.b!==a.id))continue;
+      if(![...p.ta,...p.tb].some(c=>c.verb==='brigade'))continue;
+      const o=s.all[p.a===a.id?p.b:p.a];if(o&&!o.dead&&dist(o.cave,fire)<300)n++;
+    }
+    return n;
+  }
+  return {brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};

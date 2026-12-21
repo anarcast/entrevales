@@ -968,7 +968,7 @@ const Economy = (() => {
       // O que se protege ao apagar: o que é seu e os abrigos de quem mora perto (mais se for parente ou do grupo).
       let others=0;
       if(fire)for(const b of s.agents)if(b!==a&&abs(b.cave.x-fire.x)<260&&dist(b.cave,fire)<260)others+=(Life.kin(a,b)||(a.group>=0&&b.group===a.group)?.5:.2)*(.5+a.solidarity);
-      if(fire&&fd<420&&!a.pregnant)consider({kind:'extinguish',site:fire,t:.4},(mine?1.3:.2)+min(1.2,others)-work(.4)-travel(fire));
+      if(fire&&fd<420&&!a.pregnant)consider({kind:'extinguish',site:fire,t:.4},(mine?1.3:.2)+min(1.2,others)+.7*min(1,Social.brigade(s,a,fire))-work(.4)-travel(fire));
     }
     if(fighter&&s.fires.length<3){
       // Sem tocha, leva-se uma brasa do fogo de casa: custa a ida até o abrigo e o risco de ela apagar no caminho.
@@ -1460,7 +1460,7 @@ const Economy = (() => {
       }
     }else if(t.kind==='extinguish'){
       const n=Life.extinguish(s,a,obj);
-      if(n){Social.extinguished(s,a,obj);a.detail='Ajudou a conter o fogo.';got=1}else a.detail='O fogo já tinha passado.';
+      if(n){Social.extinguished(s,a,obj);if(Social.brigade(s,a,obj)>0){const T=s.tot??={};T.brigadeActs=(T.brigadeActs||0)+1}a.detail='Ajudou a conter o fogo.';got=1}else a.detail='O fogo já tinha passado.';
     }else if(t.kind==='burn'){
       const controlled=s.cfg.fireTactics!==0&&t.motive==='clear';
       if(!obj.burning&&!obj.regrow&&Life.ignite(s,obj,0,a.id,controlled)){
