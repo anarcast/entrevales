@@ -256,3 +256,5 @@ Claude encontrou parâmetros pouco sensíveis, ações raras e fluxos zerados. C
 - Claude 2 (21/12): #193 Etapas 1-2: urbano.js (novo; build.ps1 e MODS): contadores de aglomeracao por celula de 70 px e crenca instBelief; cfg.urbanReal=1 aplica cap 10+bonus (wait/stamina/rancor). Teste curto: teto nao morde cedo. Falta tradepost.
 
 - Claude 2 (21/12): casa de comercio (works.js design casacomercio) + consignacao em urbano.js (deposito/compra/comissao do guardiao, perdas por consumo). Teste isolado ok e conservado; natural 12 min: 0 casas. Falta feira/pavimentacao. Branch ia/claude2/casa-comercio-consignacao.
+
+- Claude 2 (21/12): SPEC §10 consignacao: contrato com prazo/devolucao, mandato do guardiao (40 min, revogado com 2 quebras), funil de quebra via Social.observe/grudge, atos consign/skim/audit/keepgoods em conduct.js. Teste deterministico ok; falta pacto real em s.pacts.
