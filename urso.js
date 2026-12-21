@@ -36,7 +36,7 @@ const Urso = (() => {
       if (!best) continue;
       n.hibernating = true; n.hcave = best; n.x = best.x; n.y = best.y; best.status = 'hibernating';
       let lost = 0;
-      for (const k of ['f', 'g', 'm', 'p']) { const x = (best.stock?.[k] || 0) * .5; if (x > 0) { best.stock[k] -= x; lost += x } }
+      for (const k of ['f', 'g', 'm', 'p']) { const x = (best.stock?.[k] || 0) * .5; if (x > 0) { best.stock[k] -= x; lost += x; if (s.acc?.lost) s.acc.lost[k] = (s.acc.lost[k] || 0) + x } }
       tally(s, 'ursoHiberna'); tally(s, 'ursoComidaDestruida', lost);
       if (s.acc) s.acc.burned = (s.acc.burned || 0) + 0;
       s.emit('predator', null, 'Um urso se instalou numa caverna para hibernar.', 1, best.x, best.y);
