@@ -73,9 +73,15 @@ Meça só o que a pergunta exige: `chaves` curtas no Z-stop (3 a 6 chaves), sen�
   (e a sequência do gerador aleatório). Só vale tentar depois de medir onde o tempo vai e de comparar com a fidelidade total.
 - **Z-score em tempo real durante a partida**: o Z-stop age entre partidas (depois de `minimo` sementes), não dentro de uma.
 
-## 5. Cenários sintéticos (preparar)
+## 5. Cenários sintéticos (preparar e ensaios Node)
 
 Acrescente aqui cada `preparar` que funcionar, com a pergunta que ele responde e o minuto em que foi verificado.
+
+### Repasse fiscal `state↔muni` (harness Node)
+
+Pergunta: um Estado já formado consegue recolher imposto e repassar parte ao prefeito municipal? O harness `ensaio-state-muni.cjs` monta Estado, município e grupo em t0; dota cada adulto com 30 unidades de cada bem alimentar e registra a criação em `s.acc.produced`. O prefeito é diferente do governante. A partida termina no primeiro repasse, com teto de 8 minutos; execute com `node ensaio-state-muni.cjs muni-fast-01 8`.
+
+Resultado observado: 1 semente, parada por sucesso aos 2 minutos, arrecadação de 1.304,08, repasse de 29,83, nenhuma reclamação municipal e erro contábil de `2,31e-12` (sem alerta). Esse harness usa `lab.cjs` em Node; não chama `Bateria.rodar` no navegador. Valida o caminho positivo em instituição construída, não a formação espontânea nem a falta de tesouro.
 
 ## 6. Onde o tempo vai (observado, 21/12)
 
