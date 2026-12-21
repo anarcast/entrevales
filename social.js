@@ -1803,6 +1803,10 @@ const Social = (() => {
     if(boycotted(a,b)||boycotted(b,a)){
       record(s,boycotted(a,b)?a:b,'boycott');s.acc.punish++;
       if(s.rng()<.3)s.emit('punish',a.id,(boycotted(a,b)?a.name+' recusou negociar com '+b.name:b.name+' recusou negociar com '+a.name)+' por causa da má fama.',0,(a.x+b.x)/2,(a.y+b.y)/2);
+      // A má fama fecha a negociação (troca, pacto), não a intimidade: se deitar ou não com quem se tem por trapaceiro é decidido
+      // em mateUtility, que já desconta o trapaceiro. Sem isto, a má fama que só cresce corta cada vez mais encontros antes do
+      // acasalamento (queda da reprodução com o tempo). cfg.boycottMate=0 volta ao antigo.
+      if((s.cfg.boycottMate??1)>0&&a.sex!==b.sex&&a.adult&&b.adult){s.acc.boycottMate=(s.acc.boycottMate||0)+1;mating(s,a,b)}
       return;
     }
     // Negociar com quem se tem por trapaceiro, sem boicote nem represália, é o costume de que "pardon" nasce.
