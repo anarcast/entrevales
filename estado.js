@@ -252,8 +252,10 @@ const Estado = (() => {
           if(x<paid*share*.5){mu.claims=(mu.claims||0)+1;tally(s,'muniReclama')}
         }
         st.collected+=got;tally(s,'estTaxUnits',got);
+        priceControl(s,st,subs,R);
         // Salários e motim.
         recruit(s,st);
+        licenseMinute(s,st,subs,R);creditMinute(s,st,subs,R);
         let short=false;
         for(const id of st.enforcers){
           const a=s.all[id];if(!a||a.dead)continue;
@@ -264,7 +266,7 @@ const Estado = (() => {
         // Legitimidade: serviço percebido (proteção) contra carga e (se houver) revelação da assimetria.
         const enf=enforcement(s,st),burden=st.tax*(1+(st.exposed?st.asym:0));
         const service=.55*enf+(st.origin==='contrato'?.1:0);
-        st.legit=clamp(.9*st.legit+.1*clamp(.45+service-2.2*burden-(st.gap||0)*1.5-(st.asym&&st.exposed?.2:0)));
+        st.legit=clamp(.9*st.legit+.1*clamp(.45+service-2.2*burden-(st.gap||0)*1.5+clamp((st.relief||0)*2,0,.1)-(st.asym&&st.exposed?.2:0)));
         if(st.asym>0&&!st.exposed&&s.rng()<.015*st.asym*sqrt(subs.length)){st.exposed=true;st.legit=max(0,st.legit-.2);tally(s,'estExposed');s.emit('rule',R.id,'Descobriu-se que os escribas de '+R.name+' cobram mais do que dizem.',1,st.seat.x,st.seat.y)}
       }
       // Motim: policiais sem salário saqueiam o governante e, em dois ou mais, fundam um grupo novo.
@@ -298,6 +300,40 @@ const Estado = (() => {
     if(m%3===1)detect(s,m);
     if(m%5===2)munis(s);
   }
+  // ---------- Preço administrado no perímetro do Estado (SPEC §8; generaliza regras.js adminSales) ----------
+  // O governante compra de súdito com fome, em comida do próprio celeiro, os bens que ele tem, a um preço fixado pelo Estado:
+  // p = valor do bem / valor da comida, segundo o próprio governante (econ.values), guardado em st.price[bem]. É um PISO: só vale
+  // onde o preço de mercado (média dos últimos 30 min, ≥3 trocas) está abaixo dele ou não existe; onde o mercado paga mais, o súdito
+  // vende lá e o Estado não compra (nada é imposto ao mercado). O preço é revisto quando o mercado se afasta ≥25% do fixado.
+  // Limite: 40% do que o governante tem acima de 4 de comida. O alívio sentido (st.relief, média móvel do pago por súdito) entra
+  // na legitimidade; o custo é o estoque de comida do governante, que também paga os policiais. Desliga com cfg.priceCtl=0.
+  function priceControl(s,st,subs,R){
+    if(s.cfg.priceCtl===0)return;
+    const foodKeys=s.econ.FOOD.filter(z=>!s.econ.unit(z));
+    const kf=foodKeys.slice().sort((p,q)=>(R.stock[q]+R.cave.stock[q])-(R.stock[p]+R.cave.stock[p]))[0];
+    let budget=.4*max(0,foodOf(s,R)-4),paid=0;
+    st.price??={};
+    if(kf&&budget>.1){
+      const mp={};
+      for(const k in s.prices||{}){const r=s.prices[k].filter(x=>s.frame-x.frame<30*FPM);if(r.length>=3)mp[k]=r.reduce((v,x)=>v+x.p,0)/r.length}
+      const V=s.econ.values(R);
+      const hungry=subs.filter(a=>a.adult&&foodOf(s,a)<2.5).sort((a,b)=>foodOf(s,a)-foodOf(s,b));
+      for(const h of hungry){
+        for(const k of s.econ.KEYS){
+          if(budget<=.05)break;
+          if(foodKeys.includes(k)||s.econ.unit(k)||!(V[k]>0))continue;
+          const q=(h.stock[k]||0);if(q<.3)continue;
+          let p=st.price[k];
+          if(p==null||(mp[k]!=null&&abs(mp[k]/p-1)>=.25))p=st.price[k]=clamp(mp[k]??V[k]/max(.1,V.f||.6),.2,3);
+          if(mp[k]!=null&&mp[k]>=p)continue;
+          const take0=min(q,budget/p);if(take0<.05)continue;
+          const gave=s.econ.give(h,R,k,take0);
+          if(gave>0){const food=s.econ.give(R,h,kf,gave*p);budget-=food;paid+=food;tally(s,'estPrice',food);tally(s,'estPriceUnits',gave)}
+        }
+      }
+    }
+    st.relief=.8*(st.relief||0)+.2*paid/max(1,subs.length);
+  }
   // ---------- Tarifa de passagem (SPEC §8, port-of-trade) ----------
   // Troca entre um súdito do Estado e alguém de fora, dentro da região do Estado: o súdito paga ao governante uma parte do que recebeu.
   // A taxa não é fixa: cresce com a falta de dinheiro do Estado (salários atrasados, st.short) e com a fraqueza dele (1−legit),
@@ -318,6 +354,67 @@ const Estado = (() => {
       const x=take(s,payer,R,rate*got);
       if(x>EPS){st.tollPaid=(st.tollPaid||0)+x;tally(s,'estToll',x);Social.observe?.(s,payer,R.id,false,.03*rate*10)}
       return;
+    }
+  }
+  // ---------- Licença de oficina e crédito direcionado (SPEC §8) ----------
+  // LICENÇA. Oficinas de ferreiro (ferraria.js) dentro da região do Estado, de súditos, rendem ao dono taxas (m.fees). A cada cobrança
+  // o governante recolhe parte do que entrou desde a última (m.licFees0): taxa = clamp(.08+.3(1−legit)+.04·short, 0, .4), paga em
+  // comida pelo dono; quem paga fica licenciado (m.licensed). BARREIRA (permit): quem quer abrir outra oficina na região paga
+  // ao governante o preço de entrada = 10 min da renda média por min das oficinas licenciadas (teto 6 de comida), e, se não puder
+  // pagar, a obra é barrada. Assim a renda de monopólio de quem já está licenciado aparece sem regime pré-fixado: onde a oficina
+  // rende pouco a barreira é nula, e sem Estado ou sem oficina licenciada ninguém é barrado. cfg.licenca=0 desliga.
+  const smithiesIn=(s,st)=>(s.fer?.list||[]).filter(m=>!m.dead&&dist(m,st.seat)<=(st.region?.r||340));
+  function licenseMinute(s,st,subs,R){
+    if(s.cfg.licenca===0)return;
+    const rate=clamp(.08+.3*(1-st.legit)+.04*st.short,0,.4)*clamp(.4+enforcement(s,st),.4,1);
+    for(const m of smithiesIn(s,st)){
+      const o=s.all[m.owner];if(!o||o.dead||o===R||!(o.id===st.ruler||isSubject(s,st,o)))continue;
+      const news=(m.fees||0)-(m.licFees0||0);m.licFees0=m.fees||0;
+      if(news<=EPS)continue;
+      const x=take(s,o,R,rate*news);
+      if(x>EPS){m.licensed=s.frame;m.licPaid=(m.licPaid||0)+x;tally(s,'estLicencaRecolhida',x);st.licIncome=(st.licIncome||0)+x}
+      const dt=max(1,(s.frame-(m.born||0))/FPM);m.licRate=(m.fees||0)/dt;
+    }
+  }
+  function permit(s,a,site,what){
+    if(s.cfg.estado===0||s.cfg.licenca===0)return true;
+    for(const st of alive(s)){
+      if(dist(site,st.seat)>(st.region?.r||340))continue;
+      if(!(a.id===st.ruler||isSubject(s,st,a)))continue;
+      const lic=smithiesIn(s,st).filter(m=>m.licensed&&(m.licRate||0)>0);
+      if(!lic.length)return true;
+      const R=s.all[st.ruler];if(!R||R.dead||a===R)return true;
+      const price=clamp(10*lic.reduce((v,m)=>v+m.licRate,0)/lic.length,0,6);
+      if(price<.1)return true;
+      const x=take(s,a,R,price);
+      if(x+EPS<price){if(x>EPS)take(s,R,a,x);tally(s,'estLicencaNegada');return false}
+      tally(s,'estLicencaVendida');tally(s,'estLicencaRecolhida',x);st.licIncome=(st.licIncome||0)+x;
+      return true;
+    }
+    return true;
+  }
+  // CRÉDITO. O governante empresta comida, com seu celeiro, a súdito com fome que tem como produzir (terra reivindicada ou oficina):
+  // até 2 de comida, a no máximo 25% do que o governante tem acima de 4. Juro = clamp(.05+.2(1−legit), .05, .25). O devedor
+  // paga sozinho quando passa de 4 de comida (metade do excedente); depois de 6 cobranças sem pagar e ainda com fome a dívida é
+  // perdoada (perda do Estado) e conta como ressentimento. Medidas: s.tot.estCredito*, st.credit. cfg.credito=0 desliga.
+  function creditMinute(s,st,subs,R){
+    if(s.cfg.credito===0)return;
+    st.credit??=new Map();
+    const interest=clamp(.05+.2*(1-st.legit),.05,.25);
+    let budget=.25*max(0,foodOf(s,R)-4);
+    const owns=a=>(a.claims?.size||0)>0||(s.fer?.list||[]).some(m=>!m.dead&&m.owner===a.id);
+    for(const a of subs){
+      if(!a.adult||a===R)continue;
+      const c=st.credit.get(a.id);const f=foodOf(s,a);
+      if(c){
+        if(f>4){const x=take(s,a,R,min(c.owed,.5*(f-4)));c.owed-=x;tally(s,'estCreditoPago',x);c.late=0;if(c.owed<=.05)st.credit.delete(a.id)}
+        else if(++c.late>=6&&f<2.5){tally(s,'estCreditoPerdoado',c.owed);Social.observe?.(s,a,R.id,false,.02*c.owed);st.credit.delete(a.id)}
+        continue;
+      }
+      if(f<2.5&&budget>.2&&owns(a)){
+        const amt=min(2,budget);const got=take(s,R,a,amt);
+        if(got>EPS){budget-=got;st.credit.set(a.id,{owed:got*(1+interest),late:0});tally(s,'estCreditoDado',got)}
+      }
     }
   }
   // ---------- Municípios, prefeitos e subgrupos (SPEC #193 Etapa 4) ----------
@@ -394,8 +491,11 @@ const Estado = (() => {
     const rate=(a,b)=>+(a/max(1,b)*1000).toFixed(2);
     return {vivos:st.length,formados:t.estFormed||0,origens:Object.keys(ORIGIN).map(k=>k+':'+(t['estFormed_'+k]||0)).filter(x=>!x.endsWith(':0')).join(' ')||'-',
       estados:st.map(x=>x.origin+' L'+x.legit.toFixed(2)+' t'+x.tax.toFixed(2)+' pol'+x.enforcers.length+' g'+x.groups.size).join(' | '),
+      precoAdministrado:{comidaPaga:+(t.estPrice||0).toFixed(2),unidades:+(t.estPriceUnits||0).toFixed(2)},
       municipios:(E(s).munis||[]).filter(x=>!x.dead).length,prefeitos:(E(s).munis||[]).filter(x=>!x.dead&&x.mayor!=null).length,imposto:+(t.estTaxUnits||0).toFixed(1),tarifaPassagem:+(t.estToll||0).toFixed(2),repasseMunicipal:+(t.muniRepasse||0).toFixed(1),reclamacoesMunicipais:t.muniReclama||0,desvioDiferenciado:+(t.estDiffTax||0).toFixed(2),lacunaDeCarga:st.map(x=>(x.gap||0).toFixed(3)).join('/')||'-',motins:t.estMutiny||0,cisoes:t.estSplit||0,rebelioes:(t.estSecession||0)+(t.estOverthrown||0),
+      licenca:{recolhida:+(t.estLicencaRecolhida||0).toFixed(2),vendidas:t.estLicencaVendida||0,negadas:t.estLicencaNegada||0},
+      credito:{dado:+(t.estCreditoDado||0).toFixed(2),pago:+(t.estCreditoPago||0).toFixed(2),perdoado:+(t.estCreditoPerdoado||0).toFixed(2)},
       violenciaPor1000minPessoa:{subditos:rate(t.estVsSubj||0,t.estExpS||0),livres:rate(t.estVsFree||0,t.estExpN||0)}};
   }
-  return {ORIGIN,init,note,imposed,adjust,options,minute,summary,alive,stateOf,munis,toll};
+  return {ORIGIN,init,note,imposed,adjust,options,minute,summary,alive,stateOf,munis,toll,permit};
 })();
