@@ -252,6 +252,7 @@ const Life = (() => {
       for(const a of s.agents.slice())if(abs(a.x-t.x)<24&&dist(a,t)<24)hurt(s,a,1.4,'fogo');
       for(const n of W.animals)if(!n.dead&&dist(n,t)<70){const g=Math.atan2(n.y-t.y,n.x-t.x);n.tx=n.x+Math.cos(g)*140;n.ty=n.y+Math.sin(g)*140}
       if(t.burning<=0){
+        if(typeof Registro!=='undefined')Registro.damageManuals?.(s,t);
         t.burning=0;t.stock=0;t.burnt=true;t.regrow=0;t.removed=true;t.removedAt=s.frame;
         s.fires.splice(s.fires.indexOf(t),1);
         m.treesBurned++;s.fireCount=(s.fireCount||0)+1;
