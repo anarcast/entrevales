@@ -148,7 +148,7 @@ const Fogueiras = (() => {
       const where=anchor(s,a);
       if(!hs.some(h=>dist(h,where)<130)&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,where))){
         // Fogueiras de madeira que já se apagaram por aqui empurram para a de pedra, que dura e reacende.
-        const lost=min(.4,.05*((s.tot?.fireDied)||0));
+        const lost=min(.5,.05*((s.tot?.fireDied)||0)+.12*((s.tot?.fireSpark)||0));
         const type=st>=2&&(a.strategy?.discipline??.5)+.5*s.rng()+lost>.7?'stone':'wood';
         const v=.25+.6*need+(type==='stone'?.2:0)+.3*a.cul[2]+.2*(a.solidarity??.5)-.2*(ctx.V.w||.3)-ctx.work(.4)-.4*ctx.travel(where);
         ctx.consider({kind:'buildfire',site:where,ftype:type,t:.4},v);
@@ -233,6 +233,19 @@ const Fogueiras = (() => {
     for(const h of live(s)){
       if(!h.lit)continue;
       h.fuel-=1;tally(s,'fireMin');
+      // Fagulha rasteira (SPEC §26.2, #71): fogueira de madeira acesa solta fagulhas que podem pegar numa árvore por perto, mais com tempo seco
+      // e com a brasa cheia. A de pedra, cercada, não solta (o risco evitado é contado). Quem a alimentou por último é o suspeito (h.lastFedBy).
+      // cfg.fogSpark = chance por minuto (padrão .003); 0 desliga.
+      const sp=(s.cfg.fogSpark??.003);
+      if(sp>0&&h.lit){
+        const dry=(s.dryAt?s.dryAt(h):1)*(1+.5*Math.max(0,h.fuel/CAP[h.type]-.6));
+        if(h.type==='stone')tally(s,'fireSparkAvoided',sp*dry);
+        else if(s.rng()<sp*dry){
+          let tr=null,td=75;
+          for(const o of s.objects.values())if(o.kind==='tree'&&!o.burning&&!o.regrow&&!o.removed){const d=dist(o,h);if(d<td){td=d;tr=o}}
+          if(tr&&Life.ignite(s,tr,1,h.lastFedBy??h.owner,false)){tally(s,'fireSpark');h.sparked=(h.sparked||0)+1;s.emit('fire',h.lastFedBy??h.owner,'Uma fagulha de fogueira de madeira pegou numa árvore.',1,tr.x,tr.y)}
+        }
+      }
       // Reunidos em volta do fogo: laços entre quem está perto.
       const around=s.agents.filter(a=>!a.dead&&dist(a,h)<60);
       if(around.length>=2){
@@ -250,7 +263,7 @@ const Fogueiras = (() => {
   function summary(s){
     const t=s.tot||{},hs=live(s);
     return {vivas:hs.length,acesas:hs.filter(h=>h.lit).length,pedra:hs.filter(h=>h.type==='stone').length,juntoDeFundo:hs.filter(h=>h.fund!=null).length,
-      construidas:t.fireBuilt||0,madeiraQueimada:+(t.fireWood||0).toFixed(1),alimentacoes:t.fireFeed||0,reacendidas:t.fireRelit||0,sumiram:t.fireDied||0,apagadas:t.fireOut||0,minutosAcesas:t.fireMin||0,
+      construidas:t.fireBuilt||0,fagulhas:t.fireSpark||0,fagulhaEvitada:+(t.fireSparkAvoided||0).toFixed(2),madeiraQueimada:+(t.fireWood||0).toFixed(1),alimentacoes:t.fireFeed||0,reacendidas:t.fireRelit||0,sumiram:t.fireDied||0,apagadas:t.fireOut||0,minutosAcesas:t.fireMin||0,
       obrigacoes:DUT(s).filter(d=>d.active).length,obrigacoesCriadas:t.fireDuty||0,porAlcance:{fogueira:t.fireDuty_hearth||0,grupo:t.fireDuty_group||0,geral:t.fireDuty_any||0},
       cumpridas:t.fireDutyDone||0,descumpridas:t.fireDutyMissed||0,culpados:t.fireDutyBroken||0,revogadas:t.fireDutyRevoked||0,encerradas:t.fireDutyEnded||0};
   }
