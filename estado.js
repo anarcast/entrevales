@@ -523,9 +523,10 @@ const Estado = (() => {
     return {vivos:st.length,formados:t.estFormed||0,origens:Object.keys(ORIGIN).map(k=>k+':'+(t['estFormed_'+k]||0)).filter(x=>!x.endsWith(':0')).join(' ')||'-',
       estados:st.map(x=>x.origin+' L'+x.legit.toFixed(2)+' t'+x.tax.toFixed(2)+' pol'+x.enforcers.length+' g'+x.groups.size).join(' | '),
       precoAdministrado:{comidaPaga:+(t.estPrice||0).toFixed(2),unidades:+(t.estPriceUnits||0).toFixed(2)},
-      municipios:(E(s).munis||[]).filter(x=>!x.dead).length,tratados:{firmados:t.tratadoFirmado||0,vivos:(E(s).tratados||[]).filter(z=>!z.dead).length,isentas:+(t.tratadoIsento||0),faltas:t.tratadoFalta||0,rompidos:t.tratadoRompido||0},prefeitos:(E(s).munis||[]).filter(x=>!x.dead&&x.mayor!=null).length,imposto:+(t.estTaxUnits||0).toFixed(1),tarifaPassagem:+(t.estToll||0).toFixed(2),repasseMunicipal:+(t.muniRepasse||0).toFixed(1),reclamacoesMunicipais:t.muniReclama||0,desvioDiferenciado:+(t.estDiffTax||0).toFixed(2),lacunaDeCarga:st.map(x=>(x.gap||0).toFixed(3)).join('/')||'-',motins:t.estMutiny||0,cisoes:t.estSplit||0,rebelioes:(t.estSecession||0)+(t.estOverthrown||0),
+      municipios:(E(s).munis||[]).filter(x=>!x.dead).length,prefeitos:(E(s).munis||[]).filter(x=>!x.dead&&x.mayor!=null).length,imposto:+(t.estTaxUnits||0).toFixed(1),tarifaPassagem:+(t.estToll||0).toFixed(2),repasseMunicipal:+(t.muniRepasse||0).toFixed(1),reclamacoesMunicipais:t.muniReclama||0,desvioDiferenciado:+(t.estDiffTax||0).toFixed(2),lacunaDeCarga:st.map(x=>(x.gap||0).toFixed(3)).join('/')||'-',motins:t.estMutiny||0,cisoes:t.estSplit||0,rebelioes:(t.estSecession||0)+(t.estOverthrown||0),
       licenca:{recolhida:+(t.estLicencaRecolhida||0).toFixed(2),vendidas:t.estLicencaVendida||0,negadas:t.estLicencaNegada||0},
       credito:{dado:+(t.estCreditoDado||0).toFixed(2),pago:+(t.estCreditoPago||0).toFixed(2),perdoado:+(t.estCreditoPerdoado||0).toFixed(2)},
+      tratados:{firmados:t.tratadoFirmado||0,vivos:(E(s).tratados||[]).filter(z=>!z.dead).length,isentas:+(t.tratadoIsento||0),faltas:t.tratadoFalta||0,rompidos:t.tratadoRompido||0},
       violenciaPor1000minPessoa:{subditos:rate(t.estVsSubj||0,t.estExpS||0),livres:rate(t.estVsFree||0,t.estExpN||0)}};
   }
   return {ORIGIN,init,note,imposed,adjust,options,minute,summary,alive,stateOf,munis,toll,permit};
