@@ -120,9 +120,13 @@ const Exercito = (() => {
   function label(s,a,t){return t.kind==='muster'?['Reunindo o exército','guard']:['Marchando com o exército','guard']}
   // Peso nas opções de saque e agressão contra o inimigo.
   function adjust(s,a,o){
-    if(s.cfg.exercito===0||a.army==null||(o.kind!=='raid'&&o.kind!=='assault'))return 0;
+    if(s.cfg.exercito===0||a.army==null)return 0;
+    if(o.kind!=='raid'&&o.kind!=='assault'&&(s.cfg.fireTactics===0||!['burn','extinguish'].includes(o.kind)))return 0;
     const army=armyOf(s,a);if(!army||army.phase!=='march')return 0;
-    const site=o.site,v=site?.kind==='agent'?site:site?.kind==='cave'?site.owner:null;
+    const site=o.site;
+    if(o.kind==='burn')return o.motive==='attack'&&s.all[o.enemy]?.group===army.foe ? .8+.3*army.morale : 0;
+    if(o.kind==='extinguish')return s.agents.some(b=>!b.dead&&b.group===army.g&&dist(b.cave,site)<180) ? .6 : 0;
+    const v=site?.kind==='agent'?site:site?.kind==='cave'?site.owner:null;
     if(!v||v.group!==army.foe)return -.3;
     return 1.9+.6*army.morale;
   }

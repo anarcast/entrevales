@@ -19,7 +19,9 @@ const Agua = (() => {
   // Soma com o poço doméstico de works.js (s.wellNear anterior), em vez de substituí-lo.
   function init(s){A(s);const prev=s.wellNear;s.wellNear=(p,a)=>wellNear(s,p,a)||!!prev?.(p)}
   // Fronteira (Ostrom): quem o zelador excluiu (w.excl: id -> frame até o qual) não conta com o poço. a é opcional.
-  const wellNear=(s,p,a)=>A(s).wells.some(w=>!w.dead&&w.q>.35&&dist(w,p)<220&&!(a&&(w.excl?.get(a.id)||0)>s.frame));
+  const bridge=s=>s.cfg.waterLandBridge!==0&&s.cfg.lands!==0&&typeof Lands!=='undefined';
+  const waterAllowed=(s,a,w)=>!bridge(s)||!a||Lands.waterAllowed(s,a,w);
+  const wellNear=(s,p,a)=>A(s).wells.some(w=>!w.dead&&w.q>.35&&dist(w,p)<220&&!(a&&(w.excl?.get(a.id)||0)>s.frame)&&waterAllowed(s,a,w));
   const have=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
   const mine=(a,c)=>a.claims.has(c.uid)||c.crop?.planter===a.id;
   function myCells(s,a,R){
@@ -53,7 +55,7 @@ const Agua = (() => {
     const wood=have(a,'w'),stone=have(a,'s');
     // 1. Poço onde há gente demais e nenhum poço por perto.
     // Madeira basta (revestimento de tábuas); pedra, se houver, dura mais.
-    if(wood>=2&&!wellNear(s,a.cave)){
+    if(wood>=2&&!(bridge(s)?wellNear(s,a.cave,a):wellNear(s,a.cave))){
       let crowd=0;for(const b of s.agents)if(Math.abs(b.cave.x-a.cave.x)<180&&Math.abs(b.cave.y-a.cave.y)<180)crowd++;
       if(crowd>=6){
         const site={x:round(a.cave.x+(s.rng()-.5)*70),y:round(a.cave.y+14+s.rng()*22),kind:'spot',uid:'spotW'};
@@ -121,7 +123,7 @@ const Agua = (() => {
   function finish(s,a,t){
     const E=s.econ;
     if(t.kind==='digwell'){
-      if(wellNear(s,t.site)||have(a,'w')<2)return 0;
+      if((bridge(s)?wellNear(s,t.site,a):wellNear(s,t.site))||have(a,'w')<2)return 0;
       const lined=have(a,'s')>=1;
       s.acc.input.w+=E.use(a,'w',2);if(lined)s.acc.input.s+=E.use(a,'s',1);
       const q=clamp(1.1-s.world.bank(t.site.x,t.site.y)/500,.25,1);
@@ -167,7 +169,7 @@ const Agua = (() => {
     }
     if(t.kind==='cleanditch'){
       const d=t.site;if(!d||d.dead)return 0;
-      d.silt=max(0,d.silt-.4);d.users.set(a.id,s.frame);tally(s,'watClean');a.detail='Limpou a vala.';return 1;
+      d.silt=max(0,d.silt-.4);d.users.set(a.id,s.frame);if(bridge(s))(d.tends??=new Map()).set(a.id,s.frame);tally(s,'watClean');a.detail='Limpou a vala.';return 1;
     }
     return 0;
   }
@@ -200,20 +202,35 @@ const Agua = (() => {
         }
       }
       // Usado por quem mora perto: registra.
-      for(const a of s.agents)if(!a.dead&&dist(a.cave,w)<220&&s.frame%(FPM*4)===0){w.users.set(a.id,s.frame);
+      for(const a of s.agents)if(!a.dead&&dist(a.cave,w)<220&&s.frame%(FPM*4)===0){
+        if(bridge(s)&&(!waterAllowed(s,a,w)||(w.excl?.get(a.id)||0)>s.frame))continue;
+        w.users.set(a.id,s.frame);if(bridge(s)&&w.q>.35)Lands.used(s,a,w,{});
         // Quem bebe dele conta como quem usa a obra: é o que os desenhos de pacto (acesso, guarda) consultam em a.usage (social.js:nearestClaim). cfg.wellPact=0 desliga.
         if((s.cfg.wellPact??1)>0)a.usage.set(w.uid,(a.usage.get(w.uid)||0)*.9+1)}
       if(w.q<=0){w.dead=true;s.objects.delete(w.uid);tally(s,'watWellLost')}
     }
     for(const d of ditches(s)){
       if(!d.built)continue;
+      if(bridge(s)){
+        const users=new Set();let irrigated=0;
+        for(const uid of d.cells){
+          const c=s.objects.get(uid);if(!c||c.canal||c.ditch&&c.ditch!==d.uid)continue;
+          const a=s.all[c.crop?.planter];const allowed=!a||a.dead||waterAllowed(s,a,d);
+          if(allowed){
+            if(c.ditch!==d.uid){c.ditch=d.uid;c.irrig=(c.irrig||0)+IRR;c.fert+=IRR}
+            irrigated++;if(a&&!a.dead)users.add(a);
+          }else if(c.ditch===d.uid){c.ditch=null;c.irrig=max(0,(c.irrig||0)-IRR);c.fert=max(.12,c.fert-IRR)}
+        }
+        d.irrigated=irrigated;
+        if(s.frame%(FPM*4)===0)for(const a of users){d.users.set(a.id,s.frame);Lands.used(s,a,d,{})}
+      }
       d.silt=min(1,d.silt+.012*(1-.4*(d.lined||0)/max(1,d.n)));tally(s,'watDitchMin');
       if(d.silt>=1){d.dead=true;removeIrrigation(s,d);s.objects.delete(d.uid);tally(s,'watDitchLost');s.emit('destroy',d.owner,'Uma vala de irrigação assoreou e deixou de funcionar.',0,d.x,d.y)}
     }
   }
   function summary(s){
     const t=s.tot||{};
-    return {pocos:wells(s).length,pocosCavados:t.watWells||0,pocosPerdidos:t.watWellLost||0,avisosPoco:t.watWarn||0,vetosPoco:t.watExcl||0,reparosPoco:t.watTend||0,
+    return {disputasAgua:t.waterDisputes||0,pocos:wells(s).length,pocosCavados:t.watWells||0,pocosPerdidos:t.watWellLost||0,avisosPoco:t.watWarn||0,vetosPoco:t.watExcl||0,reparosPoco:t.watTend||0,
       valas:ditches(s).length,valasIniciadas:t.watDitches||0,valasProntas:t.watBuilt||0,trechos:t.watSegs||0,lotesIrrigados:t.watCells||0,limpezas:t.watClean||0,valasPerdidas:t.watDitchLost||0,
       construtoresPorVala:t.watBuilt?+((t.watBuilders||0)/t.watBuilt).toFixed(1):0};
   }

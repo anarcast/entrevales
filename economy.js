@@ -69,10 +69,16 @@ const Economy = (() => {
   const CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
   const CAVE_UP=[null,{w:3},{w:4,s:3},{w:6,s:6},{w:9,s:10},{w:13,s:15},{w:18,s:22}], FUND_UP=[null,{w:4},{w:6,s:4},{w:9,s:8},{w:14,s:13},{w:20,s:20},{w:28,s:30}];
   const KEEP=[1,.85,.7,.55,.47,.4,.34];
+  function storageKeep(s,site,level=site.level){
+    const keep=KEEP[level||0]*(site.store?.rot??1);
+    if(s.cfg.granaryAdvantage===0||site.kind!=='fund'||!site.built)return keep;
+    const paved=s.world.road?.[s.world.cellOf(site.x,site.y)]===2;
+    return keep*(site.shelter>0||paved?.3:.5);
+  }
   // Construção de um fundo comum e do abrigo coletivo junto a ele: materiais e horas de trabalho.
   const FUND_BUILD={w:5,s:2,h:2.4}, SHELTER_UP=[{w:5,s:2,h:2},{w:8,s:5,h:3},{w:12,s:9,h:4.5},{w:18,s:15,h:6},{w:26,s:22,h:8},{w:36,s:32,h:10},{w:48,s:44,h:12}];
   // Módulos de mundo (clima, saúde, culinária, obras): cada um oferece só os ganchos que usa.
-  const MODS=()=>[typeof Climate!=='undefined'&&Climate,typeof Agro!=='undefined'&&Agro,typeof Health!=='undefined'&&Health,typeof Cuisine!=='undefined'&&Cuisine,typeof Works!=='undefined'&&Works,typeof Claims!=='undefined'&&Claims,typeof Lands!=='undefined'&&Lands,typeof Planning!=='undefined'&&Planning,typeof Registro!=='undefined'&&Registro,typeof Estado!=='undefined'&&Estado,typeof Exercito!=='undefined'&&Exercito,typeof Fogueiras!=='undefined'&&Fogueiras,typeof Agua!=='undefined'&&Agua,typeof Urbano!=='undefined'&&Urbano,typeof Cavalaria!=='undefined'&&Cavalaria,typeof Ferraria!=='undefined'&&Ferraria,typeof Genome!=='undefined'&&Genome,typeof Regras!=='undefined'&&Regras,typeof Oficios!=='undefined'&&Oficios,typeof Conselhos!=='undefined'&&Conselhos,typeof Marcos!=='undefined'&&Marcos,typeof Reify!=='undefined'&&Reify].filter(Boolean);
+  const MODS=()=>[typeof Climate!=='undefined'&&Climate,typeof Agro!=='undefined'&&Agro,typeof Health!=='undefined'&&Health,typeof Cuisine!=='undefined'&&Cuisine,typeof Works!=='undefined'&&Works,typeof Claims!=='undefined'&&Claims,typeof Lands!=='undefined'&&Lands,typeof Planning!=='undefined'&&Planning,typeof Registro!=='undefined'&&Registro,typeof Estado!=='undefined'&&Estado,typeof Exercito!=='undefined'&&Exercito,typeof Fogueiras!=='undefined'&&Fogueiras,typeof Agua!=='undefined'&&Agua,typeof Urbano!=='undefined'&&Urbano,typeof Cavalaria!=='undefined'&&Cavalaria,typeof Ferraria!=='undefined'&&Ferraria,typeof Genome!=='undefined'&&Genome,typeof Regras!=='undefined'&&Regras,typeof Oficios!=='undefined'&&Oficios,typeof Conselhos!=='undefined'&&Conselhos,typeof Marcos!=='undefined'&&Marcos,typeof Reify!=='undefined'&&Reify,typeof Knowledge!=='undefined'&&Knowledge,typeof Moral!=='undefined'&&Moral,typeof Relig!=='undefined'&&Relig].filter(Boolean);
   // Capacidade de carga: as mãos, mais uma carroça se houver.
   // A mochila (a melhor que a pessoa tem) aumenta o que se leva no corpo.
   function packOf(a){
@@ -317,9 +323,9 @@ const Economy = (() => {
     if(s.frame%60===0)for(const c of W.caves.concat(W.funds))c.store=Technic.storeOf(s,c);
     // Mochila forrada ou revestida protege a comida que se leva no corpo.
     for(const a of s.agents){const p=PACKS.length?packOf(a):null,dry=p?GOODS[p].aff.dry||0:0;rot(a.stock,1-dry);rot(a.carry,1-dry)}
-    for(const c of W.caves)rot(c.stock,KEEP[c.level]*(c.store?.rot??1));
+    for(const c of W.caves)rot(c.stock,storageKeep(s,c));
     for(const c of W.camps)rot(c.stock,KEEP[0]*.8);
-    for(const f of W.funds)rot(f.stock,KEEP[f.level]*(f.store?.rot??1));
+    for(const f of W.funds)rot(f.stock,storageKeep(s,f));
     animals(s,m);
   }
   const SPEC=n=>Nature.SPECIES[n.species]||{};
@@ -351,7 +357,7 @@ const Economy = (() => {
         }
         for(const a of s.agents){
           const d=dist(a,n);if(d>=bd)continue;
-          if(night&&toolTier(a,'torch')&&d<90)continue;
+          if(night&&(toolTier(a,'torch')&&d<90||s.cfg.fireTactics!==0&&Fogueiras.lightAt(s,a)))continue;
           if(s.walled?.(a))continue;
           const sleeping=night&&a.task?.kind==='sleep';
           const weak=!a.adult||a.energy<70||a.hp<60||(night&&(sleeping||Life.defense(s,a)<.45));
@@ -394,6 +400,11 @@ const Economy = (() => {
       }
       if(n.prey&&n.cool<=0&&SPEC(n).predator){
         if(n.prey.dead||dist(n,n.prey)>200){n.prey=null}
+        else if(s.cfg.fireTactics!==0&&Life.isNight(s)&&Fogueiras.lightAt(s,n.prey)){
+          const ang=Math.atan2(n.y-n.prey.y,n.x-n.prey.x);n.prey=null;n.cool=max(n.cool,40);
+          n.tx=clamp(n.x+Math.cos(ang)*100,20,W.w-20);n.ty=clamp(n.y+Math.sin(ang)*100,40,W.h-20);
+          const tot=s.tot??={};tot.lightRepels=(tot.lightRepels||0)+1;
+        }
         else{n.tx=n.prey.x;n.ty=n.prey.y;speed=1.9;
           if(dist(n,n.prey)<11)bite(s,m,n,n.prey);
         }
@@ -651,6 +662,8 @@ const Economy = (() => {
       if(night&&!NIGHTOK[o.kind]&&!byFire)value=value*(torch?.7:.3)-(torch?.04:.15);
       value+=clamp((a.learn[o.kind]||0)*.3,-.2,.2)*c.learning;
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
+      if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
+      if(typeof Relig!=='undefined')value+=Relig.actionBias(s,a,o);
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
       if(s.est?.states.length&&typeof Estado!=='undefined')value+=Estado.adjust(s,a,o);
       if(a.army!=null&&typeof Exercito!=='undefined')value+=Exercito.adjust(s,a,o);
@@ -788,6 +801,7 @@ const Economy = (() => {
     }
     // Fabricação na caverna.
     for(const [k,rec] of Object.entries(RECIPES)){
+      if(typeof Knowledge!=='undefined'&&!Knowledge.canCraft(s,a,k))continue;
       if(V[k]<.2)continue;
       // Peças de metal só na forja; a canoa pede machado.
       if(GOODS[k].forge&&!s.forgeAt?.(a))continue;
@@ -949,7 +963,7 @@ const Economy = (() => {
     if(fighter&&s.fires.length<3){
       // Sem tocha, leva-se uma brasa do fogo de casa: custa a ida até o abrigo e o risco de ela apagar no caminho.
       const tg=Social.arsonTarget(s,a);
-      if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree)-(torch?0:.12+.6*travel(a.cave)));
+      if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive,enemy:tg.enemy},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree,tg.motive)-(torch?0:.12+.6*travel(a.cave)));
     }
     // Quem ainda mora no abrigo dos pais pode ocupar um abrigo abandonado.
     if(a.adult&&(a.cave.owner!==a||a.cave.camp)){
@@ -1438,7 +1452,9 @@ const Economy = (() => {
       const n=Life.extinguish(s,a,obj);
       if(n){Social.extinguished(s,a,obj);a.detail='Ajudou a conter o fogo.';got=1}else a.detail='O fogo já tinha passado.';
     }else if(t.kind==='burn'){
-      if(!obj.burning&&!obj.regrow&&Life.ignite(s,obj,0,a.id)){
+      const controlled=s.cfg.fireTactics!==0&&t.motive==='clear';
+      if(!obj.burning&&!obj.regrow&&Life.ignite(s,obj,0,a.id,controlled)){
+        if(s.cfg.fireTactics!==0){const tot=s.tot??={};if(controlled)tot.controlledBurns=(tot.controlledBurns||0)+1;else if(t.motive==='attack'&&Polity.warOf(s,a))tot.warBurns=(tot.warBurns||0)+1}
         if(toolTier(a,'torch'))wearTool(s,a,'torch',.35);m.arson++;
         Social.arson(s,a,obj,t.motive);
         s.emit('burn',a.id,a.name+' ateou fogo à mata'+(t.motive==='clear'?' para abrir terra de plantio':'')+'.',1,obj.x,obj.y);
@@ -1738,5 +1754,5 @@ const Economy = (() => {
     return s;
   }
   function step(s){for(let i=0;i<FPM;i++)advance(s);return s}
-  return {create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
+  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
 })();

@@ -93,7 +93,10 @@ const Lands = (() => {
     while(top<6&&w>=2+.5*(top+1)){w-=2+.5*(top+1);top++}
     if(top<=cur)top=min(6,cur+1);
     const kin=a.solidarity*(s.cfg.collective??1);
-    const gain=L=>{let g=0;for(const r of rows)g+=(r.id===a.id?1:clamp(kin))*r.f*max(0,r.k-KEEP[L]);return g};
+    const gain=L=>{
+      const keep=s.cfg.granaryAdvantage===0?KEEP[L]:Economy.storageKeep(s,f||{kind:'fund',built:true,x:l.x,y:l.y},L);
+      let g=0;for(const r of rows)g+=(r.id===a.id?1:clamp(kin))*r.f*max(0,r.k-keep);return g;
+    };
     const horizon=25+max(0,(s.frame-l.born)/FPM);
     const keep=s.cfg.spoilage*horizon*(V.f||.3)*(gain(top)-(cur>=0?gain(cur):0));
     let shelter=0,insure=0;
@@ -245,7 +248,7 @@ const Lands = (() => {
       case 'landrule':{
         const l=t.site;if(!l||l.dead||l.rules[t.rule])return 0;
         l.rules[t.rule]=t.rule==='fee'?+(.25+.0035*l.r).toFixed(2):true;
-        tally(s,'landRules');tally(s,'landRule_'+t.rule);
+        tally(s,'landRules');tally(s,'landRule_'+t.rule);waterDisputes(s,l);
         // Quem vê a regra sendo anunciada tende a adotar o respeito às marcas dos outros.
         for(const b of s.agents)if(b!==a&&b.adult&&dist(b,l)<l.r+160&&!insider(s,l,b))Social.record(s,b,'respect');
         a.detail='Impôs sobre a terra: '+RULES[t.rule]+'.';
@@ -297,6 +300,7 @@ const Lands = (() => {
         if(!done)return 0;
         const h=wall?1:0,fs=fenceStat(l);
         if(!l.fenced&&fs.frac>=1){l.fenced=true;tally(s,'landEnclosed');s.emit('build',a.id,a.name+' fechou o cercado de uma terra, deixando uma abertura.',1,l.x,l.y)}
+        waterDisputes(s,l);
         a.detail='Ergueu um trecho de '+(h<1?'cerca':'muro')+' em volta da terra.';
         if(s.rng()<.08)s.emit('fence',a.id,a.name+' ergueu um trecho de '+(h<1?'cerca':'muro')+' na terra.',1,l.x,l.y);
         return 1;
@@ -315,11 +319,42 @@ const Lands = (() => {
     return ['Cuidando da terra','fence'];
   }
   // ---------- Acesso: o que a terra faz a quem não é de dentro ----------
+  const waterBridge=s=>s.cfg.waterLandBridge!==0&&s.cfg.lands!==0&&s.cfg.agua!==0;
+  const waterObject=o=>o.kind==='well'||o.kind==='ditch';
+  function waterTerritories(s,o){
+    if(o.kind!=='ditch'||!o.a||!o.b)return at(s,o.x,o.y);
+    const dx=o.b.x-o.a.x,dy=o.b.y-o.a.y,n=dx*dx+dy*dy;
+    return live(s).filter(l=>{const t=clamp(n?((l.x-o.a.x)*dx+(l.y-o.a.y)*dy)/n:0);return inside(l,o.a.x+t*dx,o.a.y+t*dy)});
+  }
+  function waterPreferred(s,a,o){
+    if(!waterBridge(s)||!waterObject(o))return false;
+    const last=o.tends?.get(a.id);
+    return o.owner===a.id||o.builders?.has(a.id)||(last!=null&&s.frame-last<60*FPM);
+  }
+  function waterAllowed(s,a,o){
+    if(!waterBridge(s)||waterPreferred(s,a,o))return true;
+    return waterTerritories(s,o).every(l=>insider(s,l,a)||!(l.fenced||l.rules.noEntry||l.rules.excl));
+  }
+  function waterDisputes(s,l){
+    if(!waterBridge(s)||!(l.fenced||l.rules.noEntry||l.rules.excl))return;
+    const works=[...(s.wat?.wells||[]),...(s.wat?.ditches||[])];
+    for(const w of works){
+      if(w.dead||!waterTerritories(s,w).includes(l))continue;
+      for(const [id,last] of w.users||[]){
+        const a=s.all[id];if(!a||a.dead||s.frame-last>30*FPM||insider(s,l,a)||waterPreferred(s,a,w))continue;
+        const key=w.uid+':'+id,disputes=l.waterDisputes??=new Set();if(disputes.has(key))continue;
+        disputes.add(key);l.contested++;l.recog*=.85;
+        const owner=s.all[l.owner];if(owner&&!owner.dead)Social.grudge(a,owner.id,.5);
+        tally(s,'waterDisputes');s.emit('rule',id,a.name+' contestou a restrição de passagem para a água.',0,w.x,w.y);
+      }
+    }
+  }
   function access(s,a,obj,mode){
     const out={cost:0,resist:0};
     if(!s.lands?.length||mode==='raid'||obj.x==null||obj.kind==='land')return out;
-    for(const l of at(s,obj.x,obj.y)){
-      if(l.fund!=null||obj.kind==='fund'||insider(s,l,a))continue;
+    if(waterPreferred(s,a,obj))return out;
+    for(const l of waterBridge(s)&&waterObject(obj)?waterTerritories(s,obj):at(s,obj.x,obj.y)){
+      if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
       const fs=fenceStat(l),d=defense(s,l);
       const fear=d*strict(l)*(1+.7*fs.mean*fs.frac)*(fs.mean<1.5&&fs.frac>.5?1.15:1);
       // Muro baixo e incompleto se pula; a abertura continua passando.
@@ -333,8 +368,9 @@ const Lands = (() => {
   // Uso real de algo que está dentro de uma terra de outro: taxa, atrito e notícia.
   function used(s,a,obj,info){
     if(!s.lands?.length||obj.x==null||obj.kind==='land')return;
-    for(const l of at(s,obj.x,obj.y)){
-      if(l.fund!=null||obj.kind==='fund'||insider(s,l,a))continue;
+    if(waterPreferred(s,a,obj))return;
+    for(const l of waterBridge(s)&&waterObject(obj)?waterTerritories(s,obj):at(s,obj.x,obj.y)){
+      if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
       l.intr=min(6,l.intr+1);tally(s,'landTrespass');
       const owner=s.all[l.owner];
       if(l.rules.fee&&owner&&!owner.dead){
@@ -402,5 +438,5 @@ const Lands = (() => {
       cercadas:L.filter(l=>l.fenced).length,comRegra:L.filter(l=>Object.keys(l.rules).length).length,
       tamanhos:SIZES.map((z,i)=>z.k+':'+(t['landSize'+i]||0)).join(' '),invasoes:t.landTrespass||0,recuos:t.landDeter||0,taxas:+(t.landFeeUnits||0).toFixed(1)};
   }
-  return {gapAt,KINDS,SIZES,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,openPoint,nseg,live};
+  return {waterAllowed,waterPreferred,waterDisputes,gapAt,KINDS,SIZES,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,openPoint,nseg,live};
 })();

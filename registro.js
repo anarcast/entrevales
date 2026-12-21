@@ -16,7 +16,7 @@ const Registro = (() => {
   const clamp=(x,l=0,h=1)=>min(h,max(l,x));
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const FPM=120,EPS=1e-8;
-  const KINDS=new Set(['buildarchive','archive']);
+  const KINDS=new Set(['buildarchive','archive','writeManual','studyManual']);
   const T=s=>s.tot??={};
   const tally=(s,k,n=1)=>{const t=T(s);t[k]=(t[k]||0)+n};
   const H=s=>s.arch??={houses:[],serial:0};
@@ -30,6 +30,35 @@ const Registro = (() => {
   // Tabuleta física: cada uma é moldada com argila (TAB_CLAY), pesa TAB_W e o molde custa mais trabalho longe da água.
   const TAB_CLAY=.1,TAB_W=.15;
   const claySt=a=>(a.stock.a||0)+(a.cave.stock.a||0);
+  // Manuais em argila cozida: custo fisico, registro separado das dividas e validade de 10 mil quadros.
+  const MANUAL_WOOD=.05,MANUAL_LIFE=10000;
+  const manualsOn=s=>s.cfg.techManuals!==0&&s.cfg.registro!==0;
+  const formal=(s,a)=>s.cfg.langAdicoGate===0||typeof Lang==='undefined'||!Lang.level||Lang.level(s,a)>=4;
+  const validManual=(s,h,m)=>!h.dead&&!m.destroyed&&s.frame<m.until;
+  function hasManual(s,id){
+    return (typeof Knowledge!=='undefined'&&Knowledge.hasManual(s,id))||(manualsOn(s)&&H(s).houses.some(h=>(h.manuals||[]).some(m=>m.recipe===id&&validManual(s,h,m))));
+  }
+  function manualOptions(s,a,h,ctx){
+    if(!manualsOn(s)||!formal(s,a))return;
+    const wood=(a.stock.w||0)+(a.cave.stock.w||0);
+    const available=(h.manuals||[]).filter(m=>validManual(s,h,m));
+    if(claySt(a)>=TAB_CLAY&&wood>=MANUAL_WOOD){
+      for(const id of a.tech||[]){
+        const r=s.tech.byId.get(id);if(!r||available.some(m=>m.recipe===id))continue;
+        const value=.45+1.4/(1+r.known)+.4*(a.curiosity||.5)-ctx.work(.5)-.4*ctx.travel(h)-TAB_CLAY*(ctx.V.a||.3)-MANUAL_WOOD*(ctx.V.w||.2);
+        ctx.consider({kind:'writeManual',site:h,recipe:id,t:.5},value);
+      }
+    }
+    for(const m of available){
+      const r=s.tech.byId.get(m.recipe);if(!r||a.tech?.has(r.id))continue;
+      const value=.6+.6*(a.curiosity||.5)+.3*(s.tech.worth[r.out]||0)-ctx.work(.4)-.4*ctx.travel(h);
+      ctx.consider({kind:'studyManual',site:h,recipe:r.id,t:.4},value);
+    }
+  }
+  function damageManuals(s,fire){
+    if(!manualsOn(s))return;
+    for(const h of H(s).houses)if(dist(h,fire)<24)for(const m of h.manuals||[])if(validManual(s,h,m)){m.destroyed=true;tally(s,'manualDestroyed')}
+  }
   // O que uma casa de tabuletas poupa, medido no vale: dívidas sem reparo hoje (perda já ocorrida) mais a perda esperada dos pactos
   // por vir (taxa de faltas observada × perda média por falta), vezes o quanto o registro reduz as faltas (comparação medida entre
   // registrados e não registrados; antes de haver amostra, só o que as cláusulas mais pesadas indicam: metade).
@@ -145,6 +174,7 @@ const Registro = (() => {
     // 2. Cuidar da casa: registrar, auditar, compensar. O administrador atual, ou quem se disponha quando o posto está vago.
     for(const h of book.houses){
       if(h.dead||dist(a,h)>700)continue;
+      manualOptions(s,a,h,ctx);
       const keeper=h.keeper!=null?s.all[h.keeper]:null;
       const vacant=!keeper||keeper.dead;
       if(!vacant&&h.keeper!==a.id)continue;
@@ -158,6 +188,23 @@ const Registro = (() => {
   // ---------- Execução ----------
   function finish(s,a,t){
     const E=s.econ,book=H(s);
+    if(t.kind==='writeManual'||t.kind==='studyManual'){
+      const h=t.site,r=s.tech.byId.get(t.recipe);
+      if(!manualsOn(s)||!formal(s,a)||!r||!h||h.dead||!book.houses.includes(h))return 0;
+      const exists=(h.manuals||[]).some(m=>m.recipe===r.id&&validManual(s,h,m));
+      if(t.kind==='writeManual'){
+        if(exists||!a.tech?.has(r.id)||claySt(a)<TAB_CLAY||(a.stock.w||0)+(a.cave.stock.w||0)<MANUAL_WOOD)return 0;
+        s.acc.input.a+=E.use(a,'a',TAB_CLAY);s.acc.input.w+=E.use(a,'w',MANUAL_WOOD);
+        (h.manuals??=[]).push({recipe:r.id,author:a.id,born:s.frame,until:s.frame+MANUAL_LIFE});
+        a.writing_system=true;tally(s,'manualWritten');
+        s.emit('rule',a.id,a.name+' gravou uma receita de '+E.GOODS[r.out].name+' em argila.',1,h.x,h.y);
+        return 1;
+      }
+      if(!exists||a.tech?.has(r.id)||!Technic.learn(s,a,r))return 0;
+      a.writing_system=true;s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1;tally(s,'manualRead');
+      s.emit('trade',a.id,a.name+' aprendeu a fazer '+E.GOODS[r.out].name+' estudando a tabuleta.',1,h.x,h.y);
+      return 1;
+    }
     if(t.kind==='buildarchive'){
       if(book.houses.some(h=>!h.dead&&dist(h,t.site)<650))return 0;
       if(s.world.bank(t.site.x,t.site.y)<30)return 0; // não se ergue sobre lago, rio ou mar (#209)
@@ -236,13 +283,17 @@ const Registro = (() => {
     const w=.35+.5*min(1,(a.regDensity-4)/8)+.3*(a.strategy?.discipline??.5);
     V.a=max(V.a||0,w);
   }
-  function label(s,a,t){return t.kind==='buildarchive'?['Erguendo uma casa de tabuletas','build']:['Cuidando das tabuletas','build']}
+  function label(s,a,t){if(t.kind==='writeManual')return ['Gravando uma receita','build'];if(t.kind==='studyManual')return ['Estudando uma tabuleta','build'];return t.kind==='buildarchive'?['Erguendo uma casa de tabuletas','build']:['Cuidando das tabuletas','build']}
   // ---------- Por minuto ----------
   function minute(s,acc){
     const m=floor(s.frame/FPM);
     if(s.cfg.registro===0)return;
     const book=H(s);s.houses=book.houses;
     for(const h of book.houses){
+      if(manualsOn(s)&&h.manuals){
+        for(const manual of h.manuals)if(!manual.destroyed&&!validManual(s,h,manual))tally(s,'manualExpired');
+        h.manuals=h.manuals.filter(manual=>validManual(s,h,manual));
+      }
       const k=h.keeper!=null?s.all[h.keeper]:null;
       if(k&&k.dead){h.keeper=null}
       if(h.keeper!=null&&s.all[h.keeper])s.all[h.keeper].admin=h.id;
@@ -260,9 +311,9 @@ const Registro = (() => {
   }
   function summary(s){
     const t=T(s),b=H(s),r=x=>+(x).toFixed(3);
-    return {casas:b.houses.filter(h=>!h.dead).length,tabuletas:b.houses.reduce((v,h)=>v+h.tablets,0),argilaTabuletas:r(t.regTabletClay||0),pesoTabuletas:r(b.houses.reduce((v,h)=>v+(h.tbWeight||0),0)),auditorias:t.regAudits||0,compensacoes:t.regNets||0,multilaterais:t.regNetMulti||0,tabelas:t.regMandates||0,jubileus:t.regJubilees||0,perdoado:r(t.regJubileeUnits||0),divergencia:r(b.houses.filter(h=>h.mandate).reduce((v,h)=>v+divergence(s,h),0)/max(1,b.houses.filter(h=>h.mandate).length)),
+    return {manuais:b.houses.reduce((n,h)=>n+(h.manuals||[]).filter(m=>validManual(s,h,m)).length,0),manuaisGravados:t.manualWritten||0,manuaisEstudados:t.manualRead||0,manuaisPerdidos:(t.manualExpired||0)+(t.manualDestroyed||0),casas:b.houses.filter(h=>!h.dead).length,tabuletas:b.houses.reduce((v,h)=>v+h.tablets,0),argilaTabuletas:r(t.regTabletClay||0),pesoTabuletas:r(b.houses.reduce((v,h)=>v+(h.tbWeight||0),0)),auditorias:t.regAudits||0,compensacoes:t.regNets||0,multilaterais:t.regNetMulti||0,tabelas:t.regMandates||0,jubileus:t.regJubilees||0,perdoado:r(t.regJubileeUnits||0),divergencia:r(b.houses.filter(h=>h.mandate).reduce((v,h)=>v+divergence(s,h),0)/max(1,b.houses.filter(h=>h.mandate).length)),
       assumiram:t.regTakeover||0,taxas:r(t.regFees||0),faltaRegistrados:r((t.regM1||0)/max(1,t.regN1||0)),faltaOutros:r((t.regM0||0)/max(1,t.regN0||0)),
       amostra:(t.regN1||0)+'/'+(t.regN0||0)};
   }
-  return {KINDS,init,options,finish,label,values,minute,summary,mandateRef};
+  return {KINDS,init,options,finish,label,values,minute,summary,mandateRef,hasManual,damageManuals};
 })();
