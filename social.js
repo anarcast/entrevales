@@ -956,7 +956,7 @@ const Social = (() => {
     if(war){
       const foe=war.a===a.group?war.b:war.a;
       // Alvos: árvores reivindicadas pelo inimigo ou à volta das casas dele.
-      const homes=W.caves.filter(c=>!c.abandoned&&c.owner&&!c.owner.dead&&c.owner.group===foe);
+      const homes=[...W.caves,...(W.camps||[])].filter(c=>!c.abandoned&&c.owner&&!c.owner.dead&&c.owner.group===foe);
       for(const t of W.trees){
         if(t.removed||t.burning||t.regrow>0||abs(t.x-a.x)>520||abs(t.y-a.y)>520)continue;
         let o=owner(s,t);o=o&&s.all[o.id]?.group===foe&&!s.all[o.id]?.dead?s.all[o.id]:null;
@@ -964,7 +964,7 @@ const Social = (() => {
         if(!o)continue;
         // Vale pelo que o inimigo perde: quanto mais carregada a árvore, maior o estrago.
         const crop=W.cellAt(t.x,t.y).crop,pressure=s.cfg.fireTactics!==0&&crop&&s.all[crop.planter]?.group===foe ? .3 : 0;
-        const v=.2+.3*a.boldness+.09*min(7,t.stock||0)*(1+.3*min(3,a.grudge.get(o.id)||0))-.002*dist(a,t)+pressure;
+        const v=.2+.3*a.boldness+.09*min(7,t.stock||0)*(1+.3*min(3,a.grudge.get(o.id)||0))-.002*dist(a,t)+pressure+(s.cfg.fumaca!==0&&homes.some(c=>dist(c,t)<90)?.25:0);
         if(!best||v>best.value)best={tree:t,motive:'attack',value:v,enemy:o.id};
       }
     }
