@@ -33,7 +33,20 @@ const Registro = (() => {
   // Manuais em argila cozida: custo fisico, registro separado das dividas e validade de 10 mil quadros.
   const MANUAL_WOOD=.05,MANUAL_LIFE=10000;
   const manualsOn=s=>s.cfg.techManuals!==0&&s.cfg.registro!==0;
-  const formal=(s,a)=>s.cfg.langAdicoGate===0||typeof Lang==='undefined'||!Lang.level||Lang.level(s,a)>=4;
+  // Escrita (RE-13B, Issue #394). Medido: a casa quase não surgia porque ninguém tinha argila (a viagem ao barreiro pesava mais que o ganho), o custo da argila
+  // na decisão usava o valor inflado pelo próprio desejo de tabuletas, e os manuais exigiam nível de língua 4 quando todos têm 3. cfg.escritaFacil=0 devolve o anterior.
+  const facil=s=>s.cfg.escritaFacil!==0;
+  const formal=(s,a)=>s.cfg.langAdicoGate===0||typeof Lang==='undefined'||!Lang.level||Lang.level(s,a)>=(facil(s)?3:4);
+  // Receitas que a pessoa sabe e que quase ninguém mais sabe (podem se perder com ela).
+  const rare=(s,a)=>{let n=0;for(const id of a.tech||[]){const r=s.tech?.byId.get(id);if(r&&(r.known||0)<=2)n++}return n};
+  // Motivo para buscar barro: há pactos por perto e nenhuma casa, ou há casa e uma receita rara por gravar.
+  function clayWant(s,a){
+    if(!facil(s)||s.cfg.registro===0||!a.adult)return 0;
+    const have=claySt(a),house=H(s).houses.find(h=>!h.dead&&dist(h,a.cave)<650);
+    if(!house)return (a.regDensity||0)>=2&&have<1.5?(1.2+.5*(a.strategy?.discipline??.5))*(1-have/1.5):0;
+    if(house.keeper===a.id&&have<TAB_CLAY*3&&near(s,house,650).some(p=>!p.reg))return 3;
+    return have<TAB_CLAY&&manualsOn(s)&&formal(s,a)&&rare(s,a)>0?.8:0;
+  }
   const validManual=(s,h,m)=>!h.dead&&!m.destroyed&&s.frame<m.until;
   function hasManual(s,id){
     return (typeof Knowledge!=='undefined'&&Knowledge.hasManual(s,id))||(manualsOn(s)&&H(s).houses.some(h=>(h.manuals||[]).some(m=>m.recipe===id&&validManual(s,h,m))));
@@ -96,6 +109,7 @@ const Registro = (() => {
     const div=divergence(s,h);
     if(h.mandate&&div<.25)return false;
     h.mandate={frame:s.frame,p:now};h.mandates=(h.mandates||0)+1;
+    if(facil(s)&&typeof Reify!=='undefined')Reify.bump(a,'house:'+h.id,.2);
     s.acc.input.a+=s.econ.use(a,'a',TAB_CLAY);h.tb=(h.tb||0)+1;h.tbWeight=(h.tbWeight||0)+TAB_W;
     tally(s,'regMandates');tally(s,'regTabletClay',TAB_CLAY);
     s.emit('rule',a.id,a.name+' gravou na tabuleta quanto vale cada bem em comida ('+ks.length+' bens).',1,h.x,h.y);
@@ -163,11 +177,11 @@ const Registro = (() => {
     const disc=a.strategy?.discipline??.5;
     // 1. Erguer uma casa de tabuletas onde há muitos pactos e nenhuma casa por perto.
     const have=(a.stock.a||0)+(a.cave.stock.a||0),wood=(a.stock.w||0)+(a.cave.stock.w||0);
-    if(have>=1.5&&wood>=1&&!book.houses.some(h=>!h.dead&&dist(h,a.cave)<650)){
+    if(have>0)    if(have>=1.5&&wood>=1&&!book.houses.some(h=>!h.dead&&dist(h,a.cave)<650)){
       const here=near(s,a.cave,600),n=here.length;
       if(n>=2){
         const site={x:a.cave.x+(s.rng()-.5)*60,y:a.cave.y+(s.rng()-.5)*50,kind:'spot',uid:'spotT'};
-        const v=lossAvoided(s,here,ctx)+.4*a.cul[2]+.35*(a.strategy?.trade??.5)+.3*disc-ctx.work(.5)-.4*ctx.travel(site)-1.5*(ctx.V.a||.3)-(ctx.V.w||.2);
+        const v=lossAvoided(s,here,ctx)+.4*a.cul[2]+.35*(a.strategy?.trade??.5)+.3*disc-ctx.work(.5)-.4*ctx.travel(site)-1.5*(facil(s)?min(ctx.V.a||.3,.3):(ctx.V.a||.3))-(ctx.V.w||.2)+(facil(s)?min(.6,.15*rare(s,a))+.5*min(n,10):0);
         ctx.consider({kind:'buildarchive',site,t:.5},v);
       }
     }
@@ -181,7 +195,7 @@ const Registro = (() => {
       if(vacant&&disc<.45)continue;
       const ps=near(s,h,650),unreg=claySt(a)>=TAB_CLAY?ps.filter(p=>!p.reg).length:0,debt=ps.filter(p=>p.reg&&(p.unrepaired?.some(d=>d.amount>.3))).length;
       if(!unreg&&!debt)continue;
-      const v=.25+.55*min(1,unreg/4)+.6*min(1,debt/2)+.2*(h.keeper===a.id?1:0)+.3*disc+.15*a.cul[2]-ctx.work(.4)-.4*ctx.travel(h);
+      const v=.25+.55*min(1,unreg/4)+.6*min(1,debt/2)+.2*(h.keeper===a.id?1:0)+.3*disc+.15*a.cul[2]-ctx.work(.4)-.4*ctx.travel(h)+(facil(s)?.5*min(10,unreg):0);
       ctx.consider({kind:'archive',site:h,t:.4},v);
     }
   }
@@ -215,6 +229,8 @@ const Registro = (() => {
       s.register(h);book.houses.push(h);a.admin=h.id;tally(s,'regBuilt');
       s.emit('build',a.id,a.name+' ergueu uma casa de tabuletas de argila e passou a cuidar dos registros.',1,h.x,h.y);
       a.detail='Ergueu uma casa de tabuletas.';
+      // Fundar a casa dá a ela crença entre quem fundou e quem está perto.
+      if(facil(s)&&typeof Reify!=='undefined')for(const w of s.agents)if(!w.dead&&w.adult&&dist(w,h)<150)Reify.bump(w,'house:'+h.id,w===a?.35:.2);
       return 1;
     }
     if(t.kind==='archive'){
@@ -334,5 +350,5 @@ const Registro = (() => {
       assumiram:t.regTakeover||0,wergeldParcelado:t.regWergeldPlano||0,wergeldFalhou:t.regWergeldFalta||0,taxas:r(t.regFees||0),faltaRegistrados:r((t.regM1||0)/max(1,t.regN1||0)),faltaOutros:r((t.regM0||0)/max(1,t.regN0||0)),
       amostra:(t.regN1||0)+'/'+(t.regN0||0)};
   }
-  return {KINDS,init,options,finish,label,values,minute,summary,mandateRef,hasManual,damageManuals,guaranteeBlood};
+  return {clayWant,KINDS,init,options,finish,label,values,minute,summary,mandateRef,hasManual,damageManuals,guaranteeBlood};
 })();

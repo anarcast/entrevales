@@ -425,7 +425,7 @@ const Technic = (() => {
         const out=min(ctx.free,n,d.stock/(1+d.crew));
         if(out<.1)continue;
         const nov=tried.has(r)||tt>.5?0:curious*leisure*min(1,out/.4);
-        ctx.consider({kind:'extract',site:d,r,t:tt,acc},acc.chance*ctx.gain(r,out)*(ctx.keep?ctx.keep(r):1)*(r==='p'&&typeof Sombra!=='undefined'?Sombra.factor(s,a,d):1)+nov+clayW*min(1,out/.4)-ctx.work(tt)-ctx.travel(d)-acc.cost-(d.sting&&!s.econ.toolTier(a,'torch')?.35*d.sting:0));
+        ctx.consider({kind:'extract',site:d,r,t:tt,acc},acc.chance*ctx.gain(r,out)*(ctx.keep?ctx.keep(r):1)*(r==='p'&&typeof Sombra!=='undefined'?Sombra.factor(s,a,d):1)+nov+clayW*min(1,out/.4)+(r==='a'&&typeof Registro!=='undefined'?Registro.clayWant(s,a)*min(1,out/.4):0)-ctx.work(tt)-ctx.travel(d)-acc.cost-(d.sting&&!s.econ.toolTier(a,'torch')?.35*d.sting:0));
       }
     }
   }
