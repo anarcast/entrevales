@@ -316,6 +316,7 @@ const Social = (() => {
       if(typeof Migrante!=='undefined')pen+=Migrante.truce(s,a,victim);
       if(typeof Polity!=='undefined')pen=Polity.raidPenalty(s,a,victim,site,pen);
       if(Life.kin(a,victim))pen+=.6;
+      if(typeof Reparacao!=='undefined')pen+=Reparacao.clanRisk(s,a,victim); // RE-12B (#390): parentela grande espera revide
       pen*=1+.6*victim.status;
       // Pactos de não agressão.
       let peacePen=0,peacePacts=null;
@@ -365,6 +366,7 @@ const Social = (() => {
     if(a.group>=0&&victim.group>=0&&a.group!==victim.group){const k=key2(a.group,victim.group);s.feuds.set(k,(s.feuds.get(k)||0)+.5)}
     if(justified||punishment)s.acc.punish++;
     if(typeof Polity!=='undefined')Polity.raided(s,a,victim,obj,loot);
+    if(typeof Reparacao!=='undefined')Reparacao.offense(s,a,victim,obj,loot); // RE-12B (#390): a vítima escolhe a resposta ao dano
   }
   const key2=(x,y)=>x<y?x+':'+y:y+':'+x;
   function what(obj){
