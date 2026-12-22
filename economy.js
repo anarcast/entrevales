@@ -501,6 +501,7 @@ const Economy = (() => {
   function bite(s,m,wolf,prey){
     wolf.cool=260;
     const a=s.rng()*6.28;wolf.tx=wolf.x+Math.cos(a)*160;wolf.ty=wolf.y+Math.sin(a)*160;wolf.prey=null;
+    if(s.torreN&&Torre.warns(s,wolf))return;
     if(prey.kind==='animal'){
       if(prey.tamer!=null&&typeof Vigia!=='undefined'&&Vigia.repels(s,wolf,prey))return;
       prey.dead=true;prey.cause='predação';wolf.food=Math.min(1,(wolf.food??.5)+.6);

@@ -241,6 +241,7 @@ const Social = (() => {
       if(pledged)out.resist+=.72*g.strength*(1+.35*s.econ.toolTier(g,'spear')+.16*(1-Math.exp(-(g.exp?.guard||0)/6)));
     }
     if(mode!=='raid'&&typeof Vigia!=='undefined')out.resist+=Vigia.extra(s,a,obj,g=>blocks(s,g,a,obj,mode));
+    if(mode==='raid'&&s.torreN&&typeof Torre!=='undefined')out.resist+=Torre.wakes(s,a,obj,g=>blocks(s,g,a,obj,mode));
     if(obj.kind==='plot'&&obj.fence>0&&out.resist>0)out.resist+=.3*obj.fence;
     // Obrigações de abstenção (de pessoas ou de grupos inteiros, como territórios).
     for(const [p,c,partner] of myClauses(s,a,'abstain'))if(covers(s,c,obj))out.cost+=.45+.6*s.cfg.pressure*(.3+rel(a,partner))+.15*(p.misses?0:1);
@@ -863,7 +864,7 @@ const Social = (() => {
     if(!a.adult||a.pregnant||s.rng()>.3)return null;
     for(const [,c] of myClauses(s,a,'protect')){const o=s.objects.get(c.obj);if(o?.kind==='fund'&&o.built&&o.shelter>0)return o}
     const r=rule(s,'guard',a),f=a.fund!=null?s.world.funds[a.fund]:null;
-    if(r&&f?.built&&f.shelter>0&&s.rng()<r.frac*2)return f;
+    if(r&&f?.built&&f.shelter>0&&s.rng()<r.frac*2&&!(s.torreN&&Torre.enough(s,f)))return f;
     return null;
   }
   function carer(s,a){
