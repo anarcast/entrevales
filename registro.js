@@ -282,7 +282,7 @@ const Registro = (() => {
         if(!cyc)continue;
         const net=min(1.5,...cyc.map(o=>o.d.amount));
         for(const z of cyc){z.d.amount-=net;if(z.ent)Entes.netted(s,z,net);z.p.misses=max(0,z.p.misses-net);if(z.d.amount<EPS)z.p.unrepaired=z.p.unrepaired.filter(q=>q!==z.d)}
-        h.nets++;work++;tally(s,'regNets');tally(s,'regNetUnits',net);if(cyc.length>2)tally(s,'regNetMulti');
+        h.nets++;work++;tally(s,'regNets');if(cyc.some(o=>o.ent))tally(s,'regNetEntesN');tally(s,'regNetUnits',net);if(cyc.length>2)tally(s,'regNetMulti');
       }
       // 4. Tabela de equivalências (mandateRef): grava, numa tabuleta, o preço médio dos bens trocados no vale.
       if(engrave(s,h,a))work++;

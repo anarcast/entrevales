@@ -86,13 +86,14 @@ const Entes = (() => {
   // credor é um ente (não agente), a conta é do ente: o nó no grafo de dívidas passa a ser 'E:<kind>:<id>', e não o agente que deve.
   // Dívidas de duas pessoas do mesmo fundo, Estado ou município com um terceiro somam-se no mesmo nó e podem fechar ciclos que, pessoa
   // a pessoa, não fechavam. O débito patrimonial do ente fica à parte do bolso de quem assinou: s.entesPat[nó] = {deve, compensado}.
-  const keyOf=(p,side)=>{const e=ent(p,side);return e&&e.kind!=='agent'?'E:'+e.kind+':'+e.id:null};
+  // Pacto entre grupos (p.ga/p.gb) também conta: a dívida é do grupo, mesmo que troque quem assina. cfg.regEntes=0 volta ao representante.
+  const keyOf=(s,p,side)=>{const e=ent(p,side);if(e)return e.kind!=='agent'?'E:'+e.kind+':'+e.id:null;const g=side==='a'?p.ga:p.gb;return g!=null&&s.cfg.regEntes!==0?'E:group:'+g:null};
   function owedKeys(s,p,d){
-    if(!p.ea&&!p.eb)return null;
+    if(!p.ea&&!p.eb&&(p.ga==null&&p.gb==null||s.cfg.regEntes===0))return null;
     const a=s.all[d.agentId];if(!a)return null;
     const side=Social.sideOf(p,a);if(!side)return null;
     const other=side==='a'?'b':'a';
-    const who=keyOf(p,side)??d.agentId,to=keyOf(p,other)??Social.repOf(s,p,other)?.id;
+    const who=keyOf(s,p,side)??d.agentId,to=keyOf(s,p,other)??Social.repOf(s,p,other)?.id;
     if(typeof who==='string'){const L=(s.entesPat??={})[who]??={deve:0,compensado:0};L.deve=d.amount}
     return {who,to,ent:typeof who==='string'||typeof to==='string'};
   }
