@@ -534,7 +534,7 @@ const Conduct = (() => {
     const grove=[...a.claims].map(u=>s.objects.get(u)).find(o=>o?.kind==='tree'&&!o.removed);
     if(grove&&dist(b,grove)<400)out.push({kind:'replant',make:()=>({ta:[C('grant',0,{obj:grove.uid})],tb:[D('do','plantTree',{type:'any'},{type:'cut'},{window:8})]})});
     // Trégua de pesca num cardume que os dois usam e que está baixo.
-    const dep=s.world.deposits.find(d=>d.res==='p'&&d.stock<d.max*.45&&(a.usage.get(d.uid)||0)>.5&&(b.usage.get(d.uid)||0)>.5);
+    const dep=s.world.deposits.find(d=>d.res==='p'&&(typeof Sombra!=='undefined'?(Sombra.low(s,a,d)||Sombra.low(s,b,d)):d.stock<d.max*.45)&&(a.usage.get(d.uid)||0)>.5&&(b.usage.get(d.uid)||0)>.5);
     if(dep)out.push({kind:'fishtruce',make:()=>({ta:[D('not','extract',{type:'obj',uid:dep.uid})],tb:[D('not','extract',{type:'obj',uid:dep.uid})]})});
     // ---- Espelhos dos pactos que proíbem: o mesmo ato, agora como dever dos dois lados ----
     // Obrigação de roubar um ao outro (espelho de não roubar nem agredir o outro).
