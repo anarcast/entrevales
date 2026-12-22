@@ -9,9 +9,9 @@ const Mofo = (() => {
   'use strict';
   const GRAIN = ['g', 'y'];
   const T = s => s.tot ??= {};
-  function exposure(site) {
+  function exposure(site, s) {
     if (site.silo) return .1 * (site.kind === 'fund' ? .7 : 1);
-    if (site.kind === 'fund') return site.shelter > 0 ? .35 : .7;
+    if (site.kind === 'fund') return (site.shelter > 0 ? .35 : .7) + .3 * FundoGrupo.open(s, site); // sem cerca, tão exposto quanto a toca
     return (site.level || 0) >= 1 ? .65 : 1;
   }
   function minute(s) {
@@ -19,7 +19,7 @@ const Mofo = (() => {
     const sites = new Set([...(s.world.caves || []), ...(s.world.camps || []), ...(s.world.funds || [])]);
     for (const c of sites) {
       if (!c.stock || c.dead || c.abandoned && !c.stock.g) continue;
-      const ex = exposure(c), rain = Climate.at(s, c.x, c.y).rain, wet = Math.max(0, (rain - .45) / .55);
+      const ex = exposure(c, s), rain = Climate.at(s, c.x, c.y).rain, wet = Math.max(0, (rain - .45) / .55);
       for (const k of GRAIN) {
         const st = c.stock[k] || 0; if (st < .05) continue;
         const mold = .004 * wet * ex * st, rat = .0006 * ex * Math.max(0, st - 4), x = Math.min(st, mold + rat);

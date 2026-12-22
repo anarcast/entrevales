@@ -76,7 +76,7 @@ const Economy = (() => {
     const keep=KEEP[level||0]*(site.store?.rot??1);
     if(s.cfg.granaryAdvantage===0||site.kind!=='fund'||!site.built)return keep;
     const paved=s.world.road?.[s.world.cellOf(site.x,site.y)]>=2;
-    return keep*(site.shelter>0||paved?.3:.5);
+    return keep*(site.shelter>0||paved?.3:.5)*FundoGrupo.spoilMul(s,site);
   }
   // Construção de um fundo comum e do abrigo coletivo junto a ele: materiais e horas de trabalho.
   const FUND_BUILD={w:5,s:2,h:2.4}, SHELTER_UP=[{w:5,s:2,h:2},{w:8,s:5,h:3},{w:12,s:9,h:4.5},{w:18,s:15,h:6},{w:26,s:22,h:8},{w:36,s:32,h:10},{w:48,s:44,h:12}];
@@ -634,7 +634,7 @@ const Economy = (() => {
     let d=0;
     if(site.kind==='cave'&&!site.abandoned){const o=site.owner;d+=.55*o.strength*(dist(o,site)<70?1:.45)+.35*site.level}
     if(s.wallAt)d+=s.wallAt(site);
-    d+=Social.access(s,a,site,'raid').resist;
+    d+=Social.access(s,a,site,'raid').resist+FundoGrupo.guardFence(s,site);
     return d;
   }
   function believed(a,cell){
