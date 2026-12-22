@@ -1701,6 +1701,9 @@ const Economy = (() => {
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
       t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride;
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
+      // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
+      // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.
+      if(s.cfg.loadEnergy!==0){const ex=max(0,quantity(a.carry)-1);if(ex>0){const c=.0004*min(5,ex)*(s.world.road[s.world.cellOf(a.x,a.y)]?.5:1);a.extra+=c;const T=s.tot??={};T.cargaEsforco=(T.cargaEsforco||0)+c}}
       if(a.running){a.stamina=max(0,a.stamina-.55);a.extra+=.0042;if(a.stamina<=10)a.running=false}
       else a.stamina=min(100,(a.stamina??100)+.05);
       if((s.frame+a.id)%4===0)s.world.step(a.x,a.y,a.running?6:4);
