@@ -308,6 +308,7 @@ const Social = (() => {
       // Estranhamento cultural: é mais fácil atacar quem parece estranho.
       pen*=1-min(.7,1.5*e);
       if(a.group>=0&&a.group===victim.group){pen*=1.8;const r=rule(s,'peace',a);if(r)pen+=.8*c.pressure*(.5+r.opinion)}
+      if(typeof Protecao!=='undefined')pen+=Protecao.raidPenalty(s,a,site);
       if(typeof Polity!=='undefined')pen=Polity.raidPenalty(s,a,victim,site,pen);
       if(Life.kin(a,victim))pen+=.6;
       pen*=1+.6*victim.status;
@@ -956,6 +957,7 @@ const Social = (() => {
     for(const [p,cl] of myClauses(s,a,'noburn'))if(covers(s,cl,tree))c+=.9+.5*s.cfg.pressure;
     const r=rule(s,'nofire',a);if(r)c+=.7*(.5+r.opinion)*s.cfg.pressure;
     if(dist(a.cave,tree)<150)c+=.3;
+    if(typeof Protecao!=='undefined')c+=Protecao.arsonPenalty(s,a,tree);
     return c;
   }
   function arson(s,a,tree,motive){
