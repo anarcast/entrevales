@@ -254,7 +254,7 @@ const Life = (() => {
         const d=dist(u,t);if(d>46)continue;
         const controlled=s.cfg.fireTactics!==0&&t.controlledBurn!=null;
         if(controlled&&(W.cellAt(u.x,u.y).uid!==t.controlledBurn||!canControlledBurn(s,s.all[t.firedBy],u)))continue;
-        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62))ignite(s,u,t.fireGen+1,t.firedBy,controlled);
+        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62)*(typeof Fogo!=='undefined'?Fogo.spreadMul(s,t,u):1))ignite(s,u,t.fireGen+1,t.firedBy,controlled);
       }
       for(const a of s.agents.slice())if(abs(a.x-t.x)<24&&dist(a,t)<24)hurt(s,a,1.4,'fogo');
       for(const n of W.animals)if(!n.dead&&dist(n,t)<70){const g=Math.atan2(n.y-t.y,n.x-t.x);n.tx=n.x+Math.cos(g)*140;n.ty=n.y+Math.sin(g)*140}
