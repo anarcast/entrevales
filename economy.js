@@ -704,6 +704,7 @@ const Economy = (() => {
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
       if(s.est?.states.length&&typeof Estado!=='undefined')value+=Estado.adjust(s,a,o);
       if(a.army!=null&&typeof Exercito!=='undefined')value+=Exercito.adjust(s,a,o);
+      if(typeof EliteCoesao!=='undefined')value+=EliteCoesao.bias(s,a,o);
       // Programa genético e aprendido (genome.js): empurrões por tipo de ação enquanto uma regra está ativa.
       if(a.drive){const d=a.drive[o.kind+':'+(o.r||o.site?.res)]||a.drive[o.kind];if(d){value+=d.v;o.gene=d.rule}}
       if(typeof Oportunidade!=='undefined')Oportunidade.option(s,a,o,value);
