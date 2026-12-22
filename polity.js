@@ -486,13 +486,13 @@ const Polity = (() => {
       const rule=Social.rule(s,'feast',a);
       // A parte que veio do fundo não rende prestígio próprio (Issue #157): quem sabe disso espera menos do banquete.
       const notOwn=fundShare(s,a,food),rival=typeof Regras!=='undefined'?Regras.rivalry(s,a):0;
-      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+rival-(notOwn>0?(.55*(1-a.status)+rival)*notOwn:0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
+      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+rival+(typeof Destilar!=='undefined'?.2*Destilar.has(s,a):0)-(notOwn>0?(.55*(1-a.status)+rival)*notOwn:0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
       ctx.consider({kind:'feast',site:f,t:.4},v-ctx.work(.4)-ctx.travel(f)*.5);
     }
     for(const fe of P.feasts){
       if(fe.done||fe.host===a.id||fe.guests.has(a.id)||fe.served>=fe.pot)continue;
       const site=fe.site;if(dist(a,site)>600)continue;
-      ctx.consider({kind:'attend',site,feast:fe,t:.25},ctx.gain('f',min(1.3,fe.pot-fe.served))+.45+.35*a.cul[2]-ctx.work(.25)-ctx.travel(site));
+      ctx.consider({kind:'attend',site,feast:fe,t:.25},ctx.gain('f',min(1.3,fe.pot-fe.served))+.45+.35*a.cul[2]+(fe.spirit>0?.3*a.cul[2]:0)-ctx.work(.25)-ctx.travel(site));
     }
     // Retribuir a quem ofereceu.
     for(const [hid,debt] of a.debtTo){
@@ -573,6 +573,7 @@ const Polity = (() => {
       case 'feast':{
         const food=foodOf(s,a);if(food<4){a.detail='Não tinha comida suficiente para o banquete.';return 0}
         const fe={host:a.id,site:t.site,pot:min(food*.55,12),served:0,until:s.frame+2.5*FPM,guests:new Set(),fund:fundShare(s,a,food)};
+        if(typeof Destilar!=='undefined')Destilar.open(s,a,fe);
         P.feasts.push(fe);P.feasts_n++;m.feasts=(m.feasts||0)+1;
         Social.record(s,a,'feast');
         s.emit('ritual',a.id,a.name+' ofereceu um banquete '+(t.site.kind==='fund'?'no fundo '+(t.site.id+1):'em seu abrigo')+'.',fe.pot);
@@ -586,6 +587,7 @@ const Polity = (() => {
         // Só a parte paga pela família anfitriã é dádiva dela (Issue #157): prestígio (given), dívida de retribuição e deferência.
         // A parte que veio do fundo é bem comum repassado: conta como fluxo comum e deixa só um laço pessoal mais fraco.
         const shared=fe.fund>0,own=shared?1-fe.fund:1,fx=shared?x*own:x;
+        if(typeof Destilar!=='undefined'&&!fe.guests.has(a.id))Destilar.guest(s,h,a,fe);
         fe.served+=x;fe.guests.add(a.id);m.flows.gift+=fx;h.given+=fx;
         if(shared){m.flows.common+=x-fx;P.feastFund=(P.feastFund||0)+x-fx}
         P.feastOwn=(P.feastOwn||0)+fx;
