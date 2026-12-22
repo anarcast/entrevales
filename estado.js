@@ -107,7 +107,7 @@ const Estado = (() => {
       if(cl.length<8)continue;
       const viol=cl.reduce((v,a)=>v+min(2,a.victimized||0)+.5*min(2,a.threat||0),0)/cl.length;
       if(viol<.45)continue;
-      let yes=0;for(const a of cl){const u=.4*min(2,a.victimized||0)+.45*(a.cul[4]??.5)+.3*(1-a.boldness)+.25*(a.strategy?.loyal??.5)-.35*(a.strategy?.claim??.5)-.3;if(u>0)yes++}
+      let yes=0;for(const a of cl){const u=.4*min(2,a.victimized||0)+.45*(a.cul[4]??.5)+.3*(1-a.boldness)+.25*(a.strategy?.loyal??.5)-.35*(a.strategy?.claim??.5)-.3+(typeof Patrulha!=='undefined'?Patrulha.voteTerm(s,a,.13):0);if(u>0)yes++}
       if(yes<.58*cl.length)continue;
       const ruler=pickRuler(s,cl);if(!ruler)continue;
       const gset=new Set(cl.map(a=>a.group).filter(g=>g>=0));
