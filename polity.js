@@ -567,7 +567,7 @@ const Polity = (() => {
   }
   function needyAt(s,g,f,a){
     return g.members.map(id=>s.all[id]).filter(b=>b&&b!==a&&!b.dead&&b.energy<60&&
-      dist(b,f)<500&&s.econ.foodOf(b.stock)<.8).sort((x,y)=>x.energy-y.energy).slice(0,4);
+      dist(b,f)<500&&s.econ.foodOf(b.stock)<.8).concat(typeof Base!=='undefined'?Base.guests(s,g,f,a):[]).sort((x,y)=>x.energy-y.energy).slice(0,4);
   }
   function finish(s,a,t){
     const m=s.acc,P=s.pol;F(a);
@@ -631,6 +631,7 @@ const Polity = (() => {
           given+=received;
           if(received>EPS)addDefer(b,a,'partilha',.35*credit*received/.8);
         }
+        if(typeof Base!=='undefined')given+=Base.gift(s,a,g,f);
         m.flows.common+=given;a.given+=given*.5;
         if(given>0&&s.rng()<.3)s.emit('give',a.id,a.name+' distribuiu '+fmt(given)+' do fundo do grupo a quem precisava.',given);
         a.detail=given>0?'Distribuiu '+fmt(given)+' do fundo comum.':'Não havia o que distribuir.';
