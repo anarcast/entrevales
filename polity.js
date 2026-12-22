@@ -299,7 +299,7 @@ const Polity = (() => {
           if(wv){
             let kinDead=0;for(const d of w.dead||[]){const y=s.all[d];if(y&&y.group===g.id&&Life.kin(x,y))kinDead++}
             const peaceCost=.3*mine+.9*kinDead+(s.cfg.truceBloodLock===0?0:.25*theirs);
-            const goOn=8*frac*frac+.8*clamp((45-x.energy)/45)+.4*clamp(1-x.hp/100)+.03*idle;
+            const goOn=8*frac*frac+.8*clamp((45-x.energy)/45)+.4*clamp(1-x.hp/100)+.03*idle+(typeof Campanha!=='undefined'?Campanha.weary(s,w,side):0);
             u=.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot+.3*x.boldness+peaceCost-goOn+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0);
           }else u=.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot-.5*mine+.2*theirs-.08*dur+.3*x.boldness-.2+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0);
           ballots.set(x.id,u>0);if(u>0)yes++}
