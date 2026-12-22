@@ -18,6 +18,7 @@ const FundoGrupo = (() => {
   const dist = (a, b) => hypot(a.x - b.x, a.y - b.y);
   const FPM = 120, R = 60, PERTO = 240, SERVIDO = 350, OCIOSO = 10;
   const on = s => s.cfg.fundoGrupo !== 0;
+  const project = s => Valor.on(s)&&s.cfg.valorDeposito!==0;
   const tally = (s, k, n = 1) => { const t = s.tot ??= {}; t[k] = (t[k] || 0) + n };
   const landOf = (s, f) => f?.landUid ? s.objects.get(f.landUid) : null;
   // Já tem um fundo perto de casa: outro depósito não lhe traz abrigo, seguro nem conservação novos.
@@ -58,7 +59,9 @@ const FundoGrupo = (() => {
     const l = landOf(s, f); if (!wears(s, l) || (f.madeira ?? 1) > .6 || kept(s, f) || dist(a, l) > 520) return;
     const n = max(1, f.nearN || 1), kin = min(1, max(0, a.solidarity * (s.cfg.collective ?? 1)));
     const flow = .1 * (f.uso || 0) * 12 + .5 * s.econ.foodOf(f.stock), share = (1 + kin * (n - 1)) / n;
-    ctx.consider({ kind: 'placebox', site: l, reparo: 1, t: .3 }, ctx.gain('f', flow) * share * min(1, (1 - f.madeira) / .8) - ctx.work(.3) - .5 * ctx.travel(l) - (ctx.V.w || .3));
+    const gain=ctx.gain('f',flow)*min(1,(1-f.madeira)/.8),material=ctx.V.w||.3,turno=ctx.work(.3)+.5*ctx.travel(l);
+    const value=project(s)?Valor.projeto(s,a,{fluxoPorMin:gain/12,partilha:share,custoMaterial:material,custoTurno:turno}):ctx.gain('f',flow)*share*min(1,(1-f.madeira)/.8)-ctx.work(.3)-.5*ctx.travel(l)-material;
+    ctx.consider({ kind: 'placebox', site: l, reparo: 1, t: .3 },value);
   }
   function repair(s, a, l) {
     const f = s.world.funds[l.fund]; if (!f?.built || a.stock.w + a.cave.stock.w < 1) return 0;
@@ -85,7 +88,9 @@ const FundoGrupo = (() => {
     const g = s.groups.find(x => x.id === a.group); if (!g || g.members.length < 3) return;
     const l = place(s, g); if (!l || dist(a, l) > 700) return;
     const fv = Lands.fundValue(s, a, l, ctx.V);
-    ctx.consider({ kind: 'placebox', site: l, novo: 1, t: .4 }, fv.net / max(1, fv.boxes) - ctx.work(.4) - .5 * ctx.travel(l) - 2 * (ctx.V.w || .3));
+    const material=2*(ctx.V.w||.3),turno=ctx.work(.4)+.5*ctx.travel(l);
+    const value=project(s)?Valor.projeto(s,a,{fluxoPorMin:fv.fluxoPorMin,turnosFaltam:fv.boxes,custoMaterial:material,custoTurno:turno}):fv.net/max(1,fv.boxes)-ctx.work(.4)-.5*ctx.travel(l)-material;
+    ctx.consider({ kind: 'placebox', site: l, novo: 1, t: .4 },value);
   }
   // Marca de verdade a terra comum quando o primeiro depósito é posto. Devolve null se alguém chegou antes.
   function mark(s, a, c) {
@@ -97,12 +102,14 @@ const FundoGrupo = (() => {
   // Quanto vale para 'a' um turno de cerca numa terra que tem, ou pode vir a ter, um fundo.
   function fenceValue(s, a, l, V, fs, value) {
     const turns = ceil(max(0, .6 - fs.frac) * fs.n / 3), f = l.fund != null ? s.world.funds[l.fund] : null;
-    if (!f) { const fv = value(); return fv.net / max(1, turns + fv.boxes) }
+    if (!f) {
+      const fv=value();return project(s)?Valor.projeto(s,a,{fluxoPorMin:fv.fluxoPorMin,turnosFaltam:turns+fv.boxes}):fv.net/max(1,turns+fv.boxes);
+    }
     const o = open(s, f); if (!o || !turns) return 0;
     const food = s.econ.foodOf(f.stock), h = 25 + max(0, (s.frame - l.born) / FPM), kin = a.fund === f.id ? 1 : min(1, max(0, a.solidarity * (s.cfg.collective ?? 1)));
     const rot = food * s.cfg.spoilage * (Economy.storageKeep(s, f) * (1 - 1 / spoilMul(s, f)));
     const raids = .1 * (f.attacks || 0) * min(3, food) * .2; // f.attacks decai 10% por minuto: a taxa é um décimo dele
-    return kin * (rot + raids) * h * (V.f || .3) / turns;
+    return project(s)?Valor.projeto(s,a,{fluxoPorMin:(rot+raids)*(V.f||.3),turnosFaltam:turns,partilha:kin}):kin*(rot+raids)*h*(V.f||.3)/turns;
   }
   function minute(s) {
     if (!on(s)) return;

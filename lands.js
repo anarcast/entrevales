@@ -93,12 +93,14 @@ const Lands = (() => {
     let w=wood,top=cur;
     while(top<6&&w>=2+.5*(top+1)){w-=2+.5*(top+1);top++}
     if(top<=cur)top=min(6,cur+1);
+    // O primeiro depósito já traz abrigo/seguro. Cada próximo depósito é uma melhoria independente.
+    if(Valor.on(s)&&s.cfg.valorDeposito!==0)top=min(6,cur+1);
     const kin=a.solidarity*(s.cfg.collective??1);
     const gain=L=>{
       const keep=s.cfg.granaryAdvantage===0?KEEP[L]:Economy.storageKeep(s,f||{kind:'fund',built:true,x:l.x,y:l.y,novo:l.novo?l:null},L);
       let g=0;for(const r of rows)g+=(r.id===a.id?1:clamp(kin))*r.f*max(0,r.k-keep);return g;
     };
-    const horizon=25+max(0,(s.frame-l.born)/FPM);
+    const horizon=Valor.on(s)&&s.cfg.valorDeposito!==0?Valor.horizonte(s,a):25+max(0,(s.frame-l.born)/FPM);
     const keep=s.cfg.spoilage*horizon*(V.f||.3)*(gain(top)-(cur>=0?gain(cur):0));
     let shelter=0,insure=0;
     if(cur<0&&rows.length>1){
@@ -114,7 +116,7 @@ const Lands = (() => {
     }
     const net=keep+shelter+insure;
     if(s.probeFV)s.probeFV(keep,shelter,insure,cur);
-    return {net,boxes:top-cur,parts:{keep,shelter,insure}};
+    return {net,fluxoPorMin:net/max(1e-9,horizon),boxes:top-cur,parts:{keep,shelter,insure}};
   }
   // ---------- Opções ----------
   function options(s,a,ctx){
@@ -214,7 +216,8 @@ const Lands = (() => {
         const wood=a.stock.w+a.cave.stock.w;
         if(lvl<7&&wood>=2+.5*lvl&&(f||!W.funds.some(g=>g.built&&dist(g,l)<240))){
           const fv=fundValue(s,a,l,V);
-          const v=fv.net/max(1,fv.boxes)-ctx.work(.4)-.5*ctx.travel(l)-(2+.5*lvl)*(V.w||.3);
+          const material=(2+.5*lvl)*(V.w||.3),turno=ctx.work(.4)+.5*ctx.travel(l);
+          const v=Valor.on(s)&&s.cfg.valorDeposito!==0?Valor.projeto(s,a,{fluxoPorMin:fv.fluxoPorMin,turnosFaltam:fv.boxes,custoMaterial:material,custoTurno:turno}):fv.net/max(1,fv.boxes)-ctx.work(.4)-.5*ctx.travel(l)-material;
           ctx.consider({kind:'placebox',site:l,t:.4},v);
         }
       }
