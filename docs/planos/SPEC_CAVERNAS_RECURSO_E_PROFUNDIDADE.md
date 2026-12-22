@@ -73,7 +73,7 @@ Tudo pela gramática que já existe (reivindicar, pacto, norma, terra em volta).
 | Não tampar a caverna | Desobstruir a que foi tampada |
 | Não minerar ali | Escorar a galeria que se usa |
 
-Quem hoje lê `cave.owner` precisa passar a ler reivindicação ou pacto: `posse.js`, `casamento.js`, `urbano.js` (aluguel), `social.js` (`sleepSite`, herança), `life.js`, `polity.js`, `lands.js`, `migrante.js`, `oficios.js`, `genome.js`, `sondagem.js`, `urso.js`, `ursofome.js`, `app.js`.
+Quem hoje lê `cave.owner` precisa passar a ler reivindicação ou pacto: `posse.js`, `casamento.js`, `urbano.js` (aluguel), `social.js` (`sleepSite`, herança), `life.js`, `polity.js`, `lands.js`, `migrante.js`, `oficios.js`, `genome.js`, `sondagem.js`, `urso.js`, `ursofome.js`, `conduct.js`, `estado.js`, `exercito.js`, `laboratorio.js`, `app.js`. Todos precisam aceitar caverna **sem dono** sem erro. `queimadura.js` conta o estoque da caverna mesmo de longe: corrigir junto.
 
 ## 4. Entrar e sair
 
@@ -151,18 +151,18 @@ Os números são ponto de partida, a calibrar.
 
 | Etapa | Entrega | Depende de | Pronto quando |
 |---|---|---|---|
-| **CV-1** | Menos cavernas, espalhadas, rasas e profundas | — | 4 sementes: 8 a 14 cavernas, 1 a 4 profundas, distância mínima respeitada; dobrar a população não muda o número |
-| **CV-2** (#370) | Caverna vira objeto comum: sem dono automático, várias pessoas, pilha pequena, pegar | CV-1 | entrar, dormir e guardar deixam a reivindicação em zero no 1º minuto; outra pessoa pega sem luta quando não há ninguém; erro ≤ 1e-8 |
-| **CV-3** | Quem lia "dono" passa a ler reivindicação e pacto; acordos com espelho | CV-2 | nenhuma leitura de `owner` de caverna fora da compatibilidade; aluguel, herança e casamento funcionam em cena montada |
-| **CV-4** | Entrar, sumir do mapa, animação, painel | CV-2 | partida idêntica com e sem animação; quem está dentro não é alvo de fora |
-| **CV-5** | Explorar em níveis, luz, saber e contar | CV-1, CV-4 | trocar o conteúdo do fundo não muda **nenhuma** decisão antes da primeira entrada; exploradores entram mais |
-| **CV-6** | Seis recursos novos e mineração | CV-5 | cada bem tem ao menos um uso **descoberto** em cena montada; nenhum uso conhecido no minuto zero |
-| **CV-7** | Ar, desabamento, preso e resgate, morcegos, duas doenças | CV-5 | cada risco acontece em cena montada, e o que ajuda reduz mesmo o dano |
-| **CV-8** | Tampar, derrubar, desobstruir | CV-4; ar da CV-7 | bens e pessoas continuam na conta; reabrir devolve tudo |
-| **CV-9** | Armadilha de urso, aprendizado do lugar, carcaça na caverna | CV-1, CV-2 | expectativa inicial igual para campo e caverna; depois de experiências montadas, a escolha muda para caverna |
+| **CV-1** (#552) | Menos cavernas, espalhadas, rasas e profundas | — | 4 sementes: 8 a 14 cavernas, 1 a 4 profundas, distância mínima respeitada; dobrar a população não muda o número |
+| **CV-2** (#370) | Caverna vira objeto comum: sem dono automático, várias pessoas, pilha pequena, pegar | CV-1 | entrar, dormir e guardar deixam a reivindicação em zero no 1º minuto; outra pessoa pega sem luta quando não há ninguém; nenhum módulo falha com `owner` nulo; erro ≤ 1e-8 |
+| **CV-3** (#553) | Quem lia "dono" passa a ler reivindicação e pacto; acordos com espelho | CV-2 | nenhuma leitura de `owner` de caverna fora da compatibilidade; aluguel, herança e casamento funcionam em cena montada |
+| **CV-4** (#554) | Entrar, sumir do mapa, animação, painel | CV-2 | partida idêntica com e sem animação; quem está dentro não é alvo de fora |
+| **CV-5** (#555) | Explorar em níveis, luz, saber e contar | CV-1, CV-4 | trocar o conteúdo do fundo não muda **nenhuma** decisão antes da primeira entrada; exploradores entram mais |
+| **CV-6** (#556) | Seis recursos novos e mineração | CV-5 | cada bem tem ao menos um uso **descoberto** em cena montada; nenhum uso conhecido no minuto zero |
+| **CV-7** (#557) | Ar, desabamento, preso e resgate, morcegos, duas doenças | CV-5 | cada risco acontece em cena montada, e o que ajuda reduz mesmo o dano |
+| **CV-8** (#558) | Tampar, derrubar, desobstruir | CV-4; ar da CV-7 | bens e pessoas continuam na conta; reabrir devolve tudo |
+| **CV-9** (#559) | Armadilha de urso, aprendizado do lugar, carcaça na caverna | CV-1, CV-2 | expectativa inicial igual para campo e caverna; depois de experiências montadas, a escolha muda para caverna |
 | **CV-10** (#371) | Urso invade caverna ocupada; profunda atrai mais | CV-1, CV-4 | em cena montada invade, expulsa ou é repelido; fogueira comum não o detém |
-| **CV-11** | Menu e análise: controles, mapa das cavernas, uso, acidentes | CV-1 a CV-9 | o usuário vê quem usa, quem reivindica e o que se achou |
-| **CV-12** | Prova final em partidas naturais | todas | seção 11 |
+| **CV-11** (#560) | Menu e análise: controles, mapa das cavernas, uso, acidentes | CV-1 a CV-9 | o usuário vê quem usa, quem reivindica e o que se achou |
+| **CV-12** (#561) | Prova final em partidas naturais | todas | seção 11 |
 
 **Como ligar sem quebrar o jogo.** Cada etapa entra com chave própria. A CV-1 e a CV-2 ficam **desligadas por padrão** até passarem juntas na prova curta, porque menos cavernas sem lugar para guardar pode trazer fome. Ligam-se na mesma hora.
 
