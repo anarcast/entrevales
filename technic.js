@@ -37,7 +37,7 @@ const Technic = (() => {
     al:{F:.95,H:.1,warm:.35,gn:'ms',stem:'algodão'}, la:{F:.85,H:.15,warm:.7,gn:'fs',stem:'lã'}, pe:{F:.5,D:.3,H:.6,hide:1,warm:.5,gn:'fs',stem:'pele crua'},
     cc:{F:.7,D:.55,H:.1,leather:1,warm:.55,wet:.6,gn:'ms',stem:'couro curtido'},
     tu:{dye:'vermelho',B:.5,H:.4,gn:'ms',stem:'urucum'}, ta:{dye:'azul',B:.5,H:.4,gn:'ms',stem:'anil'}, tj:{dye:'amarelo',B:.5,H:.4,gn:'fs',stem:'açafroa'},
-    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},ce:{B:.2,Z:.7,D:.15,gn:'fs',stem:'cera'},pp:{B:.15,Z:.5,gn:'fs',stem:'própolis'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
+    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},ce:{B:.2,Z:.7,D:.15,wax:1,gn:'fs',stem:'cera'},pp:{B:.15,Z:.5,gn:'fs',stem:'própolis'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
     l:{Z:1,D:.2,gn:'ms',stem:'sal'},
     r:{E:.9,H:.6,gn:'fp',stem:'raízes'}, u:{E:.6,H:.9,gn:'mp',stem:'cogumelos'}, n:{E:1.5,H:.1,D:.4,gn:'fp',stem:'castanhas'},
     q:{F:.35,B:.2,H:.3,Z:.1,gn:'mp',stem:'temperos'}, z:{F:.4,H:.5,B:.1,gn:'fp',stem:'ervas'}, y:{E:1.1,H:.12,gn:'ms',stem:'feijão'},
@@ -68,6 +68,9 @@ const Technic = (() => {
       f:([x])=>({F:1,H:.1,yarn:1,warm:x.warm||.25,B:x.B||0,color:x.color,dyed:x.dyed}),name:([x])=>'fio de '+x.stem,gn:()=>'ms'},
     tecer:{n:1,t:.6,y:.7,amt:[1.4],need:x=>x.yarn&&!x.cloth,
       f:([x])=>({F:1,D:.3,H:.1,cloth:1,warm:(x.warm||.25)+.15,B:x.B||0,color:x.color,dyed:x.dyed}),name:([x])=>'tecido de '+x.stem.replace(/^fio de /,''),gn:()=>'ms'},
+    // Selar (SPEC S9, #320): vaso de argila + cera = recipiente hermético (sealed), de boa conservação (Z .8): o que se guarda nele não mofa. Exige ter cera (S1, #312).
+    selar:{n:2,t:.4,y:1,amt:[1,.25],need:(x,y)=>x.C>=1&&!x.sealed&&!x.brew&&y.wax>0&&!(y.E>0),
+      f:([x])=>({...x,sealed:1,Z:Math.max(x.Z||0,.8),D:(x.D||0)+.1}),name:([x])=>x.name+' selad'+(x.gn?.[0]==='f'?'a':'o'),gn:([x])=>x.gn},
     curtir:{n:2,t:.6,y:.8,amt:[1,.3],need:(x,y)=>x.hide&&!x.leather&&(((y.Z||0)>=.5&&!(y.E>0))||((y.Q||0)>=.8&&(y.D||0)>=.3&&!y.haft&&!y.C&&!y.coal&&!(y.E>0))),
       f:()=>({F:.7,D:.55,H:.1,leather:1,warm:.55,wet:.6}),name:()=>'couro curtido',gn:()=>'ms'},
     tingir:{n:2,t:.35,y:1,amt:[1,.4],need:(x,y)=>(x.yarn||x.cloth||x.leather||x.garment)&&!x.dyed&&!!y.dye,
