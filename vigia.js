@@ -65,7 +65,7 @@ const Vigia = (() => {
     beast.tx = clamp(beast.x + Math.cos(k) * 160, 20, W.w - 20); beast.ty = clamp(beast.y + Math.sin(k) * 160, 40, W.h - 20); beast.prey = null;
     tally(s, 'vigiaEspantou'); return true;
   }
-  const covered = (s, a, at) => { let miss = 1; for (const g of onDuty(s)) if (g !== a && near(g, at, R)) miss *= 1 - alert(s, g, at); return miss; };
+  const covered = (s, a, at) => { let miss = 1; for (const g of onDuty(s)) if (g !== a && near(g, at, R)) miss *= 1 - alert(s, g, at); return s.torreN && Torre.over(s, at) ? miss * .5 : miss; };
   // Duração do turno em minutos: o que a pessoa aguenta agora.
   const stamina = a => 1 + 1.5 * clamp(((a.energy ?? 100) - 45) / 50) * clamp((a.stamina ?? 100) / 100) * (1 - (a.vigilia || 0));
   function options(s, a, ctx) {

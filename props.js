@@ -400,7 +400,7 @@ const Props = (() => {
     if (w.type === 'templo' && w.done) return;
     if (w.type === 'praca' && w.done) { plaza(ctx, w); return; }
     if (w.type === 'ponte' && w.done) { bridge(ctx, w); return; }
-    const key = 'wk-' + w.type + (w.done ? 1 : 0) + (w.found || '');
+    const key = 'wk-' + w.type + (w.done ? 1 : 0) + (w.found || '') + (w.lenha > .02 ? 'f' : '');
     const c = canvas(key, 24, 22, g => {
       const o = '#2a1d18';
       g.fillStyle = '#12302a30'; g.fillRect(2, 18, 20, 3);
@@ -411,6 +411,7 @@ const Props = (() => {
       else if (w.type === 'poco') { g.fillStyle = '#5c5a66'; g.fillRect(4, 10, 16, 8); g.fillStyle = '#9a96a8'; g.fillRect(5, 10, 14, 3); g.fillStyle = '#1e4a6a'; g.fillRect(7, 11, 10, 2); g.fillStyle = o; g.fillRect(5, 2, 1, 9); g.fillRect(18, 2, 1, 9); g.fillRect(5, 2, 14, 1); g.fillStyle = '#c8955c'; g.fillRect(11, 3, 2, 5); }
       else if (w.type === 'escavacao') { g.fillStyle = '#3a2a20'; g.fillRect(4, 10, 16, 7); g.fillStyle = '#1a120e'; g.fillRect(7, 12, 10, 4); g.fillStyle = '#8a6a4a'; g.fillRect(2, 9, 6, 2); g.fillRect(16, 8, 6, 3); if (w.found === 'o') { g.fillStyle = '#d08a52'; g.fillRect(10, 13, 2, 1); } }
       else if (w.type === 'casacomercio') { g.fillStyle = '#7a5a34'; g.fillRect(3, 9, 18, 9); g.fillStyle = '#c9a050'; g.fillRect(4, 10, 16, 3); g.fillStyle = '#b8503a'; g.fillRect(2, 4, 20, 5); g.fillStyle = '#e07a5a'; g.fillRect(2, 4, 20, 1); g.fillStyle = '#2a1d18'; g.fillRect(10, 13, 4, 5); }
+      else if (w.type === 'torre') { g.fillStyle = o; g.fillRect(6, 7, 2, 12); g.fillRect(16, 7, 2, 12); g.fillStyle = '#8a5a34'; g.fillRect(7, 11, 10, 1); g.fillRect(7, 15, 10, 1); g.fillRect(4, 5, 16, 3); g.fillStyle = '#9a96a8'; g.fillRect(9, 3, 6, 2); if (w.lenha > .02) { g.fillStyle = '#ff8a3a'; g.fillRect(10, 1, 4, 2); g.fillStyle = '#ffd35a'; g.fillRect(11, 0, 2, 2); } }
       else if (w.type === 'moinho') { g.fillStyle = '#7a7690'; g.fillRect(8, 8, 13, 10); g.fillStyle = '#9a96a8'; g.fillRect(9, 9, 11, 2); g.fillStyle = '#8a5a34'; g.fillRect(6, 4, 16, 4); g.fillStyle = o; g.fillRect(14, 12, 4, 6); g.fillStyle = '#5a3a24'; g.fillRect(1, 9, 8, 8); g.fillStyle = '#c99a62'; g.fillRect(4, 9, 2, 8); g.fillRect(1, 12, 8, 2); }
       else { g.fillStyle = '#8a5a34'; g.fillRect(4, 12, 16, 5); }
     });
