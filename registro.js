@@ -273,14 +273,7 @@ const Registro = (() => {
       }
       // 3. Compensar contas cruzadas entre registrados.
       const owed=[];
-      // Entes (SPEC §10, #147): quando o lado do pacto é um grupo (fundo federado, banco, tradepost), o devedor e o credor do grafo de compensação são os entes (chave 'g'+id), não os
-      // representantes; assim dívidas entre entes se compensam em ciclo mesmo que o assinante troque, e o patrimônio do ente fica separado do pessoal (a dívida cancelada nunca toca estoque).
-      // cfg.regEntes=0 volta aos agentes.
-      const ente=(p,side)=>{const gid=side==='a'?p.ga:p.gb;return s.cfg.regEntes!==0&&gid!=null?'g'+gid:null};
-      for(const p of ps){if(!p.reg)continue;for(const d of p.unrepaired||[])if(d.amount>EPS){
-        const bad=s.all[d.agentId],sd=Social.sideOf(p,bad),od=sd==='a'?'b':'a',eW=ente(p,sd),eT=ente(p,od);
-        owed.push({p,d,who:eW??d.agentId,to:eT??Social.repOf(s,p,od)?.id,ente:!!(eW||eT)});
-      }}
+      for(const p of ps){if(!p.reg)continue;for(const d of p.unrepaired||[])if(d.amount>EPS){const k=typeof Entes!=='undefined'?Entes.owedKeys(s,p,d):null;owed.push(k?{p,d,...k}:{p,d,who:d.agentId,to:Social.repOf(s,p,Social.sideOf(p,s.all[d.agentId])==='a'?'b':'a')?.id})}} // nó do ente (#147)
       for(const x of owed){
         if(x.d.amount<=EPS)continue;
         // Ciclo de dívidas X→Y→Z→…→X (até 5 saltos, o bilateral é o ciclo de 2): quem deve a quem forma um grafo e o menor
@@ -288,8 +281,8 @@ const Registro = (() => {
         const cyc=findCycle(owed,x,5);
         if(!cyc)continue;
         const net=min(1.5,...cyc.map(o=>o.d.amount));
-        for(const z of cyc){z.d.amount-=net;z.p.misses=max(0,z.p.misses-net);if(z.d.amount<EPS)z.p.unrepaired=z.p.unrepaired.filter(q=>q!==z.d)}
-        h.nets++;work++;tally(s,'regNets');if(cyc.some(o=>o.ente))tally(s,'regNetEntes');tally(s,'regNetUnits',net);if(cyc.length>2)tally(s,'regNetMulti');
+        for(const z of cyc){z.d.amount-=net;if(z.ent)Entes.netted(s,z,net);z.p.misses=max(0,z.p.misses-net);if(z.d.amount<EPS)z.p.unrepaired=z.p.unrepaired.filter(q=>q!==z.d)}
+        h.nets++;work++;tally(s,'regNets');if(cyc.some(o=>o.ent))tally(s,'regNetEntesN');tally(s,'regNetUnits',net);if(cyc.length>2)tally(s,'regNetMulti');
       }
       // 4. Tabela de equivalências (mandateRef): grava, numa tabuleta, o preço médio dos bens trocados no vale.
       if(engrave(s,h,a))work++;

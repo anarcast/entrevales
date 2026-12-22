@@ -7,3 +7,5 @@ Teste (cenário montado, casa de tabuletas e três grupos 7→8→9→7 com 1,0 
 NÃO feito: débito patrimonial do ente cobrado do fundo quando a dívida não se compensa (hoje só bookkeeping), e o clearing de bancos competindo (#176).
 
 REGISTRO: registro.js compensa ciclos de dívida entre entes (grupos) em vez de agentes; flag cfg.regEntes.
+
+**Junção com o PR #476 (claude, 22/12):** os dois PRs mexiam no mesmo trecho. O nó do grupo passou para `Entes.owedKeys`, com a chave `E:group:id` (a mesma dos entes), em vez de `g`+id. `s.tot.regNetEntes` mede unidades compensadas; a contagem de redes com ente é `s.tot.regNetEntesN`. `cfg.regEntes=0` segue valendo.
