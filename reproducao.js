@@ -21,7 +21,10 @@ const Reproducao=(()=>{
   function pressure(s,a){
     if(!active(s))return {reserve:1,stress:0};
     const food=s.econ.foodOf(a.cave.stock);
-    const reserve=clamp(food/(2*need(s,a)));
+    // Reserva (R1-5, #510): conta também a comida que a pessoa leva consigo e o que o fundo guarda em seu nome, não só o abrigo. cfg.reproSemPortao=0 volta à conta antiga.
+    let have=food;
+    if(s.cfg.reproSemPortao!==0){have+=s.econ.foodOf(a.stock);for(const f of s.world.funds||[])if(f.built&&f.stock&&a.ledger?.[f.id]?.sum>0)have+=.3*min(a.ledger[f.id].sum,s.econ.foodOf(f.stock))}
+    const reserve=clamp(have/(2*need(s,a)));
     const stress=clamp(.4*(a.thermalStress||0)+.12*(a.chill||0)+.25*(a.threat||0)+.25*(a.danger||0));
     return {reserve,stress};
   }
@@ -32,14 +35,17 @@ const Reproducao=(()=>{
   }
   function libido(s,a){return active(s)?.15+.85*readiness(s,a):1}
   function unionAllowed(s,a,b){
+    // Sem portão (R1-5): a prontidão dos dois pesa como custo da cláusula de exclusividade (ver social.js clauseValue); aqui só barra quem está em ruína (prontidão < .08).
+    if(s.cfg.reproSemPortao!==0)return !active(s)||(readiness(s,a)>=.08&&readiness(s,b)>=.08);
     return !active(s)||(readiness(s,a)>=.75&&readiness(s,b)>=.75);
   }
   function conception(s,f,m){
     if(!active(s))return 1;
     const ready=min(readiness(s,f),readiness(s,m));
-    if(ready<.5)stats(s).adiamentos++;
+    if(ready<(s.cfg.reproSemPortao!==0?.25:.5))stats(s).adiamentos++;
     // Adiar sob falta de reserva ou estresse elevado; o caso marginal mantém
     // espaço para erro de previsão e preferências do casal.
+    if(s.cfg.reproSemPortao!==0)return max(.1,ready); // prontidão multiplica a chance, sem corte
     return ready<.5?0:ready;
   }
   function minute(s){
