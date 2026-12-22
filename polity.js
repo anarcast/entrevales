@@ -703,7 +703,7 @@ const Polity = (() => {
         // Ensino pago: uma ponta (o pagamento); canal próprio para não ser dividido por dois como o escambo (#180).
         s.acc.flows.teach+=paid;
       }
-      Technic.learn(s,l,r,t);learned(s,l,t);s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;
+      Technic.learn(s,l,r,t,false,'ensino');learned(s,l,t);s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;
       Social.tie(t,l,.3);
       if(s.rng()<.3)s.emit('trade',t.id,t.name+' ensinou '+l.name+' a fazer '+s.econ.GOODS[r.out].name+(paid?' em troca de '+fmt(paid)+' em bens':'')+'.',paid);
       return true;

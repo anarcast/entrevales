@@ -77,7 +77,7 @@ const Knowledge=(()=>{
       let left=min(p.price-p.paid,p.price/3),paid=0;
       for(const k of s.econ.FOOD){if(left<=1e-8)break;const n=s.econ.give(a,teacher,k,left);left-=n;paid+=n}
       if(paid<=0)return 0;p.paid+=paid;p.lessons++;p.next=s.frame+2*FPM;s.acc.flows.teach+=paid;Social.tie(a,teacher,.08);
-      if(p.paid>=p.price-.001){p.done=true;if(Technic.learn(s,a,r,teacher)){s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;K.stats.graduated=(K.stats.graduated||0)+1}}
+      if(p.paid>=p.price-.001){p.done=true;if(Technic.learn(s,a,r,teacher,false,'ensino')){s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;K.stats.graduated=(K.stats.graduated||0)+1}}
       return paid;
     }
     if(t.kind==='writeMap'&&L>=2&&['reed','leather'].includes(t.support)&&a.mapMemory?.size>=4){const entries=[...a.mapMemory.values()].slice(-12).map(e=>L>=4?{...e}:{id:e.id,x:e.x,y:e.y,fert:e.fert});if(!record(s,a,'map',t.support,{entries}))return 0;K.stats.maps++;return 1}
@@ -88,7 +88,7 @@ const Knowledge=(()=>{
     if(t.kind==='readMap'||t.kind==='studyPortableManual'){
       const r=t.record,pos=r&&position(s,r);if(!r||!K.records.includes(r)||!valid(s,r)||!pos||dist(a,pos)>100)return 0;
       if(t.kind==='readMap'&&L>=2&&r.kind==='map'&&!a.readMaps?.has(r.id)){for(const e of r.entries){const k=a.know.get(e.id)||{sum:0,n:0};k.sum+=e.fert*.65;k.n+=.65;a.know.set(e.id,k);(a.mapMemory??=new Map()).set(e.id,{...e})}while(a.mapMemory.size>24)a.mapMemory.delete(a.mapMemory.keys().next().value);(a.readMaps??=new Set()).add(r.id);K.stats.reads++;return 1}
-      if(t.kind==='studyPortableManual'&&L>=4&&r.kind==='manual'&&s.cfg.techManuals!==0){const recipe=s.tech.byId.get(r.recipe);if(recipe&&Technic.learn(s,a,recipe)){a.writing_system=true;recipe.lostAt=null;K.stats.manualReads++;s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1;return 1}}
+      if(t.kind==='studyPortableManual'&&L>=4&&r.kind==='manual'&&s.cfg.techManuals!==0){const recipe=s.tech.byId.get(r.recipe);if(recipe&&Technic.learn(s,a,recipe,null,false,'manual')){a.writing_system=true;recipe.lostAt=null;K.stats.manualReads++;s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1;return 1}}
     }
     if(t.kind==='mapCouncil'&&L>=4&&a.group>=0){
       const g=s.groups.find(g=>g.id===a.group);if(!g||!t.site?.done)return 0;
