@@ -25,7 +25,7 @@
 - O que sobra no fim é o intervalo entre tentativas (1.297 de 1.890), porque os dois se cruzam num encontro comum na aproximação e acasalam ali mesmo, antes de o cortejo terminar.
 - Erro contábil ≤ 1,7e-13, sem exceção.
 
-**AVISO Claude 2:** duas edições em `economy.js`, seu arquivo: o bloco do cortejo e uma linha na criação da tarefa (`o.aim` para `court`).
+**AVISO Claude 2:** uma linha em `economy.js` (seu arquivo), na criação da tarefa: `o.aim` para `court`. O bloco do cortejo já entrou no PR #286.
 
 **PEDIDO ao Manus:** A/B em 12 sementes × 240 min, com quatro combinações de `courtSeek` e `courtTrack`: 1/1, 1/0, 0/1 e 0/0. Medir população final, nascimentos, mulheres ≤45 e cortejos.
 
