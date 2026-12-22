@@ -228,12 +228,19 @@ const Economy = (() => {
       if(s.ready)Social.join(s,a);
       return a;
     };
+    // Estratos de idade distribuídos pela população: mesmo com poucos fundadores,
+    // cada simulação começa com coortes ao longo da pirâmide, sem depender de sorteio agrupado.
+    const initialAges=cfg.pyramid===0?null:Array.from({length:cfg.population},(_,i)=>{
+      const q=(i+rng())/cfg.population;
+      return 15-25*Math.log(1-q*(1-Math.exp(-2)));
+    });
+    if(initialAges)for(let i=initialAges.length-1;i>0;i--){const j=floor(rng()*(i+1));[initialAges[i],initialAges[j]]=[initialAges[j],initialAges[i]]}
     for(let id=0;id<cfg.population;id++){
       // Ninguém começa com caverna: só com um pouso improvisado no chão (sem sprite, sem melhorias) que guarda o pouco que se leva.
       const st=world.starts[id],cave={x:st.x,y:st.y,type:'camp',id:-1-id,camp:true,spawn:st.spawn,stock:Object.assign(bag(),{f:1.3+1.4*rng()}),level:0,kind:'cave',uid:'k'+id};
       // Idade dos fundadores (#200): com cfg.pyramid (padrão) segue uma pirâmide decrescente de 15 a 65 anos, para que a
       // geração inicial não envelheça e morra toda junto; cfg.pyramid=0 volta ao sorteio antigo (só 15–41).
-      const age=cfg.pyramid===0?15+26*Math.pow(rng(),1.4):15-25*Math.log(1-rng()*(1-Math.exp(-2)));
+      const age=initialAges?initialAges[id]:15+26*Math.pow(rng(),1.4);
       const a=s.makeAgent({x:cave.x+Math.round(18*rng()-9),y:cave.y+6+Math.round(7*rng()),cave,sex:rng()<.5?'f':'m',age});
       cave.owner=a;world.camps.push(cave);
     }
@@ -998,8 +1005,9 @@ const Economy = (() => {
     if(a.adult&&!night)a.vAvg=a.vAvg==null?max(.5,best.value):.95*a.vAvg+.05*max(.5,best.value);
     if(s.cfg.court!==0&&a.adult&&!night&&s.frame>=(a.nextMate||0)&&a.ties?.size){
       let kids=0;for(const id of a.kids){const k=s.all[id];if(k&&!k.dead&&!k.adult)kids++}
-      const plenty=clamp((a.energy-60)/30)*clamp((foodOf(a.stock)+foodOf(a.cave.stock))/3);
-      const desire=(a.libido||0)*(1+max(0,2-kids))*plenty;
+      const readiness=clamp((a.energy-38)/35)*clamp((foodOf(a.stock)+foodOf(a.cave.stock)+.8)/3);
+      const plan=Life.reproductivePlan(s,a);
+      const desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan);
       if(desire>.05){
         let by=null,bu=0;
         for(const [id] of a.ties){
@@ -1567,9 +1575,10 @@ const Economy = (() => {
     }
     a.ate=ate;m.need+=need;a.ateE=(a.ateE||0)*.95+.05*ate;
     a.energy=clamp(a.energy+34*(ate-need),0,100);
-    const body=(a.adult?1:.25+.75*a.dev.body)*(a.pregnant?.6:1)*(.5+.5*a.hp/100);
+    const ageVigor=1-.35*Life.senescence(a);
+    const body=(a.adult?1:.25+.75*a.dev.body)*(a.pregnant?.6:1)*(.5+.5*a.hp/100)*ageVigor;
     a.strength=(.36+.0065*a.energy+.43*log1p(ate)+.17*log1p(toolTier(a,'spear')))*body;
-    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1);
+    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1)*(.85+.15*ageVigor);
     if(ate>EPS)s.emit('eat',a.id,'',ate);
     if(t.kind==='rest')a.detail=ate>0?'Consumiu '+fmt(ate)+' de comida.':'Sem comida disponível.';
     for(const g of plan.guards){
