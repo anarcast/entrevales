@@ -28,7 +28,7 @@ Ou seja: o menu não tem campo morto, tem campo **com nome errado**; e boa parte
 | 6 campos de rendimento em 2 abas (frutas, madeira, ferramentas, pedra, plantação, caça) | Mesma ideia espalhada | Um quadro só: **Rendimento por trabalho** |
 | Utilidade dos bens, Custo do esforço, Congestionamento, Reprodução do trabalho | Nomes técnicos; efeito difícil de prever | Vão para **Avançado**, com explicação em uma frase |
 | Cenário pronto trava as abas Normas e Grupos | Impede ajustar um cenário, embora o texto diga que pode | Libera; mostra "alterado a partir de…" |
-| 17 cenários escritos dentro de `editor.js` | Feitos antes de religião, moral, sacra, Estado | Lista própria (`cenarios-menu.js`); rever um a um e tirar os que não produzem o que o nome promete |
+| 16 cenários escritos dentro de `editor.js` | Feitos antes de religião, moral, sacra, Estado | Lista própria (`cenarios-menu.js`); rever um a um e tirar os que não produzem o que o nome promete |
 | Condições "quando" | Não sabem nada de religião, moral, fala, objeto sagrado nem Estado | Acrescentar esses fatos |
 | "Condições iniciais" na análise | Lista separada e desatualizada (chama as clareiras de "Fundos comuns") | Lê o mesmo catálogo do menu |
 | Aba Código JSON | Útil, mas para poucos | Vai para o fim de **Avançado** |
