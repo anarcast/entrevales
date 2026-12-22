@@ -34,7 +34,7 @@ const Queimadura = (() => {
     }
   }
   function heal(s, a) {
-    for (const k of ['z', 'v', 'i']) {
+    for (const k of ['z', 'v', 'i', 'pp']) {
       const have = (a.stock[k] || 0) + (a.cave?.stock?.[k] || 0);
       if (have >= .1) { const x = s.econ.use(a, k, .1); s.acc.input[k] = (s.acc.input[k] || 0) + x; a.burnedUntil -= 5 * FPM; tally(s, 'burnHealed'); return }
     }
