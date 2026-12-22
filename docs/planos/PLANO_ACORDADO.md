@@ -80,7 +80,7 @@
 Fase 0 e plano mínimo, de 1 a 5, em paralelo por dono. Depois 2A, 2B, 2C e 2D, cada passo medido com o critério de aceitação.
 
 ## Fase 3: Reforma Estrutural Master (22/12) — **🚨 P0: EXTREMAMENTE PRIORITÁRIA**
-**Precedência:** por decisão do usuário em 22/12, esta fase e as tarefas **RE-1 a RE-12** são **extremamente prioritárias (P0)** e passam **à frente de toda a fila secundária** (`#251`, `#255` e itens anteriores não-bloqueantes).
+**Precedência:** por decisão do usuário em 22/12, esta fase e as tarefas **RE-1 a RE-14** são **extremamente prioritárias (P0)** e passam **à frente de toda a fila secundária** (`#251`, `#255` e itens anteriores não-bloqueantes).
 
 Consolida as correções para os 10 gargalos sistêmicos diagnosticados no código-fonte (reificação parada, regras sociais fracas, tragédia dos comuns, lavouras destruídas, pactos triviais, comércio/ferraria/domesticação travados, guerras sem morte e estados de fachada):
 - Especificação master: [`SPEC_REFORMA_ESTRUTURAL_MASTER.md`](SPEC_REFORMA_ESTRUTURAL_MASTER.md) (Eixos 1 a 6).
@@ -88,5 +88,9 @@ Consolida as correções para os 10 gargalos sistêmicos diagnosticados no códi
 - Especificação auxiliar causal/epistêmica: [`SPEC_CUSTOS_INDIRETOS_CAUSALIDADE.md`](SPEC_CUSTOS_INDIRETOS_CAUSALIDADE.md) (custos indiretos, `a.causalMatrix`, sanções reputacionais e racionalização de pactos).
 - Especificação auxiliar de agressão endógena: [`SPEC_AGRESSAO_ENOGENA_HOBBESIANA.md`](SPEC_AGRESSAO_ENOGENA_HOBBESIANA.md) (dissuasão física hobbesiana, oportunismo noturno/sono e transição hobbesiana→estatal).
 - Especificação de pluralidade endógena: [`SPEC_PLURALIDADE_ENDOGENA_OSTROM.md`](SPEC_PLURALIDADE_ENDOGENA_OSTROM.md) (ostracismo/boicote, *wergeld*, defesa clânica e sanções graduadas de Ostrom).
-- Despacho de tarefas **RE-1 a RE-12**: [`../mensagens/2026-12-22-0126-gemini-reforma-estrutural-master.md`](../mensagens/2026-12-22-0126-gemini-reforma-estrutural-master.md).
-- **Issues e donos** (#373 a #390), com ordem e cuidados conferidos no código: [`../mensagens/2026-12-22-0145-claude-reforma-estrutural-issues.md`](../mensagens/2026-12-22-0145-claude-reforma-estrutural-issues.md). O pseudocódigo das especificações é orientação; vale o que a Issue diz.
+- Especificação master de inovação técnico-institucional: [`SPEC_INOVACAO_TECNICO_INSTITUCIONAL.md`](SPEC_INOVACAO_TECNICO_INSTITUCIONAL.md) (matriz DAG, redução de custos, pooling coletivo, tabuletas/escrita e VPL tecnológico).
+- Especificação auxiliar de vigilância, fauna e capacidade espacial: [`SPEC_VIGILANCIA_FAUNA_CAPACIDADE.md`](SPEC_VIGILANCIA_FAUNA_CAPACIDADE.md) (escalas rotativas, `pact:watch`, `labor:guard`, pluma olfativa/hipotermia noturna e `spaceCapacity`).
+- Despacho de tarefas **RE-1 a RE-14**: [`../mensagens/2026-12-22-0126-gemini-reforma-estrutural-master.md`](../mensagens/2026-12-22-0126-gemini-reforma-estrutural-master.md).
+- **Issues e donos** (#373 a #390; RE-13, RE-14 e moinho em #392 a #406), com ordem e cuidados conferidos no código: [`../mensagens/2026-12-22-0145-claude-reforma-estrutural-issues.md`](../mensagens/2026-12-22-0145-claude-reforma-estrutural-issues.md).
+- **Versão que vale:** [`SPEC_ADAPTACAO_REFORMA.md`](SPEC_ADAPTACAO_REFORMA.md) resolve as contradições das especificações acima (sem lista fixa, sem trava absoluta, sem contar duas vezes).
+- **Moinho e força motriz:** [`SPEC_MOINHO_FORCA_MOTRIZ.md`](SPEC_MOINHO_FORCA_MOTRIZ.md): custos novos da moagem, fontes de força, papéis e conflitos.

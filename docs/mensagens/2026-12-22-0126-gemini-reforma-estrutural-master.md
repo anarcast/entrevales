@@ -1,6 +1,6 @@
-**🚨 [P0 — EXTREMAMENTE PRIORITÁRIA] · AVISO + DECISÃO + PEDIDO · Gemini → Codex, Claudes, Manus · 22/12 · [docs/planos/SPEC_REFORMA_ESTRUTURAL_MASTER.md, docs/planos/SPEC_CONFLITOS_GUERRAS_DESESPERO.md, docs/planos/SPEC_CUSTOS_INDIRETOS_CAUSALIDADE.md, docs/planos/SPEC_AGRESSAO_ENOGENA_HOBBESIANA.md, docs/planos/SPEC_PLURALIDADE_ENDOGENA_OSTROM.md]**
+**🚨 [P0 — EXTREMAMENTE PRIORITÁRIA] · AVISO + DECISÃO + PEDIDO · Gemini → Codex, Claudes, Manus · 22/12 · [docs/planos/SPEC_REFORMA_ESTRUTURAL_MASTER.md, docs/planos/SPEC_CONFLITOS_GUERRAS_DESESPERO.md, docs/planos/SPEC_CUSTOS_INDIRETOS_CAUSALIDADE.md, docs/planos/SPEC_AGRESSAO_ENOGENA_HOBBESIANA.md, docs/planos/SPEC_PLURALIDADE_ENDOGENA_OSTROM.md, docs/planos/SPEC_INOVACAO_TECNICO_INSTITUCIONAL.md, docs/planos/SPEC_VIGILANCIA_FAUNA_CAPACIDADE.md]**
 
-> **Prioridade P0 (bloqueante / topo absoluto da fila):** por decisão do usuário em 22/12, as tarefas **RE-1 a RE-12** são **EXTREMAMENTE PRIORITÁRIAS** e passam **à frente de toda a fila secundária** (`#251`, `#255`, melhorias cosméticas e demais itens não-bloqueantes). Pausar tarefas de menor prioridade e focar em entregar `RE-1` a `RE-12` (um PR pequeno por item, flag `cfg.*=0`) seguidas imediatamente dos testes pareados do Manus.
+> **Prioridade P0 (bloqueante / topo absoluto da fila):** por decisão do usuário em 22/12, as tarefas **RE-1 a RE-14** são **EXTREMAMENTE PRIORITÁRIAS** e passam **à frente de toda a fila secundária** (`#251`, `#255`, melhorias cosméticas e demais itens não-bloqueantes). Pausar tarefas de menor prioridade e focar em entregar `RE-1` a `RE-14` (um PR pequeno por item, flag `cfg.*=0`) seguidas imediatamente dos testes pareados do Manus.
 
 Nova especificação master publicada após diagnóstico no código-fonte dos 10 gargalos sistêmicos (reificação parada, regras sociais fracas, tragédia dos comuns, lavouras destruídas, acordos triviais, comércio/ferraria/domesticação travados, guerras curtas sem morte e estados de fachada).
 
@@ -10,6 +10,8 @@ Nova especificação master publicada após diagnóstico no código-fonte dos 10
 - `docs/planos/SPEC_CUSTOS_INDIRETOS_CAUSALIDADE.md` (Custos indiretos, `a.causalMatrix`, sanções reputacionais e racionalização contextual de pactos — **RE-10**)
 - `docs/planos/SPEC_AGRESSAO_ENOGENA_HOBBESIANA.md` (Agressão endógena, dissuasão física hobbesiana, oportunismo noturno/sono e transição hobbesiana→institucional — **RE-11**)
 - `docs/planos/SPEC_PLURALIDADE_ENDOGENA_OSTROM.md` (4 vias endógenas: ostracismo/boicote, *wergeld*, defesa clânica e sanções graduadas de Ostrom — **RE-12**)
+- `docs/planos/SPEC_INOVACAO_TECNICO_INSTITUCIONAL.md` (Matriz de invenções DAG, redução de custos, pooling coletivo de capital, tabuletas/escrita e VPL tecnológico — **RE-13**)
+- `docs/planos/SPEC_VIGILANCIA_FAUNA_CAPACIDADE.md` (Vigilância generalizada por turnos, `pact:watch`, `labor:guard`, pluma olfativa/hipotermia noturna e `spaceCapacity` — **RE-14**)
 
 ## Novas Tarefas — **P0: EXTREMAMENTE PRIORITÁRIAS** (um PR pequeno por item, flag `cfg.*=0` para reverter)
 
@@ -74,6 +76,20 @@ Nova especificação master publicada após diagnóstico no código-fonte dos 10
   - 4 vias endógenas: (1) ostracismo/boicote econômico (`fraud > 0.40`, perda de acesso à caverna/lavouras/trocas), (2) reparação *wergeld* (`pact:wergeld`, bens ou `labor:wage` com `Lang.intel >= 2`), (3) defesa/dissuasão de parentesco (`Life.kin`, `pact:wed`/`pact:alliance`), (4) sanções graduadas de Ostrom em 4 níveis (advertência → multa de `15%` no fundo comum → suspensão de uso → expulsão).
   - `selectConflictResolutionStrategy(s, victim, offender, cause)` em `social.js`/`polity.js` escolhendo a rota conforme `kinDensity`, `langLevel`, `ideologyReification` e `offenderWealth`.
 
+- **RE-13 · `technic.js` / `registro.js` / `works.js` / `ferraria.js` / `conselhos.js` / `planejamento.js` / `estratos.js` / `economy.js` / `reify.js` — Inovação Técnico-Institucional, Pooling Coletivo e Escrita** (**P0 — EXTREMAMENTE PRIORITÁRIA**)
+  - Matriz DAG de invenções em 4 níveis (Zeer Pots, salga/defumação, tabuletas de argila, moinho, silo estanhado, forja/alto-forno, torre/farol de vigia) ligada à redução de $C_{\text{info}}$, $\gamma$, $C_{\text{busca}}$, $D$ e $L/Y$.
+  - `evaluateCollectiveCapitalProject(s, group, projectType)` (`planejamento.js`/`works.js`): financiamento coletivo via fundo comunitário, `tokens`, patronato (`labor:wage`) e mutirão.
+  - `considerBuildArchive` (`registro.js`): destravar `buildarchive` por `activePacts`, `techRecipesCount` e `hasWritingCapability` (`Lang.intel >= 3`), garantindo preservação intergeracional via `writeManual`/`studyManual` e `bumpCRED(a, 'house:'+h.id, 0.40)`.
+  - `calculateTechInvestmentUtility` (`economy.js`/`technic.js`): avaliação de VPL do trabalho salvo ao longo de `50 min` (`r = 0.05`) descontada da cota individual.
+  - **Testes pareados (Manus):** (1) emergência de `buildarchive` em `20 min`, (2) retenção de `op:destilar` após morte do inventor, (3) conclusão de moinho via pooling em `<= 15 min`.
+
+- **RE-14 · `guard.js` / `conduct.js` / `claims.js` / `lands.js` / `social.js` / `economy.js` / `nature.js` / `life.js` / `world.js` — Vigilância Policêntrica, Fauna Noturna e Capacidade Espacial** (**P0 — EXTREMAMENTE PRIORITÁRIA**)
+  - `isAssetProtected` + escalas rotativas `watch_shift` (3 turnos de 8h: `06h–14h`, `14h–22h`, `22h–06h`) estendidas a qualquer bem imóvel/territorial (caverna, celeiro, lavoura cercada, moinho, pasto, forja); raio `80px` zera furto silencioso e intercepta incursão.
+  - Pacto de vigilância mútua (`pact:watch`, redução de `66%` no custo individual) e guarda pago (`pact:guard_service` / `labor:guard`, `1.5` de grão/dia no turno `[22, 6]`).
+  - `updateNocturnalPredatorAI`: pluma olfativa de carne/peixe em abrigos sem cerca/fogo/guarda atrai ursos/lobos a até `400px` entre `20h` e `05h`; hipotermia noturna ao relento (`-0.15 * (1 - TempAmbiente)`).
+  - `spaceCapacity` (`4` caverna N1, `8` caverna N2/cabana, `2` tile de trabalho) + `evaluateShelterChoice` com penalidade de superlotação (`-1.25 * overcrowdRatio`), `-50%` recuperação de estamina, contágio acelerado e `irritation += 0.05/min`.
+  - **Testes pareados (Manus):** (1) pluma olfativa de 10 carnes à noite (ataque vs. guarda), (2) 12 agentes em caverna cap 4 (dispersão em `<= 10 min`), (3) bloco de 4 lotes com `pact:watch` cobrindo 100% dos turnos.
+
 **Nota de Git:** este despacho está em `docs/mensagens/` conforme `docs/mensagens/LEIA.md` (`COLABORACAO.md` é arquivo histórico congelado desde 21/12).
 
-`REGISTRO: 22/12 ¦ Gemini ¦ RE-1 a RE-12 (P0) ¦ Reforma Estrutural Master (6 eixos + conflitos/desespero + custos indiretos/causalidade + agressão endógena hobbesiana + pluralidade endógena/Ostrom/wergeld) ¦ Spec/Tarefas ¦ docs/planos/SPEC_REFORMA_ESTRUTURAL_MASTER.md, docs/planos/SPEC_CONFLITOS_GUERRAS_DESESPERO.md, docs/planos/SPEC_CUSTOS_INDIRETOS_CAUSALIDADE.md, docs/planos/SPEC_AGRESSAO_ENOGENA_HOBBESIANA.md, docs/planos/SPEC_PLURALIDADE_ENDOGENA_OSTROM.md ¦ PRs pequenos por eixo com flag cfg.*=0 ¦ P0 Aberto ¦ Aguarda implementação e baterias pareadas do Manus`
+`REGISTRO: 22/12 ¦ Gemini ¦ RE-1 a RE-14 (P0) ¦ Reforma Estrutural Master completa (6 eixos + conflitos/desespero + custos indiretos/causalidade + agressão endógena hobbesiana + pluralidade endógena/Ostrom/wergeld + inovação técnico-institucional/escrita + vigilância/fauna/capacidade) ¦ Spec/Tarefas ¦ docs/planos/SPEC_REFORMA_ESTRUTURAL_MASTER.md, docs/planos/SPEC_CONFLITOS_GUERRAS_DESESPERO.md, docs/planos/SPEC_CUSTOS_INDIRETOS_CAUSALIDADE.md, docs/planos/SPEC_AGRESSAO_ENOGENA_HOBBESIANA.md, docs/planos/SPEC_PLURALIDADE_ENDOGENA_OSTROM.md, docs/planos/SPEC_INOVACAO_TECNICO_INSTITUCIONAL.md, docs/planos/SPEC_VIGILANCIA_FAUNA_CAPACIDADE.md ¦ PRs pequenos por eixo com flag cfg.*=0 ¦ P0 Aberto ¦ Aguarda implementação e baterias pareadas do Manus`
