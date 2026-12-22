@@ -1,7 +1,8 @@
 'use strict';
 
 const vm = require('node:vm');
-const { parentPort } = require('node:worker_threads');
+const { parentPort, workerData } = require('node:worker_threads');
+const { randomConfig } = require('./random-config');
 const { engineSource } = require('./engine-source');
 const source = engineSource();
 const sandbox = {
@@ -21,19 +22,13 @@ const sandbox = {
   TextDecoder
 };
 vm.createContext(sandbox);
-vm.runInContext(source + '\n;globalThis.__liveEngine={World,Economy};', sandbox, { timeout: 30000 });
+vm.runInContext(source + '\n;globalThis.__liveEngine={World,Economy,Social};', sandbox, { timeout: 30000 });
 
-const { World, Economy } = sandbox.__liveEngine;
-const CONFIG = {
-  ...Economy.defaults(),
-  seed: 'a1',
-  population: 16,
-  funds: 4,
-  mapSize: 1
-};
-
-const world = World.make(CONFIG);
-const simulation = Economy.create(CONFIG, world, World.random(CONFIG.seed + 'sim'));
+const { World, Economy, Social } = sandbox.__liveEngine;
+const config = randomConfig(Economy.defaults(), World.random, Object.keys(Social.RULES));
+const initialConfig = JSON.parse(JSON.stringify(config));
+const world = World.make(config);
+const simulation = Economy.create(config, world, World.random(config.seed + 'sim'));
 const bootedAt = new Date().toISOString();
 let sequence = 0;
 let running = true;
@@ -62,6 +57,9 @@ function snapshot() {
   return {
     sequence,
     bootedAt,
+    seed: initialConfig.seed,
+    run: workerData.run,
+    configuration: initialConfig,
     tick: simulation.tick,
     frame: simulation.frame,
     width: world.w,
