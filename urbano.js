@@ -129,7 +129,7 @@ const Urbano = (() => {
     const rent=['g','w','f'].find(k=>(a.stock[k]||0)>=.3);
     let best=null,bv=-1e9;
     for(const c of s.world.caves||[]){
-      const o=c.owner;if(!o||o===a||o.dead||c.abandoned||(c.level||0)<1||!o.adult)continue;
+      const o=c.owner;if(!o||o===a||o.dead||c.abandoned||c.status==='hibernating'||(c.level||0)<1||!o.adult)continue;
       const d=Math.hypot(a.x-c.x,a.y-c.y);if(d>480)continue;
       const g=(c.guests??=new Map());for(const [id,f] of g)if(s.frame-f>3*120*24)g.delete(id);
       if(!g.has(a.id)&&g.size>=1+c.level)continue;
