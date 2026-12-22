@@ -77,7 +77,7 @@ Quase toda obra doméstica está nesse grupo.
 Ações com valor um pouco menor nunca ocorrem (`buildfire`, `leaves`, `feast`). O ruído ajuda a variar, mas não substitui as correções de conta.
 
 ### 8. Sanção, reparação e escrita — indício forte
-Sanção do grupo 0 em todas as baterias (exige regra `fine`); 2 reparações pagas contra 34 calotes; casa de tabuletas sem nenhuma tabuleta.
+Sanção do grupo 0 em todas as baterias (exige regra `fine`); 2 reparações pagas contra 34 calotes; tabuletas ausentes até 45 min na P0 e raras em 60 min (3 a 9, em 4 de 7 sementes).
 
 ### 9. Opções sem efeito
 RE-8, RE-9A e RE-13C dão resultado idêntico ligadas ou desligadas. O código novo não é alcançado.
@@ -88,6 +88,13 @@ Feita por outro caminho (10 mundos sorteados, 30 min), em `main` de 22/12:
 - **Confirma a causa 2:** `opportunityCost` foi o único dos grupos de opções testados com efeito estrutural.
 - **Ressalva à causa 1:** 2 dos 10 mundos tiveram ao menos um fundo. O fundo é raro, não impossível; o "0" deste relatório vale para as minhas quatro sementes com a configuração padrão.
 - Guerra em 1 de 10 mundos e Estado em 1 de 10. Opções de mar e fogo: nenhum efeito em 10 de 10.
+
+## Conferência com a base de 60 min do Claude 3 (7 sementes, motor `af4cc77`)
+
+- **Fundos: 0 nas 7 sementes** em 60 min. Plantios: 0 a 6. Moagem, consignação, mina e abate: 0 em todas.
+- **População cai em todas:** de 63 a 70 pessoas aos 5 min para 44 a 59 aos 60 min. Em `campo` e `terra`, 59 e 49; com as minhas trocas, 54 e 50. As trocas **não melhoram** a demografia.
+- **Tabuletas surgem em 4 das 7**, a primeira entre 25 e 50 min. A escrita é tardia e rara, não impossível.
+- O motor não é o mesmo dos meus lotes; a comparação entre as duas tabelas é aproximada.
 
 ## Hipóteses minhas que os dados derrubaram
 

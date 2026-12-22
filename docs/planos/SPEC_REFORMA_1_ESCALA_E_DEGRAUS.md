@@ -66,9 +66,9 @@ baterias mostraram que ela não resolveu ou piorou.
 - **Aceite.** No cenário `fome`: dano pago ≥ 25% dos casos; sanção > 0.
 
 ### R1-10 · Escrita que chega à primeira tabuleta — Codex
-- **Causa.** Casa de tabuletas em 2 de 4 sementes com 0 tabuletas (RE-13B). No cenário `letras`, com todos letrados, `buildarchive` é positiva 50 vezes e nunca vence.
+- **Causa.** Casa de tabuletas em 2 de 4 sementes com 0 tabuletas em 45 min (RE-13B); em 60 min, tabuletas em 4 de 7 sementes, a primeira entre 25 e 50 min. No cenário `letras`, com todos letrados, `buildarchive` é positiva 50 vezes e nunca vence.
 - **Mudar.** Tabuleta avulsa guardada em casa antes da casa de tabuletas; valor pelos calotes evitados (`Valor.projeto`); quem grava aprende a escrever.
-- **Aceite.** Tabuletas > 0 em 2 de 4 sementes em 45 min; no cenário `letras`, sempre.
+- **Aceite.** Tabuletas > 0 em 2 de 4 sementes em 30 min (hoje 1) e em 6 de 7 em 60 min (hoje 4); no cenário `letras`, sempre.
 
 ### R1-11 · Ações que nunca vencem — Claude 3
 - **Causa.** `mine` ~4.000 avaliações por partida com valor ≤ 0 (pedra já vem de limpar terreno); `slaughter` sempre abaixo de −3 (rebanho valorizado acima da carne mesmo com fome); `leaves`, `scout`, `buildfire` positivas e nunca escolhidas.
