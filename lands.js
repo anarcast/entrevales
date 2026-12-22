@@ -404,7 +404,7 @@ const Lands = (() => {
       // Um cercado com fundo comum continua de pé mesmo sem dono vivo.
       if(l.fund==null&&!l.commons){
         if(!own.length||(l.group!=null&&!G(s,l.group))){l.dead=true;tally(s,'landLost');continue}
-        if(l.group==null&&s.all[l.owner]?.dead){l.dead=true;tally(s,'landLost');continue}
+        if(l.group==null&&s.all[l.owner]?.dead&&!(typeof TerraEstado!=='undefined'&&TerraEstado.escheat(s,l))){l.dead=true;tally(s,'landLost');continue}
       }else if(m%2===0){
         // Dentro do fundo a grama some: o chão é pisado e varrido.
         for(const c of s.world.cells)if(abs(c.x-l.x)<l.r&&hypot(c.x-l.x,c.y-l.y)<l.r&&(c.veg>0||c.vegMax>0)){c.veg=0;c.vegMax=0}
