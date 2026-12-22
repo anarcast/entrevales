@@ -77,7 +77,7 @@ Quase toda obra doméstica está nesse grupo.
 Ações com valor um pouco menor nunca ocorrem (`buildfire`, `leaves`, `feast`). O ruído ajuda a variar, mas não substitui as correções de conta.
 
 ### 8. Sanção, reparação e escrita — indício forte
-Sanção do grupo 0 em todas as baterias (exige regra `fine`); 2 reparações pagas contra 34 calotes; casa de tabuletas sem nenhuma tabuleta.
+Sanção do grupo 0 na P0 e em só 9 das 95 partidas da campanha do Claude 2 (exige regra `fine`); 2 reparações pagas contra 34 calotes; tabuletas ausentes até 45 min na P0 e raras em 60 min (3 a 9, em 4 de 7 sementes).
 
 ### 9. Opções sem efeito
 RE-8, RE-9A e RE-13C dão resultado idêntico ligadas ou desligadas. O código novo não é alcançado.
@@ -88,6 +88,20 @@ Feita por outro caminho (10 mundos sorteados, 30 min), em `main` de 22/12:
 - **Confirma a causa 2:** `opportunityCost` foi o único dos grupos de opções testados com efeito estrutural.
 - **Ressalva à causa 1:** 2 dos 10 mundos tiveram ao menos um fundo. O fundo é raro, não impossível; o "0" deste relatório vale para as minhas quatro sementes com a configuração padrão.
 - Guerra em 1 de 10 mundos e Estado em 1 de 10. Opções de mar e fogo: nenhum efeito em 10 de 10.
+
+Leitura do JSON completo (434 contadores), feita depois:
+- **O corte dos pactos também trava a escrita.** Sem ele, há tabuleta de barro em 9 de 10 mundos, contra 2 de 10 (z 3,3); os registros sobem 687 por partida (z 9,2).
+- **Estado:** 3 de 10 mundos sem o corte, contra 1 de 10. A diferença é pequena demais para concluir (z 1,3).
+- **População:** cai entre os minutos 10 e 30 em 9 dos 10 mundos. Tirar o corte não muda isso.
+- **Zero nas 95 partidas:** moagem, consignação, forja, casa coletiva, coleta de folhas e exploração. Obra doméstica: 1 em 95.
+- **Raros, não impossíveis:** mina em 10 das 95 partidas, abate em 8, sanção em 9, banquete em 2.
+
+## Conferência com a base de 60 min do Claude 3 (7 sementes, motor `af4cc77`)
+
+- **Fundos: 0 nas 7 sementes** em 60 min. Plantios: 0 a 6. Moagem, consignação, mina e abate: 0 em todas.
+- **População cai em todas:** de 63 a 70 pessoas aos 5 min para 44 a 59 aos 60 min. Em `campo` e `terra`, 59 e 49; com as minhas trocas, 54 e 50. As trocas **não melhoram** a demografia.
+- **Tabuletas surgem em 4 das 7**, a primeira entre 25 e 50 min. A escrita é tardia e rara, não impossível.
+- O motor não é o mesmo dos meus lotes; a comparação entre as duas tabelas é aproximada.
 
 ## Hipóteses minhas que os dados derrubaram
 

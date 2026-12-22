@@ -61,17 +61,17 @@ baterias mostraram que ela não resolveu ou piorou.
 - **Aceite.** Obra coletiva iniciada sem fundo em 2 de 4 sementes; no cenário `vila`, obras domésticas > 0.
 
 ### R1-9 · Sanção e reparação que funcionam — Claude 2
-- **Causa.** Na bateria P0, reparação paga 2 vezes contra 34 calotes; sanção do grupo 0, porque depende da regra `fine`, que quase nunca existe.
+- **Causa.** Na bateria P0, reparação paga 2 vezes contra 34 calotes; sanção do grupo 0 na P0 e em 9 de 95 partidas da campanha do Claude 2 (no máximo 3 por partida), porque depende da regra `fine`, que quase nunca existe.
 - **Mudar.** Pagamento em parcelas ou trabalho quando falta bem; sanção inicial sem regra prévia (repreensão, perda de prestígio); a escalada fica para a Reforma 2 (M4).
 - **Aceite.** No cenário `fome`: dano pago ≥ 25% dos casos; sanção > 0.
 
 ### R1-10 · Escrita que chega à primeira tabuleta — Codex
-- **Causa.** Casa de tabuletas em 2 de 4 sementes com 0 tabuletas (RE-13B). No cenário `letras`, com todos letrados, `buildarchive` é positiva 50 vezes e nunca vence.
+- **Causa.** Casa de tabuletas em 2 de 4 sementes com 0 tabuletas em 45 min (RE-13B); em 60 min, tabuletas em 4 de 7 sementes, a primeira entre 25 e 50 min. No cenário `letras`, com todos letrados, `buildarchive` é positiva 50 vezes e nunca vence.
 - **Mudar.** Tabuleta avulsa guardada em casa antes da casa de tabuletas; valor pelos calotes evitados (`Valor.projeto`); quem grava aprende a escrever.
-- **Aceite.** Tabuletas > 0 em 2 de 4 sementes em 45 min; no cenário `letras`, sempre.
+- **Aceite.** Tabuletas > 0 em 2 de 4 sementes em 30 min (hoje 1) e em 6 de 7 em 60 min (hoje 4); no cenário `letras`, sempre.
 
 ### R1-11 · Ações que nunca vencem — Claude 3
-- **Causa.** `mine` ~4.000 avaliações por partida com valor ≤ 0 (pedra já vem de limpar terreno); `slaughter` sempre abaixo de −3 (rebanho valorizado acima da carne mesmo com fome); `leaves`, `scout`, `buildfire` positivas e nunca escolhidas.
+- **Causa.** `mine` ~4.000 avaliações por partida com valor ≤ 0 (pedra já vem de limpar terreno); `slaughter` sempre abaixo de −3 (rebanho valorizado acima da carne mesmo com fome); `leaves`, `scout`, `buildfire` positivas e nunca escolhidas. Em 95 partidas de mundos sorteados: mina em 10, abate em 8, fogueira em 14, folhas e exploração em 0.
 - **Mudar.** Abate pesa fome, idade, tamanho e pasto do rebanho; pedra de mina tem qualidade própria; fogueira soma luz, segurança, cozinha e companhia no mesmo cálculo. Se uma ação for redundante, **remover** é resposta válida.
 - **Aceite.** Cada uma ocorre em alguma das 4 sementes ou sai do código com justificativa no PR.
 
