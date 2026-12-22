@@ -40,13 +40,13 @@ const C = {
   poder: { min: 12, cobre: 'Estado por contrato, por indivíduo e por coalizão, polícia, imposto, município, motim, queda',
     faz: "letrados();const G=grupos(4);for(const g of G)fundo(g,{f:15,g:15});const R=s.all[G[0].leader];R.status=1;dar(R,{f:20,g:20});for(const a of ad()){a.victimized=1.5;dar(a,{f:4});if(a!==R&&a.defer)for(const d of ['guerra','juizo','partilha'])a.defer[d]?.set(R.id,.6)}" },
   peste: { min: 12, cobre: 'doença, remédio (ervas), cura, órfão, herança, fundo em crise (T-2, #521)',
-    faz: 'const G=grupos(3);for(const g of G)fundo(g,{f:8,z:6});for(const a of ad())dar(a,{f:4,z:3,w:2});', choques: [{ em: 1, fn: 'peste' }, { em: 2, fn: 'fome' }] },
+    faz: 'const G=grupos(3);for(const g of G)fundo(g,{f:8,z:6});for(const f of s.world.funds)f.wall=1;const L=ad();for(const a of L){dar(a,{f:4,z:3,w:2});a.debtTo??=new Map();for(const b of L.slice(0,6))if(b!==a)a.debtTo.set(b.id,1.2)}', choques: [{ em: 1, fn: 'peste' }, { em: 2, fn: 'fome' }] },
   ilha: { min: 12, cobre: 'barco, cais, sal, coco, tartaruga, viagem entre ilhas (T-2, #521)',
-    faz: "ideias();const G=grupos(2);for(const g of G)fundo(g,{f:8});for(const a of ad()){a.designs.add('cais');dar(a,{f:4,w:7,s:4,co:3,sm:3,cn:1,j:3})}" },
+    faz: "ideias();const G=grupos(2);for(const g of G)fundo(g,{f:8});for(const a of ad()){a.designs.add('cais');dar(a,{f:4,w:7,s:4,co:3,sm:3,cn:1,j:3})}for(const p of s.world.bridges)p.integrity=.3;" },
   bicho: { min: 12, cobre: 'cavalo, cão, rebanho, pasto, onça, isca, corda, pastorear (T-2, #521)',
-    faz: "for(const a of ad())dar(a,{f:4,j:3,m:3,rs:1,w:2,c:2});const G=grupos(2);for(const g of G)fundo(g,{f:8,m:6});" },
+    faz: "for(const a of ad())dar(a,{f:4,j:3,m:3,rs:1,w:2,c:2});const G=grupos(2);for(const g of G)fundo(g,{f:8,m:6});", choques: [{ em: 5, fn: 's=>{for(const d of s.tech.devices)if(!d.dead)d.integrity=Math.min(d.integrity??1,.3)}' }] },
   cidade: { min: 12, cobre: 'zona, lotação, mofo, incêndio, aluguel: adultos juntos num raio de 90 px, cfg.urbanReal ligado (T-2, #521)',
-    faz: "s.cfg.urbanReal=1;ideias();const L=ad(),cx=L.reduce((v,a)=>v+a.x,0)/L.length,cy=L.reduce((v,a)=>v+a.y,0)/L.length;L.forEach((a,i)=>{const r=20+(i%5)*14,t=i*2.4;a.x=cx+r*Math.cos(t);a.y=cy+r*Math.sin(t)});const G=grupos(2);for(const g of G)fundo(g,{f:12,g:8});for(const a of L)dar(a,{f:4,w:6,s:6,a:3,y:2});" },
+    faz: "s.cfg.urbanReal=1;ideias();const L=ad(),cx=L.reduce((v,a)=>v+a.x,0)/L.length,cy=L.reduce((v,a)=>v+a.y,0)/L.length;L.forEach((a,i)=>{const r=20+(i%5)*14,t=i*2.4;a.x=cx+r*Math.cos(t);a.y=cy+r*Math.sin(t)});const G=grupos(2);for(const g of G)fundo(g,{f:12,g:8});for(const f of s.world.funds)f.wall=1;for(const a of L)dar(a,{f:4,w:6,s:6,a:3,y:2});" },
 };
 module.exports = { C, BASE };
 if (require.main === module) {
