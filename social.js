@@ -309,6 +309,7 @@ const Social = (() => {
       pen*=1-min(.7,1.5*e);
       if(a.group>=0&&a.group===victim.group){pen*=1.8;const r=rule(s,'peace',a);if(r)pen+=.8*c.pressure*(.5+r.opinion)}
       if(typeof Protecao!=='undefined')pen+=Protecao.raidPenalty(s,a,site);
+      if(typeof Migrante!=='undefined')pen+=Migrante.truce(s,a,victim);
       if(typeof Polity!=='undefined')pen=Polity.raidPenalty(s,a,victim,site,pen);
       if(Life.kin(a,victim))pen+=.6;
       pen*=1+.6*victim.status;

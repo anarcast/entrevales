@@ -27,7 +27,19 @@ const Migrante = (() => {
     }
     s.migr = { estranhos: est, hospedados: hosp, naturalizados: T(s).migrNaturalizado || 0 };
   }
-  const summary = s => ({ ...(s.migr || {}), noites: (s.tot || {}).migrNoites || 0 });
-  return { minute, hosted, summary };
+  // Trégua de chegada (D9, #270): quem dorme sob o teto de um anfitrião é hóspede dele. O anfitrião e os do grupo dele pagam mais caro para atacar o hóspede:
+  // +.5 no custo do saque (raidCost, social.js) quando a pessoa passou 1 noite ou mais ali, crescendo até 3 noites (.5·min(1,noites/3)). cfg.migranteTruce=0 desliga.
+  function truce(s, a, victim) {
+    if (s.cfg.migrante === 0 || s.cfg.migranteTruce === 0 || !victim?.hosp?.size) return 0;
+    let best = 0;
+    for (const [id, n] of victim.hosp) {
+      const h = s.all[id]; if (!h || h.dead) continue;
+      if (a === h || (a.group >= 0 && a.group === h.group)) best = Math.max(best, .5 * Math.min(1, n / 3));
+    }
+    if (best > 0) T(s).migrTreguas = (T(s).migrTreguas || 0) + 1;
+    return best;
+  }
+  const summary = s => ({ ...(s.migr || {}), noites: (s.tot || {}).migrNoites || 0, treguas: (s.tot || {}).migrTreguas || 0 });
+  return { minute, hosted, truce, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Migrante', ordem: 100, mod: Migrante });
