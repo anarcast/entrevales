@@ -240,7 +240,9 @@ const Life = (() => {
     if(a.borrowed)a.borrowed=[];
     for(const o of s.objects.values())if(o.guards?.has(a))o.guards.delete(a);
     if(a.cave.owner===a){
-      const heir=s.agents.filter(b=>b.cave===a.cave).sort((x,y)=>(y.adult-x.adult)||(y.age-x.age))[0];
+      // Sucessão pelo acordo de casamento (casamento.js, #264); undefined = módulo ausente/desligado, vale a regra antiga.
+      const viaPacto=typeof Casamento!=='undefined'?Casamento.succeed(s,a):undefined;
+      const heir=viaPacto!==undefined?viaPacto:s.agents.filter(b=>b.cave===a.cave).sort((x,y)=>(y.adult-x.adult)||(y.age-x.age))[0];
       if(heir)a.cave.owner=heir;else a.cave.abandoned=true;
     }
     s.acc.deaths++;s.acc.deathCauses[cause]=(s.acc.deathCauses[cause]||0)+1;
