@@ -1581,7 +1581,7 @@ const Economy = (() => {
     {let pf=0;for(const k of FOOD)pf+=(a.production[k]||0)*(GOODS[k].food||0);a.outE=(a.outE||0)*.95+.05*pf}
     a.production=bag();
     // Alimentação: repõe o esforço e parte da energia perdida. Carne rende mais.
-    let need=effortCost(a,(t.t||0)+a.extra,force,a.q)*(a.adult?1:.35+.5*a.dev.body)*(a.pregnant?1.35:1)*(a.lactating>s.frame?1.2:1);
+    let need=effortCost(a,(t.t||0)+a.extra,force,a.q)*(a.adult?1:.35+.5*a.dev.body)*(a.pregnant?1.35:1)*(a.lactating>s.frame?((a.alloUntil||0)>s.frame?1.04:1.2):1);
     // rho: parcela da capacidade gasta para repor o próprio esforço (0,62 é o padrão). Mais alto, trabalhar consome mais.
     need*=(s.cfg.rho??.62)/.62;
     a.extra=0;a.demand=need;
