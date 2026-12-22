@@ -120,7 +120,36 @@ const Urbano = (() => {
     a.detail='Cumpriu um turno na casa de comércio.';return .5;
   }
   const _min=minute;
-  return {minute:(s,m)=>{
+  // Coabitação com aluguel ou guarda (SPEC §24.1, #86): quem ainda dorme num pouso precário (a.cave.camp) pode pernoitar na caverna construída
+  // (nível ≥1) de outro adulto a menos de 480 px, se couber (1+nível hóspedes) e o dono aceitar (laço/confiança ≥ .15, parente ou do mesmo grupo).
+  // Contrapartida a cada noite, escolhida por quem tem: aluguel de .3 de grão, lenha ou comida entregue ao estoque da caverna; sem nada disso,
+  // um turno de guarda na entrada (a caverna fica "guardada" até a manhã e o dono ganha laço com o hóspede). cfg.lodging=0 desliga.
+  function lodge(s,a){
+    if(s.cfg.lodging===0||!a.adult||!a.cave?.camp)return null;
+    const rent=['g','w','f'].find(k=>(a.stock[k]||0)>=.3);
+    let best=null,bv=-1e9;
+    for(const c of s.world.caves||[]){
+      const o=c.owner;if(!o||o===a||o.dead||c.abandoned||(c.level||0)<1||!o.adult)continue;
+      const d=Math.hypot(a.x-c.x,a.y-c.y);if(d>480)continue;
+      const g=(c.guests??=new Map());for(const [id,f] of g)if(s.frame-f>3*120*24)g.delete(id);
+      if(!g.has(a.id)&&g.size>=1+c.level)continue;
+      const ok=Life.kin(a,o)||(a.group>=0&&a.group===o.group)||Social.rel(o,a.id)>=.15||(a.ties.get(o.id)||0)>.2;
+      if(!ok)continue;
+      const v=.1*c.level-d/1500+(rent?0:-.05);
+      if(v>bv){bv=v;best=c}
+    }
+    if(best){a.lodge={cave:best,mode:rent?'rent':'guard',k:rent||null};best.guests.set(a.id,s.frame)}
+    return best;
+  }
+  // Ao amanhecer de quem dormiu no pouso alheio: paga o aluguel ou cumpre a guarda.
+  function lodged(s,a,cave){
+    const L=a.lodge;if(!L||L.cave!==cave)return;
+    const o=cave.owner,T=s.tot??={};
+    if(L.mode==='rent'&&(a.stock[L.k]||0)>=.3){a.stock[L.k]-=.3;cave.stock[L.k]=(cave.stock[L.k]||0)+.3;s.acc.flows.rent+=.3;T.lodgingRent=(T.lodgingRent||0)+.3}
+    else{cave.guardedUntil=s.frame+8*120;T.lodgingGuard=(T.lodgingGuard||0)+1;if(o&&!o.dead)Social.tie?.(o,a,.04)}
+    T.lodgingNights=(T.lodgingNights||0)+1;a.lodge=null;
+  }
+  return {lodge,lodged,minute:(s,m)=>{
       _min(s,m);
       // Posto vago de dia com mercadoria à espera: tempo em que a casa não atende (custo de não ter quem fique).
       if(!Life.isNight(s))for(const w of s.works)if(w.type==='casacomercio'&&w.done&&w.cons?.length&&!posto(s,w)){const T=s.tot??={};T.dutyVago=(T.dutyVago||0)+1}
