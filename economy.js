@@ -1477,6 +1477,15 @@ const Economy = (() => {
         if(s.cfg.fireTactics!==0){const tot=s.tot??={};if(controlled)tot.controlledBurns=(tot.controlledBurns||0)+1;else if(t.motive==='attack'&&Polity.warOf(s,a))tot.warBurns=(tot.warBurns||0)+1}
         if(toolTier(a,'torch'))wearTool(s,a,'torch',.35);m.arson++;
         Social.arson(s,a,obj,t.motive);
+        // Fogo de ataque que alcança lavoura e celeiro do outro (SPEC §26.3, #66, queimadura.js): até 2 lavouras alheias a <70 px e um celeiro (caverna construída) a <80 px;
+        // com acelerante na mão (Technic.accelOf, consome .1) o celeiro arde por inteiro. Só age se o módulo Queimadura existir. cfg.burnInjury=0 desliga.
+        if(t.motive==='attack'&&typeof Queimadura!=='undefined'&&s.cfg.burnInjury!==0){
+          let n=0;for(const c of W.cells){if(n>=2)break;if(!c.crop||dist(c,obj)>70||c.crop.planter===a.id)continue;Queimadura.burnCrop(s,a,c);n++}
+          const cv=W.caves.find(x=>!x.camp&&!x.abandoned&&x.owner&&x.owner!==a&&dist(x,obj)<80);
+          if(cv){let acc=0,ak=null;if(typeof Technic.accelOf==='function')for(const k of KEYS){const v=Technic.accelOf(GOODS[k]?.props);if(v>acc&&stock(a,k)>=.1){acc=v;ak=k}}
+            if(ak){const x=use(a,ak,.1);m.input[ak]+=x}
+            Queimadura.burnGranary(s,a,cv,acc)}
+        }
         s.emit('burn',a.id,a.name+' ateou fogo à mata'+(t.motive==='clear'?' para abrir terra de plantio':'')+'.',1,obj.x,obj.y);
         a.detail='Ateou fogo à mata.';got=1;
       }
