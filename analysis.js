@@ -830,6 +830,7 @@ const Analysis = (() => {
       +'<h4>Cosseno normativo entre grupos</h4>'+(kinds.length?table(['',...gs.map(g=>g.name)],gs.map((g,i)=>[g.name,...C[i].map(x=>x==null?'—':f(x))])):'<p>Nenhum grupo tem normas vivas ainda.</p>')
       +'<h4>Pressão de secessão (derivada)</h4><p>(1 − cosseno médio) × exploração de Roemer × (1 − peso dos pactos com outros grupos). Só ordena os grupos; não há limiar.</p>'
       +table(['Grupo','Cosseno médio','Exploração','Pactos fora','Pactos dentro','Pressão'],sec.map(x=>[x.g.name,f(x.cm),f(x.e),x.out,x.own,f(x.p,3)]));
+  }
   // Matriz ADICO (SPEC §30.2, Issue #54): cada norma conhecida (Conduct.NORMS e normas emergentes com cláusula) em colunas A-D-I-C-O,
   // com esfera temática, status (ativa, sem adeptos, só espelho) e cumprimento × violação lidos de r.due e r.support das regras vivas
   // (Social.tally já os mantém). Filtros por esfera e status; sem número novo no jogo, só leitura.
