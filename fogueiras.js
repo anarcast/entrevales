@@ -25,14 +25,16 @@ const Fogueiras = (() => {
   // Fogueiras acesas (para as que prendem instalações, só as de pedra).
   const lit=(s,durable)=>live(s).filter(h=>h.lit&&(!durable||h.type==='stone'));
   function used(s,a,h){if(h&&h.users)h.users.set(a.id,s.frame)}
-  function lightAt(s,p){
+  // Com fera (n), a fogueira espanta a 180 px (SPEC §24.3, #84) e o urso não liga para ela (só tocha); cfg.hearthRepel=0 volta aos 75 px para todos.
+  function lightAt(s,p,n=null){
     if(s.cfg.fireTactics===0)return false;
     if(s._nightLights?.frame!==s.frame){
-      const sources=lit(s).map(h=>({pos:h,r:75}));
+      const sources=lit(s).map(h=>({pos:h,r:75,hearth:true}));
       for(const a of s.agents)if(!a.dead&&s.econ.toolTier(a,'torch'))sources.push({pos:a,r:60});
       s._nightLights={frame:s.frame,sources};
     }
-    return s._nightLights.sources.some(L=>dist(L.pos,p)<L.r);
+    const rep=n&&s.cfg.hearthRepel!==0,bear=rep&&n.species==='urso';
+    return s._nightLights.sources.some(L=>L.hearth&&rep?!bear&&dist(L.pos,p)<180:dist(L.pos,p)<L.r);
   }
   function fireNeed(s,a){
     let n=0;
