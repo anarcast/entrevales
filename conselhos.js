@@ -361,6 +361,7 @@ const Conselhos = (() => {
     for (const x of horiz) for (const y of horiz) {
       if (x.f.id >= y.f.id || x.C.fed != null || y.C.fed != null) continue;
       if (Math.hypot(x.f.x - y.f.x, x.f.y - y.f.y) > 900) continue;
+      if (typeof Federacao !== 'undefined' && Federacao.barred(s, x.C, y.C)) continue;
       let cross = 0, bestX = null, bx = 0, bestY = null, by = 0;
       for (const a of x.ms) for (const b of y.ms) {
         if (a === b || rel(a, b) <= .35 || intel(a, b) <= .6) continue;
@@ -468,7 +469,7 @@ const Conselhos = (() => {
       C.drawnMin.clear();
     }
     // JFI depois da federação para usar o preço conjunto.
-    if (s.tick % 6 === 0) federate(s, list);
+    if (s.tick % 6 === 0) { if (typeof Federacao !== 'undefined') Federacao.review(s, list); federate(s, list); }
     for (const x of list) if (x.C.regime === 'jfi' && x.ms.length >= 2) {
       const p = x.C.fed != null ? s.cons.F[x.C.fed] : null;
       runJfi(s, x.f, x.C, x.ms, p?.regime === 'jfi' ? p.price : null);
