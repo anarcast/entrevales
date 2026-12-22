@@ -239,6 +239,19 @@ const Regras = (() => {
   const PERISH=new Set(['f','m','p','u','r']);
   const SLOT=1.5,PERIOD=3,SEASON=8;
   function cellOfObj(s,o){return s.world.cellAt(o.x,o.y)}
+  // Custo de fiscalizar por regime (R2-4, #529): em vez de constante, cai com o que o local já oferece de graça.
+  // Rodízio: quem espera a vez vigia de graça (presença do próximo da fila). Cota: medida comum e tabuleta tornam a conta pública.
+  // Temporada: cada par de olhos no lugar divide a vigia. cfg.monCusto=0 volta aos valores fixos de REGIMES.
+  function monCost(s,e,k,users){
+    const base=REGIMES[k].mon;if(s.cfg.monCusto===0)return base;
+    const us=(users||[...e.use]).map(([id])=>s.all[id]).filter(x=>x&&!x.dead);
+    const near=us.filter(x=>Math.hypot(x.x-e.x,x.y-e.y)<320).length;
+    if(k==='rodizio'){const share=us.length?near/us.length:0;return base*(1-.55*clamp(share)*(near>=2?1:0))}
+    if(k==='quota'){let tab=0;if(typeof Escritura!=='undefined'&&us.length>=2)tab=clamp(Escritura.cover(s,us[0],us[1])||0);const med=s.cfg.measureShared===0?0:clamp(near/6);return base*(1-.35*med-.3*tab)}
+    if(k==='temporada')return base/(1+.18*max(0,near-1));
+    if(k==='fronteira')return base*(1-.2*clamp(near/6));
+    return base;
+  }
   function entryFor(s,cell){
     const R=s.reg,M=R.commons||(R.commons=new Map());
     let e=M.get(cell.uid);
@@ -258,6 +271,7 @@ const Regras = (() => {
   // O que o regime proíbe a este agente agora (sem contar a colheita que já fez neste instante).
   function forbids(s,e,a,add=0){
     const t=time(s),P=e.params;
+    if(s.cfg.sancaoGrad!==0&&e.regime&&(e.use.get(a.id)?.ban||0)>t)return true;
     switch(e.regime){
       case 'rodizio':{const u=P.order;if(!u?.length||u.length<2||!u.includes(a.id))return false;return u[floor(t/SLOT)%u.length]!==a.id}
       case 'quota':{const r=e.use.get(a.id);const used=r&&floor(r.t0/PERIOD)===floor(t/PERIOD)?r.per:0;return used+add>P.q}
@@ -303,10 +317,23 @@ const Regras = (() => {
     let victim=null,bd=1e9;
     for(const [id] of e.use){if(id===a.id)continue;const x=s.all[id];if(!x||x.dead)continue;const d=dist(x,obj);if(d<bd&&d<240){bd=d;victim=x}}
     for(const [id] of e.use){const x=s.all[id];if(!x||x===a||x.dead||dist(x,obj)>300)continue;Social.observe(s,x,a.id,false,.7);if(x===victim)Social.grudge(x,a.id,.6)}
+    // Sanção graduada sem regra prévia (R2-4, #529): 1ª advertência (custa prestígio), 2ª perde a vez, 3ª multa, 4ª exclusão.
+    // A regra `fine`, se existir, não decide se há sanção: só pula direto para a multa. cfg.sancaoGrad=0 volta à multa direta.
+    let degrau=0;
+    if(s.cfg.sancaoGrad!==0){
+      r.strikes=(r.strikes||0)+1;const rule=Social.rule?.(s,'fine',a);
+      degrau=min(4,max(r.strikes,rule?3:0));
+      const tl=s.tot??={};
+      if(degrau===1){a.status=max(0,(a.status||0)*.96-.01);tl.sancGradAdvertencia=(tl.sancGradAdvertencia||0)+1;R.commonsWarn=(R.commonsWarn||0)+1}
+      else if(degrau===2){r.ban=t+2*SLOT;tl.sancGradVez=(tl.sancGradVez||0)+1;R.commonsLoseTurn=(R.commonsLoseTurn||0)+1}
+      else if(degrau===4){r.ban=t+30;r.strikes=2;tl.sancGradExclusao=(tl.sancGradExclusao||0)+1;R.commonsExcl=(R.commonsExcl||0)+1;
+        s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:a.id,text:a.name+' foi excluído do local ('+e.c+','+e.r+') por reincidir contra '+REGIMES[e.regime].nome+'.'})}
+      if(degrau<3){e.fines++;R.commonsFines=(R.commonsFines||0)+1;return}
+    }
     if(typeof Polity!=='undefined'){
       const before=s.acc.punish||0;
       Polity.offense(s,a,victim||steward(s,e),obj,info);
-      if((s.acc.punish||0)>before){e.fines++;R.commonsFines=(R.commonsFines||0)+1}
+      if((s.acc.punish||0)>before){e.fines++;R.commonsFines=(R.commonsFines||0)+1;if(degrau===3){const tl=s.tot??={};tl.sancGradMulta=(tl.sancGradMulta||0)+1}}
     }
   }
   // Pressão sobre o recurso do local: quanto dele já foi consumido (1 = esgotado).
@@ -343,7 +370,7 @@ const Regras = (() => {
     for(const k of Object.keys(sc)){
       if(k===exclude)continue;
       // O custo de vigiar pesa contra regras difíceis de monitorar.
-      const v=sc[k]-.32*REGIMES[k].mon*monEase+(hash(e.uid*31+k.length)-.5)*.1;
+      const v=sc[k]-.32*monCost(s,e,k,users)*monEase+(hash(e.uid*31+k.length)-.5)*.1;
       if(v>bv){bv=v;best=k}
     }
     return {regime:best,feat:{perish,cv,outsider,techShare,wealth,fund,dom}};
@@ -381,7 +408,7 @@ const Regras = (() => {
         const G=gm&&gm[1]>=users.length*.5?Social.G(s,+gm[0]):null;
         const v=typeof Polity!=='undefined'&&G?Polity.tally(s,G,'juizo',yes,ballots.size,ballots):{ok:yes*2>ballots.size,mode:'assembleia'};
         if(!v.ok){e.cool=t+6;R.commonsRejected=(R.commonsRejected||0)+1;continue}
-        e.regime=ch.regime;e.since=t;e.opinion=.55+.1*(yes/ballots.size);e.okN=e.badN=e.fines=0;e.how=v.mode+(G?' de '+G.name:'');e.feat=ch.feat;
+        e.regime=ch.regime;(s.tot??={})['regimeAcesso_'+ch.regime]=(s.tot['regimeAcesso_'+ch.regime]||0)+1;e.since=t;e.opinion=.55+.1*(yes/ballots.size);e.okN=e.badN=e.fines=0;e.how=v.mode+(G?' de '+G.name:'');e.feat=ch.feat;
         setParams(s,e,users,stress);R.commonsMade=(R.commonsMade||0)+1;
         const where='(' +e.c+','+e.r+')';
         s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Nova regra de acesso · '+REGIMES[e.regime].nome+' no local '+where+' ('+e.how+'; pressão '+Math.round(stress*100)+'%)'});
@@ -401,7 +428,7 @@ const Regras = (() => {
         if(e.opinion<.25||(stress>.6&&t-e.since>16&&users.length>=2)){
           // Reforma depois da crise: troca por outro regime, ou abole.
           const old=e.regime;const ch=users.length>=2?chooseRegime(s,e,users,stress,old):null;
-          if(ch&&stress>.35){e.regime=ch.regime;e.feat=ch.feat;setParams(s,e,users,stress);e.since=t;e.opinion=.5;R.commonsReformed=(R.commonsReformed||0)+1;
+          if(ch&&stress>.35){e.regime=ch.regime;(s.tot??={})['regimeAcesso_'+ch.regime]=(s.tot['regimeAcesso_'+ch.regime]||0)+1;e.feat=ch.feat;setParams(s,e,users,stress);e.since=t;e.opinion=.5;R.commonsReformed=(R.commonsReformed||0)+1;
             s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Regra de acesso reformada · '+REGIMES[old].nome+' → '+REGIMES[e.regime].nome+' no local ('+e.c+','+e.r+')'})}
           else{s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Regra de acesso abandonada · '+REGIMES[old].nome+' no local ('+e.c+','+e.r+')'});e.regime=null;e.cool=t+10;R.commonsAbandoned=(R.commonsAbandoned||0)+1}
         }else if(stress<.12&&e.opinion<.45&&t-e.since>20){

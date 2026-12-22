@@ -1,0 +1,13 @@
+semente,versao,pop_final,err,regimeAcesso_rodizio,regimeAcesso_quota,regimeAcesso_temporada,regimeAcesso_tecnologia,regimeAcesso_taxa,regimeAcesso_fronteira,sancGradAdvertencia,sancGradVez,sancGradMulta,sancGradExclusao
+rio,novo,74,5.5e-014,15,0,1,0,0,3,1,0,0,0
+campo,novo,78,6.8e-014,16,0,4,0,0,0,6,2,0,0
+terra,novo,59,5.2e-014,14,1,1,0,0,5,2,0,0,0
+a1,novo,72,1.0e-013,9,0,1,0,0,2,2,1,0,0
+b2,novo,83,6.3e-014,27,0,5,0,0,4,11,0,0,0
+c3,novo,71,5.8e-014,18,0,5,0,0,1,5,0,0,0
+rio,velho,69,5.5e-014,12,0,5,0,0,3,0,0,0,0
+campo,velho,79,7.3e-014,17,0,5,0,0,1,0,0,0,0
+terra,velho,60,4.4e-014,11,0,4,0,0,1,0,0,0,0
+a1,velho,74,7.5e-014,11,0,4,0,0,3,0,0,0,0
+b2,velho,79,7.9e-014,14,0,8,0,0,4,0,0,0,0
+c3,velho,69,6.9e-014,11,0,2,0,0,3,0,0,0,0
