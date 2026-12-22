@@ -82,6 +82,24 @@ const Entes = (() => {
     return max1(n);
   }
   const max1=n=>n>0?n:1;
-  return {init,find,head,member,holds,onSide,sideOf,repOf,sideName,sideSize};
+  // Compensação multilateral entre entes (SPEC §10, Issue #147). Numa dívida registrada (registro.js), quando o lado devedor ou o
+  // credor é um ente (não agente), a conta é do ente: o nó no grafo de dívidas passa a ser 'E:<kind>:<id>', e não o agente que deve.
+  // Dívidas de duas pessoas do mesmo fundo, Estado ou município com um terceiro somam-se no mesmo nó e podem fechar ciclos que, pessoa
+  // a pessoa, não fechavam. O débito patrimonial do ente fica à parte do bolso de quem assinou: s.entesPat[nó] = {deve, compensado}.
+  const keyOf=(p,side)=>{const e=ent(p,side);return e&&e.kind!=='agent'?'E:'+e.kind+':'+e.id:null};
+  function owedKeys(s,p,d){
+    if(!p.ea&&!p.eb)return null;
+    const a=s.all[d.agentId];if(!a)return null;
+    const side=Social.sideOf(p,a);if(!side)return null;
+    const other=side==='a'?'b':'a';
+    const who=keyOf(p,side)??d.agentId,to=keyOf(p,other)??Social.repOf(s,p,other)?.id;
+    if(typeof who==='string'){const L=(s.entesPat??={})[who]??={deve:0,compensado:0};L.deve=d.amount}
+    return {who,to,ent:typeof who==='string'||typeof to==='string'};
+  }
+  function netted(s,o,net){
+    if(typeof o.who==='string'){const L=(s.entesPat??={})[o.who]??={deve:0,compensado:0};L.compensado+=net;L.deve=Math.max(0,L.deve-net)}
+    const t=s.tot??={};t.regNetEntes=(t.regNetEntes||0)+net;
+  }
+  return {init,find,head,member,holds,onSide,sideOf,repOf,sideName,sideSize,owedKeys,netted};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Entes',ordem:0,mod:Entes});
