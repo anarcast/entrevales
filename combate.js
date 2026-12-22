@@ -34,7 +34,9 @@ const Combate = (() => {
   function threat(s, a) {
     const list = s.combatThreats?.get(a);
     if (!list?.length) return null;
-    let best = null, bd = a.kind === 'animal' ? 105 : a.task?.kind === 'sleep' ? 45 : 90 + 35 * (a.traits?.attention ?? .5);
+    let best = null, bd = a.kind === 'animal' ? 105 : a.task?.kind === 'sleep' ? 45 : 105 + 35 * (a.traits?.attention ?? .5);
+    const hit=a.recentCombatThreat;
+    if(hit?.until>s.frame&&!hit.attacker.dead&&dist(a,hit.attacker)<=155&&hit.attacker.combat?.mode!=='flee')return hit.attacker;
     for (const x of list) {
       if (x.dead || (x.kind === 'agent' && x.combat?.mode === 'flee')) continue;
       const d = dist(a, x);
@@ -42,34 +44,45 @@ const Combate = (() => {
     }
     return best;
   }
-  function power(s, a) {
+  // O adversario ve porte, arma, aliados e o impacto aproximado dos golpes.
+  // Somente a propria condicao fisica entra como informacao exata.
+  function power(s, a, observer = null) {
+    const observed=observer?.combat?.opponent===a?(observer.combat.observedDamage||0):0;
+    const condition=observer?clamp(1-observed/120,.35,1):clamp(health(a),0,1);
     if (a.kind === 'animal') {
       const sp = species(a);
-      return Math.max(.05, (sp?.risk || 0) * 2.6 + (sp?.predator || 0) * .6) * (.3 + .7 * clamp(health(a), 0, 1));
+      return Math.max(.05, (sp?.risk || 0) * 2.6 + (sp?.predator || 0) * .6) * (.3 + .7 * condition);
     }
     const allies = s.agents.filter(b => b !== a && !b.dead && b.adult && dist(a, b) < 95 && (Life.kin(a, b) || a.group >= 0 && a.group === b.group)).length;
     return a.strength * (1 + .35 * s.econ.toolTier(a, 'spear') + .2 * (s.armorOf?.(a) || 0)) *
-      (.25 + .75 * clamp(health(a), 0, 1)) * (.4 + .6 * (a.stamina ?? 100) / 100) *
-      (.4 + .6 * a.energy / 100) * (1 + .25 * Math.min(4, allies));
+      (.25 + .75 * condition) * (observer?1:(.4 + .6 * (a.stamina ?? 100) / 100)*(.4 + .6 * a.energy / 100)) *
+      (1 + .25 * Math.min(4, allies));
   }
   function able(a) {
     return Life.canFight(a) && !a.pregnant && a.hp > 25 && a.energy > 15 && (a.stamina ?? 100) > 12;
   }
   function willing(s, a, opponent, role, wounded) {
     if (!able(a)) return false;
-    const ratio = power(s, a) / Math.max(.05, power(s, opponent));
+    const ratio = power(s, a) / Math.max(.05, power(s, opponent,a));
     const bold = clamp(a.boldness ?? 1, .4, 1.6);
-    const threshold = role === 'defender' ? 1.15 - .3 * bold : .94 - .25 * bold;
-    return ratio >= threshold + (wounded ? .15 : 0);
+    const threshold = role === 'defender' ? .98 - .28 * bold : (wounded ? .92 : .68) - .24 * bold;
+    return ratio >= threshold + (wounded ? .12 : 0);
   }
   function engagement(s, a, opponent, role, t) {
     const lethal = role === 'attacker' && opponent.kind === 'agent' &&
       (t?.lethal || t?.why === 'war' || ((a.grudge?.get(opponent.id) || 0) > 2.5 && (a.boldness || 0) > .9));
     const state = { opponent, role, mode: 'fight', kind: t?.kind || (opponent.kind === 'animal' ? 'hunt' : 'assault'),
       why: t?.why || 'defense', r: t?.r, effort: t?.t || (opponent.kind === 'animal' ? .6 : .4),
-      lethal: !!lethal, rounds: 0, hp: a.hp, since: s.frame, lastContact: s.frame, contacted: dist(a, opponent) <= 130 };
+      lethal: !!lethal, rounds: 0, hits:0, observedDamage:0, hp: a.hp, since: s.frame, lastContact: s.frame, contacted: dist(a, opponent) <= 130 };
     a.combat = state;
     return state;
+  }
+  function noteStrike(s,a,opponent,damage){
+    if(!on(s)||a.combat?.opponent!==opponent||!(damage>0))return;
+    const state=a.combat,attention=clamp(a.traits?.attention??.5,.1,1);
+    state.hits=(state.hits||0)+1;
+    state.observedDamage=(state.observedDamage||0)+damage*(.65+.5*attention);
+    count(s,'combatLanded');
   }
   function avoid(s, a, target) {
     return on(s) && target && a.combatAvoid?.opponent === target && a.combatAvoid.until > s.frame;
@@ -137,19 +150,22 @@ const Combate = (() => {
     if (distance <= 130) { state.lastContact = s.frame; state.contacted = true }
     if (state.mode === 'flee') {
       if (distance > 155 || (!incoming && s.frame - state.retreatAt > 45 && distance > 100)) end(s, a, replace, 'combatEscaped');
-      else flee(s, a, state, replace);
+      else if(incoming&&distance<65&&s.frame-state.retreatAt>=12&&s.frame-(state.lastReconsider??-Infinity)>=12&&willing(s,a,opponent,'defender',false)){
+        state.mode='fight';state.lastReconsider=s.frame;count(s,'combatTurnedToFight');strike(s,a,state,replace);
+      }else flee(s, a, state, replace);
       return;
     }
     // Depois de cada golpe, ou quando se recebe um, o risco pode mudar.
     const wounded = state.hp - a.hp > .01;
-    if (state.role === 'attacker' && state.rounds > 0 && opponent.kind === 'agent' && !state.lethal && health(opponent) <= .33) {
+    const damageGoal=60+18*clamp((a.boldness??1)-.5,0,1);
+    if (state.role === 'attacker' && state.hits>=2 && opponent.kind === 'agent' && !state.lethal && state.observedDamage>=damageGoal) {
       end(s, a, replace, 'combatEndedInjury'); return;
     }
     if (state.contacted && (distance > 240 || s.frame - state.lastContact > 115)) {
       end(s, a, replace, 'combatLostTarget'); return;
     }
     if (state.role === 'defender' && !incoming && distance > 100) { end(s, a, replace, 'combatSafe'); return }
-    const reacting = opponent.kind === 'agent' ? opponent.combat?.opponent === a && opponent.combat.mode === 'fight' : opponent.combatMode === 'fight';
+    const reacting = opponent.kind === 'agent' ? isAttack(opponent.task)&&opponent.task.site===a : opponent.combatMode === 'fight';
     if (!able(a) || (wounded || reacting && (state.roundPending || state.contacted && !state.checkedReaction)) &&
         !willing(s, a, opponent, state.role, wounded)) {
       flee(s, a, state, replace); return;
@@ -196,5 +212,5 @@ const Combate = (() => {
       if (n.combatMode !== 'flee') { n.combatMode = 'flee'; count(s, 'combatAnimalFlees') }
     }
   }
-  return { frame, tick, after, avoid, busy, animal, noteHit };
+  return { frame, tick, after, avoid, busy, animal, noteHit, noteStrike };
 })();

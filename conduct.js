@@ -372,15 +372,18 @@ const Conduct = (() => {
     const helpers=s.agents.filter(x=>x!==v&&x!==a&&x.adult&&!x.dead&&dist(x,v)<70&&(Life.kin(x,v)||(x.group>=0&&x.group===v.group))).length;
     const win=s.rng()<pa/(pa+pb*(1+.4*helpers)+.1);
     attacked(s,a,v,v);
+    if(typeof Combate!=='undefined')Combate.noteHit(s,v,a);
     if(win){
       const dmg=(10+18*s.rng())*a.strength*(1+.4*s.econ.toolTier(a,'spear'))*(lethal?3:1);
       Life.hurt(s,v,dmg,'agressão',a);v.threat+=1;
+      if(typeof Combate!=='undefined')Combate.noteStrike(s,a,v,dmg);
       if(v.dead)s.violence.deaths++;
       a.detail='Agrediu '+v.name+(v.dead?', que morreu.':'.');
       s.emit('attack',a.id,a.name+' agrediu '+v.name+(WHY[why]||'')+'.',dmg);
     }else{
       const dmg=(6+14*s.rng())*v.strength*(1+.4*s.econ.toolTier(v,'spear'))*(1+.3*helpers);
       Life.hurt(s,a,dmg,'agressão',v);
+      if(typeof Combate!=='undefined'){Combate.noteHit(s,a,v);Combate.noteStrike(s,v,a,dmg)}
       a.detail='Tentou agredir '+v.name+' e levou a pior.';
       s.emit('attack',a.id,a.name+' atacou '+v.name+(WHY[why]||'')+' e foi repelido'+(helpers?' por quem estava junto':'')+'.',dmg);
     }

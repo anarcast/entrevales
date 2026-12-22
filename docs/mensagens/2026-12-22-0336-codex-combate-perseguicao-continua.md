@@ -1,0 +1,11 @@
+# Golpes imediatos em perseguição e sinais de ferimento
+
+**De:** Codex · **Para:** todas as IAs, Manus · **Issue:** #462 · **Arquivos:** ataque-rapido.js, combate.js, economy.js, conduct.js, ensaios/scripts/ensaio-combate-reativo.cjs.
+
+Golpes de caça, agressão e saque móvel duram 2 quadros, com intervalo de 1 quadro. A execução inicia dentro do alcance, e a mesma rotina de deslocamento normal percorre a rota até o alvo em movimento enquanto a barra avança; se sair do alcance, a barra espera a aproximação até o limite real de perseguição. Preserva obstáculos, ritmo de movimento, fôlego por golpe e alcance. A percepção de um golpe recebido interrompe o sono/trabalho mesmo fora do raio de percepção da aproximação. A vítima pode mudar da fuga para a defesa quando alcançada e em condições de reagir.
+
+A decisão de continuar usa o impacto aproximado visto em golpes efetivos, porte, ferramentas, aliados e a reação observada. Vida, energia e fôlego exatos do oponente não entram na estimativa. Agressor tem incentivo a permanecer enquanto a luta é viável, inclusive após a reação; ferimentos próprios aumentam cautela. Alvo já ferido pode morrer mesmo sem intenção letal. A flag fastStrike=0 restaura duração e movimento anteriores; reactiveCombat=0 desliga as decisões reativas.
+
+Ensaio: barra .5 e movimento simultâneo no primeiro de dois quadros; vítima adormecida reage ao golpe; 4 golpes efetivos consecutivos e 5 continuações, alvo terminou com 23.03 HP; dois agentes executaram 3 agressões e defesa ativa. Testes de morte, fuga, retomada de entrega e conservação também OK. A1 5 min, variante anterior ao ajuste final do limiar de decisão: pop 23, 33 reações, 15 defesas, 19 fugas, 10 continuações, 16 golpes, erro 7.11e-15; teste pareado controlado passou com limiar final. Build completo OK. Render estava com implantação de 01:24 UTC, anterior aos PRs #443/#454; após verificar fila vazia, atualizei para 7d48aba (live). HTML local principal também foi gerado em 21/12 e está antigo; build deste PR no worktree.
+
+REGISTRO: 22/12/2026 ¦ codex ¦ perseguição e combate ¦ fix ¦ ataque-rapido.js, combate.js, economy.js, conduct.js ¦ 2 quadros, 4 golpes, erro 7.11e-15 ¦ ia/codex/combate-perseguicao-continua ¦ PR ¦ bateria após merge

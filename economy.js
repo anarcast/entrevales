@@ -1356,6 +1356,7 @@ const Economy = (() => {
         force=t.t;
         if(s.rng()<success(p,n.tough)){
           n.hp-=1;(s.tot??={}).hit=(s.tot.hit||0)+1;
+          if(typeof Combate!=='undefined')Combate.noteStrike(s,a,n,100/(Nature.SPECIES[n.species]?.hp||1));
           if(n.hp<=0){
             n.dead=true;n.cause='caça';m.kills++;(s.tot??={}).kills=(s.tot.kills||0)+1;
             // A pele do bicho abatido fica com quem deu o golpe final.
@@ -1457,7 +1458,7 @@ const Economy = (() => {
       if(victim)victim.threat+=obj.kind==='cave'?1:.6;
       // Luta corporal: quem defende pode ferir quem ataca, e vice-versa.
       const present=!escaped&&victim&&!victim.dead&&dist(victim,obj.kind==='cave'?obj:victim)<75&&Life.canFight(victim);
-      if(present&&!loot)Life.hurt(s,a,(6+16*s.rng())*victim.strength*(1+.4*toolTier(victim,'spear')),'conflito',victim);
+      if(present&&!loot){const dmg=(6+16*s.rng())*victim.strength*(1+.4*toolTier(victim,'spear'));Life.hurt(s,a,dmg,'conflito',victim);if(typeof Combate!=='undefined'){Combate.noteHit(s,a,victim);Combate.noteStrike(s,victim,a,dmg)}}
       else if(present&&loot){
         // Primeiro golpe (SPEC §19.1, #111): quem saqueia com arma um alvo ISOLADO (sem colega de grupo a <160 px, nem parente em casa) acerta antes de a vítima reagir:
         // dano x(1+.8) com lança, x(1+.4) sem; se a vítima já tem hp baixo (<35%) o golpe pode ser letal (o hurt normal já mata se hp<=0). cfg.primeiroGolpe=0 desliga.
@@ -1466,7 +1467,9 @@ const Economy = (() => {
           let mates=0;for(const b of s.agents){if(b===victim||b.dead||b.group<0||b.group!==victim.group||abs(b.x-victim.x)>160||abs(b.y-victim.y)>160)continue;mates++;break}
           if(!mates){first=1+(spear?.8:.4);const T=s.tot??={};T.primeiroGolpe=(T.primeiroGolpe||0)+1}
         }
-        Life.hurt(s,victim,(3+12*s.rng())*a.strength*(1+.4*toolTier(a,'spear'))*first,'conflito',a);
+        const dmg=(3+12*s.rng())*a.strength*(1+.4*toolTier(a,'spear'))*first;
+        Life.hurt(s,victim,dmg,'conflito',a);
+        if(typeof Combate!=='undefined'){Combate.noteHit(s,victim,a);Combate.noteStrike(s,a,victim,dmg)}
       }
       Social.raided(s,a,victim,obj,loot);
       if(a.army!=null&&typeof Exercito!=='undefined')Exercito.loot(s,a,loot);
@@ -1753,14 +1756,8 @@ const Economy = (() => {
     if(o)assign(s,a,task(s,a,o));
     return !!o&&a.task?.kind===o.kind;
   }
-  function tick(s,a){
-    if(a.dead)return;
-    if(typeof Combate!=='undefined')Combate.tick(s,a,combatReplace);
-    if(a.wait>0){a.wait--;a.walking=false;return}
-    if(!a.task)assign(s,a,a.queue.shift()||choose(s,a));
-    const t=a.task;
-    if(t.phase==='walk'){
-      if(t.aim&&s.frame%20===0&&!t.site.dead&&dist(t.site,t.aim)>25&&dist(a,t.site)<300){
+  function walkStep(s,a,t,charging=false){
+      if(!charging&&t.aim&&s.frame%20===0&&!t.site.dead&&dist(t.site,t.aim)>25&&dist(a,t.site)<300){
         t.aim={x:t.site.x,y:t.site.y};
         route(s,a,t,t.aim,true);
       }
@@ -1798,12 +1795,42 @@ const Economy = (() => {
         return;
       }
       // Cerca fechada (SPEC §13.1, colisao.js): o passo que atravessa um trecho erguido é barrado; a pessoa desliza pela cerca até a abertura. Preso demais, pula e conta como invasão.
-      if(s.wallBlock&&f<1){const q=s.wallBlock(a,p);if(q){t.travelled=tr0;a.x=q.x;a.y=q.y;if(q.dir)a.dir=q.dir;a.walking=true;a.progress=0;return}}
-      a.x=p.x;a.y=p.y;a.dir=p.dir;a.walking=true;a.progress=0;
-      if(f>=1){t.phase='work';t.started=true;a.running=false;begin(s,a,t)}
+      if(s.wallBlock&&f<1){const q=s.wallBlock(a,p);if(q){t.travelled=tr0;a.x=q.x;a.y=q.y;if(q.dir)a.dir=q.dir;a.walking=true;if(!charging)a.progress=0;return false}}
+      a.x=p.x;a.y=p.y;a.dir=p.dir;a.walking=true;if(!charging)a.progress=0;
+      return f>=1;
+  }
+  function tick(s,a){
+    if(a.dead)return;
+    if(typeof Combate!=='undefined')Combate.tick(s,a,combatReplace);
+    if(a.wait>0){a.wait--;a.walking=false;return}
+    if(!a.task)assign(s,a,a.queue.shift()||choose(s,a));
+    const t=a.task;
+    const pursuing=typeof AtaqueRapido!=='undefined'&&AtaqueRapido.mobile(s,t);
+    if(t.phase==='walk'&&pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t)){
+      t.phase='work';t.started=true;begin(s,a,t);
+    }
+    if(t.phase==='walk'){
+      const arrived=walkStep(s,a,t);
+      if(arrived||pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t)){
+        t.phase='work';t.started=true;a.running=false;begin(s,a,t);
+      }
       return;
     }
-    a.running=false;
+    let chargingMove=false;
+    if(pursuing&&!t.prepaid&&!t.site.dead){
+      if(dist(a,t.site)>10){
+        if(!t.path||!t.aim||dist(t.site,t.aim)>3||t.travelled>=t.dist){
+          t.aim={x:t.site.x,y:t.site.y};route(s,a,t,t.aim,true);
+        }
+        if(!t.path(0).stuck){walkStep(s,a,t,true);chargingMove=a.walking}
+      }
+      if(a.wait>0)return;
+      if(!AtaqueRapido.inRange(a,t)){
+        t.outOfRangeAt??=s.frame;
+        if(s.frame-t.outOfRangeAt<115&&dist(a,t.site)<280&&!t.path?.(0)?.stuck)return;
+      }else t.outOfRangeAt=null;
+    }
+    if(!chargingMove)a.running=false;
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
     if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);
     if(a.stamina==null)a.stamina=100;
@@ -1812,7 +1839,8 @@ const Economy = (() => {
     else if(HEAVY.has(t.kind))a.stamina=max(0,a.stamina-.06*(typeof AtaqueRapido!=='undefined'?AtaqueRapido.staminaFactor(t):1));
     else a.stamina=min(100,a.stamina+.04);
     if(!t.started){t.started=true;begin(s,a,t)}
-    a.walking=false;t.elapsed++;
+    if(!chargingMove)a.walking=false;
+    t.elapsed++;
     if(t.prepaid&&t.kind==='hunt')t.elapsed=max(t.elapsed,t.dur);
     a.progress=min(1,t.elapsed/t.dur);
     if(t.kind==='gather'||t.kind==='mine'){
@@ -1827,7 +1855,7 @@ const Economy = (() => {
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
       if(!a.dead){if(typeof Combate!=='undefined')Combate.after(s,a,t);settle(s,a,t,f)}}
     else {finishAux(s,a,t);s.labAction?.(a,t,null)}
-    a.wait=3+floor(s.rng()*8);
+    a.wait=pursuing?1:3+floor(s.rng()*8);
   }
   function advance(s){
     bind(s);
