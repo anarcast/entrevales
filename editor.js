@@ -145,7 +145,7 @@ const Editor = (() => {
     const FRAC=['aid','give','deposit','guard','tribute','rent','care','fundcap','fundmin'];
     // Todas as normas que o motor conhece (Social.RULES), não só as que já tinham rótulo aqui: assim nenhuma norma nova fica de fora.
     // Proibições e obrigações aparecem em grupos separados, e cada proibição mostra a obrigação que faz o contrário (Conduct.MIRROR).
-    const NEGATIVE=new Set(['fundcap','fundmin','respect','nofire','exclusive','endogamy','peace','noassault','nosteal','nooutgroupraid','nooutgroupassault','nofundraid','quota','lowfish','market','boycott','secret','noclaimself','nogclaim','grespect','noflagpull']);
+    const NEGATIVE=new Set(['fundcap','fundmin','respect','nofire','exclusive','endogamy','peace','noassault','nosteal','nooutgroupraid','nooutgroupassault','nofundraid','quota','lowfish','market','boycott','secret','noclaimself','nogclaim','grespect','noflagpull','nocare']);
     const HIDDEN=new Set(['composed','access','property']);
     const actionLabels=()=>{
       const all={...labels.action};

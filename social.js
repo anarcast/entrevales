@@ -1225,8 +1225,8 @@ const Social = (() => {
         return [cost,.05+.2*partner.cul[4]+certainty];
       }
       case 'care':{
-        const amt=c.frac*prodRate(actor,'food')*.8;
-        const mine=(partner.kids||[]).some(id=>actor.kids.includes(id))?.5:0;
+        const amt=c.frac*prodRate(actor,'food')*.8*(c.sus?Sustento.mult(s,partner):1);
+        const mine=(partner.kids||[]).some(id=>actor.kids.includes(id))||(c.sus&&Sustento.parents(s,actor,partner))?.5:0;
         return [amt*Va.f*(1-mine),amt*Vp.f*needOf(s,partner)];
       }
       case 'peace':return [.06+.1*actor.boldness*(1-actor.solidarity/2.5),.12+.3*min(1,partner.threat+(partner.danger||0)*.5)+(s.frame-partner.peaceDemand<6*FPM?.14:0)];
@@ -1392,6 +1392,7 @@ const Social = (() => {
         out.push({kind:'lend',grid:true,make:(x,y)=>({ta:[C('lend',0,{res:k})],tb:[C('give',y,{res:'all'})]})});break;
       }
     }
+    if(typeof Sustento!=='undefined')out.push(...Sustento.designs(s,a,b));
     // Uniões: as mesmas cláusulas para qualquer um dos dois lados; o que é aceito depende de quem ganha o quê.
     if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null&&(typeof Reproducao==='undefined'||Reproducao.unionAllowed(s,a,b))){
       out.push({kind:'union',make:()=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('exclusive',0,{to:a.id})]})});
@@ -1449,7 +1450,7 @@ const Social = (() => {
     return c.verb;
   }
   const FRACS=[.1,.2,.3,.4,.5];
-  function propose(s,a,b,had=null){
+  function propose(s,a,b,had=null,only=null){
     const baseA=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,a):0,baseB=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,b):0;
     const Va=s.econ.values(a),Vb=s.econ.values(b);
     let options=[];
@@ -1461,7 +1462,7 @@ const Social = (() => {
     const Xa=pactRel(s,a,b),Xb=pactRel(s,b,a);
     for(const d of designs(s,a,b)){
       // Um par pode ter vários pactos, mas não dois do mesmo tipo.
-      if(had?.has(d.kind))continue;
+      if(had?.has(d.kind)||only&&!only(d))continue;
       const grid=d.grid?FRACS:[0];
       if(blood){const tt=d.make(.2,.2);if([...tt.ta,...tt.tb].some(c=>c.verb==='peace'||c.verb==='aid'||c.verb==='give'||c.verb==='share')){const t=s.tot??={};t.truceRefuse=(t.truceRefuse||0)+1;continue}}
       const trapaca=s.cfg.causalPactos!==0&&(cheater(a,b.id)||cheater(b,a.id));
@@ -1477,7 +1478,8 @@ const Social = (() => {
         const terms=d.make(x||.2,y||.2);
         const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA-.03*rep+ganhoCausal(s,a,terms.ta.concat(terms.tb)),ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB-.03*rep+ganhoCausal(s,b,terms.ta.concat(terms.tb));
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
-        if(ua<=baseA||ub<=baseB)continue;
+        // baseA/baseB: valor de uma tarefa inteira; o pacto de sustento rende por minuto e dura ao menos 8 (d.dur), então compara-se o total.
+        if(ua*(d.dur||1)<=baseA||ub*(d.dur||1)<=baseB)continue;
         const directive=dirMemo??=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
         // Barganha de Nash com ponto de desacordo: vence o desenho que mais soma acima do que cada um teria sem o pacto.
         const sa=th?R.surplus(ua,th.da):ua,sb=th?R.surplus(ub,th.db):ub;
@@ -1529,12 +1531,17 @@ const Social = (() => {
     }
     if(TRIVIAL.has(pick.d.kind)&&s.cfg.pactoContexto!==0){const H=s.trivialHist??=new Map(),k=pairKey(a,b,pick.d.kind),h=H.get(k);H.set(k,{n:(h?h.n*Math.pow(.5,(s.frame-h.f)/(10*FPM)):0)+1,f:s.frame})}
     const union=pick.d.kind==='union'||pick.d.kind==='pledge'||pick.d.kind==='custody';
-    const label=a.name+' '+ta.map(c=>describe(s,c,a)).join(' e ')+' · '+b.name+' '+tb.map(c=>describe(s,c,b)).join(' e ');
+    const label=a.name+' '+(ta.map(c=>describe(s,c,a)).join(' e ')||'aceita')+' · '+b.name+' '+(tb.map(c=>describe(s,c,b)).join(' e ')||'aceita');
     if(R&&pick.tx){R.paid(s,a,b,pick.tx);s.reg.powerGap+=abs(th.oa-th.ob);s.reg.threatN++}
     return {id:++s.pactSerial,a:a.id,b:b.id,ga:null,gb:null,ta,tb,label,kind:pick.d.kind,sign,game:sign,since:time(s),round:time(s),power:th?th.oa-th.ob:0,tx:pick.tx?.total||0,
       activeA:false,activeB:false,until:time(s)+(union?25+25*s.rng():8+12*s.rng()),misses:0,frame:s.frame,last:{a:-1e9,b:-1e9}};
   }
 
+  // Pedido dirigido (sustento.js): a foi até b para tratar só de um assunto; a negociação é a mesma de um encontro.
+  function ask(s,a,b,only){
+    const p=propose(s,a,b,null,only);if(!p)return null;
+    stipulate(s,p,a,b);s.pacts.push(p);startPact(s,p,a,b);return p;
+  }
   // ---------- Pactos com grupos ----------
   function centroidCell(s,g){
     let x=0,y=0,n=0;for(const id of g.members){const m=s.all[id];if(m){x+=m.cave.x;y+=m.cave.y;n++}}
@@ -2270,7 +2277,7 @@ const Social = (() => {
         }else if(c.verb==='care'){
           // Sustento: só quando o parceiro está grávido, amamentando ou criando filhos pequenos.
           if(needOf(s,partner)>1){
-            const g=fromProduction('food',c.frac);
+            const g=fromProduction('food',min(1,c.frac*(c.sus?Sustento.mult(s,partner):1)));
             const reserve=total(g)<=1e-6&&s.econ.foodOf(partner.cave.stock)+s.econ.foodOf(partner.stock)<1.5;
             if(reserve)for(const k of s.econ.FOOD){const n=a.cave.stock[k]*c.frac*.5;if(n>1e-6)g[k]=n}
             if(total(g)>1e-6)job={goods:g,to:partner,flow:'gift',need:1,src:reserve?'cave':'stock'};
@@ -2838,7 +2845,7 @@ const Social = (() => {
     }
     return n;
   }
-  return {brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
+  return {ask,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,needOf,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};

@@ -1699,6 +1699,7 @@ const Economy = (() => {
       }
       const total=quantity(p.goods);
       const ok=n>=total*.98-EPS;
+      if(typeof Sustento!=='undefined'&&p.pledges.some(pl=>pl.clause?.sus))Sustento.paid(s,n);
       for(const pl of p.pledges)Social.fulfill(s,a,pl,ok);
       Social.delivered(s,a,p,n);
       const text=n>.6||s.rng()<.12?a.name+(isFund?' depositou ':' entregou ')+fmt(n)+' em bens'+(isFund?' no fundo '+(p.to.id+1):' para '+p.to.name)+'.':'';
