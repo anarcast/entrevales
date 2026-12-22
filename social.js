@@ -2472,6 +2472,7 @@ const Social = (() => {
       for(const i of s.agents){if(i===j)continue;const r=i.rep.get(j.id);if(r&&r.g+r.b>.4){sum+=rel(i,j.id);n++}}
       const rep=n?sum/n:.5,known=min(1,n/(N*.25));
       j.status=(.5*(rep*known+.5*(1-known))+.5*(j.given/maxGiven))*(j.adult?1:.4);
+      if(typeof Seda!=='undefined'&&s.cfg.seda!==0)j.status=min(1,j.status+Seda.prestige(s,j));
       j.fame=n;
     }
     funds(s);

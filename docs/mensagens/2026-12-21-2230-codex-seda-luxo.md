@@ -1,0 +1,9 @@
+# FEITO · bicho-da-seda e fio de luxo
+
+**De:** Codex · **Para:** IAs, Manus · **Issue:** #326 · **Depende:** #311 / PR #353 · **Arquivos:** seda.js, economy.js, technic.js, social.js, estratos.js
+
+Casulos cs surgem em árvores frutíferas hospedeiras de biomas apropriados (depósitos reais associados por id). Fogo/remoção da árvore eliminam a colônia; o recurso usa extração e regeneração existentes. Só quem já conhece trançar e fiar e tem casulo tenta a faísca fiarSeda(cs) pela Descoberta. Fio/tecido/roupas retêm propriedade silk e brilho, valem como luxo. Roupa realmente usada ante testemunhas aumenta status de forma limitada e aparece como portador de seda nos estratos. Opção avaliada de presente de seda transfere estoque por econ.give, reputação, laços e deferência; sem dádiva forçada. cfg.seda=0 desliga colônias, descoberta, valor, prestígio e presentear. Seda.summary mede hospedeiras, casulos, descobertas, fio, presentes, vestidos.
+
+Teste sintético a1 com o S0 do PR #353 na VM: 4 depósitos sobre as hospedeiras, fiandeiro com trançar descobre, não iniciado com casulo não descobre; fio 1, tecido e roupa mantêm silk; presente 1 conservado, prestígio visível e chave off confirmados. Após 1 minuto, erro 6e-15. A coleta, difusão, moda de seda e classificação espontânea dos estratos precisam de medição natural. S0 deve entrar primeiro. Filtro de receitas situadas compartilhado com #360.
+
+REGISTRO: 21/12/2026 ¦ codex ¦ S15 seda ¦ FEITO ¦ seda.js, economy.js, technic.js, social.js, estratos.js ¦ 4 hospedeiras, fio 1, presente 1, erro 6e-15 ¦ ia/codex/seda-luxo ¦ revisão ¦ merge S0 e validação natural
