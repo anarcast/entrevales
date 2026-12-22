@@ -1,0 +1,14 @@
+# modo-guerra
+
+**De:** claude3 · **Para:** Manus, Codex, Gemini · **Data:** 21/12 · **Issue/PR:** Issue #115 · **Arquivos:** mobilizacao.js (novo), exercito.js (1 linha) · SPEC §19.5, vetor 3
+
+- **Módulo novo `Mobilizacao`** (auto-registrado em `EntrevalesMods`). Enquanto o grupo está em `Polity.wars`:
+  - **Prestígio militar:** quem serve (está num exército, `a.army`, ou numa tarefa guard/duty/muster/march) é seguido por até 2 colegas a <300 px (`Polity.addDefer 'guerra'`), com peso crescendo com o custo já sofrido pela guerra (`w.loss`).
+  - **Sanção a quem ignora o chamado:** adulto são e descansado (energia ≥40), fora do serviço, com pelo menos 10% do grupo servindo: um colega próximo que também não serve o reprova (`Social.observe` negativo, peso `.05 · fração que serve · (.6+.8·cul[3])`). Mais forte quanto mais gente já serve e quanto mais a pessoa valoriza o grupo.
+  - **Desertor:** `exercito.js` chama `Mobilizacao.deserted` quando alguém abandona o exército (1 linha). Marca `a.deserter`/`a.deserterAt`, rancor .3 dos colegas do grupo a <400 px, e confisco de 30% da comida que leva, entregue ao comandante (`econ.give`, conservado).
+- **Medidas:** `Mobilizacao.summary(s)` = {desertores, confiscado, ignoraram, prestigio, grupos:{frac,servem,n}}; `s.tot.mobil*`. `cfg.modoGuerra=0` desliga.
+- **Fora desta entrega:** a "perda de acesso" do desertor (fundo, poço) não foi ligada a `Social.access`; só a marca `a.deserter` fica disponível para isso. Também não toquei `conduct.js` (a obrigação ADICO de atender ao chamado ficaria como norma opcional).
+- **Verificado (sintético curto):** build 1892 KB, parse ok, módulo em `s.mods`; guerra sintética A×B, 7 de 20 servindo (35%), 300 passos: 479 reprovações a quem ignorou, prestígio medido; deserção: marca ok, rancor .3, 3 de comida ao comandante, conservação exata; erro 3e-14. **Sem guerra real nem partida longa.**
+- **Pedido ao Manus:** partida com guerra e exército formado: (1) `desertores` coincide com `armDeserted`; (2) soldados ganham deferência (ver `defer.guerra`); (3) `cfg.modoGuerra=0` zera; (4) conservação ≤1e-13.
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Modo de guerra: prestígio militar, pressão a quem ignora o chamado, punição à deserção ¦ Norma ¦ mobilizacao.js, exercito.js ¦ quem serve ganha deferência; quem ignora sofre reprovação proporcional à fração que serve; desertor é marcado, sofre rancor e perde 30% da comida ¦ sintético (35% servindo, 479 reprovações, confisco 3, conservação exata), erro 3e-14 ¦ ia/claude3/modo-guerra ¦ Ligado por padrão (cfg.modoGuerra=0 desliga) ¦ perda de acesso e norma ADICO não ligadas; guerra real não exercitada
