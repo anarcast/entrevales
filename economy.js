@@ -448,6 +448,7 @@ const Economy = (() => {
         const c=W.cellAt(n.x,n.y);
         if(c.crop&&c.fence<1&&rng()<.35){
           c.crop.growth-=.35;
+          if(typeof Causal!=='undefined')Causal.harm(s,'solo',null,s.all[c.crop.planter],c.x,c.y);
           if(c.crop.growth<0){
             const who=s.all[c.crop.planter];c.crop=null;
             s.emit('destroy',null,'Um javali destruiu a plantação'+(who?' de '+who.name:'')+'.',0,c.x,c.y);
@@ -1301,6 +1302,7 @@ const Economy = (() => {
     }else if(t.kind==='harvest'){
       if(obj.crop&&obj.crop.growth>=1&&contest(s,a,t)){
         const crop=obj.crop;
+        if(typeof Causal!=='undefined'&&crop.planter!==a.id&&s.all[crop.planter])Causal.harm(s,'lavoura',a,s.all[crop.planter],obj.x,obj.y);
         got=min(free(),crop.yield);
         obj.crop=null;
         produce(s,a,'g',got);m.harvested++;
