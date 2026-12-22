@@ -949,7 +949,7 @@ const Technic = (() => {
       const fuel=r.fire?fuelFor(s,owner,r.heat,home):null;
       if(r.fire&&(!fuel||s.econ.unit(fuel.k)||bag[fuel.k]<fuel.amt+(fuel.k===k?r.amt[0]:0)))continue;
       const out=r.y*min(1,d.eff);
-      if(s.econ.quantity(bag)-r.amt[0]+out>Economy.CAVE_CAP[home.level]+(home.store?.cap||0))continue;
+      if(s.econ.quantity(bag)-r.amt[0]+out>Economy.CAVE_CAP[home.level]+(home.store?.cap||0)+(home.silo?Economy.SILO_CAP:0))continue;
       bag[k]-=r.amt[0];m.input[k]+=r.amt[0];
       if(fuel){bag[fuel.k]-=fuel.amt;m.input[fuel.k]+=fuel.amt}
       bag[r.out]+=out;m.produced[r.out]+=out;

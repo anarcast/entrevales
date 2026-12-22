@@ -751,7 +751,7 @@ function describe(o){
     body:`<p class="subtle">Guarda o registro de pactos e dívidas. ${o.keeper!=null&&sim.all[o.keeper]?'Administrador: '+esc(sim.all[o.keeper].name)+'.':'Sem administrador agora.'}</p>${line('Tabuletas',o.tablets)}`};
   if(o.kind==='cave')return {head:`<h3>${mark('cave')} ${o.owner?'Abrigo de '+esc(o.owner.name):'Caverna livre'}${o.owner&&o.abandoned?' (abandonado)':''}${o.status==='hibernating'?' · urso hibernando':''}</h3>`,
     body:`<p class="subtle">${o.owner?'':'Ninguém a ocupou ainda: qualquer pessoa pode reivindicá-la, guardar coisas nela e melhorá-la. '}Guarda até ${Economy.CAVE_CAP[o.level]} unidades. Melhorias com madeira e pedra aumentam a capacidade e reduzem o apodrecimento.</p>
-    ${line('Nível',o.level+' / '+(Economy.CAVE_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+Economy.CAVE_CAP[o.level])}
+    ${line('Nível',o.level+' / '+(Economy.CAVE_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+(Economy.CAVE_CAP[o.level]+(o.silo?Economy.SILO_CAP:0)))}
     <p class="subtle">${goodsLabel(o.stock)}</p>${line('Vigias agora',o.guards.size)}${pactsAbout(o)}`};
   if(o.kind==='flag'){
     const g=sim.groups.find(q=>q.id===o.group),b=o.banner||{};
