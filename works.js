@@ -204,12 +204,13 @@ const Works = (() => {
       if(!a.designs.has('cais')&&s.cfg.cais!==0&&((a.stock.cn||0)+(a.cave.stock.cn||0)+(a.stock.vl||0)+(a.cave.stock.vl||0))>=1&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&rng()<p*2)conceive(s,a,'cais','ao ver o barco encalhar na margem');
       if(!a.designs.has('moinho')&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='moer')&&Math.abs(a.cave.x-W.river(a.cave.y))<180&&rng()<p*2)conceive(s,a,'moinho','para moer grão com a corrente do rio');
       if(!a.designs.has('escavacao')&&tier('pick')>0&&(bio==='serra'||bio==='deserto'||bio==='campo')&&rng()<p)conceive(s,a,'escavacao','para procurar pedra e minério');
-      const fund=a.fund!=null?W.funds[a.fund]:null;
-      if(!a.designs.has('templo')&&fund?.built&&rng()<p*3*max(0,a.cul[1]+a.cul[2]-.6)*(1+2*uncertainty(s,a)))conceive(s,a,'templo','para os ritos do grupo');
+      // R1-8: a ideia nasce junto a um lugar comum vivo (fundo pronto ou, sem fundo, fogueira, poço ou abrigos juntos).
+      const pl=!a.designs.has('templo')||!a.designs.has('praca')||!a.designs.has('casacomercio')?place(s,a):null;
+      if(!a.designs.has('templo')&&pl&&rng()<p*3*max(0,a.cul[1]+a.cul[2]-.6)*(1+2*uncertainty(s,a)))conceive(s,a,'templo','para os ritos do grupo');
       // Quem gosta de se reunir e anda insatisfeito sente falta de um lugar de encontro.
-      if(!a.designs.has('praca')&&fund?.built&&(a.sat??50)<55&&rng()<p*3*a.cul[2]*(1+max(0,55-(a.sat??50))/55))conceive(s,a,'praca','para ter onde se reunir');
+      if(!a.designs.has('praca')&&pl&&(a.sat??50)<55&&rng()<p*3*a.cul[2]*(1+max(0,55-(a.sat??50))/55))conceive(s,a,'praca','para ter onde se reunir');
       // Quem vai muito ao lugar de trocas e leva sobras sente falta de um teto e de um guardião para a mercadoria (casa de comércio).
-      if(!a.designs.has('casacomercio')&&fund?.built&&s.frame-(a.atMarket??-1e9)<8*FPM&&rng()<p*3*(.5+a.cul[5]))conceive(s,a,'casacomercio','de tanto levar sobras ao lugar de trocas');
+      if(!a.designs.has('casacomercio')&&pl&&s.frame-(a.atMarket??-1e9)<8*FPM&&rng()<p*3*(.5+a.cul[5]))conceive(s,a,'casacomercio','de tanto levar sobras ao lugar de trocas');
       // Ver uma obra ensina como fazê-la.
       if(s.frame%(FPM*2)===0)for(const w of s.works){if(!a.designs.has(w.type)&&abs(w.x-a.x)<160&&dist(w,a)<160&&rng()<(w.done?.12:.2)){a.designs.add(w.type);if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'obra:'+w.type,'observacao');break}}
     }
@@ -230,7 +231,7 @@ const Works = (() => {
       const mean=[0,1,2,3,4,5].map(i=>ps.reduce((v,b)=>v+b.cul[i],0)/ps.length);
       for(let i=0;i<6;i++)P.style.cul[i]+=.08*(mean[i]-P.style.cul[i]);
       for(const a of ps)for(const b of ps)if(a!==b&&a.ties)a.ties.set(b.id,min(1,(a.ties.get(b.id)||0)+.015));
-      if(ps.length>=3&&s.rng()<.3)s.emit('ritual',null,ps.length+' pessoas se encontraram na praça do fundo '+(P.fund+1)+'.',1,P.x,P.y);
+      if(ps.length>=3&&s.rng()<.3)s.emit('ritual',null,ps.length+' pessoas se encontraram na praça '+(P.fund!=null?'do fundo '+(P.fund+1):lugar(P,''))+'.',1,P.x,P.y);
     }
     m.works=s.works.filter(w=>w.done).length;m.temples=s.temples.length;m.carts=0;
     for(const a of s.agents)if((a.stock.cr||0)+(a.cave.stock.cr||0)>.5)m.carts++;
@@ -334,22 +335,18 @@ const Works = (() => {
         if(!near){const site={x:W.river(y),y,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);if(B>.4)ctx.consider({kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B*1.4-ctx.work(.3)-ctx.travel(site))}
       }
       // O ganho previsto (pub) e o trabalho já vivido na pedra (Poupanca) medem a mesma poupança: vale o maior, não a soma.
-      if(a.designs.has('moinho')&&fund?.built&&Math.abs(fund.x-W.river(fund.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,fund)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,fund)<260)){const at=millSite(s,fund),B=at?max(pub(s,a,'moinho',at,ctx),typeof Poupanca!=='undefined'?Poupanca.bonus(s,a,'moinho',ctx,1/(1+.25*s.agents.filter(b=>!b.dead&&dist(b.cave,fund)<240).length)):0):0;if(B>.4)ctx.consider({kind:'found',site:fund,at,design:'moinho',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));}
+      // R1-8: moinho, templo, praça e casa de comércio nascem no lugar comum (place): o fundo pronto ou, sem fundo, o lugar vivo.
+      const pl=a.designs.has('moinho')||a.designs.has('templo')||a.designs.has('praca')||a.designs.has('casacomercio')?place(s,a):null;
+      if(a.designs.has('moinho')&&pl&&Math.abs(pl.x-W.river(pl.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,pl)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,pl)<260)){const at=millSite(s,pl),B=at?max(pub(s,a,'moinho',at,ctx),typeof Poupanca!=='undefined'?Poupanca.bonus(s,a,'moinho',ctx,1/(1+.25*s.agents.filter(b=>!b.dead&&dist(b.cave,pl)<240).length)):0):0;if(B>.4)ctx.consider({kind:'found',site:pl,at,design:'moinho',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));}
       if(a.designs.has('cais')&&s.cfg.cais!==0&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&!s.works.some(w=>w.type==='cais'&&dist(w,a.cave)<300)&&!open.some(w=>w.type==='cais'&&dist(w,a.cave)<300)){const m0=millSite(s,{x:a.cave.x,y:a.cave.y,id:null}),at=m0&&{x:m0.x,y:m0.y,kind:'spot',uid:'spot'},B=at?pub(s,a,'cais',at,ctx):0;if(B>.4)ctx.consider({kind:'found',site:at,at,design:'cais',t:.3},B*1.4-ctx.work(.3)-ctx.travel(at))}
-      if(a.designs.has('templo')&&fund?.built&&!s.temples.some(T=>T.fund===fund.id)&&!open.some(w=>w.type==='templo'&&w.fund===fund.id)){
-        const B=pub(s,a,'templo',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'templo',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+      if(a.designs.has('templo')&&pl&&!s.temples.some(T=>sameP(T,pl))&&!open.some(w=>w.type==='templo'&&sameP(w,pl))){
+        const B=pub(s,a,'templo',pl);if(B>.4)ctx.consider({kind:'found',site:pl,design:'templo',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));
       }
-    }
-    if(!open.some(w=>w.starter===a.id)){
-      const fund=a.fund!=null?W.funds[a.fund]:null;
-      if(a.designs.has('praca')&&fund?.built&&!s.works.some(w=>w.type==='praca'&&w.fund===fund.id)&&plazaSite(s,fund)){
-        const B=pub(s,a,'praca',fund,ctx);if(B>.4)ctx.consider({kind:'found',site:fund,design:'praca',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+      if(!open.some(w=>w.starter===a.id)&&a.designs.has('praca')&&pl&&!s.works.some(w=>w.type==='praca'&&sameP(w,pl))&&plazaSite(s,pl)){
+        const B=pub(s,a,'praca',pl,ctx);if(B>.4)ctx.consider({kind:'found',site:pl,design:'praca',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));
       }
-    }
-    if(!open.some(w=>w.starter===a.id)){
-      const fund=a.fund!=null?W.funds[a.fund]:null;
-      if(a.designs.has('casacomercio')&&fund?.built&&!s.works.some(w=>w.type==='casacomercio'&&w.fund===fund.id)&&plazaSite(s,fund)){
-        const B=pub(s,a,'casacomercio',fund,ctx);if(B>.4)ctx.consider({kind:'found',site:fund,design:'casacomercio',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+      if(!open.some(w=>w.starter===a.id)&&a.designs.has('casacomercio')&&pl&&!s.works.some(w=>w.type==='casacomercio'&&sameP(w,pl))&&plazaSite(s,pl)){
+        const B=pub(s,a,'casacomercio',pl,ctx);if(B>.4)ctx.consider({kind:'found',site:pl,design:'casacomercio',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));
       }
     }
     for(const w of open){
@@ -373,6 +370,12 @@ const Works = (() => {
   function progress(w){const D=DESIGNS[w.type];let n=0,tot=0;for(const [k,c] of Object.entries(D.cost)){n+=min(w.paid[k],c*(w.level+1));tot+=c*(w.level+1)}n+=min(w.prog.h,hOf(w)*(w.level+1))*3;tot+=hOf(w)*(w.level+1)*3;return tot?n/tot:1}
   // Benefício privado de uma obra coletiva para quem decide (vale por muitos anos de uso).
   function pub(s,a,type,site,ctx){return 2*pub0(s,a,type,site,ctx)}
+  // De quem é a obra, para quem decide: com fundo, como antes (do fundo ou do grupo dele: 1; senão `out`). Sem fundo (R1-8):
+  // do grupo que mora em volta do lugar (cgroup): 1; vizinho a até 250 px: .8; senão `out`.
+  function mineOf(a,f,site,out){
+    if(f)return a.fund===f.id||a.group>=0&&f.group===a.group?1:out;
+    return a.group>=0&&site.cgroup===a.group?1:a.cave&&dist(a.cave,site)<250?.8:out;
+  }
   function pub0(s,a,type,site,ctx){
     const W=s.world;
     if(type==='muro'){
@@ -387,19 +390,19 @@ const Works = (() => {
     }
     if(type==='templo'){
       const f=site.kind==='fund'?site:W.funds[site.fund];
-      const mine=a.fund===f.id||a.group>=0&&f.group===a.group?1:.2;
+      const mine=mineOf(a,f,site,.2);
       return mine*religiosity(s,a)*2.6;
     }
     if(type==='praca'){
       // Valor de uma praça: por visita, a satisfação que dá (2+3·gosto de reunião, a .01 por ponto) mais a companhia esperada,
       // vezes os dias de uso previstos (mesmo horizonte do fundo: 25 min + idade, 5 min por dia); quem não é do fundo conta menos.
       const f=site.kind==='fund'?site:W.funds[site.fund];
-      const mine=a.fund===f.id||a.group>=0&&f.group===a.group?1:.25;
+      const mine=mineOf(a,f,site,.25);
       // Só conta o que uma visita rende ACIMA do valor habitual das tarefas de quem decide (`vAvg`): uma visita que perderia para
       // o trabalho de sempre não acontece, e uma praça que ninguém visita não vale construir.
       if(!ctx)return 0;
-      const P=site.kind==='fund'?{x:site.x+78,y:site.y,lastN:0,orn:0}:site;
-      const days=min(4,(25+max(0,(s.frame-(f.born||0))/FPM))/5);
+      const P=site.kind==='fund'||site.center&&site.kind==='spot'?{x:site.x+78,y:site.y,lastN:0,orn:0}:site;
+      const days=min(4,(25+max(0,(s.frame-((f?f.born:site.born)||0))/FPM))/5);
       return mine*max(0,plazaNet(s,a,P,ctx)-(a.vAvg??.5))*days;
     }
     if(type==='moinho'){
@@ -426,7 +429,7 @@ const Works = (() => {
     if(type==='casacomercio'){
       // Valor: menos viagens ao mercado (a casa fica no fundo) e sobras guardadas por outro; quem leva sobras e frequenta o mercado vale mais.
       const f=site.kind==='fund'?site:W.funds[site.fund];
-      const mine=a.fund===f.id||a.group>=0&&f.group===a.group?1:.25;
+      const mine=mineOf(a,f,site,.25);
       let sob=0;for(const k of s.econ.KEYS)if((a.stock[k]||0)+(a.cave.stock[k]||0)>2.5)sob++;
       return mine*(.15+.25*min(4,sob)+(s.frame-(a.atMarket??-1e9)<8*FPM?.3:0)+.3*a.cul[5]);
     }
@@ -444,11 +447,43 @@ const Works = (() => {
         if(b>40)break;
         const p={x:Math.round(x),y:Math.round(y)};
         if(dist(p,f)>240||dist(p,f)<45||s.works.some(w=>w.type!=='escavacao'&&dist(w,p)<40)||s.temples.some(T=>dist(T,p)<50))continue;
-        return {...p,kind:'fund',id:f.id};
+        return f.center?{...p,kind:'spot',uid:'spot',center:f.center,via:f.via,cgroup:f.cgroup}:{...p,kind:'fund',id:f.id};
       }
     }
     return null;
   }
+  // R1-8 (#513): lugar comum de uma obra coletiva. Com fundo pronto, é o fundo (como antes). Sem fundo, e com cfg.obraSemFundo
+  // ligado, é o lugar vivo mais usado perto de casa: fogueira acesa (usuários nos últimos 30 min), poço pronto (abrigos a até
+  // 200 px) ou o próprio conjunto de abrigos (centro de ≥3 abrigos a até 200 px). Vence o que tem mais gente, com mínimo de 3.
+  // O lugar leva o grupo dominante de quem mora em volta (cgroup), usado para medir de quem é a obra.
+  const CENTROS=new WeakMap();
+  function place(s,a){
+    const W=s.world,fund=a.fund!=null?W.funds[a.fund]:null;
+    if(fund?.built)return fund;
+    if(s.cfg.obraSemFundo===0||!a.cave)return null;
+    const memo=CENTROS.get(a.cave);if(memo&&memo.tick===s.tick)return memo.p;
+    const homes=new Map();for(const b of s.agents)if(!b.dead&&b.cave&&!homes.has(b.cave))homes.set(b.cave,b);
+    const around=(p,r)=>{let n=0;const gs=new Map();for(const [c,b] of homes)if(abs(c.x-p.x)<r&&dist(c,p)<r){n++;if(b.group>=0)gs.set(b.group,(gs.get(b.group)||0)+1)}let g=null,gn=0;for(const [k,v] of gs)if(v>gn){gn=v;g=k}return {n,g}};
+    let best=null,bn=2;
+    for(const h of s.hearths||[]){
+      if(h.dead||!h.lit||dist(h,a.cave)>400)continue;
+      let n=0;for(const t of h.users?.values()||[])if(s.frame-t<30*FPM)n++;
+      if(n>bn){bn=n;best={x:h.x,y:h.y,via:'fogueira',g:h.group??around(h,200).g}}
+    }
+    for(const w of s.works){
+      if(!w.done||w.dead||w.type!=='poco'||dist(w,a.cave)>400)continue;
+      const r=around(w,200);if(r.n>bn){bn=r.n;best={x:w.x,y:w.y,via:'poco',g:r.g}}
+    }
+    {const r=around(a.cave,200);if(r.n>bn){let x=0,y=0,k=0;for(const c of homes.keys())if(abs(c.x-a.cave.x)<200&&dist(c,a.cave)<200){x+=c.x;y+=c.y;k++}bn=r.n;best={x:Math.round(x/k),y:Math.round(y/k),via:'abrigos',g:r.g}}}
+    const p=best&&{kind:'spot',uid:'centro',x:best.x,y:best.y,center:'C'+Math.round(best.x/60)+','+Math.round(best.y/60),via:best.via,cgroup:best.g,born:s.frame};
+    CENTROS.set(a.cave,{tick:s.tick,p});
+    return p;
+  }
+  // A obra ou o templo já ocupam este lugar comum? (fundo: mesmo id, como antes; lugar sem fundo: qualquer outra do mesmo tipo
+  // a menos de 500 px, para que abrigos vizinhos se juntem à obra que já existe em vez de dividir o esforço entre várias)
+  const sameP=(o,p)=>p.kind==='fund'?o.fund===p.id:dist(o,p)<500;
+  // Texto do lugar: igual ao antigo quando é fundo.
+  const lugar=(p,prep)=>p.kind==='fund'||p.fund!=null?prep+' fundo '+((p.kind==='fund'?p.id:p.fund)+1):p.via==='fogueira'?'junto à fogueira':p.via==='poco'?'junto ao poço':'entre os abrigos';
   // Onde fica a praça de um fundo: primeiro ponto em terra firme ao redor, sem outra obra em cima.
   function plazaSite(s,f){
     const W=s.world;
@@ -591,10 +626,11 @@ const Works = (() => {
       const at=t.at||t.site;
       const open=s.works.some(w=>!w.done&&w.type===t.design&&dist(w,at)<200);
       if(open)return 0;
-      const w=make(s,t.design,at.x,at.y,{fund:at.kind==='fund'?at.id:null,starter:a.id,level:t.design==='muro'?(at.wall||0):0,group:a.group});
+      const w=make(s,t.design,at.x,at.y,{fund:at.kind==='fund'?at.id:null,starter:a.id,level:t.design==='muro'?(at.wall||0):0,group:a.group,...(at.center?{center:at.center,via:at.via,cgroup:at.cgroup}:{})});
       w.builders.set(a.id,.3);
       if(t.design==='praca'||t.design==='casacomercio'){const ps=plazaSite(s,at);if(!ps){w.done=true;w.dead=true;s.works.splice(s.works.indexOf(w),1);s.objects.delete(w.uid);return 0}w.x=ps.x;w.y=ps.y}
-      s.emit('build',a.id,a.name+' começou '+(t.design==='torre'?'uma torre de vigia':t.design==='ponte'?'uma ponte sobre o rio':t.design==='templo'?'a construção de um templo no fundo '+(at.id+1):t.design==='praca'?'uma praça junto ao fundo '+(at.id+1):t.design==='casacomercio'?'uma casa de comércio junto ao fundo '+(at.id+1):t.design==='moinho'?'um moinho na margem do rio, perto do fundo '+(at.id+1):t.design==='cais'?'um cais na margem do rio':'um muro em volta do fundo '+(at.id+1))+'. Precisa de ajuda.',1,w.x,w.y);
+      if(at.center){const T=s.tot??={};T.obraSemFundo=(T.obraSemFundo||0)+1;T['obraSemFundo_'+at.via]=(T['obraSemFundo_'+at.via]||0)+1}
+      s.emit('build',a.id,a.name+' começou '+(t.design==='torre'?'uma torre de vigia':t.design==='ponte'?'uma ponte sobre o rio':t.design==='templo'?'a construção de um templo '+lugar(at,'no'):t.design==='praca'?'uma praça '+lugar(at,'junto ao'):t.design==='casacomercio'?'uma casa de comércio '+lugar(at,'junto ao'):t.design==='moinho'?'um moinho na margem do rio, '+(at.center?lugar(at,''):'perto do fundo '+(at.id+1)):t.design==='cais'?'um cais na margem do rio':'um muro em volta do fundo '+(at.id+1))+'. Precisa de ajuda.',1,w.x,w.y);
       a.detail='Marcou o lugar da obra.';
       return 1;
     }
@@ -619,7 +655,7 @@ const Works = (() => {
     if(t.kind==='adorn'){
       const P=t.site;if(!P||(P.orn||0)>=3||!has(a,'c',t.n))return 0;
       m.input.c+=s.econ.use(a,'c',t.n);P.orn=(P.orn||0)+1;s.wstats.orn=(s.wstats.orn||0)+1;
-      s.emit('build',a.id,a.name+' enfeitou '+(P.kind==='temple'?'o templo do fundo '+(P.fund+1):'a praça do fundo '+(P.fund+1))+' com conchas (ornamento '+P.orn+').',1,P.x,P.y);
+      s.emit('build',a.id,a.name+' enfeitou '+(P.kind==='temple'?'o templo '+lugar(P,'do'):'a praça '+lugar(P,'do'))+' com conchas (ornamento '+P.orn+').',1,P.x,P.y);
       // Força simbólica (SPEC §15.2): o enfeite carrega a tradição de quem o fez (P.religId, de a.religId) e reforça a crença no ente entre quem mora perto
       // e se identifica com ela (mesma tradição, ou sem tradição); quanto mais enfeitado, maior o reforço. cfg.ornSimbolo=0 desliga.
       if(s.cfg.ornSimbolo!==0&&typeof Reify!=='undefined'){
@@ -661,10 +697,10 @@ const Works = (() => {
       s.emit('build',null,'Uma nova ponte atravessa o rio, obra de '+who+'.',1,w.x,w.y);
     }else if(w.type==='praca'){
       const f=W.funds[w.fund];
-      s.emit('build',null,'Ergueram uma praça junto ao fundo '+(f.id+1)+': '+who+'.',1,w.x,w.y);
+      s.emit('build',null,'Ergueram uma praça '+lugar(w,'junto ao')+': '+who+'.',1,w.x,w.y);
     }else if(w.type==='casacomercio'){
-      const f=W.funds[w.fund];w.cons=[];w.keeper=null;
-      s.emit('build',null,'Ergueram uma casa de comércio junto ao fundo '+(f.id+1)+': '+who+'.',1,w.x,w.y);
+      w.cons=[];w.keeper=null;
+      s.emit('build',null,'Ergueram uma casa de comércio '+lugar(w,'junto ao')+': '+who+'.',1,w.x,w.y);
     }else if(w.type==='cais'){
       s.emit('build',null,'Ergueram um cais na margem do rio: '+who+'.',1,w.x,w.y);
     }else if(w.type==='torre'){
@@ -675,9 +711,11 @@ const Works = (() => {
       const f=W.funds[w.fund];
       const list=[...w.builders.keys()].map(id=>s.all[id]).filter(b=>b&&!b.dead);
       const creed=[0,1,2,3,4,5].map(i=>list.reduce((v,b)=>v+b.cul[i],0)/max(1,list.length));
-      const T={id:s.temples.length,uid:'T'+s.temples.length,kind:'temple',x:f.x+70,y:f.y-40,fund:f.id,group:w.group,creed,officiant:null,rites:0,lastN:0,orn:0,born:s.frame,founders:[...w.builders.keys()]};
+      // R1-8: sem fundo, o templo fica onde a obra foi erguida (perto do lugar comum) e não pertence a fundo nenhum.
+      const T={id:s.temples.length,uid:'T'+s.temples.length,kind:'temple',x:f?f.x+70:w.x,y:f?f.y-40:w.y,fund:f?f.id:null,group:w.group,creed,officiant:null,rites:0,lastN:0,orn:0,born:s.frame,founders:[...w.builders.keys()]};
       s.temples.push(T);s.register(T);w.temple=T.id;w.x=T.x;w.y=T.y;
-      s.emit('ritual',null,'Ergueram um templo junto ao fundo '+(f.id+1)+': '+who+'.',1,T.x,T.y);
+      if(!f){T.via=w.via;T.cgroup=w.cgroup}
+      s.emit('ritual',null,'Ergueram um templo '+lugar(w,'junto ao')+': '+who+'.',1,T.x,T.y);
     }
     D;
   }
@@ -692,7 +730,7 @@ const Works = (() => {
     for(let i=0;i<6;i++)T.creed[i]+=.08*(mean[i]-T.creed[i]);
     for(const a of ps)for(const b of ps)if(a!==b&&a.ties)a.ties.set(b.id,min(1,(a.ties.get(b.id)||0)+.015));
     T.pending={frame:s.frame,crisis:crisis(s,T),ids:ps.map(b=>b.id)};
-    if(ps.length>=3&&s.rng()<.3)s.emit('ritual',null,ps.length+' pessoas se reuniram no templo do fundo '+(T.fund+1)+'.',1,T.x,T.y);
+    if(ps.length>=3&&s.rng()<.3)s.emit('ritual',null,ps.length+' pessoas se reuniram no templo '+lugar(T,'do')+'.',1,T.x,T.y);
     if(typeof Social!=='undefined'&&typeof Social.rite==='function')Social.rite(s,T,ps);
   }
   // Escavação: o que se encontra depende do subsolo (altitude e bioma), que ninguém vê antes.
