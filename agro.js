@@ -90,7 +90,7 @@ const Agro = (() => {
           // Trabalho: escala na monocultura, mais trabalho na mistura; arado e enxada aliviam.
           const t=min(1.2,(.3+(P.mix?.17:.13)*n)*(plow?.6:1)*(hoe?.85:1));
           const seedCost=Object.entries(need).reduce((v,[k,x])=>v+x*(ctx.V[k]||.3),0);
-          const v=.6*log1p(exp0)*2-ctx.work(t)-seedCost*.6-ctx.travel(c)+(a.claims.has(c.uid)?.1:0);
+          const v=.6*log1p(exp0)*2*(typeof Lavoura!=='undefined'?Lavoura.plantFactor(s,a,cells):1)-ctx.work(t)-seedCost*.6-ctx.travel(c)+(a.claims.has(c.uid)?.1:0);
           if(!(c.noPlantUntil>s.frame))ctx.consider({kind:'plant',site:c,cells,crops,mix:P.mix,t,r:crops[0]},v);
         }
       }
@@ -108,7 +108,8 @@ const Agro = (() => {
       // cfg.mutirao=0 desliga.
       const ally=helper(s,a,c.crop.planter);
       const mut=ally?.4*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1):null;
-      ctx.consider({kind:'harvest',site:c,cells,r:k,t:.2+.08*cells.length,acc,mutirao:ally?c.crop.planter:undefined},mut!=null?mut+.1*ally-ctx.work(.2+.08*cells.length)-ctx.travel(c):acc.chance*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1)-ctx.work(.2+.08*cells.length)-ctx.travel(c)-acc.cost);
+      const urg=typeof Lavoura!=='undefined'&&s.cfg.lavouraRisco!==0?Lavoura.harvestFactor(c):1;
+      ctx.consider({kind:'harvest',site:c,cells,r:k,t:.2+.08*cells.length,acc,mutirao:ally?c.crop.planter:undefined},(mut!=null?mut*urg+.1*ally-ctx.work(.2+.08*cells.length)-ctx.travel(c):acc.chance*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1)*urg-ctx.work(.2+.08*cells.length)-ctx.travel(c)-acc.cost));
     }
     // Adubar a roça inteira de uma vez (lotes próprios em crescimento). Folha amarela e planta fraca mostram
     // a terra cansada: o ganho esperado é maior onde o vigor da planta é baixo (o vigor reflete o nitrogênio, com ruído).

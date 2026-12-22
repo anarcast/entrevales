@@ -324,7 +324,7 @@ const Economy = (() => {
       for(const c of W.cells){
         const p=c.crop;if(!p)continue;
         if(p.growth<1)p.growth=min(1,p.growth+10*growth*(p.speed||1)*(s.grow?s.grow(c):1)*(.55+.45*(c.fert+(c.ash||0)))/(5.5*FPM));
-        else if((p.ripe=(p.ripe||0)+10)>9*FPM){const T=s.tot??={};T.safraPerdida=(T.safraPerdida||0)+(p.yield||0);T.safraPerdidaLotes=(T.safraPerdidaLotes||0)+1;c.crop=null;s.emit('destroy',null,'',0,c.x,c.y)}
+        else if((p.ripe=(p.ripe||0)+10)>9*FPM){const T=s.tot??={};T.safraPerdida=(T.safraPerdida||0)+(p.yield||0);T.safraPerdidaLotes=(T.safraPerdidaLotes||0)+1;if(typeof Lavoura!=='undefined')Lavoura.lost(s,p.planter);c.crop=null;s.emit('destroy',null,'',0,c.x,c.y)}
       }
     }
     // Entropia dos estoques: tudo que é orgânico se degrada; recipientes, celeiros, sal e secagem retardam.
@@ -449,7 +449,7 @@ const Economy = (() => {
         if(c.crop&&c.fence<1&&rng()<.35){
           c.crop.growth-=.35;
           if(c.crop.growth<0){
-            const who=s.all[c.crop.planter];c.crop=null;
+            const who=s.all[c.crop.planter];if(typeof Lavoura!=='undefined')Lavoura.lost(s,c.crop.planter);c.crop=null;
             s.emit('destroy',null,'Um javali destruiu a plantação'+(who?' de '+who.name:'')+'.',0,c.x,c.y);
           }
         }
@@ -775,7 +775,7 @@ const Economy = (() => {
         const explore=b.known?0:.12*a.boldness;
         const exp=(b.fert+explore)*(2.4+1.3*hoe)*c.prodG*sk(a,'g')*.9;
         const t=min(left,.55);
-        const v=acc.chance*.55*gain('g',exp)-work(t)-.35*V.f-travel(cell)-acc.cost+(a.claims.has(cell.uid)?.12:0);
+        const v=acc.chance*.55*gain('g',exp)*(typeof Lavoura!=='undefined'?Lavoura.plantFactor(s,a,[cell]):1)-work(t)-.35*V.f-travel(cell)-acc.cost+(a.claims.has(cell.uid)?.12:0);
         if(!(cell.noPlantUntil>s.frame))consider({kind:'plant',site:cell,r:'g',t,acc},v);
       }
     }
@@ -840,7 +840,7 @@ const Economy = (() => {
         // Um cercado vale pelo que os bichos domesticáveis por perto dariam vivos (carne futura, leite, ovos, tração).
         let penWorth=0;
         if(o.fence===0&&!pen)for(const n of W.animals){const SP=Nature.SPECIES[n.species];if(n.wild&&SP?.tame&&abs(n.x-a.x)<380&&dist(n,a)<380){penWorth=max(penWorth,(.5+(SP.milk?.5:0)+(SP.eggs?.45:0)+(SP.draft?.35:0))/(SP.difficulty||1))}}
-        const worth=(o.crop?.5+.4*o.crop.growth:0)+(goats?.8:0)+penWorth+.15*(a.danger||0);
+        const worth=(o.crop?.5+.4*o.crop.growth:0)+(goats?.8:0)+penWorth+.15*(a.danger||0)+(typeof Lavoura!=='undefined'?Lavoura.fenceWorth(s,a,o):0);
         if(worth<=0)continue;
         consider({kind:'fence',site:o,t:.6},worth*V.f-work(.6)-2*V.w*.4-travel(o));
       }
