@@ -31,13 +31,14 @@ function make(cfg){
   const lakeBank=(x,y)=>{let b=1e9;for(const l of lakes){const dx=(x-l.x)/l.rx,dy=(y-l.y)/l.ry,d=(Math.sqrt(dx*dx+dy*dy)-1)*min(l.rx,l.ry);if(d<b)b=d}return b};
   // Oceano nas bordas do mundo, com ilhas ao largo (cfg.ocean=false desliga). O litoral varia com o ruído;
   // em volta de cada ilha o mar se alarga, para que ela fique separada do continente por um canal.
-  const oceanOn=cfg.ocean!==false,sr=random(cfg.seed+'mar'),SK=sqrt(K/2.4);
+  const oceanOn=cfg.ocean!==false,sr=random(cfg.seed+'mar'),SK=sqrt(K/2.4),OS=max(.5,min(2.5,cfg.oceanScale??1));
+  // cfg.oceanScale (SPEC §14.2, #135): 1 = o mar de sempre (mesmos números; o sorteio não muda); >1 alarga o litoral e afasta/multiplica as ilhas, <1 aproxima.
   const coastN=oceanOn?field(sr,w,h,330*K/1.6):()=>0;
   const islands=[];
   if(oceanOn){
-    const want=max(2,round(1.5*K));
+    const want=max(2,round(1.5*K*OS));
     for(let it=0;it<500&&islands.length<want;it++){
-      const sd=floor(sr()*4),t=.12+.76*sr(),rx=round((90+80*sr())*SK),ry=round((70+55*sr())*SK),d0=round((240+90*sr())*SK);
+      const sd=floor(sr()*4),t=.12+.76*sr(),rx=round((90+80*sr())*SK),ry=round((70+55*sr())*SK),d0=round((240+90*sr())*SK*OS);
       const x=sd===0?d0:sd===1?w-d0:round(t*w),y=sd===2?d0:sd===3?h-d0:round(t*h);
       if(abs(x-river(y))<420*SK)continue;
       if(islands.some(I=>hypot(I.x-x,I.y-y)<I.rx+rx+300))continue;
@@ -46,7 +47,7 @@ function make(cfg){
   }
   const isleIn=(x,y)=>{let b=-1e9;for(const I of islands){const dx=(x-I.x)/I.rx,dy=(y-I.y)/I.ry,an=Math.atan2(dy,dx),rr=1+.12*sin(3*an+I.ph)+.07*sin(5*an+2*I.ph),d=(1-sqrt(dx*dx+dy*dy)/rr)*min(I.rx,I.ry);if(d>b)b=d}return b};
   const bump=(x,y)=>{let b=0;for(const I of islands){const d=hypot((x-I.x)/(I.rx+300*SK),(y-I.y)/(I.ry+260*SK));if(d<1)b=max(b,(1-d*d)*(I.rx+260*SK))}return b};
-  const seaBank=oceanOn?(x,y)=>max(min(x,w-x,y,h-y)-((70+190*coastN(x,y))*SK+bump(x,y)),isleIn(x,y)):()=>1e9;
+  const seaBank=oceanOn?(x,y)=>max(min(x,w-x,y,h-y)-((70+190*coastN(x,y))*SK*OS+bump(x,y)),isleIn(x,y)):()=>1e9;
   const island=(x,y)=>oceanOn&&isleIn(x,y)>0;
   const islandOf=(x,y)=>{if(!oceanOn)return null;for(const I of islands){const dx=(x-I.x)/I.rx,dy=(y-I.y)/I.ry;if(dx*dx+dy*dy<1.6)return I}return null};
   const fresh=(x,y)=>min(rbank(x,y),lakeBank(x,y));

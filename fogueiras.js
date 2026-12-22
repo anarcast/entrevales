@@ -128,6 +128,12 @@ const Fogueiras = (() => {
         if(cul){
           for(const b of s.agents)if(b!==cul&&!b.dead&&dist(b,h)<160){Social.observe?.(s,b,cul.id,false,.8);Social.tie?.(b,cul,-.04)}
           tally(s,'fireDutyBroken');
+          // Sanção moderada (#70): deixou apagar tendo lenha. Repõe 2× madeira (dívida que pesa na escolha de alimentar) e assume o próximo turno de guarda.
+          if(s.cfg.fireSanctions!==0){
+            cul.fireDebt=(cul.fireDebt||0)+2;tally(s,'fireSanc_moderada');
+            if(!DUT(s).some(x=>x.active&&x.scope==='hearth'&&x.hid===h.id&&x.who==='one'&&x.aid===cul.id))
+              adopt(s,cul,{scope:'hearth',hid:h.id,who:'one',aid:cul.id,minFrac:.5},[cul],0,cul.name+' deixou a fogueira apagar, deve repor lenha e assumiu o próximo turno de guarda');
+          }
         }
       }
     }
@@ -166,7 +172,7 @@ const Fogueiras = (() => {
         const low=1-h.fuel/CAP[h.type];
         const thr=duty?1-Math.max(...dutiesFor(s,a,h).map(d=>d.minFrac||.5)):.45;
         if(low<thr||w<1)continue;
-        ctx.consider({kind:'feedfire',site:h,t:.25},.15+.55*low+.7*stake-.8*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h));
+        ctx.consider({kind:'feedfire',site:h,t:.25},.15+.55*low+.7*stake+(a.fireDebt>0?.8*min(1,a.fireDebt/2):0)-.8*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h));
       }else if(h.type==='stone'&&w>=.5&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,h))){
         ctx.consider({kind:'relight',site:h,t:.25},.1+.5*need+.6*stake-.5*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h));
       }
@@ -206,7 +212,7 @@ const Fogueiras = (() => {
     if(t.kind==='feedfire'){
       const room=(CAP[h.type]-h.fuel)/PER_WOOD;if(room<.3)return 0;
       const x=E.use(a,'w',min(1.5,room));if(x<EPS)return 0;
-      s.acc.input.w+=x;h.fuel=min(CAP[h.type],h.fuel+x*PER_WOOD);h.fed++;h.lastFed=s.frame;h.lastFedBy=a.id;used(s,a,h);
+      s.acc.input.w+=x;h.fuel=min(CAP[h.type],h.fuel+x*PER_WOOD);h.fed++;h.lastFed=s.frame;h.lastFedBy=a.id;used(s,a,h);(h.contrib??=new Map()).set(a.id,(h.contrib.get(a.id)||0)+x);if(a.fireDebt>0)a.fireDebt=max(0,a.fireDebt-x);
       for(const d of dutiesFor(s,a,h)){d.fed++;tally(s,'fireDutyDone')}
       tally(s,'fireFeed');tally(s,'fireWood',x);
       a.detail='Alimentou a fogueira.';return 1;
@@ -226,10 +232,39 @@ const Fogueiras = (() => {
   function label(s,a,t){
     return t.kind==='buildfire'?['Armando uma fogueira','build']:t.kind==='feedfire'?['Alimentando a fogueira','wood']:['Reacendendo a fogueira','fire'];
   }
+  // Sanções graduadas do fogo (SPEC §26.2, #70). Leve: quem usa o calor há 8+ min sem nunca ter trazido lenha, tendo lenha, é advertido (os que estão perto
+  // o veem mal; sem multa). Moderada: em audit() (dívida de 2× lenha + guarda). Grave: wergeld por fagulha (ver minute). Crime: arson().
+  // cfg.fireSanctions=0 desliga tudo isto.
+  function sanctions(s){
+    if(s.cfg.fireSanctions===0)return;
+    for(const h of live(s)){
+      if(!h.lit||!h.heat)continue;
+      const ruled=dutiesOn(s,h).length>0||h.fund!=null;
+      for(const [id,m] of h.heat){
+        const a=s.all[id];if(!a||a.dead){h.heat.delete(id);continue}
+        if(m<8)continue;
+        if(ruled&&!(h.contrib?.get(id)>0)&&id!==h.owner&&(a.stock.w||0)+(a.cave.stock.w||0)>=1){
+          tally(s,'fireSanc_leve');a.fireWarns=(a.fireWarns||0)+1;
+          for(const b of s.agents)if(b!==a&&!b.dead&&dist(b,h)<120)Social.observe?.(s,b,a.id,false,.4);
+        }
+        h.heat.set(id,0);
+      }
+    }
+  }
+  // Crime pirotécnico (SPEC §26.2): incêndio doloso contra o próprio grupo. Ainda sem agente que o cometa (vira gancho de #60/#66):
+  // marca o culpado como fora-da-lei por 60 min, com desprezo de quem está perto, e conta.
+  function arson(s,culprit,victim,site){
+    if(s.cfg.fireSanctions===0||!culprit)return false;
+    if(!(culprit.group>=0&&victim&&victim.group===culprit.group))return false;
+    culprit.outlawUntil=s.frame+60*FPM;tally(s,'fireSanc_crime');
+    for(const b of s.agents)if(b!==culprit&&!b.dead&&dist(b,site||culprit)<260){Social.observe?.(s,b,culprit.id,false,1.5);Social.tie?.(b,culprit,-.15)}
+    s.emit('betray',culprit.id,culprit.name+' incendiou de propósito contra o próprio grupo e foi declarado fora da lei.',1,(site||culprit).x,(site||culprit).y);
+    return true;
+  }
   function minute(s,acc){
     if(s.cfg.fogueiras===0)return;
     for(const h of live(s)){const o=s.all[h.owner];if(o&&!o.dead&&o.group>=0)h.group=o.group;const f=h.fund!=null?s.world.funds[h.fund]:null;if(h.group==null&&f?.group>=0)h.group=f.group}
-    if(Math.floor(s.frame/FPM)%2===0){propose(s);audit(s)}
+    if(Math.floor(s.frame/FPM)%2===0){propose(s);audit(s);sanctions(s)}
     for(const h of live(s)){
       if(!h.lit)continue;
       h.fuel-=1;tally(s,'fireMin');
@@ -243,11 +278,21 @@ const Fogueiras = (() => {
         else if(s.rng()<sp*dry){
           let tr=null,td=75;
           for(const o of s.objects.values())if(o.kind==='tree'&&!o.burning&&!o.regrow&&!o.removed){const d=dist(o,h);if(d<td){td=d;tr=o}}
-          if(tr&&Life.ignite(s,tr,1,h.lastFedBy??h.owner,false)){tally(s,'fireSpark');h.sparked=(h.sparked||0)+1;s.emit('fire',h.lastFedBy??h.owner,'Uma fagulha de fogueira de madeira pegou numa árvore.',1,tr.x,tr.y)}
+          if(tr&&Life.ignite(s,tr,1,h.lastFedBy??h.owner,false)){tally(s,'fireSpark');h.sparked=(h.sparked||0)+1;
+            // Sanção grave (#70): wergeld. O suspeito paga até 1,2 de comida a quem tem a posse da árvore (ou ao dono da fogueira).
+            if(s.cfg.fireSanctions!==0){
+              const sus=s.all[h.lastFedBy??h.owner],po=typeof Social.owner==='function'?Social.owner(s,tr):null,own=(po&&s.all[po.id])||s.all[h.owner];
+              if(sus&&!sus.dead&&own&&!own.dead&&own.id!==sus.id){
+                const k=s.econ.FOOD.find(k=>(sus.stock[k]||0)>=.3);
+                if(k){const x=Math.min(1.2,sus.stock[k]);s.econ.give(sus,own,k,x);tally(s,'fireSanc_grave');tally(s,'fireWergeld',x)}
+              }
+            }s.emit('fire',h.lastFedBy??h.owner,'Uma fagulha de fogueira de madeira pegou numa árvore.',1,tr.x,tr.y)}
         }
       }
       // Reunidos em volta do fogo: laços entre quem está perto.
       const around=s.agents.filter(a=>!a.dead&&dist(a,h)<60);
+      // Calor usado sem trazer lenha (SPEC §26.2, #70): minutos junto ao fogo de quem nunca o alimentou. Alimenta a sanção leve (sanctions).
+      for(const b of around)if(b.adult){(h.heat??=new Map()).set(b.id,(h.heat.get(b.id)||0)+1)}
       if(around.length>=2){
         tally(s,'fireGather',around.length);
         for(let i=0;i<min(4,around.length);i++){const b=around[i],c=around[(i+1)%around.length];if(b!==c)Social.tie?.(b,c,.03)}
@@ -263,9 +308,9 @@ const Fogueiras = (() => {
   function summary(s){
     const t=s.tot||{},hs=live(s);
     return {vivas:hs.length,acesas:hs.filter(h=>h.lit).length,pedra:hs.filter(h=>h.type==='stone').length,juntoDeFundo:hs.filter(h=>h.fund!=null).length,
-      construidas:t.fireBuilt||0,fagulhas:t.fireSpark||0,fagulhaEvitada:+(t.fireSparkAvoided||0).toFixed(2),madeiraQueimada:+(t.fireWood||0).toFixed(1),alimentacoes:t.fireFeed||0,reacendidas:t.fireRelit||0,sumiram:t.fireDied||0,apagadas:t.fireOut||0,minutosAcesas:t.fireMin||0,
+      construidas:t.fireBuilt||0,fagulhas:t.fireSpark||0,sancoes:{leve:t.fireSanc_leve||0,moderada:t.fireSanc_moderada||0,grave:t.fireSanc_grave||0,crime:t.fireSanc_crime||0},wergeld:+(t.fireWergeld||0).toFixed(2),fagulhaEvitada:+(t.fireSparkAvoided||0).toFixed(2),madeiraQueimada:+(t.fireWood||0).toFixed(1),alimentacoes:t.fireFeed||0,reacendidas:t.fireRelit||0,sumiram:t.fireDied||0,apagadas:t.fireOut||0,minutosAcesas:t.fireMin||0,
       obrigacoes:DUT(s).filter(d=>d.active).length,obrigacoesCriadas:t.fireDuty||0,porAlcance:{fogueira:t.fireDuty_hearth||0,grupo:t.fireDuty_group||0,geral:t.fireDuty_any||0},
       cumpridas:t.fireDutyDone||0,descumpridas:t.fireDutyMissed||0,culpados:t.fireDutyBroken||0,revogadas:t.fireDutyRevoked||0,encerradas:t.fireDutyEnded||0};
   }
-  return {lightAt,KINDS,CAP,init,options,finish,label,minute,lit,used,summary,live,dutiesOn,describe,kindle};
+  return {arson,lightAt,KINDS,CAP,init,options,finish,label,minute,lit,used,summary,live,dutiesOn,describe,kindle};
 })();

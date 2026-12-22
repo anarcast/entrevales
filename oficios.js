@@ -294,6 +294,8 @@ const Oficios = (() => {
     }
     if (t.kind === 'mendbridge') {
       const p = t.bridge; if (!p || !W.bridges.includes(p)) { a.detail = 'A ponte já não existe.'; return 0 }
+      // Testa antes de gastar (#209): quem não tem .6 de madeira não perde o pouco que tinha sem consertar nada. cfg.mendTestFirst=0 volta ao gasto antes do teste.
+      if (s.cfg.mendTestFirst !== 0 && (a.stock.w || 0) + (a.cave?.stock?.w || 0) < .6) { a.detail = 'Faltou madeira para consertar a ponte.'; return 0 }
       const x = s.econ.use(a, 'w', 1.2); s.acc.input.w += x;
       if (x < .6) { a.detail = 'Faltou madeira para consertar a ponte.'; return 0 }
       p.integrity = min(1, (p.integrity ?? 0) + .35 * x / 1.2);

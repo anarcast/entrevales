@@ -133,6 +133,8 @@ const Economy = (() => {
     // Ferramentas emprestadas saem da caverna do dono e ficam com quem pegou até a devolução.
     for(const a of s.agents.concat(s.dead||[]))for(const b of a.borrowed||[])if(t[b.key]!=null)t[b.key]+=b.n;
     for(const d of s.tech?.devices||[])if(!d.dead&&d.stock>0)t[d.type==='armadilha'?'m':'p']+=d.stock;
+    // Grão guardado nas reservas mútuas (reserva.js) continua sendo comida do vale: entra na conta de conservação.
+    for(const r of s.reservas||[])t.g+=r.g;
     m.fruit=t.f;m.wood=t.w;m.stone=t.s;m.grain=t.g;m.meat=t.m;m.food=foodOf(t);
     m.tools=TOOLS.reduce((v,k)=>v+t[k],0);
     m.totals=t;
@@ -228,12 +230,19 @@ const Economy = (() => {
       if(s.ready)Social.join(s,a);
       return a;
     };
+    // Estratos de idade distribuídos pela população: mesmo com poucos fundadores,
+    // cada simulação começa com coortes ao longo da pirâmide, sem depender de sorteio agrupado.
+    const initialAges=cfg.pyramid===0?null:Array.from({length:cfg.population},(_,i)=>{
+      const q=(i+rng())/cfg.population;
+      return 15-25*Math.log(1-q*(1-Math.exp(-2)));
+    });
+    if(initialAges)for(let i=initialAges.length-1;i>0;i--){const j=floor(rng()*(i+1));[initialAges[i],initialAges[j]]=[initialAges[j],initialAges[i]]}
     for(let id=0;id<cfg.population;id++){
       // Ninguém começa com caverna: só com um pouso improvisado no chão (sem sprite, sem melhorias) que guarda o pouco que se leva.
       const st=world.starts[id],cave={x:st.x,y:st.y,type:'camp',id:-1-id,camp:true,spawn:st.spawn,stock:Object.assign(bag(),{f:1.3+1.4*rng()}),level:0,kind:'cave',uid:'k'+id};
       // Idade dos fundadores (#200): com cfg.pyramid (padrão) segue uma pirâmide decrescente de 15 a 65 anos, para que a
       // geração inicial não envelheça e morra toda junto; cfg.pyramid=0 volta ao sorteio antigo (só 15–41).
-      const age=cfg.pyramid===0?15+26*Math.pow(rng(),1.4):15-25*Math.log(1-rng()*(1-Math.exp(-2)));
+      const age=initialAges?initialAges[id]:15+26*Math.pow(rng(),1.4);
       const a=s.makeAgent({x:cave.x+Math.round(18*rng()-9),y:cave.y+6+Math.round(7*rng()),cave,sex:rng()<.5?'f':'m',age});
       cave.owner=a;world.camps.push(cave);
     }
@@ -314,7 +323,7 @@ const Economy = (() => {
       for(const c of W.cells){
         const p=c.crop;if(!p)continue;
         if(p.growth<1)p.growth=min(1,p.growth+10*growth*(p.speed||1)*(s.grow?s.grow(c):1)*(.55+.45*(c.fert+(c.ash||0)))/(5.5*FPM));
-        else if((p.ripe=(p.ripe||0)+10)>9*FPM){c.crop=null;s.emit('destroy',null,'',0,c.x,c.y)}
+        else if((p.ripe=(p.ripe||0)+10)>9*FPM){const T=s.tot??={};T.safraPerdida=(T.safraPerdida||0)+(p.yield||0);T.safraPerdidaLotes=(T.safraPerdidaLotes||0)+1;c.crop=null;s.emit('destroy',null,'',0,c.x,c.y)}
       }
     }
     // Entropia dos estoques: tudo que é orgânico se degrada; recipientes, celeiros, sal e secagem retardam.
@@ -337,6 +346,7 @@ const Economy = (() => {
     const W=s.world,rng=s.rng;
     for(const n of W.animals){
       if(n.dead)continue;
+      if(n.hibernating)continue;
       if(n.cool>0)n.cool--;
       if(n.rideAt!=null&&s.frame-n.rideAt<8)continue;
       let speed=n.speed;
@@ -627,7 +637,7 @@ const Economy = (() => {
     const V=values(s,a);a.lastV=V;
     const fd=foodOf(a.stock)+foodOf(a.cave.stock);
     const costF=.44+.68*c.utility*(1-a.energy/100);
-    const work=(t,force=0,q=1)=>(costF*(effortCost(a,t,force,q)-effortCost(a,0))+a.effort*c.disutility*(.28*t+.15*t*t))*(a.drudgery||1);
+    const work=(t,force=0,q=1)=>(costF*(effortCost(a,t,force,q)-effortCost(a,0))+a.effort*c.disutility*(.28*t+.15*t*t))*(a.drudgery||1)*(a.burnedUntil>s.frame?1.67:1)*(a.panicUntil>s.frame?1.5:1);
     // Obrigações e proibições de conduta (pactos e normas) entram no valor de cada opção.
     const duties=a.conduct=Conduct.items(s,a);
     const gain=(r,n)=>V[r]*2.8*log1p(n/2.8);
@@ -763,7 +773,7 @@ const Economy = (() => {
         const exp=(b.fert+explore)*(2.4+1.3*hoe)*c.prodG*sk(a,'g')*.9;
         const t=min(left,.55);
         const v=acc.chance*.55*gain('g',exp)-work(t)-.35*V.f-travel(cell)-acc.cost+(a.claims.has(cell.uid)?.12:0);
-        consider({kind:'plant',site:cell,r:'g',t,acc},v);
+        if(!(cell.noPlantUntil>s.frame))consider({kind:'plant',site:cell,r:'g',t,acc},v);
       }
     }
     // Animais: caçar, domesticar ou abater.
@@ -968,7 +978,7 @@ const Economy = (() => {
       // O que se protege ao apagar: o que é seu e os abrigos de quem mora perto (mais se for parente ou do grupo).
       let others=0;
       if(fire)for(const b of s.agents)if(b!==a&&abs(b.cave.x-fire.x)<260&&dist(b.cave,fire)<260)others+=(Life.kin(a,b)||(a.group>=0&&b.group===a.group)?.5:.2)*(.5+a.solidarity);
-      if(fire&&fd<420&&!a.pregnant)consider({kind:'extinguish',site:fire,t:.4},(mine?1.3:.2)+min(1.2,others)-work(.4)-travel(fire));
+      if(fire&&fd<420&&!a.pregnant)consider({kind:'extinguish',site:fire,t:.4},(mine?1.3:.2)+min(1.2,others)+.7*min(1,Social.brigade(s,a,fire))-work(.4)-travel(fire));
     }
     if(fighter&&s.fires.length<3){
       // Sem tocha, leva-se uma brasa do fogo de casa: custa a ida até o abrigo e o risco de ela apagar no caminho.
@@ -979,7 +989,7 @@ const Economy = (() => {
     if(a.adult&&(a.cave.owner!==a||a.cave.camp)){
       const homeless=a.cave.camp;
       let cv=null,cd=homeless?1100:650;
-      for(const x of W.caves)if(x.abandoned){const d=dist(a,x);if(d<cd){cd=d;cv=x}}
+      for(const x of W.caves)if(x.abandoned&&x.status!=='hibernating'){const d=dist(a,x);if(d<cd){cd=d;cv=x}}
       if(cv){
         // Casa própria vale mais quanto mais gente se aperta no abrigo de agora, quanto mais filhos pequenos se tem,
         // quanto mais se brigou com o dono e quanto mais coisa ficou guardada na casa vazia.
@@ -998,8 +1008,9 @@ const Economy = (() => {
     if(a.adult&&!night)a.vAvg=a.vAvg==null?max(.5,best.value):.95*a.vAvg+.05*max(.5,best.value);
     if(s.cfg.court!==0&&a.adult&&!night&&s.frame>=(a.nextMate||0)&&a.ties?.size){
       let kids=0;for(const id of a.kids){const k=s.all[id];if(k&&!k.dead&&!k.adult)kids++}
-      const plenty=clamp((a.energy-60)/30)*clamp((foodOf(a.stock)+foodOf(a.cave.stock))/3);
-      const desire=(a.libido||0)*(1+max(0,2-kids))*plenty;
+      const readiness=clamp((a.energy-38)/35)*clamp((foodOf(a.stock)+foodOf(a.cave.stock)+.8)/3);
+      const plan=Life.reproductivePlan(s,a);
+      const desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan);
       if(desire>.05){
         let by=null,bu=0;
         for(const [id] of a.ties){
@@ -1460,13 +1471,22 @@ const Economy = (() => {
       }
     }else if(t.kind==='extinguish'){
       const n=Life.extinguish(s,a,obj);
-      if(n){Social.extinguished(s,a,obj);a.detail='Ajudou a conter o fogo.';got=1}else a.detail='O fogo já tinha passado.';
+      if(n){Social.extinguished(s,a,obj);if(Social.brigade(s,a,obj)>0){const T=s.tot??={};T.brigadeActs=(T.brigadeActs||0)+1}a.detail='Ajudou a conter o fogo.';got=1}else a.detail='O fogo já tinha passado.';
     }else if(t.kind==='burn'){
       const controlled=s.cfg.fireTactics!==0&&t.motive==='clear';
       if(!obj.burning&&!obj.regrow&&Life.ignite(s,obj,0,a.id,controlled)){
         if(s.cfg.fireTactics!==0){const tot=s.tot??={};if(controlled)tot.controlledBurns=(tot.controlledBurns||0)+1;else if(t.motive==='attack'&&Polity.warOf(s,a))tot.warBurns=(tot.warBurns||0)+1}
         if(toolTier(a,'torch'))wearTool(s,a,'torch',.35);m.arson++;
         Social.arson(s,a,obj,t.motive);
+        // Fogo de ataque que alcança lavoura e celeiro do outro (SPEC §26.3, #66, queimadura.js): até 2 lavouras alheias a <70 px e um celeiro (caverna construída) a <80 px;
+        // com acelerante na mão (Technic.accelOf, consome .1) o celeiro arde por inteiro. Só age se o módulo Queimadura existir. cfg.burnInjury=0 desliga.
+        if(t.motive==='attack'&&typeof Queimadura!=='undefined'&&s.cfg.burnInjury!==0){
+          let n=0;for(const c of W.cells){if(n>=2)break;if(!c.crop||dist(c,obj)>70||c.crop.planter===a.id)continue;Queimadura.burnCrop(s,a,c);n++}
+          const cv=W.caves.find(x=>!x.camp&&!x.abandoned&&x.owner&&x.owner!==a&&dist(x,obj)<80);
+          if(cv){let acc=0,ak=null;if(typeof Technic.accelOf==='function')for(const k of KEYS){const v=Technic.accelOf(GOODS[k]?.props);if(v>acc&&stock(a,k)>=.1){acc=v;ak=k}}
+            if(ak){const x=use(a,ak,.1);m.input[ak]+=x}
+            Queimadura.burnGranary(s,a,cv,acc)}
+        }
         s.emit('burn',a.id,a.name+' ateou fogo à mata'+(t.motive==='clear'?' para abrir terra de plantio':'')+'.',1,obj.x,obj.y);
         a.detail='Ateou fogo à mata.';got=1;
       }
@@ -1506,6 +1526,7 @@ const Economy = (() => {
       a.detail='Descansou um pouco sem dormir. Fôlego em '+Math.round(a.stamina??100)+'%.';
     }else if(t.kind==='sleep'){
       a.detail=obj?.kind==='fund'?'Dormiu no abrigo coletivo do fundo '+(obj.id+1)+'.':'Dormiu no abrigo.';
+      if(a.lodge&&obj&&typeof Urbano!=='undefined')Urbano.lodged(s,a,obj);
       if(a.adult===false&&s.agents.some(b=>b.adult&&dist(b,a)<40))a.protectedNow=true;
     }
     if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});
@@ -1567,9 +1588,10 @@ const Economy = (() => {
     }
     a.ate=ate;m.need+=need;a.ateE=(a.ateE||0)*.95+.05*ate;
     a.energy=clamp(a.energy+34*(ate-need),0,100);
-    const body=(a.adult?1:.25+.75*a.dev.body)*(a.pregnant?.6:1)*(.5+.5*a.hp/100);
+    const ageVigor=1-.35*Life.senescence(a);
+    const body=(a.adult?1:.25+.75*a.dev.body)*(a.pregnant?.6:1)*(.5+.5*a.hp/100)*ageVigor;
     a.strength=(.36+.0065*a.energy+.43*log1p(ate)+.17*log1p(toolTier(a,'spear')))*body;
-    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1);
+    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1)*(.85+.15*ageVigor);
     if(ate>EPS)s.emit('eat',a.id,'',ate);
     if(t.kind==='rest')a.detail=ate>0?'Consumiu '+fmt(ate)+' de comida.':'Sem comida disponível.';
     for(const g of plan.guards){
@@ -1679,6 +1701,9 @@ const Economy = (() => {
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
       t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride;
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
+      // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
+      // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.
+      if(s.cfg.loadEnergy!==0){const ex=max(0,quantity(a.carry)-1);if(ex>0){const c=.0004*min(5,ex)*(s.world.road[s.world.cellOf(a.x,a.y)]?.5:1);a.extra+=c;const T=s.tot??={};T.cargaEsforco=(T.cargaEsforco||0)+c}}
       if(a.running){a.stamina=max(0,a.stamina-.55);a.extra+=.0042;if(a.stamina<=10)a.running=false}
       else a.stamina=min(100,(a.stamina??100)+.05);
       if((s.frame+a.id)%4===0)s.world.step(a.x,a.y,a.running?6:4);
@@ -1717,7 +1742,11 @@ const Economy = (() => {
     }
     if(t.elapsed<t.dur)return;
     release(s,a,t);a.task=null;
-    if(t.main){const f=finishMain(s,a,t);if(!a.dead)settle(s,a,t,f)}
+    if(t.main){const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;
+      // Contador genérico de desfecho (#209, CONTADORES_CEGOS): fin_<tipo> = conclusões; fin0_<tipo> = conclusões sem ganho (got<=0). Atenção: nem todo 0 é falha
+      // (finishMain devolve 'force', então o ganho vem de a.lastGot, gravado no fim dele; ex.: muster longe do ponto de reunião, deveres de posto, tarefas cujo ganho não é um bem). Só contador: nada decide por ele.
+      {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
+      if(!a.dead)settle(s,a,t,f)}
     else {finishAux(s,a,t);s.labAction?.(a,t,null)}
     a.wait=3+floor(s.rng()*8);
   }

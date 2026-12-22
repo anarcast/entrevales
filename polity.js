@@ -126,7 +126,7 @@ const Polity = (() => {
     switch(kind){
       case 'peace':return own*(.05+.5*min(1,a.threat+(a.danger||0))+.25*a.cul[3]-.35*a.boldness*(1-a.solidarity/2)+.15*(f.attacks||0));
       case 'market':return own*(.04+.06*(s.pol.tradeCells.get(s.world.cellOf(f.x,f.y))||0)+.15*a.cul[5]-.1*a.boldness);
-      case 'nofire':return own*(-.05+.4*min(1,[...a.claims].length/4)-.35*a.cul[1]+.2*(s.acc.fires>0?1:0));
+      case 'nofire':return own*(-.05+.4*min(1,[...a.claims].length/4)-.35*a.cul[1]+.2*(s.acc.fires>0?1:0)+(typeof Incendio!=='undefined'?Incendio.voteWeight(s,a):0));
       case 'fine':return own*(-.05+.3*min(1,(a.victimized||0))-.25*min(2,a.offenses)+.1*a.cul[4]);
       case 'share':return own*(.02+.45*(a.cul[3]-.45)+.3*(1-a.energy/100)-.12*min(3,foodOf(s,a)/5));
       case 'ritual':return own*(-.1+.5*a.cul[2]+.1*a.cul[1]);
