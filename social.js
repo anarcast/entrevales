@@ -2736,6 +2736,7 @@ const Social = (() => {
           for(const r of s.rules.filter(r=>r.scope===og))s.rules.push({...r,scope:id,since:time(s)});
         }else if(time(s)>1)s.events.push({tick:s.tick,frame:s.frame,type:'group',agent:leader,text:'Surgiu um novo grupo: '+g.name+' ('+members.length+' pessoas, em torno de '+s.all[leader].name+').'});
       }
+      if(!g.initial&&!prev.has(g.id)&&typeof Subgrupos!=='undefined')Subgrupos.reborn(s,g);
       taken.add(g.name);next.push(g);
     });
     // Grupos que sumiram: fundidos em outro ou dissolvidos. Suas regras vão junto ou se perdem.
@@ -2745,6 +2746,7 @@ const Social = (() => {
       for(const x of g.members){const l=next.find(n=>n.members.includes(x));if(l)dest.set(l.id,(dest.get(l.id)||0)+1)}
       const [did,dn]=[...dest.entries()].sort((p,q)=>q[1]-p[1])[0]||[null,0];
       if(did!=null&&dn>=g.members.length*.4){
+        if(typeof Subgrupos!=='undefined')Subgrupos.merged(s,g,did);
         m.merges++;(s.groupCauses||(s.groupCauses={merge:0,split:0,morte:0,'dispersão':0,'laços perdidos':0})).merge++;
         const into=next.find(n=>n.id===did);
         s.events.push({tick:s.tick,frame:s.frame,type:'group',agent:into.leader,text:g.name+' se juntou a '+into.name+'.'});
