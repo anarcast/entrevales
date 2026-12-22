@@ -1,7 +1,7 @@
 const Editor = (() => {
-  const sections = ['Território', 'Natureza', 'Trabalho', 'Sociedade', 'Normas', 'Vida e cultura', 'Grupos','Perfis e partida','Código JSON'];
+  const sections = [[0,'Início'],[1,'Mundo'],[5,'Vida'],[2,'Trabalho e saber'],[3,'Temperamento'],[9,'Cultura e língua'],[4,'Normas'],[6,'Grupos'],[7,'Perfis e partida'],[8,'Avançado']];
   const labels = {
-    action:{deposit:'Contribuir para o fundo local',give:'Partilhar produção com o vizinho mais pobre',aid:'Socorrer quem está sem comida',guard:'Vigiar o fundo local',tribute:'Entregar parte da produção à liderança do grupo',rent:'Repassar parte do que se extrai de recurso alheio',respect:'Não usar recursos protegidos por outra pessoa',boycott:'Boicotar trapaceiros',report:'Contar aos outros quem trapaceou',honor:'Aceitar e honrar marcas de crédito',build:'Ajudar a construir o fundo comum e o abrigo coletivo',ritual:'Reunir-se ao entardecer e oferecer conchas',burn:'Queimar oferendas no fogo',nofire:'Não atear fogo à mata',care:'Dar comida a quem cria os filhos que tem com você',exclusive:'Quem está unido não se deita com outros',endogamy:'Não se unir a gente de fora do grupo',peace:'Não atacar gente do próprio grupo',
+    action:{deposit:'Contribuir para o fundo do grupo ou da vizinhança, se houver',give:'Partilhar produção com o vizinho mais pobre',aid:'Socorrer quem está sem comida',guard:'Vigiar o fundo do grupo ou da vizinhança, se houver',tribute:'Entregar parte da produção à liderança do grupo',rent:'Repassar parte do que se extrai de recurso alheio',respect:'Não usar recursos protegidos por outra pessoa',boycott:'Boicotar trapaceiros',report:'Contar aos outros quem trapaceou',honor:'Aceitar e honrar marcas de crédito',build:'Ajudar a construir o fundo comum e o abrigo coletivo',ritual:'Reunir-se ao entardecer e oferecer conchas',burn:'Queimar oferendas no fogo',nofire:'Não atear fogo à mata',care:'Dar comida a quem cria os filhos que tem com você',exclusive:'Quem está unido não se deita com outros',endogamy:'Não se unir a gente de fora do grupo',peace:'Não atacar gente do próprio grupo',
       noassault:'Não agredir gente do próprio grupo',nosteal:'Não roubar abrigos nem pessoas do próprio grupo',nooutgroupraid:'Não saquear pessoas de fora do grupo',nooutgroupassault:'Não agredir pessoas de fora do grupo',nofundraid:'Não saquear fundos comuns',
       pactAid:'Buscar pactos de ajuda mútua',pactGuard:'Buscar pactos de proteção',pactPeace:'Buscar pactos de paz',pactRaid:'Buscar pactos de saque conjunto',pactOutgroup:'Buscar pactos de agressão contra outsiders',pactBoycott:'Buscar pactos de boicote contra outsiders',pactAny:'Buscar algum pacto mutuamente aceitável',
       executeRulebreaker:'Executar infratores reconhecidos pelo grupo',guardExecuteRulebreaker:'Vigias executam infratores reconhecidos pelo grupo',fightOutsiders:'Atacar pessoas de fora do grupo',guardFightOutsiders:'Combatentes atacam pessoas de fora do grupo',raidOutsiders:'Saquear pessoas de fora do grupo',specialistRaidOutsiders:'Saqueadores atacam pessoas de fora do grupo',raidRulebreakers:'Saquear infratores reconhecidos pelo grupo',
@@ -125,21 +125,26 @@ const Editor = (() => {
     function applyConfigCode(){
       let next;
       try{next=parseConfigCode(configCode)}catch(error){configMessage=error.message;return false}
-      cfg=next;activePreset='';for(const rule of cfg.terms)if(rule.fund>=cfg.funds)rule.fund=-1;migrate();configCode=JSON.stringify(cfg,null,2);configDirty=false;
+      cfg=next;activePreset='';presetAltered=false;migrate();configCode=JSON.stringify(cfg,null,2);configDirty=false;
       configMessage='Configuração válida e aplicada ao formulário.';return true;
     }
-    let tab=0, activePreset='', configCode=JSON.stringify(cfg,null,2), configDirty=false, configMessage='';
+    let tab=0, activePreset='', presetName='', presetAltered=false, configCode=JSON.stringify(cfg,null,2), configDirty=false, configMessage='';
     const body=openModal('Nova simulação',css+'<div id="editor"></div>',780);
     const el=body.querySelector('#editor');
     const title=(name,info)=>`<h2>${name}</h2><p>${info}</p>`;
     const card=(label,control,help='')=>`<label class="ecard"><strong>${label}</strong>${control}${help?'<small>'+help+'</small>':''}</label>`;
-    function range(key,name,help='',mode='mult',max=1,min=0,value=cfg[key]){
-      const mult=mode==='mult',scale=mult?1:100;
-      const attrs=key==='mapSize'?'min="1" max="4" step=".1"':mult?'min=".2" max="3" step=".05"':`min="${min*scale}" max="${max*scale}" step="1"`;
-      return `<label class="ecard"><span class="erow"><strong>${name}</strong><output>${show(value*scale,mult)}</output></span><input data-key="${key}" data-scale="${scale}" type="range" ${attrs} value="${value*scale}">${help?'<small>'+help+'</small>':''}</label>`;
-    }
     function show(v,mult){return Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2})+(mult?'×':'%')}
-    const num=(key,name,max,min)=>card(name,`<input data-key="${key}" type="number" min="${min}" max="${max}" step="1" required value="${cfg[key]}">`);
+    function fieldHTML(field){
+      const {key,name,help,type,unit,min,max,step}=field,value=CatalogoMenu.value(cfg,field);
+      if(type==='toggle')return card(esc(name),'<span><input type="checkbox" data-key="'+key+'" '+(CatalogoMenu.checked(field,value)?'checked':'')+'> Ligado</span>',esc(help||''));
+      if(type==='number')return card(esc(name),'<input data-key="'+key+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'" required value="'+Number(value)+'">',esc(help||''));
+      const scale=unit==='%'?100:1;
+      return '<label class="ecard"><span class="erow"><strong>'+esc(name)+'</strong><output>'+show(value*scale,scale===1)+'</output></span><input data-key="'+key+'" data-scale="'+scale+'" type="range" min="'+min*scale+'" max="'+max*scale+'" step="'+step*scale+'" value="'+value*scale+'">'+(help?'<small>'+esc(help)+'</small>':'')+'</label>';
+    }
+    function fieldGrid(tab,filter=()=>true){
+      const fields=CatalogoMenu.all().filter(f=>f.type!=='seed'&&f.tab===tab&&filter(f)&&(f.key!=='funds'||!cfg.spawns.some(p=>p.share>0)));
+      return '<div class="egrid">'+fields.map(fieldHTML).join('')+'</div>';
+    }
     const options=(dict,current)=>Object.entries(dict).map(([key,val])=>`<option value="${key}" ${String(current)===key?'selected':''}>${val}</option>`).join('');
     // ---------- Normas e condições ("quando") ----------
     const FRAC=['aid','give','deposit','guard','tribute','rent','care','fundcap','fundmin'];
@@ -210,45 +215,15 @@ const Editor = (() => {
         </div>${condHTML(k,r)}</div>`;
     }
     function page(){
-      if(tab===0)return title('Território inicial','Escolha quem habita o vale e quais recursos estarão disponíveis.')+
+      if(tab===0)return title('Início','Escolha os habitantes, o território e as condições de partida.')+
         card('Cenário de partida','<select id="epreset"><option value="">Escolher um cenário</option><option value="free">Sem regras iniciais</option><option value="aid">Ajuda mútua</option><option value="share">Contribuição ao fundo e partilha da comida</option><option value="scarce">Alta escassez</option><option value="property">Respeito ao que é reivindicado e repasse de parte do que se extrai</option><option value="market">Honrar marcas de crédito e contar quem trapaceia</option><option value="chief">Entrega de parte da produção ao grupo e defesa mútua</option><option value="clans">Dois clãs de costumes diferentes</option><option value="lineage">Uniões exclusivas, endogamia e cuidado dos filhos</option><option value="drought">Seca e migração</option><option value="commons">Fundo comum e pastagens</option><option value="frontier">Fronteira disputada</option><option value="raidprobe">Sondagem de saque e violência</option><option value="trade">Rotas de troca</option><option value="war">Trégua após guerra</option><option value="island">Vale isolado</option></select>','Os cenários preparam população, território, recursos, grupos e normas. Você pode ajustar tudo depois.')+
-        '<div class="egrid" style="margin-top:9px">'+num('population','Habitantes',120,2)+num('funds','Clareiras para fundos comuns',10,1)+
-        range('scarcityF','Escassez de alimentos','Valores maiores reduzem as árvores frutíferas e toda comida silvestre: raízes, castanhas, cogumelos, mel, ninhos, cardumes e a caça.','pct',.95)+
-        range('scarcityW','Escassez de madeira','Valores maiores reduzem o número de árvores de madeira.','pct',.95)+
-        range('growth','Regeneração','Ritmo de recuperação dos recursos naturais.')+
-        range('scarcityS','Escassez de pedra','Valores maiores reduzem o número de jazidas.','pct',.95)+
-        range('spoilage','Perda de frutas','Parcela das reservas perecíveis perdida por minuto simulado. Carne perde mais, grãos bem menos.','pct')+
-        '</div><h2>Semente do mundo</h2><p>Use a mesma semente e as mesmas condições para repetir a simulação.</p><div class="eseed"><input id="eseed" aria-label="Semente do mundo" required><button class="secondary" data-do="seed">Sortear semente</button></div>';
-      if(tab===1)return title('Natureza','Terra, plantio e animais. A fertilidade de cada lote é desconhecida: os habitantes só a descobrem plantando e colhendo.')+'<div class="egrid">'+
-        range('fertility','Fertilidade da terra','Rendimento médio dos lotes. A variação entre lotes continua.')+range('prodG','Rendimento das plantações','Grãos colhidos por lote maduro.')+
-        range('wild','Animais selvagens','Quantidade de lobos (perigosos) e javalis (destroem plantações sem cerca).')+range('docile','Animais dóceis','Quantidade de cabras, que podem ser caçadas ou domesticadas.')+
-        range('hunting','Eficácia da caça','Chance de abater um animal. Lanças de pedra ajudam mais que as de madeira.')+range('prodS','Extração de pedra','Rendimento da mineração. Picaretas aumentam a extração.')+
-        range('mapSize','Tamanho do mapa','Escala do vale, de 1× a 4×. Mapas maiores têm mais biomas (selva, deserto, taiga, savana, pântano, serra...), lagoas, depósitos e animais. A partir de 3× a simulação fica mais lenta.')+
-        range('ecology','Pressão ecológica','Ritmo de reprodução dos animais e quanto o uso pesa sobre o solo, cardumes, juncais e trigais. Os animais comem o pasto do bioma, passam fome, envelhecem e herdam o temperamento dos pais.')+
-        range('climate','Rigor do clima','Força das estações, das secas, tempestades, geadas e ondas de calor. Cada bioma tem seu regime de chuva e temperatura.')+
-        range('disease','Doenças','Chance de infecções, disenteria, febres, gripe, vermes e envenenamentos. Os remédios eficazes são diferentes em cada mundo e precisam ser descobertos.')+
-        range('cuisine','Culinária','Quanto pesam o gosto, a tradição e a nutrição na escolha de cozinhar. Os pratos não estão definidos: surgem das combinações que as pessoas tentam.')+
-        range('innovation','Inovação técnica','Frequência com que alguém tenta combinar recursos de um jeito novo e chance de dar certo.')+'</div>';
-      if(tab===2)return title('Trabalho e produção','Ajuste o rendimento, o esforço e os efeitos de trabalhar em grupo.')+'<div class="egrid">'+
-        range('rho','Reprodução do trabalho','Parcela da capacidade de trabalho usada para repor o próprio esforço. Mais alta, cada hora de trabalho gasta mais energia e sobra menos excedente.','pct',.95,.05)+
-        range('prodF','Colheita de frutas','Rendimento do trabalho de coleta de frutas.')+range('prodW','Coleta de madeira','Rendimento do trabalho de coleta de madeira.')+range('prodK','Fabricação de ferramentas','Rendimento do trabalho de fabricação.')+
-        range('utility','Utilidade dos bens','Peso do benefício esperado ao escolher uma atividade.')+range('disutility','Custo do esforço','Peso do esforço na escolha da atividade.')+
-        range('crowding','Congestionamento','Intensidade da competição pelo mesmo local de trabalho.')+range('collective','Trabalho coletivo','Benefício da presença de outros agentes na produção.')+'</div>';
-      if(tab===3)return title('Convivência','Defina os compromissos de partida e como os habitantes avaliam as escolhas alheias.')+'<div class="egrid">'+
-        range('altruism','Altruísmo','Peso do bem-estar dos vizinhos.')+range('pressure','Pressão social','Influência das expectativas do grupo.')+
-        range('gossip','Circulação de informação','Quanto os habitantes repassam o que sabem sobre quem cumpre e quem trapaceia.')+range('punishment','Disposição para punir','Peso do medo de sanções (boicote, retaliação) ao decidir romper um acordo.')+
-        range('war','Belicosidade','Facilidade com que rixas entre grupos viram guerra declarada.')+range('institutions','Instituições','Ritmo com que se formam deferência, multas, banquetes, mercados e votos locais.')+
-        num('trail','Passagens para abrir trilha',600,20)+
-        card('Regras emergentes',`<span><input type="checkbox" data-key="evolve" ${cfg.evolve?'checked':''}> Permitir novas regras</span>`,'Os encontros podem dar origem a novos compromissos.')+
-''+'</div>';
-      if(tab===5)return title('Vida e cultura','Os habitantes nascem, crescem, se unem, têm filhos e morrem. Cada um carrega traços culturais que se espalham, se misturam e geram estranhamento. Um ano dura 2 minutos simulados; um dia, 5.')+'<div class="egrid">'+
-        range('pyramid','Variedade de idades iniciais','Distribui os fundadores entre 15 e 65 anos para evitar envelhecimento em uma unica leva. Zero usa a distribuicao antiga, mais jovem.','pct',1,0)+
-        range('fecundity','Fecundidade','Chance de gravidez em cada encontro consentido entre adultos férteis.')+range('mortality','Mortalidade','Peso da velhice, do parto e de outros riscos.')+
-        range('nightDanger','Perigo da noite','Quantos lobos a mais saem da mata ao anoitecer.')+range('fireSpread','Propagação do fogo','Velocidade com que um incêndio passa de árvore em árvore, e frequência de raios.')+
-        range('drift','Propagação cultural','Quanto cada encontro aproxima os costumes de quem se parece.')+range('conformity','Conformidade','Pressão para se parecer com os mais próximos e com o próprio grupo.')+
-        range('diversity','Diversidade cultural','Variação inicial dos costumes e ritmo de inovação.')+range('learning','Aprendizado','Quanto cada um ajusta o que faz pelo sucesso que teve antes.')+
-        range('specialization','Especialização','Ganho de produtividade com a prática repetida da mesma atividade.')+
-        num('languages','Línguas iniciais',8,1)+range('langDrift','Mudança das línguas','Velocidade com que as falas mudam ao acaso e se aproximam entre quem conversa.')+'</div>';
+        fieldGrid('inicio')+
+        title(CatalogoMenu.byKey('seed').name,CatalogoMenu.byKey('seed').help)+'<div class="eseed"><input id="eseed" aria-label="Semente do mundo" required><button class="secondary" data-do="seed">Sortear semente</button></div>';
+      if(tab===1)return title('Mundo','Recursos naturais, fauna, clima e litoral.')+fieldGrid('mundo',f=>!f.more)+'<details><summary>Mais opções do mundo</summary>'+fieldGrid('mundo',f=>f.more)+'</details>';
+      if(tab===2)return title('Trabalho e saber','Rendimentos das atividades e aprendizado.')+'<h3>Rendimento por trabalho</h3>'+fieldGrid('trabalho',f=>f.family==='rendimento')+'<h3>Saber e organização do trabalho</h3>'+fieldGrid('trabalho',f=>f.family!=='rendimento');
+      if(tab===3)return title('Temperamento','Influência social, cooperação e conflito.')+fieldGrid('temperamento');
+      if(tab===5)return title('Vida','Idades, saúde, reprodução e perigos. Um ano dura 2 minutos simulados; um dia, 5.')+fieldGrid('vida');
+      if(tab===9)return title('Cultura e língua','Costumes, diversidade e capacidade de comunicação.')+fieldGrid('cultura');
       if(tab===7){
         const select=(sp,i,key,title)=>'<label>'+title+'<select data-dist="spawns" data-index="'+i+'" data-prop="'+key+'"><option value="-1">Distribuição geral</option>'+
           cfg[key+'s'].map((r,j)=>'<option value="'+j+'" '+(sp[key]===j?'selected':'')+'>'+esc(r.name||title+' '+(j+1))+'</option>').join('')+'</select></label>';
@@ -263,7 +238,7 @@ const Editor = (() => {
           '</div>'+adaptation('spawns',i)+'<button data-drop="spawns" data-i="'+i+'">Remover ponto</button></div>').join('')+
           '<button class="secondary" data-do="spawn">Adicionar ponto</button><p role="alert" id="allocation"></p>';
       }
-      if(tab===8)return title('Configuração inicial em JSON','Cole um objeto JSON completo. Ele preserva parâmetros da simulação, normas, grupos, perfis e pontos de partida. O conteúdo é tratado como dados: nenhum JavaScript é executado.')+
+      if(tab===8)return title('Avançado','Pesos técnicos da decisão e do trabalho.')+fieldGrid('avancado')+title('Configuração inicial em JSON','Cole um objeto JSON completo. Ele preserva parâmetros da simulação, normas, grupos, perfis e pontos de partida. O conteúdo é tratado como dados: nenhum JavaScript é executado.')+
         '<div class="ecode"><label for="econfig-code">Código do cenário</label><textarea id="econfig-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="econfig-status"></textarea><div class="ecode-actions"><button class="secondary" data-do="sync-code">Gerar JSON dos valores do formulário</button><button class="secondary" data-do="apply-code">Validar e aplicar</button></div><p class="ecode-status" id="econfig-status" role="status" aria-live="polite"></p><small>seed é texto; population, funds e mapSize respeitam os limites do formulário. Normas usam action. Grupos e perfis têm share de 0 a 1; spawns usam x/y de 0 a 1 e referenciam profile/group por índice, ou -1 para distribuição geral.</small></div>';
       if(tab===6){
         const total=cfg.groups.reduce((v,g)=>v+g.share,0);
@@ -284,16 +259,31 @@ const Editor = (() => {
         '<p style="margin-top:12px">O <strong>quando</strong> funciona como uma pequena programação: cada condição testa um fato do mundo visto por cada habitante (a própria comida, o vizinho mais pobre, a distância até o fundo, predadores por perto, a estação, a guerra...). A norma só vale para quem está naquela situação naquele momento.</p>';
     }
     function render(){
-      el.innerHTML='<nav class="etabs" aria-label="Condições iniciais">'+sections.map((n,i)=>`<button data-tab="${i}" aria-pressed="${tab===i}">${n}</button>`).join('')+'</nav>'+page()+
+      el.innerHTML='<nav class="etabs" aria-label="Condições iniciais">'+sections.map(([i,n])=>`<button data-tab="${i}" aria-pressed="${tab===i}">${n}</button>`).join('')+'</nav>'+page()+
         '<div class="ebar"><small>A nova simulação substitui a atual.</small><button class="gold" data-do="launch">Iniciar simulação</button></div>';
       if(tab===0)el.querySelector('#eseed').value=cfg.seed;
       if(tab===0)el.querySelector('#epreset').value=activePreset;
       if(tab===7)el.querySelector('#allocation').textContent=allocationError();
       if(tab===8){el.querySelector('#econfig-code').value=configCode;el.querySelector('#econfig-status').textContent=configMessage}
-      if(activePreset&&(tab===4||tab===6)){for(const control of el.querySelectorAll('input,select,button'))if(!control.dataset.tab&&control.dataset.do!=='launch')control.disabled=true;const heading=el.querySelector('#editor>h2');const note=document.createElement('p');note.className='preset-note';note.textContent='Estas regras e grupos pertencem ao preset. Escolha outro cenário para substituí-los.';heading?.after(note)}
+      if(activePreset){
+        const heading=el.querySelector('#editor>h2'),note=document.createElement('p');
+        note.className='preset-note';note.textContent=presetAltered?'Alterado a partir de '+presetName+'.':'Cenário '+presetName+'. Você pode ajustar as condições.';
+        heading?.after(note);
+      }
+    }
+    function markPreset(){
+      if(!activePreset)return;
+      presetAltered=true;
+      const note=el.querySelector('.preset-note');if(note)note.textContent='Alterado a partir de '+presetName+'.';
+    }
+    function syncAdvancedCode(){
+      if(tab!==8||configDirty)return;
+      configCode=JSON.stringify(cfg,null,2);
+      el.querySelector('#econfig-code').value=configCode;
     }
     el.oninput=e=>{
       const t=e.target,k=t.dataset.key;
+      if(t.id!=='epreset')markPreset();
       if(t.id==='econfig-code'){configCode=t.value;configDirty=true;configMessage='';const status=el.querySelector('#econfig-status');if(status)status.textContent='';return}
       if(t.dataset.dist){
         const prop=t.dataset.prop;
@@ -326,20 +316,22 @@ const Editor = (() => {
         return;
       }
       if(t.id==='eseed')cfg.seed=t.value;
-      if(t.type==='number'&&t.validity.valid)cfg[k]=t.valueAsNumber;
-      if(t.type==='checkbox')cfg[k]=t.checked;
+      if(t.type==='number'&&t.validity.valid&&k){cfg[k]=t.valueAsNumber;syncAdvancedCode()}
+      if(t.type==='checkbox'&&k){cfg[k]=CatalogoMenu.byKey(k)?.numeric?Number(t.checked):t.checked;syncAdvancedCode()}
       if(t.dataset.sel){if(t.value)cfg[k]=t.value;else delete cfg[k];return}
       if(t.type!=='range')return;
       {
         const obj=cfg;
         obj[k]=t.value/t.dataset.scale;
         t.parentElement.querySelector('output').textContent=show(t.value,t.dataset.scale==='1');
+        syncAdvancedCode();
       }
     };
     el.onchange=e=>{
       const t=e.target;
+      if(t.id==='epreset'&&!t.value){activePreset='';presetAltered=false;render();return}
       if(t.id==='epreset'&&t.value){
-        activePreset=t.value;
+        activePreset=t.value;presetName=t.selectedOptions[0].textContent;presetAltered=false;
         const base=defaults();
         const seed=cfg.seed;for(const k of Object.keys(cfg))delete cfg[k];Object.assign(cfg,JSON.parse(JSON.stringify(base)),{seed});
         cfg.profiles=[];cfg.spawns=[];
@@ -355,10 +347,10 @@ const Editor = (() => {
         if(t.value==='market'){cfg.population=56;cfg.funds=6;cfg.mapSize=2.7;cfg.gossip=1.6;cfg.punishment=1.4;cfg.institutions=1.25;cfg.terms=[{when:'always',action:'honor',resource:'all',fund:-1,frac:0},{when:'always',action:'report',resource:'all',fund:-1,frac:0},{when:'always',action:'market',resource:'all',fund:-1,frac:0}];cfg.groups=[{name:'Feirantes',share:.32,culture:[.5,.45,.6,.55,.5,.85],terms:[{action:'honor',resource:'all',frac:0},{action:'report',resource:'all',frac:0}]},{name:'Artesãos',share:.34,culture:[.4,.65,.5,.75,.45,.65],terms:[{action:'secret',resource:'all',frac:0}]},{name:'Produtores',share:.34,culture:[.7,.4,.65,.35,.7,.4],terms:[{action:'give',resource:'food',frac:.1}]}]}
         if(t.value==='chief'){cfg.population=58;cfg.funds=5;cfg.pressure=1.3;cfg.institutions=1.3;cfg.contribution=.15;cfg.groups=[{name:'Grupo central',share:.2,culture:[.6,.55,.5,.45,.75,.45],terms:[{action:'tribute',resource:'all',frac:.12},{action:'defend',resource:'all',frac:0}]},{name:'Aldeias do entorno',share:.68,culture:[.55,.5,.65,.5,.55,.35],terms:[{action:'tribute',resource:'all',frac:.1},{action:'peace',resource:'all',frac:0}]}];cfg.terms=[{when:'always',action:'tribute',resource:'all',fund:-1,frac:.12},{when:'always',action:'boycott',resource:'all',fund:-1,frac:0},{when:'always',action:'defend',resource:'all',fund:-1,frac:0}]}
         if(t.value==='aid'){cfg.population=52;cfg.funds=7;cfg.collective=1.2;cfg.reciprocity=.35;cfg.terms=[{when:'need',action:'aid',resource:'all',fund:-1,frac:.22},{when:'safe',action:'give',resource:'food',fund:-1,frac:.12}];cfg.groups=[{name:'Vizinhos do Vale',share:.65,culture:[.7,.4,.8,.55,.6,.3],terms:[{action:'aid',resource:'all',frac:.2},{action:'care',resource:'all',frac:.15}]}]}
-        if(t.value==='share'){cfg.population=60;cfg.funds=8;cfg.collective=1.3;cfg.contribution=.3;cfg.reciprocity=.35;cfg.terms=[{when:'low',action:'deposit',resource:'food',fund:0,frac:.2},{when:'need',action:'give',resource:'food',fund:-1,frac:.18},{when:'always',action:'guard',resource:'all',fund:0,frac:.08}];cfg.groups=[{name:'Comunidade da Clareira',share:.7,culture:[.75,.35,.8,.5,.6,.3],terms:[{action:'deposit',resource:'food',frac:.15},{action:'build',resource:'all',frac:0}]}]}
+        if(t.value==='share'){cfg.population=60;cfg.funds=8;cfg.collective=1.3;cfg.contribution=.3;cfg.reciprocity=.35;cfg.terms=[{when:'low',action:'deposit',resource:'food',fund:-1,frac:.2},{when:'need',action:'give',resource:'food',fund:-1,frac:.18},{when:'always',action:'guard',resource:'all',fund:-1,frac:.08}];cfg.groups=[{name:'Comunidade da Clareira',share:.7,culture:[.75,.35,.8,.5,.6,.3],terms:[{action:'deposit',resource:'food',frac:.15},{action:'build',resource:'all',frac:0}]}]}
         if(t.value==='free'){cfg.population=48;cfg.funds=6;cfg.contribution=0;cfg.reciprocity=0;cfg.groups=[];cfg.terms=[]}
         if(t.value==='drought'){cfg.population=56;cfg.funds=4;cfg.mapSize=2.8;cfg.scarcityF=.82;cfg.scarcityW=.42;cfg.fertility=.7;cfg.growth=.85;cfg.climate=1.35;cfg.disease=1.15;cfg.pressure=1.35;cfg.groups=[{name:'Gente do Rio',share:.42,culture:[.8,.35,.75,.5,.6,.25],terms:[{action:'aid',resource:'all',frac:.22}]},{name:'Povo da Serra',share:.36,culture:[.35,.7,.45,.65,.4,.55],terms:[{action:'peace',resource:'all',frac:0},{action:'give',resource:'food',frac:.12}]}]}
-        if(t.value==='commons'){cfg.population=60;cfg.funds=8;cfg.mapSize=2.5;cfg.scarcityF=.38;cfg.scarcityW=.5;cfg.collective=1.35;cfg.institutions=1.4;cfg.contribution=.18;cfg.reciprocity=.2;cfg.terms=[{when:'low',action:'deposit',resource:'food',fund:0,frac:.16},{when:'always',action:'guard',resource:'all',fund:0,frac:.08},{when:'always',action:'quota',resource:'all',fund:-1,frac:0},{when:'always',action:'build',resource:'all',fund:-1,frac:0}];cfg.groups=[{name:'Moradores do Vale',share:.68,culture:[.72,.4,.72,.55,.62,.35],terms:[{action:'deposit',resource:'food',frac:.12},{action:'build',resource:'all',frac:0}]}]}
+        if(t.value==='commons'){cfg.population=60;cfg.funds=8;cfg.mapSize=2.5;cfg.scarcityF=.38;cfg.scarcityW=.5;cfg.collective=1.35;cfg.institutions=1.4;cfg.contribution=.18;cfg.reciprocity=.2;cfg.terms=[{when:'low',action:'deposit',resource:'food',fund:-1,frac:.16},{when:'always',action:'guard',resource:'all',fund:-1,frac:.08},{when:'always',action:'quota',resource:'all',fund:-1,frac:0},{when:'always',action:'build',resource:'all',fund:-1,frac:0}];cfg.groups=[{name:'Moradores do Vale',share:.68,culture:[.72,.4,.72,.55,.62,.35],terms:[{action:'deposit',resource:'food',frac:.12},{action:'build',resource:'all',frac:0}]}]}
         if(t.value==='raidprobe'){cfg.population=48;cfg.funds=4;cfg.mapSize=1.4;cfg.scarcityF=.78;cfg.scarcityW=.5;cfg.growth=.7;cfg.war=2;cfg.pressure=1.1;cfg.punishment=.9;cfg.raidOpp=1.5;cfg.languages=2;cfg.wild=.65}
         if(t.value==='frontier'){cfg.population=64;cfg.funds=5;cfg.mapSize=3;cfg.scarcityF=.55;cfg.wild=1.3;cfg.docile=.8;cfg.pressure=1.35;cfg.protection=.3;cfg.war=1.35;cfg.groups=[{name:'Povo do Leste',share:.42,culture:[.3,.8,.4,.6,.35,.55],terms:[{action:'defend',resource:'all',frac:0},{action:'peace',resource:'all',frac:0}]},{name:'Povo do Oeste',share:.42,culture:[.65,.35,.7,.4,.65,.3],terms:[{action:'defend',resource:'all',frac:0},{action:'respect',resource:'all',frac:0}]}]}
         if(t.value==='trade'){cfg.population=54;cfg.funds=6;cfg.mapSize=2.8;cfg.scarcityF=.32;cfg.scarcityW=.38;cfg.gossip=1.35;cfg.learning=1.3;cfg.trail=105;cfg.terms=[{when:'always',action:'honor',resource:'all',fund:-1,frac:0},{when:'always',action:'report',resource:'all',fund:-1,frac:0},{when:'always',action:'market',resource:'all',fund:-1,frac:0}];cfg.groups=[{name:'Mercadores do Rio',share:.36,culture:[.55,.45,.6,.55,.55,.8],terms:[{action:'honor',resource:'all',frac:0}]},{name:'Artesãos da Mata',share:.34,culture:[.4,.65,.5,.7,.5,.6],terms:[{action:'secret',resource:'all',frac:0}]},{name:'Agricultores',share:.3,culture:[.7,.4,.65,.35,.7,.35],terms:[{action:'give',resource:'food',frac:.1}]}]}
@@ -476,17 +468,17 @@ const Editor = (() => {
     };
     el.onclick=e=>{
       const b=e.target.closest('button');if(!b)return;
-      if(b.dataset.do==='seed'){cfg.seed=newSeed();el.querySelector('#eseed').value=cfg.seed;return}
+      if(b.dataset.do==='seed'){markPreset();cfg.seed=newSeed();el.querySelector('#eseed').value=cfg.seed;return}
       const invalid=el.querySelector('input:invalid');if(invalid){invalid.reportValidity();return}
-      for(const r of cfg.terms)if(r.fund>=cfg.funds)r.fund=-1;
       if(b.dataset.do==='launch'){
-        if(tab===8){configCode=el.querySelector('#econfig-code').value;if(!applyConfigCode()){render();return}}
+        if(tab===8&&configDirty){configCode=el.querySelector('#econfig-code').value;if(!applyConfigCode()){render();return}}
         if(allocationError()){tab=7;render();el.querySelector('#allocation').scrollIntoView();return}
         migrate();
         launch(cfg);return;
       }
       if(b.dataset.do==='sync-code'){configCode=JSON.stringify(cfg,null,2);configDirty=false;configMessage='JSON atualizado com os valores atuais do formulário.';render();return}
       if(b.dataset.do==='apply-code'){configCode=el.querySelector('#econfig-code').value;if(!applyConfigCode()){render();return}render();return}
+      if(b.dataset.tab===undefined)markPreset();
       if(b.dataset.tab!==undefined){const nextTab=+b.dataset.tab;if(tab===8)configCode=el.querySelector('#econfig-code').value;if(nextTab===8&&!configDirty){configCode=JSON.stringify(cfg,null,2);configMessage=''}tab=nextTab}
       if(b.dataset.gremove!==undefined){detach('group',+b.dataset.gremove);cfg.groups.splice(+b.dataset.gremove,1)}
       if(b.dataset.drop){if(b.dataset.drop==='profiles')detach('profile',+b.dataset.i);cfg[b.dataset.drop].splice(+b.dataset.i,1)}

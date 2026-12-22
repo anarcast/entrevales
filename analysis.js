@@ -588,27 +588,14 @@ const Analysis = (() => {
       </div></div>`;
   }
 
-  const parameters=[
-    ['population','Habitantes',''],['funds','Fundos comuns',''],
-    ['scarcityF','Escassez de frutas','%'],['scarcityW','Escassez de madeira','%'],
-    ['growth','Regeneração','×'],['spoilage','Perda de frutas','%'],
-    ['prodF','Colheita de frutas','×'],['prodW','Coleta de madeira','×'],['prodK','Fabricação de ferramentas','×'],
-    ['utility','Utilidade dos bens','×'],['disutility','Custo do esforço','×'],
-    ['crowding','Congestionamento','×'],['collective','Trabalho coletivo','×'],['rho','Reprodução do trabalho','%'],
-    ['altruism','Altruísmo','×'],['pressure','Pressão social','×'],['evolve','Emergência de regras','?'],
-    ['mapSize','Tamanho do mapa','×'],['ecology','Pressão ecológica','×'],['climate','Rigor do clima','×'],['disease','Doenças','×'],['cuisine','Culinária','×'],['innovation','Inovação técnica','×'],
-    ['war','Belicosidade','×'],['institutions','Instituições','×'],['trail','Passagens para abrir trilha',''],['languages','Línguas iniciais',''],['langDrift','Mudança das línguas','×'],
-    ['scarcityS','Escassez de pedra','%'],['prodS','Extração de pedra','×'],['prodG','Rendimento das plantações','×'],['fertility','Fertilidade da terra','×'],
-    ['hunting','Eficácia da caça','×'],['wild','Animais selvagens','×'],['docile','Animais dóceis','×'],
-    ['gossip','Circulação de informação','×'],['punishment','Disposição para punir','×'],
-    ['fecundity','Fecundidade','×'],['mortality','Mortalidade','×'],['nightDanger','Perigo da noite','×'],['fireSpread','Propagação do fogo','×'],
-    ['drift','Propagação cultural','×'],['conformity','Conformidade','×'],['diversity','Diversidade cultural','×'],['learning','Aprendizado','×'],['specialization','Especialização','×']
-  ];
+  const parameters=CatalogoMenu.all().filter(f=>f.type!=='seed').map(f=>[f.key,f.name,f.unit]);
   function settings(cfg,old){
-    const rows=[['Semente',cfg.seed,old?.seed]];
+    const rows=[];
     const show=(v,unit)=>unit==='?'?(v?'Sim':'Não'):unit==='%'?pct(v,1):n(v,2)+unit;
-    for(const [key,title,unit] of parameters)
-      rows.push([title,show(cfg[key],unit),old&&show(old[key],unit)]);
+    for(const field of CatalogoMenu.all()){
+      const format=c=>{const value=CatalogoMenu.value(c,field);return field.type==='seed'?value:show(field.type==='toggle'?CatalogoMenu.checked(field,value):value,field.unit)};
+      rows.push([field.name,format(cfg),old&&format(old)]);
+    }
     const describe=t=>{
       if(!t)return '–';
       const when={safe:'com reserva',need:'se houver carência',low:'com fundo baixo',always:'sempre'}[t.when];
@@ -617,7 +604,7 @@ const Analysis = (() => {
       if(norm&&!fractional.includes(t.action)){let txt;try{txt=norm.label(t.frac||0,t.resource)}catch(e){txt=t.action}return txt+(t.cond?.items?.length&&typeof Cond!=='undefined'?' · quando '+Cond.text(t.cond):'')}
       const action={deposit:'depositar',give:'dar da produção',aid:'dar da caverna',guard:'guardar fundo',watch:'guardar caverna',tribute:'entregar à liderança',rent:'repassar a quem reivindica o recurso'}[t.action]||t.action;
       const resource=t.action==='guard'||t.action==='watch'?'do trabalho':{f:'de frutas',g:'de grãos',m:'de carne',food:'de comida',w:'de madeira',s:'de pedra',k:'de ferramentas',all:'de cada bem'}[t.resource]||'';
-      const fund=t.action==='deposit'||t.action==='guard'||t.when==='low'?(t.fund<0?' · fundo local':' · fundo '+(t.fund+1)):'';
+      const fund=t.action==='deposit'||t.action==='guard'||t.when==='low'?(t.fund==null||t.fund<0?' · fundo do grupo ou da vizinhança, se houver':' · fundo '+(t.fund+1)):'';
       return action+' '+pct(t.frac,1)+' '+resource+' · '+when+fund;
     };
     const gdesc=g=>g?(g.name||'sem nome')+' · '+pct(g.share,0)+(g.terms?.length?' · '+g.terms.map(x=>x.action).join(', '):''):'–';
