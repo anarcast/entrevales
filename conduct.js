@@ -79,6 +79,11 @@ const Conduct = (() => {
     noburnkin:{label:'Não atear fogo a bens e lavouras do próprio grupo',c:{verb:'not',act:'burn',tgt:{type:'ingroup'},cond:{type:'always'},proof:'pericia',excuse:'guerra',orElse:{tier:3}}},
     noburndry:{label:'Não atear fogo em tempo de seca',c:{verb:'not',act:'burn',tgt:{type:'any'},cond:{join:'all',items:[{f:'seca',cmp:'>',v:.6}]},proof:'pericia',excuse:'guerra',orElse:{tier:2,fine:.3}}},
     feedhearth:{label:'Alimentar a fogueira comum à noite',c:{verb:'do',act:'feedfire',tgt:{type:'any'},cond:{join:'all',items:[{f:'noite',cmp:'==',v:1}]}}},
+    // Fogo vigiado e contido (Issue #61, SPEC §27.1): prova pericial como as de cima; cada proibição tem o espelho em MIRROR.
+    nounattended:{label:'Não acender fogueira sem ninguém acordado por perto',c:{verb:'not',act:'buildfire',tgt:{type:'any'},cond:{join:'all',items:[{f:'gente120',cmp:'==',v:0}]},proof:'pericia',excuse:'guerra',orElse:{tier:2,fine:.2}}},
+    nostoneless:{label:'Não acender fogueira sem pedra para cercá-la',c:{verb:'not',act:'buildfire',tgt:{type:'any'},cond:{join:'all',items:[{f:'pedra',cmp:'<',v:1}]},proof:'pericia',orElse:{tier:2,fine:.2}}},
+    cleanbrush:{label:'Limpar o mato seco ao redor em tempo de seca',c:{verb:'do',act:'clear',tgt:{type:'any'},cond:{join:'all',items:[{f:'seca',cmp:'>',v:.5}]}}},
+    dutykeeper:{label:'Quem está junto de fogueira acesa à noite a alimenta',c:{verb:'do',act:'feedfire',tgt:{type:'any'},cond:{join:'all',items:[{f:'noite',cmp:'==',v:1},{f:'fogueira120',cmp:'==',v:1}]}}},
     keephearth:{label:'Reacender a fogueira comum quando se apaga à noite',c:{verb:'do',act:'relight',tgt:{type:'any'},cond:{join:'all',items:[{f:'noite',cmp:'==',v:1}]}}},
     executeRulebreaker:{label:'Executar quem descumpre as regras do grupo',c:{verb:'do',act:'execute',tgt:{type:'rulebreaker'},cond:{type:'always'}}},
     guardExecuteRulebreaker:{label:'Vigias executam infratores reconhecidos pelo grupo',c:{verb:'do',act:'execute',tgt:{type:'rulebreaker'},actorRole:'guard',cond:{type:'always'}}},
@@ -105,6 +110,8 @@ const Conduct = (() => {
     drain:{label:'Tirar de cardumes, juncais e trigais quase esgotados',c:{verb:'do',act:'extract',tgt:{type:'low'},cond:{type:'always'}}},
     setfire:{label:'Atear fogo à mata',c:{verb:'do',act:'burn',tgt:{type:'any'},cond:{type:'always'}}},
     burnkin:{label:'Atear fogo a bens e lavouras do próprio grupo',c:{verb:'do',act:'burn',tgt:{type:'ingroup'},cond:{type:'always'}}},
+    unattended:{label:'Acender fogueira sem ninguém por perto',c:{verb:'do',act:'buildfire',tgt:{type:'any'},cond:{join:'all',items:[{f:'gente120',cmp:'==',v:0}]}}},
+    stoneless:{label:'Acender fogueira sem pedra para cercá-la',c:{verb:'do',act:'buildfire',tgt:{type:'any'},cond:{join:'all',items:[{f:'pedra',cmp:'<',v:1}]}}},
     burndry:{label:'Atear fogo mesmo em tempo de seca',c:{verb:'do',act:'burn',tgt:{type:'any'},cond:{join:'all',items:[{f:'seca',cmp:'>',v:.6}]}}},
     brawl:{label:'Brigar perto do lugar das trocas',c:{verb:'do',act:'assault',tgt:{type:'any'},cond:{type:'always',join:'all',items:[{f:'distancia',arg:'fundo',cmp:'<',v:160}]}}}
   };
@@ -113,9 +120,9 @@ const Conduct = (() => {
   const MIRROR={
     noassault:'assaultKin',peace:'assaultKin',nosteal:'raidKin',nooutgroupraid:'raidOutsiders',nooutgroupassault:'fightOutsiders',nofundraid:'fundraid',
     lowfish:'fishlow',quota:'drain',nofire:'setfire',market:'brawl',respect:'trespass',exclusive:'open',endogamy:'exogamy',boycott:'pardon',secret:'teach',
-    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull',noburnkin:'burnkin',noburndry:'burndry'
+    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull',noburnkin:'burnkin',noburndry:'burndry',nounattended:'unattended',nostoneless:'stoneless'
   };
-  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl','burnkin','burndry'];
+  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl','burnkin','burndry','unattended','stoneless'];
   for(const k of PRACTICE)if(typeof Social!=='undefined'&&!Social.RULES[k])Social.RULES[k]={label:()=>NORMS[k].label};
   // ---------- Notícias ----------
   // ADICO de 7 campos (SPEC §10): Attribute=actorRole, Deontic=verb, aIm=act, Condition=cond, Or else=orElse, mais proof (como a quebra se prova) e excuse
