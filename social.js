@@ -495,6 +495,7 @@ const Social = (() => {
         const def=kind==='composed'?s.composedDefs?.[rk]:null;
         if(kind==='composed'&&!def)return;
         const r=register(s,kind,frac,true,{convention:key,prevalence:fraction,res:rk,scope,...(def?{label:def.label,clause:def.clause}:{})});
+        if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0)for(const id of voters)Reify.bumpCRED(s.all[id],'rule:'+kind);
         // Uma norma geral absorve as normas iguais de grupos.
         if(scope==null)s.rules=s.rules.filter(x=>x===r||!(x.convention===key&&x.scope!=null));
         s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Nova norma · '+ruleText(s,r)});
@@ -720,6 +721,7 @@ const Social = (() => {
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
     if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty);
+    if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
     if(!f.accessRule)return;
     const legal=ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     tally(s,a,legal,f.accessRule);
