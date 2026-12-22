@@ -181,6 +181,20 @@ const Lands = (() => {
           const P=fs.mean*fs.frac/3;
           let left=0;l.fence.h.forEach((x,i)=>{if(!gapAt(l).includes(i))left+=3-x});
           let v=rate*horizon*stake*(1-P)/max(1,left)-ctx.work(.45)-.5*ctx.travel(l)-(h<1?.45*(V.w||.3):.6*(V.s||.3));
+          if(Valor.on(s)){
+            // A próxima altura de todos os trechos é o próximo ganho utilizável.
+            const segments=l.fence.h.filter((x,i)=>!gapAt(l).includes(i));
+            const target=segments.map(x=>max(x,h+1));
+            const remaining=target.reduce((n,x,i)=>n+x-segments[i],0);
+            const turns=max(1,ceil(remaining/3)); // finish ergue até três trechos por ação
+            const protection=target.reduce((n,x)=>n+x,0)/max(1,fs.n)/3;
+            const res=h<1?'w':'s',material=.5*remaining;
+            const available=h<1?wood:stone;
+            const chance=min(1,(available+12*(a.rate?.[res]||0))/max(.5,material));
+            const members=max(1,g?.members.length||1);
+            const partilha=l.owner===a.id?1:(1+(members-1)*clamp(a.solidarity*(s.cfg.collective??1)))/members;
+            v=Valor.projeto(s,a,{fluxoPorMin:rate*stake*max(0,protection-P),turnosFaltam:turns,custoMaterial:material*(V[res]||.3),chanceTerminar:chance,partilha,custoTurno:ctx.work(.45)+.5*ctx.travel(l)});
+          }
           // Terra que pode virar fundo: a cerca também é o primeiro passo dele; o ganho do fundo se reparte entre degraus e depósitos.
           if(s.cfg.fenceFund!==false&&!s.cfg.fundOff&&(l.group!=null||l.commons||l.recog<.4)&&(l.fund!=null||!s.world.funds.some(g=>g.built&&dist(g,l)<240))){
             if(FundoGrupo.on(s))v+=FundoGrupo.fenceValue(s,a,l,V,fs,()=>fundValue(s,a,l,V));else{const fv=fundValue(s,a,l,V);v+=fv.net/max(1,left+fv.boxes)}

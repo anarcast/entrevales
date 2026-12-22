@@ -297,7 +297,10 @@ const Works = (() => {
       let site=a.cave;
       if(type==='escavacao'){site=digSpot(s,a);if(!site)continue}
       // Uma obra dura: o benefício conta por muitos usos futuros.
-      ctx.consider({kind:'construct',site,design:type,t:D.h},2.2*B-cost-ctx.work(min(1,D.h))-(type==='escavacao'?ctx.travel(site):ctx.travel(a.cave)*.4));
+      const viagem=type==='escavacao'?ctx.travel(site):ctx.travel(a.cave)*.4;
+      const turns=Math.max(1,Math.ceil(D.h/Math.max(.6,a.capacity)));
+      const value=Valor.on(s)?Valor.projeto(s,a,{fluxoPorMin:B,turnosFaltam:turns,custoMaterial:cost,custoTurno:ctx.work(D.h/turns)+viagem/turns}):2.2*B-cost-ctx.work(min(1,D.h))-viagem;
+      ctx.consider({kind:'construct',site,design:type,t:D.h},value);
     }
     a.intent=intent;a.intentV=iv;
     collective(s,a,ctx);
