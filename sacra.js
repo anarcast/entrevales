@@ -14,6 +14,7 @@ const Sacra = (() => {
     for(const w of s.wat?.wells||[])if(!w.dead&&w.uid)out.push(w);
     for(const w of s.works||[])if(w.done&&w.collective!==false&&(w.type==='praca'||w.type==='monumento'||w.type==='celeiro'||w.collective))out.push(w);
     for(const h of s.arch?.houses||[])if(!h.dead)out.push({...h,kind:'tablets'});
+    if(s.cfg.sacraCirculacao!==0&&typeof SacraCirculacao!=='undefined')out.push(...SacraCirculacao.objects(s));
     return out;
   }
   function blocked(s,x,y,r){
@@ -31,6 +32,7 @@ const Sacra = (() => {
       for(const t of s.fires){
         if(t.firedBy==null)continue;const a=s.all[t.firedBy];if(!a||a.dead)continue;
         for(const o of list){
+          if(o.kind==='sacra')continue; // SacraCirculacao contabiliza a perda física uma vez.
           if(o.x==null||hypot(o.x-t.x,o.y-t.y)>50)continue;
           const key=(o.uid||o.id)+'|'+(t.id??Math.round(t.x)+','+Math.round(t.y));
           if(seen.has(key))continue;seen.add(key);

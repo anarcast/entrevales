@@ -417,6 +417,7 @@ const Conduct = (() => {
   // reage só pelo que perdeu (já tratado em witness/raid). Nada é fixo: o peso de cada um é a própria crença.
   function sacraKey(obj){
     if(!obj)return null;
+    if(obj.kind==='sacra')return 'sacra:'+obj.uid;
     if(obj.kind==='fund')return 'fund:'+obj.id;
     if(obj.kind==='well'&&obj.uid)return 'well:'+obj.uid;
     if(obj.kind==='tablets')return 'house:'+obj.id;
