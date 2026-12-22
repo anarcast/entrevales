@@ -116,7 +116,7 @@ Cada bloco traz: o que o texto diz, o que o código faz hoje, o que mudar, a gra
 ### M10. Escrever quando medir é caro (North, Allen)
 
 - **Texto.** Onde é difícil medir o desempenho, usa-se confiança, laço e patronato; quando medir fica barato, surgem outras formas (Allen, resenha; North, cap. 4).
-- **Hoje.** Casa de tabuletas apareceu em 2 de 4 sementes e com 0 tabuletas; Estado de escribas exige 10.
+- **Hoje.** Em 60 min há 3 a 9 tabuletas em 4 de 7 sementes; Estado de escribas exige 10.
 - **Mudar.** Degraus: nó ou marca (duas pessoas, sem casa) → tabuleta avulsa guardada em casa → casa de tabuletas → escriba. O valor de cada um = calotes e disputas evitados,
   que cresce com promessas abertas, estranhos e valor. O laço forte substitui a escrita. O poder do escriba cresce com a parcela dos pactos do lugar que só ele prova, sem o corte de 10.
 - **Prova.** Tabuletas > 0 em 4 de 6 sementes, e mais onde há mais troca entre estranhos.
