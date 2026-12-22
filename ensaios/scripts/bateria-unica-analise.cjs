@@ -11,8 +11,7 @@ const [, , pasta, modo = 'validade', saida] = process.argv, nomes = Object.keys(
 const ler = id => { const f = path.join(pasta, id + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null };
 const soma = L => L.reduce((v, x) => v + (+x || 0), 0), media = L => L.length ? soma(L) / L.length : NaN, r = (x, n = 2) => Number.isFinite(x) ? +x.toFixed(n) : null;
 const S = j => j.extra.serie, tempo = (j, ...ks) => { const t = {}; for (const p of S(j)) for (const k in p.tempo) t[k] = (t[k] || 0) + p.tempo[k]; const tot = soma(Object.values(t)); return 100 * soma(Object.keys(t).filter(k => ks.some(q => q instanceof RegExp ? q.test(k) : q === k)).map(k => t[k])) / tot };
-const mortes = (j, re) => soma(S(j).flatMap(p => Object.entries(p.vida.mortes).filter(([k]) => re.test(k)).map(([, v]) => v)));
-// Fixadas no plano antes da rodada. "Mortes no inverno" virou mortes por frio: o ano dura 2 min e o registro é a cada 5.
+// Fixadas no plano antes da rodada.
 const PRINCIPAIS = {
   'população final': j => j.serie.at(-1).pop,
   'energia média (5 a 60 min)': j => media(S(j).map(p => p.vida.energia)),
@@ -21,7 +20,7 @@ const PRINCIPAIS = {
   'furtos e saques': j => soma(S(j).map(p => p.comida.furtos)),
   'tempo livre (% do tempo adulto)': j => tempo(j, 'parado', 'rest'),
   'obras prontas': j => S(j).at(-1).obras.prontas,
-  'mortes por frio': j => mortes(j, /frio|geada|hipoterm/),
+  'mortes no inverno': j => soma(Object.values(j.extra.fim.mortesEstacao?.inverno || {})),
   'técnicas perdidas': j => Object.values(j.extra.fim.tecnicas).filter(t => t.perdida != null).length
 };
 const pares = () => PB.map((lin, i) => { const n = 'F' + String(i + 1).padStart(2, '0'); return { lin, a: ler(n + 'a'), b: ler(n + 'b') } }).filter(p => p.a && p.b);

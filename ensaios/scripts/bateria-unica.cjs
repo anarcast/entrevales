@@ -43,7 +43,7 @@ for (const [cena, min, sem, bracos, issues] of [
   ['escrita', 20, ['campo', 'terra'], { liga: {}, desliga: semEscrita }, [520, 396, 184, 127]],
   ['mercador', 24, ['campo', 'terra'], { liga: {} }, [520, 156, 502]],
   ['fomeestado', 14, ['campo', 'terra'], { liga: {} }, [520, 502]],
-  ['guerrafundo', 15, ['rio', 'campo', 'terra'], { liga: {}, desliga: { truceBloodLock: 0 } }, [520, 116, 107, 502]],
+  ['guerrafundo', 30, ['rio', 'campo', 'terra'], { liga: {}, desliga: { truceBloodLock: 0 } }, [520, 116, 107, 502]],
   ['noite', 12, ['campo', 'terra'], { liga: {} }, [405]],
   ['pesca', 15, ['campo', 'terra'], { liga: {} }, [502]],
   ['porto', 20, ['campo', 'terra'], { liga: {} }, [57, 107]]

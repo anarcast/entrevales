@@ -11,8 +11,8 @@
 const fs = require('node:fs'), path = require('node:path');
 const raiz = path.resolve(__dirname, '..', '..');
 const [, , pasta, preB, preC = '-', saida, pastaCen] = process.argv;
-const ler = p => p === '-' ? [] : fs.readdirSync(pasta).filter(f => f.startsWith(p) && f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')));
-const B = ler(preB), C = ler(preC), E = pastaCen ? fs.readdirSync(pastaCen).filter(f => /^cen-.*\.json$/.test(f)).map(f => JSON.parse(fs.readFileSync(path.join(pastaCen, f), 'utf8'))) : [];
+const ler = p => p === '-' ? [] : fs.readdirSync(pasta).filter(f => p.split(',').some(q => f.startsWith(q)) && f.endsWith('.json') && f !== 'lista.json').map(f => JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')));
+const B = ler(preB), C = ler(preC), E = pastaCen ? fs.readdirSync(pastaCen).filter(f => /^(cen|C)-.*\.json$/.test(f)).map(f => JSON.parse(fs.readFileSync(path.join(pastaCen, f), 'utf8'))) : [];
 const src = {}; for (const f of fs.readdirSync(raiz)) if (f.endsWith('.js') && !f.endsWith('-prior.js')) src[f] = fs.readFileSync(path.join(raiz, f), 'utf8').replace(/\r/g, '');
 
 // Lê um catálogo `const NOME={...}` ou `[...]` ou `new Set([...])`, mesmo privado do módulo.
