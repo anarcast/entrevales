@@ -970,6 +970,7 @@ const Social = (() => {
       settleClause(p,sideOf(p,a),c,a.id,false,1);
       if(p.misses===1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' ateou fogo onde '+sideName(s,p,sideOf(p,a))+' prometera não queimar.'});
     }
+    if(typeof Incendio!=='undefined')Incendio.trial(s,a,tree,{safe,prohibited,victim:o&&o.id!==a.id?s.all[o.id]:null});
     const r=rule(s,'nofire',a);if(r)tally(s,a,false,r);
   }
   function fireHarm(s,by,victim,obj){
