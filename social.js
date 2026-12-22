@@ -1229,9 +1229,12 @@ const Social = (() => {
       }
       case 'exclusive':{
         // Exclusividade: custa o desejo de quem promete; vale mais para quem não pode ter certeza de quem são seus filhos.
-        const cost=.06+.22*actor.libido*(1-actor.cul[4])*(actor.mates.size>1?1.4:1);
+        let cost=.06+.22*actor.libido*(1-actor.cul[4])*(actor.mates.size>1?1.4:1);
+        // R1-5 (#510): a prontidão dos dois pesa como custo; o ganho inclui ajuda com filhos, comida em comum e abrigo. cfg.reproSemPortao=0 desliga.
+        let extra=0;
+        if(s.cfg.reproSemPortao!==0&&typeof Reproducao!=='undefined'){cost+=.1*(1-min(Reproducao.readiness(s,actor),Reproducao.readiness(s,partner)));extra=.1+.14*min(1,kidsUnder(s,actor,8))+(partner.cave?.04:0)}
         const certainty=partner.sex==='m'?.28*(1+.5*partner.cul[4]):.06+.1*min(1,kidsUnder(s,partner,8));
-        return [cost,.05+.2*partner.cul[4]+certainty];
+        return [cost,.05+.2*partner.cul[4]+certainty+extra];
       }
       case 'care':{
         const amt=c.frac*prodRate(actor,'food')*.8*(c.sus?Sustento.mult(s,partner):1);
