@@ -1683,7 +1683,7 @@ const Economy = (() => {
     // Mãos cheias com frequência: é o que dá valor a uma mochila.
     a.fullHands=.85*(a.fullHands||0)+.15*(ld>.55*H?1:0);
     // Volta para guardar quando está perto de casa, quando a carga já pesa, ou depois de muitas idas com alguma carga.
-    if(ld>.05&&(dist(a,a.cave)<120||ld>min(4.5*H/HAND,.7*H)||a.trips>=5&&ld>.8)){
+    if(ld>.05&&(dist(a,a.cave)<120||ld>min(4.5*H/HAND,.7*H)||a.trips>=5&&ld>.8)&&Guardar.worth(s,a,ld,H)){
       a.trips=0;
       a.queue.push(task(s,a,{kind:'store',site:null,dur:12,dest:spot(s,a,a.cave)}));
     }

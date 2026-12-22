@@ -101,6 +101,10 @@ Todas usam as funções de `BASE`; tudo que entra em estoque vai para `s.acc.pro
 | `pesca` | uma lagoa isolada com 8 pescadores e covos | ligado | cardume, mínimo e fim |
 | `porto` | dois grupos, um posto de troca neutro, *sacra* guardados, tabuletas com dívida alta e um Big-Man | ligado | fundos, dívida e fuga antes × depois do jubileu; tempo de negociar perto × longe do posto |
 
+**Como ficou (22/12).** Base: `main` em `cde09b3`, já com fundo do grupo (#508), união sem portão (#510) e sanção sem regra (#514).
+Nas cenas novas os grupos têm o **mesmo número de adultos**: a divisão por proximidade dava até 59 contra 9, o que anulava guerra e comércio. A montagem de cada cena foi conferida no minuto zero em `campo` e `terra`.
+Prova da sonda: `escrita`/`campo`, 10 min, com e sem sonda e sombra: mesma população, posições, energia e pactos.
+
 Remover alguém do vale: usar a morte ou a migração do próprio motor, para a herança e a contabilidade fecharem. Se uma cena não montar a situação pedida, consertar a cena antes de seguir; não trocar por partida natural.
 
 ## 5. Como encerrar cada tarefa
