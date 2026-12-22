@@ -15,29 +15,52 @@ const Works = (() => {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const FPM=120;
   const DESIGNS={
-    panela:{name:'panela fixa',cost:{a:1.5,s:1},h:.6,home:true},
-    fornalha:{name:'fornalha',cost:{s:3,a:2},h:1.1,home:true},
-    decantador:{name:'decantador',cost:{a:2,j:1},h:.8,home:true},
-    poco:{name:'poço',cost:{s:3},h:2,home:true,tool:'pick'},
+    panela:{name:'panela fixa',parts:[['conter',1.5],['segurar fogo',1]],h:.6,home:true},
+    fornalha:{name:'fornalha',parts:[['segurar fogo',3],['vedar',2]],h:1.1,home:true},
+    decantador:{name:'decantador',parts:[['conter',2],['filtrar',1]],h:.8,home:true},
+    poco:{name:'poço',parts:[['conduzir água',3]],h:2,home:true,tool:'pick'},
     // Defesa da entrada da caverna (SPEC §24.6): portão reforçado (+.3 de defesa) e armadilhas de entrada (+.1 cada, até 3; 4 cargas que se gastam com o tempo).
-    portao:{name:'portão reforçado',cost:{w:6,s:2},h:3.5,home:true,gate:true},
-    armadilha:{name:'armadilha de entrada',cost:{w:2,s:1},h:1.2,home:true,trap:true},
-    silo:{name:'silo elevado',cost:{w:10,s:4},h:4,home:true,silo:true},
-    carroca:{name:'carroça com rodas',cost:{w:5},h:1.2,good:'cr',tool:'axe'},
-    escavacao:{name:'escavação',cost:{},h:1.4,tool:'pick'},
-    muro:{name:'muro',cost:{s:8,w:2},h:2.5,collective:true,max:3},
-    ponte:{name:'ponte',cost:{w:16,s:5},h:6,collective:true},
-    templo:{name:'templo',cost:{s:8,w:8},h:6,collective:true},
-    praca:{name:'praça',cost:{w:4,s:2},h:3,collective:true},
-    casacomercio:{name:'casa de comércio',cost:{w:6,s:4},h:4,collective:true},
+    portao:{name:'portão reforçado',parts:[['fechar',6],['ancorar',2]],h:3.5,home:true,gate:true},
+    armadilha:{name:'armadilha de entrada',parts:[['prender',2],['ancorar',1]],h:1.2,home:true,trap:true},
+    silo:{name:'silo elevado',parts:[['abrigar',10],['elevar',4]],h:4,home:true,silo:true},
+    carroca:{name:'carroça com rodas',parts:[['girar',5]],h:1.2,good:'cr',tool:'axe'},
+    escavacao:{name:'escavação',parts:[],h:1.4,tool:'pick'},
+    muro:{name:'muro',parts:[['barrar',8],['sustentar',2]],h:2.5,collective:true,max:3},
+    ponte:{name:'ponte',parts:[['sustentar',16],['ancorar',5]],h:6,collective:true},
+    templo:{name:'templo',parts:[['elevar',8],['abrigar',8]],h:6,collective:true},
+    praca:{name:'praça',parts:[['cobrir',4],['pavimentar',2]],h:3,collective:true},
+    casacomercio:{name:'casa de comércio',parts:[['abrigar',6],['elevar',4]],h:4,collective:true},
     // Moinho d'água (#392): mói mais rápido e rende mais (moinho.js); fica na margem do rio.
-    moinho:{name:'moinho',cost:{w:8,s:6},h:5,collective:true},
+    moinho:{name:'moinho',parts:[['girar',8],['esmagar',6]],h:5,collective:true},
     // Escada de abrigos (SPEC §25.1): cada degrau soma capBonus à capacidade do pouso (base 10 + caverna + obras a <70 px) e exige o anterior.
-    palhoca:{name:'palhoça',cost:{w:4},h:3,home:true,capBonus:2,needs:null},
-    taipa:{name:'casa de taipa',cost:{a:3,w:3},h:5,home:true,capBonus:6,needs:'palhoca'},
-    sobrado:{name:'sobrado de pedra',cost:{s:8,w:4},h:9,home:true,capBonus:14,needs:'taipa'},
-    monumento:{name:'monumento',cost:{s:24,w:6},h:14,home:true,capBonus:30,needs:'sobrado',civic:true}
+    palhoca:{name:'palhoça',parts:[['abrigar',4]],h:3,home:true,capBonus:2,needs:null},
+    taipa:{name:'casa de taipa',parts:[['vedar',3],['abrigar',3]],h:5,home:true,capBonus:6,needs:'palhoca'},
+    sobrado:{name:'sobrado de pedra',parts:[['elevar',8],['abrigar',4]],h:9,home:true,capBonus:14,needs:'taipa'},
+    monumento:{name:'monumento',parts:[['elevar',24],['abrigar',6]],h:14,home:true,capBonus:30,needs:'sobrado',civic:true}
   };
+  // Obras por função e propriedade (RE-13D, Issue #397). Cada obra é feita de partes com uma função (conter, segurar fogo, abrigar,
+  // elevar, girar, esmagar…), e cada função pede PROPRIEDADES do material (as de Technic.BASE: D dureza, S solidez, P plasticidade,
+  // F fibra), não um material. O material de cada parte é o primeiro material bruto de obra que atende a todas as propriedades pedidas,
+  // e o custo da obra (DESIGNS[k].cost, lido em analysis, app, aluguel, descoberta, social e works) sai das partes.
+  // Este primeiro passo só converte as obras que já existiam: cada função foi escrita para cair no mesmo material de antes, então custo,
+  // ordem das chaves e comportamento são idênticos. Combinações novas (outra parte para a mesma função, combinação ruim) vêm depois.
+  const NEED={
+    leve:{D:.4,F:.2},        // estrutura leve, que se corta e se encaixa (madeira)
+    massa:{D:.8,S:.4},       // massa dura e pesada, que não queima (pedra)
+    moldavel:{P:.5},         // massa que se molda e veda (argila)
+    fibra:{F:.8}             // fibra que filtra e amarra (junco)
+  };
+  const FUNCS={'conter':'moldavel','vedar':'moldavel','segurar fogo':'massa','conduzir água':'massa','ancorar':'massa','barrar':'massa',
+    'elevar':'massa','esmagar':'massa','pavimentar':'massa','fechar':'leve','prender':'leve','abrigar':'leve','girar':'leve',
+    'sustentar':'leve','cobrir':'leve','avistar':'leve','filtrar':'fibra'};
+  const RAW=['w','s','a','j'];
+  const fits=(k,need)=>{const p=(typeof Technic!=='undefined'&&Technic.BASE?.[k])||{};for(const q in need)if(!((p[q]||0)>=need[q]))return false;return true};
+  function materialFor(fn){const need=NEED[FUNCS[fn]];if(!need)return null;return RAW.find(k=>fits(k,need))||null}
+  for(const d of Object.values(DESIGNS)){
+    const cost={};
+    for(const [fn,q] of d.parts){const k=materialFor(fn);if(!k)throw new Error('obra '+d.name+': nenhum material atende "'+fn+'"');cost[k]=(cost[k]||0)+q}
+    d.cost=cost;
+  }
   const START={panela:.3,decantador:.08,fornalha:.06,poco:.1,muro:.12,escavacao:.12};
 
   function init(s){
@@ -623,5 +646,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {init,minute,options,label,finish,values,KINDS,DESIGNS,progress,religiosity,plazaNet,mechanicalBonus,capOf,crowdOf};
+  return {init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,progress,religiosity,plazaNet,mechanicalBonus,capOf,crowdOf};
 })();
