@@ -7,7 +7,7 @@
    'rodar' pula o que já tem arquivo pronto (pode ser interrompido e retomado) e não começa se faltar cena.
    'minutos' encurta todas as partidas: só para ensaio; o resultado curto não vale como resposta. */
 'use strict';
-const fs = require('node:fs'), path = require('node:path'), { spawn } = require('node:child_process');
+const fs = require('node:fs'), path = require('node:path'), { spawn, execFileSync } = require('node:child_process');
 const { C, BASE } = require('./cenarios-mecanicas.cjs');
 const raiz = path.resolve(__dirname, '..', '..'), zero = t => Object.fromEntries(t.split(' ').map(k => [k, 0]));
 
@@ -70,10 +70,10 @@ function conferir() {
 async function rodar(pasta, quais, filas, curto) {
   const fila = L.filter(x => !quais || quais.includes(x.bloco) || quais.includes(x.id)), sem = [...new Set(fila.map(x => x.cena).filter(c => c && !C[c]))];
   if (sem.length) { console.error('Faltam cenas em cenarios-mecanicas.cjs: ' + sem.join(', ')); return 1 }
-  fs.mkdirSync(pasta, { recursive: true }); fs.writeFileSync(path.join(pasta, 'lista.json'), JSON.stringify(L, null, 1)); let ruins = 0;
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: raiz, encoding: 'utf8' }).trim(); fs.mkdirSync(pasta, { recursive: true }); fs.writeFileSync(path.join(pasta, 'lista.json'), JSON.stringify(L, null, 1)); let ruins = 0;
   const uma = x => new Promise(ok => {
     const saida = path.resolve(pasta, x.id + '.json'); if (fs.existsSync(saida)) return ok();
-    const c = x.cena && C[x.cena], op = c ? { preparar: 's=>{' + BASE + c.faz + '}', choques: c.choques || [] } : {};
+    const c = x.cena && C[x.cena], op = { ...(c ? { preparar: 's=>{' + BASE + c.faz + '}', choques: c.choques || [] } : {}), extra: true, sombra: x.bloco === 'V' || undefined, ficha: { id: x.id, bloco: x.bloco, issues: x.issues, nota: x.nota, commit } };
     const p = spawn(process.execPath, [path.join(__dirname, 'censo-mecanicas.cjs'), x.semente, String(curto || x.min), saida, x.id, JSON.stringify(x.cfg), JSON.stringify(op)], { cwd: raiz }); let e = '';
     p.stdout.on('data', d => process.stdout.write(d)); p.stderr.on('data', d => e += d);
     p.on('close', cod => { if (cod) { ruins++; fs.appendFileSync(path.join(pasta, 'falhas.log'), x.id + ' saiu com ' + cod + '\n' + e.slice(0, 3000) + '\n'); console.error('FALHOU ' + x.id) } ok() });
