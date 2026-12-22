@@ -29,7 +29,7 @@ const Economy = (() => {
     bc:{name:'cobre',rot:0},bf:{name:'ferro',rot:0},bp:{name:'prata',rot:0,symbolic:true},bo:{name:'ouro',rot:0,symbolic:true},
     // Fibras, peles e tinturas: matéria das roupas.
     al:{name:'algodão',rot:.01},la:{name:'lã',rot:.01},pe:{name:'pele crua',rot:.12},cc:{name:'couro curtido',rot:.004},
-    tu:{name:'urucum',rot:.05},ta:{name:'anil',rot:.05},tj:{name:'açafroa',rot:.05},co:{name:'cocos',food:1.2,rot:.06},sm:{name:'sal marinho',rot:.01},ce:{name:'cera',rot:.002},pp:{name:'própolis',rot:.004},pu:{name:'púrpura',rot:.02},es:{name:'especiarias',rot:.04},
+    tu:{name:'urucum',rot:.05},ta:{name:'anil',rot:.05},tj:{name:'açafroa',rot:.05},co:{name:'cocos',food:1.2,rot:.06},sm:{name:'sal marinho',rot:.01},rs:{name:'resina',rot:.002},ce:{name:'cera',rot:.002},pp:{name:'própolis',rot:.004},pu:{name:'púrpura',rot:.02},es:{name:'especiarias',rot:.04},
     // Peças feitas na forja e pelo carpinteiro.
     kf:{name:'machado de ferro',tool:'axe',tier:3,forge:true},pf:{name:'picareta de ferro',tool:'pick',tier:3,forge:true},
     hf:{name:'enxada de ferro',tool:'hoe',tier:3,forge:true},lf:{name:'lança de ferro',tool:'spear',tier:3,forge:true},
@@ -1267,6 +1267,7 @@ const Economy = (() => {
         const axe=tierMult(toolTier(a,'axe'));
         got=draw(obj,'stock',min(free(),harvest(s,a,t.r,t.t,axe,a.q)));
         produce(s,a,t.r,got);
+        if(t.r==='w'&&typeof Resina!=='undefined')Resina.collect(s,a,obj,got);
         if(axe)wearTool(s,a,'axe',t.r==='w'?.06:.02);
         if(a.q>1){m.collectors++;if(a.q>2&&s.rng()<.2)s.events.push({tick:s.tick,frame:s.frame,type:obj.type,agent:a.id,text:a.name+' e mais '+(a.q-1)+' coletaram '+word(t.r)+' em grupo.'})}
         // Árvore derrubada não volta sozinha: só se alguém replantar.
@@ -1526,6 +1527,7 @@ const Economy = (() => {
         got=min(free(),obj.stock);obj.stock-=got;produce(s,a,t.r,got);
         if(isTree&&obj.type==='fruit'&&got<free()){const w=min(free()-got,2);produce(s,a,'w',w);got+=w}
         obj.removed=true;obj.stock=0;obj.regrow=0;obj.removedAt=s.frame;if(isTree)a.cutDebt=(a.cutDebt||0)+1;
+        if(isTree&&t.r==='w'&&typeof Resina!=='undefined')Resina.collect(s,a,obj,got);
         if(tool)wearTool(s,a,isTree?'axe':'pick',.08);
         m.cleared=(m.cleared||0)+1;
         s.emit(isTree?'cut':'stone',a.id,s.rng()<.2?a.name+(isTree?' derrubou uma árvore para abrir espaço.':' removeu pedras do terreno.'):'',got,obj.x,obj.y);
