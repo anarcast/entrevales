@@ -530,6 +530,7 @@ const Technic = (() => {
       const out=batch*r.y*(.8+.35*s.econ.sk(a,'k'));
       const val=ctx.gain(r.out,out)+bake-cost-ctx.work(r.t*(1+.3*(batch-1)))-(r.fire?.6*ctx.travel(src?src.site:site):.3*ctx.travel(a.cave));
       ctx.consider({kind:'process',site:r.fire?(src?src.site:site):a.cave,recipe:r,fuel,batch,t:r.t*(1+.3*(batch-1))},val);
+      if(typeof Moinho!=='undefined')Moinho.offer(s,a,ctx,r,out,val);
     }
   }
   // Experimentar: combinar o que se tem. Mais provável com necessidade, tempo livre e curiosidade.
@@ -753,6 +754,7 @@ const Technic = (() => {
       return n;
     }
     if(t.kind==='process'){
+      if(typeof Moinho!=='undefined'&&!Moinho.allowed(s,a,t))return 0;
       const r=t.recipe;
       if(t.site?.kind==='hearth'){if(t.site.dead||!t.site.lit)return 0;Fogueiras.used(s,a,t.site)}
       if(!r.ins.every((k,i)=>(a.stock[k]+a.cave.stock[k])>=r.amt[i]*.5))return 0;
@@ -772,7 +774,8 @@ const Technic = (() => {
       const kiln=(r.fire&&kilnAt(s,t.site)?1.2:1)*((r.op==='defumar'||r.op==='secar')&&s.tech.devices.some(d=>!d.dead&&d.type==='moquem'&&d.home===a.cave)?1.4:1);
       // Um objeto sai inteiro ou não sai; a habilidade dá a chance de dar certo.
       let n=outUnit?min(1,.55+.4*E.sk(a,'k')*kiln):r.y*scale*(.8+.35*E.sk(a,'k'))*kiln;
-      n=E.produce(s,a,r.out,n);r.uses++;
+      n=E.produce(s,a,r.out,n*(typeof Moinho!=='undefined'?Moinho.yieldMul(s,t):1));r.uses++;
+      if(typeof Moinho!=='undefined')Moinho.finish(s,a,t,n);
       a.exp.k=(a.exp.k||0)+.2;
       a.detail=outUnit?(n>=1?'Fez '+G[r.out].name+'.':'Tentou fazer '+G[r.out].name+', mas não deu certo.'):'Fez '+fmt(n)+' de '+G[r.out].name+'.';
       if(outUnit&&n>=1&&G[r.out].aff?.pack&&s.rng()<.5)s.emit('build',a.id,a.name+' fez '+(G[r.out].props?.gn?.[0]==='f'?'uma ':'um ')+G[r.out].name+'.',1);
