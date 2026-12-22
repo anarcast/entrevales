@@ -1904,13 +1904,14 @@ const Social = (() => {
 
   // ---------- Encontros ----------
   function encounter(s,a){
+    if(typeof Combate!=='undefined'&&Combate.busy(s,a))return;
     if(s.frame<a.nextContact||s.frame<a.busyUntil)return;
     a.nextContact=s.frame+3+Math.floor(s.rng()*5);
     const market=(a.task?.kind==='market'&&dist(a,a.task.site)<85)||s.frame-(a.atMarket??-1e9)<.5*FPM;
     const reach=market?85:36;
     let best=reach,b=null;
     for(const o of s.agents){
-      if(a===o||o.busyUntil>s.frame)continue;
+      if(a===o||o.busyUntil>s.frame||(typeof Combate!=='undefined'&&Combate.busy(s,o)))continue;
       if((a.lastContact===o.id&&a.retryContact>s.frame)||(o.lastContact===a.id&&o.retryContact>s.frame))continue;
       if(abs(a.x-o.x)>best||abs(a.y-o.y)>best)continue;
       const d=dist(a,o);if(d>best)continue;
