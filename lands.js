@@ -266,6 +266,7 @@ const Lands = (() => {
       }
       case 'placebox':{
         let l=t.site;if(!l||l.dead)return 0;
+        if(t.reparo)return FundoGrupo.repair(s,a,l);
         if(t.novo){if(a.stock.w+a.cave.stock.w<2||!(l=FundoGrupo.mark(s,a,l)))return 0}
         const W=s.world;let f=l.fund!=null?W.funds[l.fund]:null;
         const need=2+.5*(f?f.level+1:0);
@@ -316,7 +317,7 @@ const Lands = (() => {
       case 'claimland':return ['Marcando uma terra '+SIZES[t.idx].k,'fence'];
       case 'landrule':return ['Impondo '+RULES[t.rule]+' na terra','fence'];
       case 'commonize':return ['Abrindo o cercado a todos','fence'];
-      case 'placebox':return ['Instalando um depósito de madeira '+(t.novo||t.site?.aberto?'para o fundo do grupo':'no cercado'),'build'];
+      case 'placebox':return t.reparo?['Consertando o depósito do fundo','build']:['Instalando um depósito de madeira '+(t.novo||t.site?.aberto?'para o fundo do grupo':'no cercado'),'build'];
       case 'fenceland':return ['Erguendo '+(t.site.fence.h[t.seg]<1?'cerca':'muro')+' na terra','fence'];
     }
     return ['Cuidando da terra','fence'];

@@ -25,7 +25,10 @@ const Postos = (() => {
       if(!f.built||!(f.wall>0)||!vago(s,f))continue;
       const dep=(a.fund===f.id?1:.3),stock=s.econ.foodOf(f.stock),risk=clamp((s.pol?.recentRaids||0)/3+(s.tot?.raidsNear?.[f.id]||0)/4);
       const worth=dep*clamp(stock/ (6*max(1,s.agents.filter(b=>!b.dead&&b.fund===f.id).length)))*(.4+.6*max(.3,risk));
-      const v=.1+1.2*worth+.2*(a.solidarity??.5)-ctx.work(SHIFT)-.4*ctx.travel(f)-.3*(V.s||.3);
+      // O turno vale também pelo que o portão guarda: estoque × valor da comida × risco, ponderado por quanto o fundo é meu.
+      // Sem isto o benefício trava em ~1,4 e um turno de 3 min (custo ~2,5) nunca compensa, por maior que seja o fundo (#516).
+      const guard=s.cfg.dutyEstoque===0?0:dep*min(6,stock*(V.f||.4)*.05*(.3+risk));
+      const v=.1+1.2*worth+guard+.2*(a.solidarity??.5)-ctx.work(SHIFT)-.4*ctx.travel(f)-.3*(V.s||.3);
       if(worth>.12&&v>0)ctx.consider({kind:'duty',site:f,post:'portao',t:SHIFT},v);
     }
     for(const w of s.works||[]){

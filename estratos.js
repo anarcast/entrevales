@@ -445,12 +445,13 @@ const Estratos=(()=>{
     for(const a of adults)if(a.service)maintain(s,a,m);
     // Reinvestimento: quem lucra com trabalho alheio e já ocupa toda a capacidade decide ampliar os meios
     // de produção. Só muda o valor que dá às ferramentas; quem consome tudo ou não lucra não investe.
-    const profit=new Map(),lacks=new Map(),relKey=new Map();
+    const profit=new Map(),lacks=new Map(),relKey=new Map(),clientsOf=new Map();
     for(const a of adults){
       const v=a.service;if(!(s.cfg.reinvestSync===0?v?.kind==='trabalho assalariado':reinvestDependent(v)))continue;
       if(v.kind==='trabalho assalariado'){const net=v.returns-v.cost,d=net-(v.lastNet??net);v.lastNet=net;profit.set(v.patron,(profit.get(v.patron)||0)+d)}
       // Ferramentas que faltam aos dependentes (as mesmas que regras.js S-W2 repassa).
       relKey.set(v.patron,v.kind==='trabalho assalariado'?'labor:wage':'labor:'+v.kind);
+      if(!clientsOf.has(v.patron))clientsOf.set(v.patron,[]);clientsOf.get(v.patron).push(a);
       let L=lacks.get(v.patron);if(!L)lacks.set(v.patron,L={});
       for(const k of s.econ.TOOLS)if(needsTool(a,k))L[k]=(L[k]||0)+1;
     }
@@ -460,7 +461,8 @@ const Estratos=(()=>{
       const thrift=1-.6*(b.cul?.[0]??.4);
       // SPEC §17: só reinveste quem trata a relação de trabalho como instituição real (Reify); cfg.reifyEstratos=0 desliga o portão.
       if(relKey.has(b.id))b.relKey=relKey.get(b.id);
-      const pronto=s.cfg.reifyEstratos===0||typeof Reify==='undefined'||Reify.has(s,b,b.relKey||'labor:wage');
+      // #573: a relação é real quando é real para os dois lados: média entre o patrão e seus dependentes (cfg.reifyUso=0: só o patrão).
+      const pronto=s.cfg.reifyEstratos===0||typeof Reify==='undefined'||(s.cfg.reifyUso===0?Reify.has(s,b,b.relKey||'labor:wage'):Reify.has(s,[b,...(clientsOf.get(b.id)||[])],b.relKey||'labor:wage',Reify.THETA,1));
       if(!pronto&&b.profit>0&&b.clients>=capOf(b))m.reinvestBarrado=(m.reinvestBarrado||0)+1;
       b.invest=pronto&&b.profit>0&&b.clients>=capOf(b)?Math.min(1,b.profit*2)*thrift:(b.invest||0)*.8;
       // Preferência por liquidez (SPEC §6/§7, Kalecki, #150): quem guarda crédito de terceiros (marcas que outros emitiram) e crê pouco no crédito

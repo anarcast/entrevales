@@ -889,9 +889,9 @@ const Economy = (() => {
       for(const r of KEYS){
         if(site.stock[r]<.045)continue;
         const possible=Social.allow(s,a,site,r);
-        const n=min(site.stock[r],possible,FOOD.includes(r)?2.45:1.7,free);
+        const n=min(site.stock[r]-FundoGrupo.ahead(s,a,site,r),possible,FOOD.includes(r)?2.45:1.7,free);
         const t=min(left,.13+.04*n);
-        if(n>.035)consider({kind:'fund',site,r,t},gain(r,n)-work(t)-travel(site)*.63);
+        if(n>.035)consider({kind:'fund',site,r,t,n},gain(r,n)-work(t)-travel(site)*.63);
         if(site.stock[r]-possible>.12)unauthorized.push([site,r]);
       }
     }
@@ -1448,7 +1448,7 @@ const Economy = (() => {
     }else if(t.kind==='fund'){
       const cap=Social.allow(s,a,obj,t.r);
       got=draw(obj.stock,t.r,min(cap,FOOD.includes(t.r)?2.45:1.7,free()));
-      a.stock[t.r]+=got;m.flows.common+=got;
+      a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);
       if(got>0)Social.take(s,a,obj,t.r,got);
       s.emit('take',a.id,'',got);
       a.detail=got>0?'Retirou '+fmt(got)+' de '+word(t.r)+' do fundo '+(obj.id+1)+'.':'O estoque do fundo se esgotou.';
@@ -1683,7 +1683,7 @@ const Economy = (() => {
     // Mãos cheias com frequência: é o que dá valor a uma mochila.
     a.fullHands=.85*(a.fullHands||0)+.15*(ld>.55*H?1:0);
     // Volta para guardar quando está perto de casa, quando a carga já pesa, ou depois de muitas idas com alguma carga.
-    if(ld>.05&&(dist(a,a.cave)<120||ld>min(4.5*H/HAND,.7*H)||a.trips>=5&&ld>.8)){
+    if(ld>.05&&(dist(a,a.cave)<120||ld>min(4.5*H/HAND,.7*H)||a.trips>=5&&ld>.8)&&Guardar.worth(s,a,ld,H)){
       a.trips=0;
       a.queue.push(task(s,a,{kind:'store',site:null,dur:12,dest:spot(s,a,a.cave)}));
     }

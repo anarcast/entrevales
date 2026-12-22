@@ -74,7 +74,7 @@ const Works = (() => {
     // Qualidade da melhor estação desse tipo ao alcance (1 = feita com o material de costume; 0 = nenhuma). Para quem usa a estação pesar o desempenho dela.
     s.stationQ=(a,type)=>{let q=0;for(const w of s.works)if(w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60))q=max(q,w.q??1);return q};
     s.wellNear=cave=>s.works.some(w=>w.done&&w.type==='poco'&&dist(w,cave)<140);
-    s.entryDef=site=>{let d=0,n=0;for(const w of s.works)if(w.done&&dist(w,site)<45){if(DESIGNS[w.type]?.gate)d+=.3*(w.q??1);else if(DESIGNS[w.type]?.trap&&(w.charges??4)>0&&n++<3)d+=.1*(w.q??1)}return d};
+    s.entryDef=site=>{let d=0,n=0;for(const w of s.works)if(w.done&&dist(w,site)<45){if(DESIGNS[w.type]?.gate)d+=.3*(w.q??1);else if(DESIGNS[w.type]?.trap&&(w.charges??4)>0&&n++<3)d+=.1*(w.q??1)}return d+ObraNova.gate(s,site)};
     s.wallAt=site=>site?.kind==='fund'?.35*(site.wall||0):site?.kind==='cave'?.15*max(0,...s.world.funds.filter(f=>f.wall&&dist(f,site)<110).map(f=>f.wall),0)+(s.cfg.portao===0?0:s.entryDef(site)):0;
     s.walled=a=>s.world.funds.some(f=>f.wall&&abs(f.x-a.x)<70&&dist(f,a)<60+8*f.wall);
   }
@@ -165,7 +165,7 @@ const Works = (() => {
     const rng=s.rng,inn=s.cfg.innovation??1,W=s.world;
     // Proteção climática da moradia (SPEC §25.1, Issue #173): quem está a <70 px da própria caverna ganha, além da roupa, proteção das casas prontas ali (palhoça .10, taipa .25, sobrado .40 de frio; chuva 60% disso; calor 40%). Composição 1−Π(1−p). cfg.casaClima=0 desliga.
     if(!s._protCasa&&s.protect&&s.cfg.casaClima!==0){s._protCasa=true;const base=s.protect;const B={palhoca:.1,taipa:.25,sobrado:.4};
-      s.protect=(a,c)=>{const P=base(a,c);if(!P||!a.cave||dist(a,a.cave)>70)return P;let keep=1;for(const w of s.works)if(w.done&&B[w.type]&&dist(w,a.cave)<70)keep*=1-B[w.type];const ph=1-keep;if(ph<=0)return P;
+      s.protect=(a,c)=>{const P=base(a,c);if(!P||!a.cave||dist(a,a.cave)>70)return P;let keep=1;for(const w of s.works)if(w.done&&(B[w.type]||DESIGNS[w.type]?.mix)&&dist(w,a.cave)<70)keep*=1-(B[w.type]??DESIGNS[w.type].mix.frio);const ph=1-keep;if(ph<=0)return P;
         return {cold:clamp(1-(1-P.cold)*(1-ph),0,.95),heat:clamp(P.heat+.4*ph,-.6,.9),wet:clamp(1-(1-P.wet)*(1-.6*ph),0,.9)}}}
     if(s.frame%(1440*FPM)<FPM)for(const w of s.works)if(DESIGNS[w.type]?.trap&&w.done)w.charges=max(0,(w.charges??4)-.2);
     // Silo elevado (SPEC Sobrevivência S8, Issue #319): a obra pronta marca a caverna (c.silo, lido por mofo.js: exposição ×.1). Quem guarda grão (g, y) acima de 3 em caverna sem silo
@@ -254,6 +254,7 @@ const Works = (() => {
   const capOf=(s,c)=>10+4+Math.min(2,Math.floor((c.level||0)/3))+s.works.reduce((v,w)=>v+(w.done&&DESIGNS[w.type]?.capBonus&&dist(w,c)<70?DESIGNS[w.type].capBonus*(w.q??1):0),0);
   const crowdOf=(s,c)=>s.agents.reduce((v,b)=>v+(!b.dead&&b.cave===c&&dist(b,c)<70?1:0),0)/capOf(s,c);
   function benefit(s,a,type){
+    if(DESIGNS[type].mix)return ObraNova.benefit(s,a,type);
     const W=s.world,bio=W.biome(a.cave.x,a.cave.y);
     switch(type){
       case 'panela':return .45+.3*(a.curiosity||.6)+.15*min(4,a.cook?.size||0)/4;
@@ -578,6 +579,7 @@ const Works = (() => {
       const off=(a.id*37%5-2)*7;
       const w=make(s,t.design,spot.x,spot.y,{home:a.cave,owner:a.id,done:true});
       if(q<1-1e-9){w.q=q;s.wstats.obraFraca=(s.wstats.obraFraca||0)+1}
+      ObraNova.built(s,a,w);
       s.wstats.built++;s.emit('build',a.id,a.name+' construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+' junto ao abrigo.',1,w.x,w.y);
       a.detail='Construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+'.';
       return 1;

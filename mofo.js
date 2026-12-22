@@ -12,7 +12,7 @@ const Mofo = (() => {
   function exposure(site, s) {
     if (site.silo) return .1 * (site.kind === 'fund' ? .7 : 1);
     if (site.kind === 'fund') return (site.shelter > 0 ? .35 : .7) + .3 * FundoGrupo.open(s, site); // sem cerca, tão exposto quanto a toca
-    return (site.level || 0) >= 1 ? .65 : 1;
+    return ((site.level || 0) >= 1 ? .65 : 1) * (1 - (site.seco || 0));
   }
   function minute(s) {
     if (s.cfg.mofo === 0 || typeof Climate === 'undefined' || !Climate.at) return;

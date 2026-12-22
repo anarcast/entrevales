@@ -154,7 +154,23 @@ function make(cfg){
   }
   // Cavernas livres: espalhadas pelo mapa inteiro, sem dono. Quem as encontra pode ocupá-las, guardar coisas e melhorá-las.
   // Cada pessoa começa apenas com um pouso improvisado no chão (sem sprite), e não com uma caverna própria.
-  {
+  // Cavernas como recurso (SPEC_CAVERNAS_RECURSO_E_PROFUNDIDADE §3.1, CV-1, #552). cfg.cavernasEscassas=1 liga; desligada por padrão até a CV-2 (#370).
+  // A quantidade sai do tamanho do mapa (11 no padrão, ±15%), nunca da população, e cfg.cavernas a multiplica. Ficam a 380 px ou mais uma da outra.
+  // De três pontos possíveis fica o mais alto: serra e encosta têm mais. cave.prof: 1 = rasa, 3 = profunda (1 a 4, ou cfg.cavernasFundas).
+  const escassas=cfg.cavernasEscassas===1;
+  if(escassas){
+    const r=random(cfg.seed+'cavernas'),i=(a,b)=>floor(a+r()*(b-a+1)); // sorteio próprio: a população não muda nem a conta
+    const want=max(1,round(11*K*K/5.76*(cfg.cavernas??1)*(.85+.3*r())));
+    for(let it=0,cand=[];caves.length<want&&it<12000;it++){
+      const x=i(55,w-55),y=i(66,h-50);
+      if(bank(x,y)<33||caves.some(c=>hypot(c.x-x,c.y-y)<380)||near(starts,x,y,70)||near(funds,x,y,55)||near(paths,x,y,20))continue;
+      cand.push({x,y,e:elev(x,y)});if(cand.length<3)continue;
+      const b=cand.reduce((p,q)=>q.e>p.e?q:p);cand=[];Object.assign(place('cave',caves,b.x,b.y),{prof:1,alt:b.e});
+    }
+    const fundas=cfg.cavernasFundas!=null?max(0,round(cfg.cavernasFundas)):min(4,max(1,round(caves.length*.18+1.6*(r()-.5))));
+    for(const c of [...caves].map(c=>({c,v:c.alt+.25*r()})).sort((p,q)=>q.v-p.v).slice(0,fundas))c.c.prof=3;
+    for(const c of caves)delete c.alt;
+  }else{
     const want=max(cfg.population+6,round(cfg.population*1.6),round(14*K*K));
     for(let n=0,it=0;n<want&&it<9000;it++){
       let x,y;
@@ -478,7 +494,8 @@ function make(cfg){
     return {relevo:+elev(x,y).toFixed(3),temperatura:+temp(x,y).toFixed(3),umidade:+moist(x,y).toFixed(3),bioma:biome(x,y),
       agua:b<0?'rio':seaBank(x,y)<0?'mar':b<60?'margem':'seco',distRio:Math.round(b),estrada:road[c]||0,passo:+speedAt(x,y).toFixed(2),mata};
   }
-  const api={cellEnv,w,h,K,trees,funds,caves,starts,camps:[],paths,bridges,fords,flood,isFlooded:()=>flooded,water,decor,bank,river,size,onBridge,onFord,walk,pools,seed:cfg.seed,biome,elev,moist,temp,lakes,
+  // 'lugares': quanta gente o mapa comporta. Antes se lia o número de cavernas, que deixou de acompanhar a população.
+  const api={lugares:escassas?starts.length:caves.length,cellEnv,w,h,K,trees,funds,caves,starts,camps:[],paths,bridges,fords,flood,isFlooded:()=>flooded,water,decor,bank,river,size,onBridge,onFord,walk,pools,seed:cfg.seed,biome,elev,moist,temp,lakes,
     GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,
     blockAt,nearObstacles:nearOb,resetObstacles:()=>{obIndex=null},
     seaBank,island,islandOf,islands,fresh,wet:(x,y)=>bank(x,y)<-3,landOf,removeBridge,addFund,anchors,ocean:oceanOn};
