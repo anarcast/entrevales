@@ -1397,8 +1397,12 @@ const Social = (() => {
       out.push({kind:'custody',grid:true,make:(x,y)=>({ta:[C('protect',x*.4,{obj:b.uid})],tb:[C('exclusive',0,{to:a.id})]})});
     }
     if(s.cfg.causalPactos!==0){
-      if(max(rocaCrenca(a),rocaCrenca(b))>.3&&oa){const cell=s.world.cellAt(oa.x??a.cave.x,oa.y??a.cave.y);
-        out.push({kind:'vigia da roça',grid:true,make:(x,y)=>({ta:[C('protect',x*.5,{obj:cell.uid,area:2,against:'outsiders'})],tb:[C('protect',y*.5,{obj:cell.uid,area:2,against:'outsiders'})]})})}
+      // Vigia mútua (RE-14B): também quem de fato perdeu lavoura propõe revezar, sem precisar de teoria sobre a causa. cfg.vigiaMutua=0 desliga.
+      if((max(rocaCrenca(a),rocaCrenca(b))>.3||s.cfg.vigiaMutua!==0&&(a.perdaLavoura||0)+(b.perdaLavoura||0)>=2)){
+        // Cada um vigia a roça do outro (a lavoura que plantou); sem as duas lavouras, não há o que revezar.
+        const roca=x=>s.world.cells.find(c=>c.crop&&c.crop.planter===x.id),ca=roca(a),cb=roca(b);
+        if(ca&&cb&&ca!==cb)
+        out.push({kind:'vigia da roça',grid:true,make:(x,y)=>({ta:[C('protect',x*.5,{obj:cb.uid,area:2,against:'outsiders'})],tb:[C('protect',y*.5,{obj:ca.uid,area:2,against:'outsiders'})]})})}
       if(max(pescaCrenca(a),pescaCrenca(b))>.3){const q={verb:'not',act:'extract',tgt:{type:'low',res:'p'},cond:{type:'always'}};
         out.push({kind:'trégua de pesca',make:()=>({ta:[{...q,tgt:{...q.tgt}}],tb:[{...q,tgt:{...q.tgt}}]})})}
     }
