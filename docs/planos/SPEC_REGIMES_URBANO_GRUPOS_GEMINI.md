@@ -789,6 +789,7 @@ Sem termo fictício `+ oppCost` — três restrições biológicas/materiais rea
 Reformulação arquitetural para extinguir abrigos individuais automáticos e tornar as cavernas naturais um recurso físico escasso, acoplado a `l.recog`, aluguel em `stock.tb`, `fogueiras.js` e predação noturna/hibernação de ursos.
 
 ### 24.1 Eixo I — Sistema Legal de Cavernas (`world.js`, `economy.js`, `lands.js`, `claims.js`, `social.js`)
+> **Substituída em 22/12/2026** por `SPEC_CAVERNAS_RECURSO_E_PROFUNDIDADE.md`: ocupar uma caverna **não** define `owner`; ela é recurso comum, com reivindicação e acordos.
 - **Fim do abrigo automático (`world.camps` → `settle`):** agentes nascem/começam em pouso precário (`a.cave = { camp: true, level: 0 }`, sem proteção contra frio ou feras). O mapa gera número fixo e escasso de cavernas naturais (`world.caves`, `owner: null, wild: true`). Ocupar exige ir fisicamente até uma caverna livre e executar `settle` (`economy.js`), transferindo o estoque do pouso e definindo `owner = a.id`.
 - **Perímetro e reconhecimento (`lands.js`, `claims.js`):** caverna define zona exclusiva de `120 px` ao redor; posse jurídica consolidada exige reconhecimento social (`l.recog > 0.5`) dos vizinhos, reduzindo invasão impune.
 - **Coabitação e aluguel (`sleepSite` em `social.js`):** quando população > cavernas, sem-teto negociam `sleepSite` sob duas contrapartidas: (1) **aluguel diário** em grãos/lenha para `cave.stock`, ou (2) **turno de guarda noturna** (`dutyPost: guard`) na entrada.
