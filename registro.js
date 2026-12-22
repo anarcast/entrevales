@@ -200,7 +200,7 @@ const Registro = (() => {
         s.emit('rule',a.id,a.name+' gravou uma receita de '+E.GOODS[r.out].name+' em argila.',1,h.x,h.y);
         return 1;
       }
-      if(!exists||a.tech?.has(r.id)||!Technic.learn(s,a,r))return 0;
+      if(!exists||a.tech?.has(r.id)||!Technic.learn(s,a,r,null,false,'manual'))return 0;
       a.writing_system=true;s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1;tally(s,'manualRead');
       s.emit('trade',a.id,a.name+' aprendeu a fazer '+E.GOODS[r.out].name+' estudando a tabuleta.',1,h.x,h.y);
       return 1;

@@ -81,7 +81,7 @@ const Works = (() => {
   }
   // ---------- Ideias ----------
   function conceive(s,a,d,why){
-    if(a.designs.has(d))return;a.designs.add(d);s.wstats.ideas++;s.acc.ideas=(s.acc.ideas||0)+1;
+    if(a.designs.has(d))return;a.designs.add(d);if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'obra:'+d,'faisca');s.wstats.ideas++;s.acc.ideas=(s.acc.ideas||0)+1;
     s.emit('tinker',a.id,a.name+' teve a ideia de '+(d==='carroca'?'uma carroça com rodas':d==='escavacao'?'escavar o chão':'fazer '+(d==='poco'?'um poço':d==='ponte'?'uma ponte':d==='templo'?'um templo':d==='muro'?'um muro':'uma '+DESIGNS[d].name))+' '+why+'.',1);
   }
   function uncertainty(s,a){
@@ -133,7 +133,7 @@ const Works = (() => {
       // Quem vai muito ao lugar de trocas e leva sobras sente falta de um teto e de um guardião para a mercadoria (casa de comércio).
       if(!a.designs.has('casacomercio')&&fund?.built&&s.frame-(a.atMarket??-1e9)<8*FPM&&rng()<p*3*(.5+a.cul[5]))conceive(s,a,'casacomercio','de tanto levar sobras ao lugar de trocas');
       // Ver uma obra ensina como fazê-la.
-      if(s.frame%(FPM*2)===0)for(const w of s.works){if(!a.designs.has(w.type)&&abs(w.x-a.x)<160&&dist(w,a)<160&&rng()<(w.done?.12:.2)){a.designs.add(w.type);break}}
+      if(s.frame%(FPM*2)===0)for(const w of s.works){if(!a.designs.has(w.type)&&abs(w.x-a.x)<160&&dist(w,a)<160&&rng()<(w.done?.12:.2)){a.designs.add(w.type);if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'obra:'+w.type,'observacao');break}}
     }
     // Templos: o efeito do rito sobre a fé depende de a crise passar depois dele (correlação, não causa).
     for(const T of s.temples){

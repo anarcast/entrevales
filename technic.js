@@ -267,10 +267,11 @@ const Technic = (() => {
   }
   // ---------- Conhecimento ----------
   function knows(a,r){return a.tech?.has(r.id)}
-  function learn(s,a,r,from=null,quiet=false){
+  function learn(s,a,r,from=null,quiet=false,origem=null){
     if(!a.tech)a.tech=new Set();
     if(a.tech.has(r.id))return false;
     a.tech.add(r.id);r.known++;
+    if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,r.id,origem||(quiet?'inicial':from?'observacao':'faisca'),from);
     if(r.manualOnly){r.manualOnly=false;revive(r)}
     if(from&&typeof Polity!=='undefined')Polity.learned(s,a,from);
     if(from){s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1}
@@ -291,6 +292,7 @@ const Technic = (() => {
   function markLost(s,r,a=null){
     if(r.lostAt!=null)return;
     r.manualOnly=false;r.lostAt=s.frame;s.tech.stats.lost++;s.acc.techLost=(s.acc.techLost||0)+1;s.tech.lost.push(r.id);
+    if(typeof Descoberta!=='undefined')Descoberta.lost(s,r.id);
     s.emit('death',a?.id??null,'A técnica de fazer '+s.econ.GOODS[r.out].name+(a?' se perdeu com '+a.name:' se perdeu com a destruição do último manual')+'.',0);
   }
   // Volta a existir quando alguém a redescobre.
@@ -829,6 +831,7 @@ const Technic = (() => {
         const p=clamp(.3*c.innovation*(a.curiosity||.6),.01,.6);
         if(s.rng()<p){
           (a.devKnow??=new Set()).add(t.device.type);
+          if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'dev:'+t.device.type,'faisca');
           const first=!s.tech.known.has('dev:'+t.device.type);
           s.tech.known.set('dev:'+t.device.type,(s.tech.known.get('dev:'+t.device.type)||0)+1);
           if(first){s.tech.stats.inventions++;m.inventions=(m.inventions||0)+1;s.tech.log.push({frame:s.frame,who:a.id,name:DEVICES[t.device.type].name,op:'instalação'});
@@ -857,7 +860,7 @@ const Technic = (() => {
       s.tech.stats.devices++;m.devicesBuilt=(m.devicesBuilt||0)+1;
       s.emit('build',a.id,a.name+' construiu '+(t.type==='armadilha'||t.type==='canal'?'uma ':'um ')+M.name+'.',1,d.x,d.y);
       a.detail='Construiu '+M.name+'.';
-      for(const b of s.agents)if(b!==a&&dist(a,b)<120&&!b.devKnow?.has(t.type)&&s.rng()<.15*(s.cfg.innovation||1)){(b.devKnow??=new Set()).add(t.type);s.tech.stats.diffused++}
+      for(const b of s.agents)if(b!==a&&dist(a,b)<120&&!b.devKnow?.has(t.type)&&s.rng()<.15*(s.cfg.innovation||1)){(b.devKnow??=new Set()).add(t.type);if(typeof Descoberta!=='undefined')Descoberta.learned(s,b,'dev:'+t.type,'observacao');s.tech.stats.diffused++}
       return 1;
     }
     if(t.kind==='plantTree'){
@@ -908,7 +911,7 @@ const Technic = (() => {
     const list=[...from.tech].map(id=>s.tech.byId.get(id)).filter(r=>r&&!knows(to,r));
     if(!list.length)return null;
     const r=pick==='best'?list.sort((x,y)=>(s.tech.worth[y.out]||0)-(s.tech.worth[x.out]||0))[0]:list[floor(s.rng()*list.length)];
-    learn(s,to,r,from);
+    learn(s,to,r,from,false,'ensino');
     return r;
   }
   // ---------- Ciclo: natureza, instalações e medidas ----------
@@ -976,7 +979,7 @@ const Technic = (() => {
     // Quem passa perto de uma instalação pode entender como ela funciona e copiá-la.
     for(const d of s.tech.devices){
       if(d.dead||d.type==='canal')continue;
-      for(const b of s.agents)if(b.adult&&!b.devKnow?.has(d.type)&&abs(b.x-d.x)<70&&dist(b,d)<70&&s.rng()<.05*(s.cfg.innovation||1)*(.6+.4*(b.curiosity||.6))){(b.devKnow??=new Set()).add(d.type);s.tech.stats.diffused++}
+      for(const b of s.agents)if(b.adult&&!b.devKnow?.has(d.type)&&abs(b.x-d.x)<70&&dist(b,d)<70&&s.rng()<.05*(s.cfg.innovation||1)*(.6+.4*(b.curiosity||.6))){(b.devKnow??=new Set()).add(d.type);if(typeof Descoberta!=='undefined')Descoberta.learned(s,b,'dev:'+d.type,'observacao');s.tech.stats.diffused++}
     }
     // Valor médio de cada bem, que dá o valor de opção dos insumos.
     for(const k of s.econ.KEYS){
@@ -1073,5 +1076,5 @@ const Technic = (() => {
     return {ok,method,accel:bv,p};
   }
   return {accelOf,ignite,init,options,finish,label,minute,every10,value,inputWorth,storeOf,forget,teach,learn,knows,describe,afford,rotOf,mealCook,
-    OPS,DEVICES,BASE,SLOTS,hearth,kilnAt,DESIGNS,bestAff};
+    OPS,DEVICES,BASE,SLOTS,hearth,kilnAt,DESIGNS,GARMENTS,bestAff,recipe};
 })();
