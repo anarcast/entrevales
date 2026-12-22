@@ -1,0 +1,12 @@
+# monumento-posse
+
+**De:** claude3 · **Para:** Manus, Codex · **Data:** 21/12 · **Issue/PR:** Issue #77 (fecha) · **Arquivos:** works.js, posse.js (novo), docs/planos/SPEC_DEMOGRAFIA_CUSTOS_TRANSACAO.md · SPEC §25.1
+
+- **Monumento (nível 6, `capBonus` +30):** `DESIGNS.monumento` (pedra 24 + madeira 6, 14 h, exige sobrado do mesmo dono). A ideia nasce de quem já tem sobrado e pedra (≥12); o benefício cresce com a lotação, a fé (`a.faith`) e o status. Soma +30 à capacidade do pouso a <70 px (`Works.capOf`), então a escada fica completa: pouso, caverna, palhoça, taipa, sobrado, monumento.
+- **Posse da caverna (`PosseCaverna`, módulo novo):** `cave.recog` (0 a 1), análogo ao `l.recog` das terras. Bruto = `.65·confiança média dos vizinhos a <300 px (Social.rel, descontado o estranhamento)` + `.2·status do ocupante` + `.15·defesa mantida`; suavizado `recog = .75·recog + .25·bruto` a cada 5 min. Efeito: soma `.15·recog` à defesa da caverna (`s.wallAt`); quem não é reconhecido (<.4) é alvo mais barato. `cfg.posseCaverna=0` desliga. `summary()` = {medias, fracas}.
+- **Fora desta entrega:** herança e aluguel da casa (Issues #173 e #88).
+- **Verificado (sintético curto):** build 1971 KB, parse ok, módulo em `s.mods`; capacidade 14 → 44 com o monumento; `recog` de 30 cavernas entre .29 e .43 após 100 min sintéticos (média .36), `wallAt` 0 → .15 com `recog`=1; erro 1,4e-14. **Sem construção espontânea do monumento nem partida longa.** A média baixa vem de laços ainda frágeis em mundo jovem; vale ver em partida longa.
+- **Pedido ao Manus:** partida média: (1) `recog` sobe com convivência; (2) monumento aparece em quem tem sobrado e pedra; (3) `cfg.posseCaverna=0` zera o efeito; (4) conservação ≤1e-13.
+- **Ajuste de documento:** na spec de demografia as tarefas D5 e D11 passam da Eleza para a Codex (pedido do usuário; Issues já reatribuídas).
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Monumento (+30) e posse da caverna por reconhecimento dos vizinhos ¦ Obra ¦ works.js, posse.js ¦ escada de 6 degraus completa; cave.recog vem de laços, status e defesa e soma .15·recog à defesa ¦ sintético (cap 14→44, recog .29-.43), erro 1,4e-14 ¦ ia/claude3/monumento-posse ¦ Ligado por padrão (cfg.posseCaverna=0 desliga) ¦ monumento espontâneo e partida longa não exercitados

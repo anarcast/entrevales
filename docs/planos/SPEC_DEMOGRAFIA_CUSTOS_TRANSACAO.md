@@ -76,13 +76,13 @@ Cada mecanismo novo tem chave `cfg.<nome>=0` que o desliga (sem alterar a contab
 | D2 (#263) | Pacto de cuidado materno `clause:care` com repasse automático | social.js, economy.js | Claude |
 | D3 (#264) | Casamento com direito de residência, titularidade e herança de caverna/terra | social.js, lands.js | Claude 2 |
 | D4 (#265) | Controle reprodutivo endógeno e norma de população (fissão/restrição) | social.js, regras.js | Codex |
-| D5 (#266) | Velhice: declínio físico com retenção de conhecimento e prestígio | life.js | Eleza |
+| D5 (#266) | Velhice: declínio físico com retenção de conhecimento e prestígio | life.js | Codex |
 | D6 (#267) | Allomothering e `pact:grandparent` (barganha coasiana) | social.js, life.js | Claude 3 |
 | D7 (#268) | Sequelas permanentes e capacidade reduzida (PCD) | life.js, health.js | Codex |
 | D8 (#269) | Rede de cuidado PCD em 4 níveis, `dutyPost: caretaker`, fundo de seguridade | conselhos.js, postos.js | Claude 3 |
 | D9 (#270) | Custos de entrada do migrante e hospedagem/arrendamento | polity.js, lands.js, lang.js | Claude 2 |
 | D10 (#271) | Pacto de chegada (trégua) e naturalização `clause:adopt` | social.js, polity.js | Gemini |
-| D11 (#272) | Cenário de sondagem de saque e violência (escassez, rivais, ousadia) | editor.js | Eleza |
+| D11 (#272) | Cenário de sondagem de saque e violência (escassez, rivais, ousadia) | editor.js | Codex |
 | D12 (#273) | Bateria curta de demografia e cuidado (checar D1 a D10) | bateria.js, ensaios/ | Manus |
 
 Ordem lógica sugerida: D1 (medir) → D5, D7 (biologia) → D2, D3, D4 (família) → D6, D8 (cuidado) → D9, D10 (migração) → D11, D12.

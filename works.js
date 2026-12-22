@@ -32,7 +32,8 @@ const Works = (() => {
     // Escada de abrigos (SPEC §25.1): cada degrau soma capBonus à capacidade do pouso (base 10 + caverna + obras a <70 px) e exige o anterior.
     palhoca:{name:'palhoça',cost:{w:4},h:3,home:true,capBonus:2,needs:null},
     taipa:{name:'casa de taipa',cost:{a:3,w:3},h:5,home:true,capBonus:6,needs:'palhoca'},
-    sobrado:{name:'sobrado de pedra',cost:{s:8,w:4},h:9,home:true,capBonus:14,needs:'taipa'}
+    sobrado:{name:'sobrado de pedra',cost:{s:8,w:4},h:9,home:true,capBonus:14,needs:'taipa'},
+    monumento:{name:'monumento',cost:{s:24,w:6},h:14,home:true,capBonus:30,needs:'sobrado',civic:true}
   };
   const START={panela:.3,decantador:.08,fornalha:.06,poco:.1,muro:.12,escavacao:.12};
 
@@ -111,6 +112,7 @@ const Works = (() => {
       if(!a.designs.has('panela')&&has(a,'a',.5)&&rng()<p*2)conceive(s,a,'panela','mexendo com argila');
       if(!a.designs.has('palhoca')&&(crowdOf(s,a.cave)>.7||(a.chill||0)>1)&&rng()<p*2)conceive(s,a,'palhoca',crowdOf(s,a.cave)>.7?'de tanta gente apertada no abrigo':'para se proteger do frio');
       if(a.designs.has('palhoca')&&!a.designs.has('taipa')&&has(a,'a',1)&&rng()<p)conceive(s,a,'taipa','ao ver a argila segurar as paredes');
+      if(a.designs.has('sobrado')&&!a.designs.has('monumento')&&has(a,'s',12)&&rng()<p)conceive(s,a,'monumento','para deixar uma marca de pedra à vista de todos');
       if(a.designs.has('taipa')&&!a.designs.has('sobrado')&&has(a,'s',4)&&rng()<p)conceive(s,a,'sobrado','para morar em pedra');
       if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
       if(a.designs.has('panela')&&!a.designs.has('decantador')&&has(a,'j',.5)&&rng()<p)conceive(s,a,'decantador','para separar caldos e deixar fermentar');
@@ -171,6 +173,7 @@ const Works = (() => {
       case 'panela':return .45+.3*(a.curiosity||.6)+.15*min(4,a.cook?.size||0)/4;
       case 'palhoca':return .15+.9*clamp(crowdOf(s,a.cave)-.5)+.4*clamp((a.chill||0)/2);
       case 'taipa':return homeWork(s,a,'palhoca')?.2+.9*clamp(crowdOf(s,a.cave)-.5)+.3*clamp((a.chill||0)/2):0;
+      case 'monumento':return homeWork(s,a,'sobrado')?.15+.7*clamp(crowdOf(s,a.cave)-.6)+.5*clamp(a.faith||0)+.3*clamp((a.status||0)/3):0;
       case 'sobrado':return homeWork(s,a,'taipa')?.2+.9*clamp(crowdOf(s,a.cave)-.6):0;
       case 'fornalha':return homeWork(s,a,'panela')?.35+.25*(a.curiosity||.6)+.1*(a.tech?.size||0)/5:0;
       case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(Object.keys(a.ills||{}).length?.3:0):0;
