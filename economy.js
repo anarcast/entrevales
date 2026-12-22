@@ -654,7 +654,7 @@ const Economy = (() => {
     const boat=(s.cfg.barcoVela!==0&&(a.stock.vl||0)+(a.cave.stock.vl||0)>=1)?2:(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
     // Exploradores pesam menos a distância e se sentem atraídos por onde nunca estiveram.
     const ex=a.strategy?.explore??.5,exK=(s.cfg.exploreDrive??1)*(ex-.5);
-    const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
+    const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(boat&&typeof Works!=='undefined'&&W.landOf(a.x,a.y)!==W.landOf(site.x,site.y)?Works.caisFator(s,a,site):1)*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
     const times=[.36*left,.68*left,left];
     const night=Life.isNight(s),torch=toolTier(a,'torch')>0,fighter=Life.canFight(a)&&!a.pregnant;
     const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0};
