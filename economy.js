@@ -59,6 +59,8 @@ const Economy = (() => {
   }
   function bind(s){
     if(bound===s)return;bound=s;
+    // Módulos que guardam a partida corrente trocam junto: duas partidas na mesma página não se misturam.
+    Nature.use(s);Social.use(s);if(typeof Works!=='undefined')Works.use(s);if(typeof Entes!=='undefined')Entes.use(s);if(typeof Reify!=='undefined')Reify.use(s);
     for(let i=0;i<SLOT_N;i++){const k='x'+i;GOODS[k]=s.slots?.[k]||INACTIVE}
     relist();
   }

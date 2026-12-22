@@ -38,7 +38,6 @@ const Marcador = (() => {
     a.detail='Cravou um marcador de estação.';return 1;
   }
   function label(){return ['Cravando um marcador de estação','build']}
-  let lastBand=-1;
   function minute(s){
     if(s.cfg.marcador===0)return;
     for(const a of s.agents){
@@ -54,8 +53,8 @@ const Marcador = (() => {
       if(g.integrity<=0){g.dead=true;s.objects.delete(g.uid);tally(s,'markerLost');continue}
       if(r>0)for(const a of s.agents)if(!a.dead&&a.adult&&reaches(s,a,g)&&dist(a,g)<600)a.winterWarn=max(a.winterWarn||0,r*g.integrity);
     }
-    if(band===2&&lastBand!==2)tally(s,'markerWarn');
-    lastBand=band;
+    if(band===2&&s.markerBand!==2)tally(s,'markerWarn');
+    s.markerBand=band;
   }
   const winterRisk=(s,a)=>s.cfg.marcador===0?0:clamp(a.winterWarn||0);
   function summary(s){const t=s.tot||{};return {marcadores:marks(s).length,construidos:t.markerBuilt||0,perdidos:t.markerLost||0,avisos:t.markerWarn||0}}

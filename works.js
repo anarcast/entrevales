@@ -68,7 +68,7 @@ const Works = (() => {
   const START={panela:.3,decantador:.08,fornalha:.06,poco:.1,muro:.12,escavacao:.12};
 
   function init(s){
-    CUR=s;s.works=[];s.temples=[];s.workSerial=0;s.wstats={built:0,ideas:0,rites:0};
+    use(s);s.works=[];s.temples=[];s.workSerial=0;s.wstats={built:0,ideas:0,rites:0};
     for(const a of s.agents)prep(s,a,true);
     s.stationNear=(a,type)=>s.works.some(w=>w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60));
     s.wellNear=cave=>s.works.some(w=>w.done&&w.type==='poco'&&dist(w,cave)<140);
@@ -83,6 +83,7 @@ const Works = (() => {
   }
   // Substitutos refinados (SPEC §11.4): tábua vale 1,5 de madeira bruta e pedra talhada 1,4 de pedra bruta numa obra; o rendimento melhor é o motivo de refinar.
   let CUR=null;
+  function use(s){if(CUR!==s){CUR=s;IMPkey=null}}
   const SUBF={w:['plank',1.5],s:['dressed',1.4]};
   const subs=k=>{const f=SUBF[k];return f&&CUR?CUR.econ.KEYS.filter(g=>CUR.econ.GOODS[g]?.props?.[f[0]]).map(g=>[g,f[1]]):[]};
   const amt=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
@@ -698,5 +699,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,improv,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
+  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,improv,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
 })();

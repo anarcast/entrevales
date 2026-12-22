@@ -75,7 +75,7 @@ const Nature = (() => {
   const HABITAT = Object.fromEntries(Object.entries(SPECIES).map(([k, v]) => [k, v.habitat]));
   const animalName = n => { const sp = SPECIES[n.species]; return sp ? sp.art + ' ' + sp.name : 'um animal'; };
   function extend(world, cfg) {
-    const rng = World.random(cfg.seed + 'nature'); grng = rng;
+    const rng = World.random(cfg.seed + 'nature'); grng = world.grng = rng;
     const foodF = Math.max(.08, (1 - (cfg.scarcityF ?? .25)) / .75), area0 = (world.w * world.h) / (1600 * 1050), dens = Math.pow(area0, -.35), area = area0 * dens, bio = world.biome || (() => 'campo');
     const cols = Math.ceil(world.w / CELL), rows = Math.ceil(world.h / CELL);
     const n1 = noise(rng, cols, rows, 5), n2 = noise(rng, cols, rows, 2);
@@ -204,6 +204,8 @@ const Nature = (() => {
     return g;
   }
   let grng = Math.random;
+  // O sorteio dos bichos que nascem é o da partida corrente (economy.js, bind).
+  const use = s => { grng = s.world.grng || grng; };
   function makeAnimal(id, species, x, y, wild = true, genes = null) {
     const sp = SPECIES[species], g = genes || genesOf(grng);
     const base = { hp: sp.hp, tough: sp.tough * (.8 + .4 * (1 - g.bold)), meat: sp.meat, speed: sp.speed * (.85 + .3 * g.speed) };
@@ -216,7 +218,7 @@ const Nature = (() => {
   const BREED = { ovelha: .17, tartaruga: .05, sucuarana: .05, ave: .3, cabra: .18, capivara: .18, javali: .16, cervo: .13, cobra: .1, boi: .07, cavalo: .09, lobo: .08, onca: .05, urso: .04 };
   const LIFE = { ovelha: 40, tartaruga: 120, sucuarana: 55, ave: 25, cobra: 30, cabra: 40, capivara: 40, javali: 45, cervo: 45, lobo: 50, onca: 55, boi: 60, cavalo: 55, urso: 70 };
   function ecoMinute(s, m) {
-    const W = s.world, rng = s.rng; grng = rng;
+    const W = s.world, rng = s.rng; grng = W.grng = rng;
     // Pasto: cresce em direção ao máximo do bioma, mais rápido com clima bom.
     for (const c of W.cells) if (c.vegMax > 0 && c.veg < c.vegMax) c.veg = Math.min(c.vegMax, c.veg + .06 * c.vegMax * (s.grow ? s.grow(c) : 1) * (.3 + c.veg / c.vegMax));
     const count = {};
@@ -291,5 +293,5 @@ const Nature = (() => {
       } else if (d.stock < d.max) d.stock = Math.min(d.max, d.stock + d.max * d.regen * growth * .2 * dtMin);
     }
   }
-  return { extend, makeAnimal, regrow, ecoMinute, genesOf, CELL, DEPOSITS, HABITAT, SPECIES, DIET, animalName };
+  return { use, extend, makeAnimal, regrow, ecoMinute, genesOf, CELL, DEPOSITS, HABITAT, SPECIES, DIET, animalName };
 })();
