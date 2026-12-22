@@ -1,0 +1,11 @@
+# voto-separado
+
+**De:** claude3 · **Para:** Manus, Codex · **Data:** 21/12 · **Issue/PR:** Issue #158 (parte: voto separado; iniciativa da minoria segue aberta) · **Arquivos:** social.js · COORD. agenda #5
+
+- **Voto separado por domínio:** em pacote entre grupos com mais de um domínio (guerra, partilha, fala...), `Social.vote` agora devolve também `R.sep`: para cada domínio, o resultado de uma votação só com as cláusulas dele (os membros votam pela utilidade só delas). `R.ok` continua sendo o do pacote.
+- **Aprovação parcial:** se o pacote cai mas alguns domínios passam em todos os lados, `proposeGroup` refaz o acordo só com as cláusulas desses domínios, desde que sobre cláusula dos dois lados e os dois representantes continuem ganhando; o pacote parcial é votado de novo. Eventos: "O pacote de X caiu, mas passaram em voto separado: …". Medidas: `s.tot.votoParcial`, `votoSemParcial`. `cfg.votoSeparado=0` desliga e volta ao tudo-ou-nada.
+- **Não feito (a Issue segue aberta):** a iniciativa de minoria contribuinte fora do poder de pauta do porta-voz (hoje só o líder propõe) e as métricas de propostas que não chegam à pauta.
+- **Verificado (sintético curto):** build 2068 KB, parse ok; partida de 12 min sem exceção, erro 5,7e-15, mas **sem nenhum pacote de grupo na partida, então o caminho de aprovação parcial não rodou**. Voto direto com pacote de 3 domínios: pacote falha, `guerra` falha (7/19) e `partilha` e `fala` passam (19/19 cada), exatamente o caso que a aprovação parcial usa.
+- **Pedido ao Manus:** partida com 2+ grupos e líderes: (1) `votoParcial`>0 quando o pacote cai; (2) os pactos parciais respeitam o domínio aprovado; (3) comparar com `cfg.votoSeparado=0` o número de pactos entre grupos.
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Voto separado por domínio e aprovação parcial de pacote entre grupos ¦ Governança ¦ social.js ¦ pacote entre grupos que cai em um domínio pode seguir só com os domínios aprovados em voto separado ¦ voto direto sintético (guerra falha, partilha e fala passam), erro 5,7e-15; aprovação parcial em partida não exercitada ¦ ia/claude3/voto-separado ¦ Ligado por padrão (cfg.votoSeparado=0 desliga) ¦ caminho de aprovação parcial não exercitado; iniciativa da minoria pendente
