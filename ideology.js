@@ -25,6 +25,8 @@ const Ideology=(()=>{
   //   obra pública  língua 4, escrita, 3 técnicas e Estado reificado (todos), pela técnica que tiver;
   //   troca       valor da troca (cul[5]) acima de .62, para quem tem grupo.
   // Vence o mais forte; empate fica com o primeiro da lista. Sem motivo nenhum, subsistência. cfg.objetivosEV=0 volta à escada.
+  // O Estado do grupo da pessoa, vivo; não o primeiro da lista (#577). cfg.estadoProprio=0 volta ao primeiro.
+  const ownState=(s,a)=>'state:'+(s.cfg.estadoProprio===0?s.states?.[0]:(s.states||[]).find(x=>x&&!x.dead&&!x.fallen&&x.groups?.has(a.group)))?.id;
   function derive(s,a){
     if(a.dead||!a.adult)return null;
     if(s.cfg.objetivosEV===0)return deriveLadder(s,a);
@@ -36,7 +38,7 @@ const Ideology=(()=>{
     sc.rite=cl(((c[2]||0)-.72)/.28)*Math.min(1,L/3);
     const risk=Math.max(a.threat||0,a.danger||0);
     if(risk>.25&&a.group>=0&&sacredNear(s,a))sc.protectSacra=cl((risk-.25)/.5)+.2;
-    if(L>=4&&a.writing_system&&a.tech?.size>=3&&typeof Reify!=='undefined'&&Reify.has(s,a.group,'state:'+s.states?.[0]?.id,.55,3))sc.publicWork=cl(a.tech.size/6);
+    if(L>=4&&a.writing_system&&a.tech?.size>=3&&typeof Reify!=='undefined'&&Reify.has(s,a.group,ownState(s,a),.55,3))sc.publicWork=cl(a.tech.size/6);
     if(a.group>=0)sc.exchange=cl(((c[5]||0)-.62)/.38);
     let kind='subsistence',bv=0;
     for(const k in sc)if(sc[k]>bv){bv=sc[k];kind=k}
@@ -49,7 +51,7 @@ const Ideology=(()=>{
     if((a.cul?.[2]||0)>.72&&lang(s,a)>=3)return {kind:'rite',until:s.frame+3*FPM};
     const sacred=typeof Conduct!=='undefined'&&typeof Reify!=='undefined'&&a.group>=0&&[...(s.world.funds||[]),...(s.temples||[]),...(s.works||[]),...(s.arch?.houses||[])].some(o=>!o.dead&&dist(a,o)<600&&(()=>{const key=Conduct.sacraKey(o);return !!key&&Reify.has(s,a.group,key,.55,3)})());
     if(sacred&&((a.threat||0)>.25||(a.danger||0)>.25))return {kind:'protectSacra',until:s.frame+2*FPM};
-    if(lang(s,a)>=4&&a.writing_system&&a.tech?.size>=3&&typeof Reify!=='undefined'&&Reify.has(s,a.group,'state:'+s.states?.[0]?.id,.55,3))return {kind:'publicWork',until:s.frame+4*FPM};
+    if(lang(s,a)>=4&&a.writing_system&&a.tech?.size>=3&&typeof Reify!=='undefined'&&Reify.has(s,a.group,ownState(s,a),.55,3))return {kind:'publicWork',until:s.frame+4*FPM};
     if(a.group>=0&&(a.cul?.[5]||0)>.62)return {kind:'exchange',until:s.frame+3*FPM};
     return {kind:'subsistence',until:s.frame+2*FPM};
   }
@@ -97,5 +99,5 @@ const Ideology=(()=>{
     return baseUtility+drive*strength*(.5+.5*affinity);
   }
   function init(s){s.ideology={goals:0,nodes:{}};if(s.cfg.ideology===0)return;for(const st of s.states||[])st.goals=[]}
-  return {init,minute,bias,derive,createIdeologyNode,applyIdeologicalBias,node};
+  return {GOAL_ACTIONS,init,minute,bias,derive,createIdeologyNode,applyIdeologicalBias,node};
 })();
