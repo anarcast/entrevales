@@ -298,6 +298,7 @@ const Social = (() => {
   function raidCost(s,a,victim,site){
     const c=s.cfg;
     let pen=.31*c.pressure*(.2+a.trust)+.32*c.altruism*a.solidarity;
+    if(typeof Dissuasao!=='undefined')pen=Dissuasao.base(s,a,victim,pen); // RE-11 (#385): freio moral pesa conforme o Estado é real
     if(site.kind==='fund')pen*=1.5-a.social.betray;
     if(victim){
       const rv=rel(a,victim.id),e=Life.estrangement(a,victim);
@@ -319,6 +320,7 @@ const Social = (() => {
       if(feud){pen*=max(.3,1-.15*feud);peacePen*=max(.3,1-.15*feud)}
       // COORD. agenda #1 (Issue #154): quanto do custo do ataque vem só do pacto de paz; peaceOpportunity() usa isso.
       a._peaceDeter=peacePacts?{victim,pen:peacePen,pacts:peacePacts}:null;
+      if(typeof Dissuasao!=='undefined')pen+=Dissuasao.physical(s,a,victim,site); // RE-11 (#385): medo da reação de aliados e do alvo
     }
     return pen;
   }
