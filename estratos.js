@@ -441,6 +441,16 @@ const Estratos=(()=>{
       const pronto=s.cfg.reifyEstratos===0||typeof Reify==='undefined'||Reify.has(s,b,b.relKey||'labor:wage');
       if(!pronto&&b.profit>0&&b.clients>=capOf(b))m.reinvestBarrado=(m.reinvestBarrado||0)+1;
       b.invest=pronto&&b.profit>0&&b.clients>=capOf(b)?Math.min(1,b.profit*2)*thrift:(b.invest||0)*.8;
+      // Preferência por liquidez (SPEC §6/§7, Kalecki, #150): quem guarda crédito de terceiros (marcas que outros emitiram) e crê pouco no crédito
+      // (instBelief credit:fiat baixa) ou vê corrida às marcas (s.moeda.corrida) segura a liquidez em vez de investir: b.invest cai até 60%, o que
+      // derruba o lucro dos demais no ciclo seguinte. Sem marcas na mão não há o que reter; sem crença formada, também não age. cfg.liquidez=0 desliga.
+      if(s.cfg.liquidez!==0&&b.invest>0){
+        const held=b.tokens?.filter(t=>!t.dead&&t.issuer!==b.id).length||0,bel=b.instBelief?.['credit:fiat'];
+        if(held>0&&bel){
+          const hoard=Math.min(.6,(s.cfg.liquidez??1)*Math.min(1,held/3)*(1-bel.s)*(.5+(s.moeda?.corrida||0)));
+          if(hoard>.01){b.invest*=1-hoard;m.investRetido=(m.investRetido||0)+hoard}
+        }
+      }
       if(b.invest>.05){m.reinvestors=(m.reinvestors||0)+1;if(!b.investedOnce){b.investedOnce=true;event(s,b,b.name+' passou a reinvestir o lucro em meios de produção.')}}
     }
     // Quem não tem grupo também procura (ou é procurado por) quem tem terra ou ferramentas por perto.
