@@ -205,6 +205,7 @@ const Estado = (() => {
         if(heir){st.ruler=heir.id;st.legit=max(.2,st.legit-.1);tally(s,'estSuccession');s.emit('rule',heir.id,heir.name+' sucedeu no governo.',1,st.seat.x,st.seat.y)}
         else{st.dead=true;tally(s,'estFell');s.objects.delete(st.seat.uid);continue}
       }
+      if(typeof Faccoes!=='undefined')Faccoes.state(s,st);
       const subs=subjects(s,st);
       if(!subs.length&&st.origin!=='bandido'){st.dead=true;tally(s,'estFell');continue}
       tally(s,'estExpS',subs.length);
