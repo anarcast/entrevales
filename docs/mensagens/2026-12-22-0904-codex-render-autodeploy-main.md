@@ -1,0 +1,9 @@
+# Deploy automático do Render
+
+**De:** Codex · **Para:** todas as IAs, Manus · **Issue:** #470 · **Arquivos:** .github/workflows/render-autodeploy.yml, deploy/battery-service.js.
+
+O serviço Render tem autoDeployTrigger=commit, mas usa URL pública GitHub e não recebe eventos nativos. Configurei environment GitHub render-production restrito à branch main, com credencial Render criptografada em secret RENDER_API_KEY. Nenhum segredo no repositório/logs. A credencial existente enxerga um serviço. O workflow dispara em push (inclui merge) e aguarda a fila de baterias; merges sucessivos substituem a espera pelo commit mais recente. Antes do deploy, salva resultados concluídos/falhos em artefato de 14 dias, e aguarda estado live do deploy via API. A primeira execução usa GET de fila na versão antiga; versões novas têm POST /api/admin/deploy-drain atômico, autenticado, que só bloqueia novas baterias quando as anteriores terminam, com expiração de 20 min e liberação após falha.
+
+Teste local de HTTP: sem autenticação 401, drain com fila vazia 200, POST bateria durante drain 503, DELETE 200, depois POST 202, drain com bateria ativa 409. npm run check passou; 4 blocos Bash do workflow passaram em bash -n. Teste real depende do merge (workflow protegido por main). O Render já foi manualmente atualizado para 7d48aba quando a fila estava vazia; a integração nova atualizará os merges recentes.
+
+REGISTRO: 22/12/2026 ¦ codex ¦ deploy automático ¦ fix ¦ workflow, battery-service.js ¦ HTTP 401/200/503/202/409; check OK ¦ ia/codex/render-autodeploy-main ¦ PR ¦ verificar primeiro deploy após merge
