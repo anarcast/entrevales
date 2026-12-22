@@ -107,7 +107,7 @@ const Marcos = (() => {
   mark('normas_emergentes','jus','Normas emergentes','Costumes difundidos entre muitos viraram norma geral ou de grupo.',(s,v)=>{
     const n=s.rules.filter(r=>r.emergent).length;return n?n+' norma(s) emergente(s)':null});
   mark('normas_espelho','jus','Obrigação contrária a uma proibição','Uma norma que manda fazer o que outra norma proíbe está em vigor (veja Conduct.MIRROR).',(s,v)=>{
-    if(typeof Conduct==='undefined')return null;const pos=new Set(Object.values(Conduct.MIRROR));
+    if(typeof Conduct==='undefined')return null;const pos=new Set(Object.values(Conduct.MIRROR).filter(k=>k!=='care'));
     const o=s.rules.filter(r=>pos.has(r.kind)).map(r=>r.kind);return o.length?list([...new Set(o)],5):null});
 
   mark('mercado','eco','Lugar de trocas','Há um lugar onde se troca com frequência.',(s,v)=>v.P.markets?.length?v.P.markets.length+' lugar(es)':null);

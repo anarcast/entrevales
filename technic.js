@@ -178,6 +178,8 @@ const Technic = (() => {
     canal:{name:'canal de irrigação',need:null,amt:0,t:1.4,decay:.01},
     // Varal de secar (SPEC S5, #316): 3 peças de madeira montadas no abrigo; secar carne e peixe fica ×1.5 mais produtivo ao sol (e pior com chuva). Sem lenha: a operação secar já não tem fogo. cfg.varal=0 desliga o efeito.
     varal:{name:'varal de secar',need:p=>p.Q>=.8&&p.D>=.4&&!p.haft&&!p.coal&&!p.C&&!(p.E>0),amt:3,t:.6,decay:.02},
+    // Pote evaporativo (S4, #315): dois vasos cozidos com areia molhada no meio. Efeito, água e valor em pote.js; só se aprende por faísca ou vendo.
+    pote:{name:'pote evaporativo',need:p=>p.fired&&p.C>=.5&&!p.garment,amt:2,t:.5,decay:.008},
     moquem:{name:'moquém',need:p=>p.Q>=.8&&p.D>=.4&&!p.haft&&!p.coal&&!p.C&&!(p.E>0),amt:1.5,t:.7,decay:.015}
   };
   // ---------- Registro ----------
@@ -345,7 +347,7 @@ const Technic = (() => {
     // Material de instalação: vale pelo que a instalação renderia, repartido pela quantidade que ela pede.
     for(const d of a.devKnow||[]){
       const m=DEVICES[d];if(!m?.need)continue;
-      if(s.tech.devices.some(x=>!x.dead&&x.type===d&&x.owner===a.id&&(d==='forno'||d==='celeiro'||d==='moquem'||d==='varal')))continue;
+      if(s.tech.devices.some(x=>!x.dead&&x.type===d&&x.owner===a.id&&(d==='forno'||d==='celeiro'||d==='moquem'||d==='varal'||d==='pote')))continue;
       let est=.5;
       if(d==='armadilha'){let n=0;for(const x of s.world.animals)if(x.wild&&!x.dead&&x.species!=='lobo'&&abs(x.x-a.cave.x)<420&&dist(x,a.cave)<420)n++;est=min(4,.15*n)*.22*1.4*(V.m??.5)*12*.55}
       else if(d==='covo')est=.3*(V.p??.5)*12*.55*.8;
@@ -607,7 +609,7 @@ const Technic = (() => {
     if(!ins||s.rng()<.4+.5*kilnPull){
       const cand=[];
       for(const [type,m] of Object.entries(DEVICES)){
-        if(a.devKnow?.has(type))continue;
+        if(a.devKnow?.has(type)||type==='pote')continue;
         // #160: o canal entra no sorteio como os demais; antes era sobrescrito por qualquer outra instalação possível (moquém, forno...). cfg.tinkerDeviceFix=0 volta ao antigo.
         if(type==='canal'){if(s.econ.toolTier(a,'pick')>=1.6||s.econ.toolTier(a,'hoe')>=1.6){if(s.cfg.tinkerDeviceFix===0)device={type};else cand.push({type,mat:null})}continue}
         // O material pode estar na mão ou à vista: quem passa pelo brejo pode imaginar o que fazer com o junco.
@@ -670,6 +672,7 @@ const Technic = (() => {
   }
   function placeFor(s,a,type){
     const W=s.world;
+    if(type==='pote')return typeof Pote!=='undefined'?Pote.place(s,a):null;
     if(type==='forno'||type==='celeiro'||type==='moquem'||type==='varal'||type==='forja'||type==='altoforno'){
       if(s.tech.devices.some(d=>!d.dead&&d.type===type&&d.home===a.cave))return null;
       if(type==='altoforno'&&!s.tech.devices.some(d=>!d.dead&&d.type==='forja'&&d.home===a.cave))return null;
@@ -712,6 +715,7 @@ const Technic = (() => {
       return (a.tech?.size?.6:0)+(ctx.hot?.8:0)+([...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='panificar')?.8:0)+(shared?0:(s.cfg.kilnIdea??1)*(2.1+.9*(a.curiosity||.6)));
     }
     if(type==='moquem')return .3+.5*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
+    if(type==='pote')return Pote.worth(s,a,ctx);
     if(type==='varal')return s.cfg.varal===0?0:.25+.45*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
     if(type==='celeiro')return .9*min(1,(ctx.food||0)/6)*(1+(a.rotLoss||0));
     if(type==='forja'||type==='altoforno'){
@@ -945,7 +949,7 @@ const Technic = (() => {
       const fuel=r.fire?fuelFor(s,owner,r.heat,home):null;
       if(r.fire&&(!fuel||s.econ.unit(fuel.k)||bag[fuel.k]<fuel.amt+(fuel.k===k?r.amt[0]:0)))continue;
       const out=r.y*min(1,d.eff);
-      if(s.econ.quantity(bag)-r.amt[0]+out>Economy.CAVE_CAP[home.level]+(home.store?.cap||0))continue;
+      if(s.econ.quantity(bag)-r.amt[0]+out>Economy.CAVE_CAP[home.level]+(home.store?.cap||0)+(home.silo?Economy.SILO_CAP:0))continue;
       bag[k]-=r.amt[0];m.input[k]+=r.amt[0];
       if(fuel){bag[fuel.k]-=fuel.amt;m.input[fuel.k]+=fuel.amt}
       bag[r.out]+=out;m.produced[r.out]+=out;
@@ -1043,6 +1047,7 @@ const Technic = (() => {
       const covered=min(1,6*min(4,pottery)/max(.01,food));
       rot*=1-.7*covered;
     }
+    if(typeof Pote!=='undefined')rot*=Pote.keep(s,site);
     return {cap:6*min(4,c)+(granary?30:0),rot};
   }
   function describe(s,d){

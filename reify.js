@@ -8,7 +8,8 @@
    Não usa s.rng: ligar este módulo não altera a trajetória da simulação. */
 const Reify = (() => {
   'use strict';
-  const A_OBS = .08, A_PEER = .12, A_KIN = .2, DECAY = .008, THETA = .55, FLOOR = .02;
+  const THETA_INFORMAL = .25, THETA_COLETIVO = .40, THETA_PLENO = .55, THETA = THETA_PLENO;
+  const DECAY = .008, FLOOR = .02;
   const LABOR = { 'trabalho assalariado': 'labor:wage', 'cativeiro': 'labor:captive', 'guarda paga': 'labor:guard' };
   let S = null;
   // Experiência direta: aproxima s de 1 (saturando) e recupera um pouco da confiança.
@@ -17,6 +18,16 @@ const Reify = (() => {
     const B = a.instBelief ??= {};
     const b = B[key] ??= { s: 0, trust: .7, last: 0, old: 0 };
     b.s += e * (1 - b.s); b.trust = Math.min(1, b.trust + .02); b.last = S.tick;
+  }
+  // Experiencia publica de alto impacto, com saturacao.
+  function bumpCRED(a, key, mult = 1) {
+    if (!a || a.dead || S.cfg.reifyReform === 0) return;
+    const B = a.instBelief ??= {};
+    const b = B[key] ??= { s: 0, trust: .7, last: 0, old: 0 };
+    b.s += Math.min(1, Math.max(0, .35 * mult)) * (1 - b.s);
+    b.trust = Math.min(1, b.trust + .05);
+    b.last = S.tick;
+    S.reify.cache.clear();
   }
   // Quebra, calote ou desvio: a instituição parece menos real e menos confiável.
   function shock(a, key) {
@@ -50,6 +61,9 @@ const Reify = (() => {
   }
   function minute(s, m) {
     S = s; const R = s.reify; R.cache.clear(); R.turn++;
+    const reform = s.cfg.reifyReform !== 0;
+    const A_OBS = reform ? .16 : .08, A_PEER = reform ? .18 : .12, A_KIN = reform ? .25 : .2;
+    const performers = reform ? s.agents.filter(a => !a.dead && a.adult && (a.didRitual?.fire || a.didRitual?.shell)) : [];
     if (s.cfg.routineStats !== 0) routine(s);
     const archives = new Map((s.arch?.houses || []).filter(h => !h.dead).map(h => [h.id, h]));
     // 1. Pactos: cumprir conta como uso; falhar (misses subiu) é quebra para os dois lados.
@@ -96,7 +110,8 @@ const Reify = (() => {
       // Personal goals alone remain private; the agent must perform a symbolic act.
       const goal = a.ideologyGoal?.kind;
       if (a.group >= 0 && goal && (a.didRitual?.fire || a.didRitual?.shell || a.task?.kind === 'rite' || a.task?.kind === 'ritual')) {
-        bump(a, 'ideol:' + goal, A_OBS * .55);
+        if (!reform) bump(a, 'ideol:' + goal, A_OBS * .55);
+        else if (a.didRitual?.fire || a.didRitual?.shell) bumpCRED(a, 'ideol:' + goal);
       }
     }
     updateIdeologies(s);
@@ -109,6 +124,11 @@ const Reify = (() => {
         if (y && !y.dead) learn(a, y, A_PEER * Math.min(1, a.ties.get(id) || 0));
       }
     }
+    // Presenciou o rito realizado neste minuto: aprende com o participante.
+    for (const a of performers) for (const observer of s.agents) {
+      if (!observer.dead && observer !== a && Math.hypot(observer.x - a.x, observer.y - a.y) <= 120) learn(observer, a, A_PEER * 1.5);
+    }
+    if (reform) R.cache.clear();
     // 8. Esquecimento: devagar para o que já foi real por muito tempo (histerese), rápido para o recente.
     const resumo = {}; let chaves = 0, reificadas = 0;
     for (const a of s.agents) {
@@ -180,6 +200,7 @@ const Reify = (() => {
     if (typeof scope === 'number') list = membersOf(s, scope);
     else if (scope && scope.r) list = s.agents.filter(a => !a.dead && Math.hypot(a.x - scope.x, a.y - scope.y) <= scope.r);
     else list = s.agents.filter(a => !a.dead);
+    if (s.cfg.reifyReform !== 0) list = list.filter(a => a.adult);
     let t = 0; for (const a of list) t += a.instBelief?.[key]?.s || 0;
     const out = { s: list.length ? t / list.length : 0, n: list.length };
     R?.cache.set(ck, out);
@@ -195,5 +216,5 @@ const Reify = (() => {
   function gate(s, scope, key) { return s.cfg.reifyGate === 0 || has(s, scope, key, THETA) }
   // Chaves de uma pessoa ordenadas pela força, para inspeção.
   function of(a) { return Object.entries(a?.instBelief || {}).sort((x, y) => y[1].s - x[1].s).map(([k, b]) => k + ' ' + b.s.toFixed(2)) }
-  return { init, minute, has, gate, level, of, bump, shock, THETA };
+  return { init, minute, has, gate, level, of, bump, bumpCRED, shock, THETA, THETA_INFORMAL, THETA_COLETIVO, THETA_PLENO };
 })();

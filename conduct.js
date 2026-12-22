@@ -164,7 +164,7 @@ const Conduct = (() => {
       if(b===actor||b===victim||abs(b.x-place.x)>170||dist(b,place)>170||b.task?.kind==='sleep')continue;
       remember(b,fact,1);
       // O que se vê muda a opinião sobre quem age, conforme o julgamento de quem vê.
-      let deserved=victim&&(Social.cheater(b,victim.id)||(b.grudge.get(victim.id)||0)>.8);
+      let deserved=kind==='defense'||victim&&(Social.cheater(b,victim.id)||(b.grudge.get(victim.id)||0)>.8);
       if(victim&&kind==='raid'){
         const favorsVictim=b.group>=0&&victim.group===b.group&&actor.group!==b.group;
         const favorsActor=b.group>=0&&actor.group===b.group&&victim.group!==b.group&&Life.estrangement(b,victim)>.55;
@@ -303,7 +303,11 @@ const Conduct = (() => {
       if(c.actorRole&&!Social.role(a,c.actorRole))continue;
       if(!matchTarget(s,a,c,o.site,it.ctx))continue;
       // Proibição e obrigação valem só quando a condição vale (inclusive as de especialidade e as combinadas).
-      if(c.verb==='not'){if(condActive(s,a,c,it.ctx))d-=(it.stake+.22*s.cfg.punishment)*(1.1-.5*a.social.betray)}
+      if(c.verb==='not'){if(condActive(s,a,c,it.ctx)){
+        const observed=it.ctx.rule&&s.cfg.opportunityCost!==0&&typeof Oportunidade!=='undefined';
+        d-=(it.stake+(observed?0:.22*s.cfg.punishment))*(1.1-.5*a.social.betray);
+        if(observed&&!excused(s,a,c))d-=Oportunidade.penalty(s,a,it.ctx.rule);
+      }}
       else if(condActive(s,a,c,it.ctx))d+=it.stake*(1.25-.5*a.social.betray);
     }
     return d;
@@ -356,11 +360,11 @@ const Conduct = (() => {
     const v=t.site;
     if(v.dead||dist(a,v)>80){a.detail=v.dead?'O alvo já tinha morrido.':v.name+' escapou.';return 0}
     fight(s,a,v,t.why,t.lethal);
-    Social.raided(s,a,v,v,0);
+    if(t.why!=='defense')Social.raided(s,a,v,v,0);
     if(t.why==='grudge')a.grudge.set(v.id,(a.grudge.get(v.id)||0)*.4);
     return 1;
   }
-  const WHY={grudge:' por vingança',war:' na guerra',duty:' cumprindo o que prometeu',jealous:' por ciúme',theft:' ao ser pego roubando'};
+  const WHY={defense:' em defesa propria',grudge:' por vingança',war:' na guerra',duty:' cumprindo o que prometeu',jealous:' por ciúme',theft:' ao ser pego roubando'};
   // Uma briga: força, armas e quem está junto decidem; quem perde se fere, às vezes morre.
   function fight(s,a,v,why,lethal=false){
     s.acc.assaults=(s.acc.assaults||0)+1;s.violence??={assaults:0,deaths:0,why:{}};s.violence.assaults++;s.violence.why[why]=(s.violence.why[why]||0)+1;
@@ -380,7 +384,7 @@ const Conduct = (() => {
       a.detail='Tentou agredir '+v.name+' e levou a pior.';
       s.emit('attack',a.id,a.name+' atacou '+v.name+(WHY[why]||'')+' e foi repelido'+(helpers?' por quem estava junto':'')+'.',dmg);
     }
-    witness(s,a,v,'assault',v);
+    witness(s,a,v,why==='defense'?'defense':'assault',v);
     a.energy=max(0,a.energy-5);
     return win;
   }
@@ -458,7 +462,9 @@ const Conduct = (() => {
           if(it.partner){Social.observe(s,it.partner,a.id,false,1.2);Social.grudge(it.partner,a.id,.6)}
           if(p.misses<=1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' quebrou o compromisso de não '+ACTS[c.act]+' '+describeTarget(s,c.tgt,a)+'.'});
         }else if(it.ctx.rule){Social.tally(s,a,false,it.ctx.rule)}
+        const tributeBefore=s.acc.flows.tribute||0;
         if(typeof Polity!=='undefined')Polity.offense(s,a,victim,t.site||a,{conduct:true});
+        if(it.ctx.rule&&typeof Oportunidade!=='undefined')Oportunidade.observe(s,a,it.ctx.rule,t.site||a,(s.acc.flows.tribute||0)-tributeBefore);
         witness(s,a,victim,'breach',t.site,ACTS[c.act]);
         orElse(s,a,c,it.ctx.pact,it.partner);
       }else if(got>0&&condActive(s,a,c,it.ctx)){
@@ -647,7 +653,7 @@ const Conduct = (() => {
     return ACTS[c.act]+' '+describeTarget(s,c.tgt,a)+cond;
   }
   function label(s,a,t){
-    if(t.kind==='assault')return [(t.why==='war'?'Atacando o inimigo ':t.why==='duty'?'Cumprindo a promessa de atacar ':'Indo atacar ')+t.site.name,'raid'];
+    if(t.kind==='assault')return [(t.why==='defense'?'Defendendo-se de ':t.why==='war'?'Atacando o inimigo ':t.why==='duty'?'Cumprindo a promessa de atacar ':'Indo atacar ')+t.site.name,'raid'];
     return null;
   }
   const opposite=k=>MIRROR[k]||Object.keys(MIRROR).find(n=>MIRROR[n]===k)||null;

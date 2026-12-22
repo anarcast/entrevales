@@ -1,0 +1,200 @@
+/* #444: reacao ao ataque percebido, perseguicao e decisao a cada golpe. */
+const Combate = (() => {
+  'use strict';
+  const on = s => s.cfg.reactiveCombat !== 0;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const isAttack = t => t?.site && (t.kind === 'hunt' || t.kind === 'assault' || (t.kind === 'raid' && t.site?.kind === 'agent'));
+  const species = a => Nature.SPECIES[a.species];
+  const health = a => a.kind === 'animal' ? a.hp / (species(a)?.hp || 1) : a.hp / 100;
+  const count = (s, name) => { const T = s.tot ??= {}; T[name] = (T[name] || 0) + 1 };
+  function mark(map, victim, attacker) {
+    if (!victim || victim.dead || !attacker || attacker.dead || victim === attacker) return;
+    const list = map.get(victim) || [];
+    if (!list.includes(attacker)) list.push(attacker);
+    map.set(victim, list);
+  }
+  // A intencao e o movimento existentes tornam o ataque perceptivel a curta distancia.
+  function frame(s) {
+    if (!on(s)) return;
+    const threats = s.combatThreats = new Map();
+    for (const a of s.agents) {
+      if (isAttack(a.task)) mark(threats, a.task.site, a);
+      else if (a.combat?.mode === 'fight') mark(threats, a.combat.opponent, a);
+      if (a.recentCombatThreat?.until > s.frame) mark(threats, a, a.recentCombatThreat.attacker);
+    }
+    for (const n of s.world.animals) if (!n.dead && n.prey?.kind === 'agent' && n.cool <= 0) mark(threats, n.prey, n);
+  }
+  function noteHit(s, victim, attacker) {
+    if (on(s) && victim && !victim.dead && attacker && !attacker.dead) {
+      victim.recentCombatThreat = { attacker, until: s.frame + 75 };
+      if (s.combatThreats) mark(s.combatThreats, victim, attacker);
+    }
+  }
+  function threat(s, a) {
+    const list = s.combatThreats?.get(a);
+    if (!list?.length) return null;
+    let best = null, bd = a.kind === 'animal' ? 105 : a.task?.kind === 'sleep' ? 45 : 90 + 35 * (a.traits?.attention ?? .5);
+    for (const x of list) {
+      if (x.dead || (x.kind === 'agent' && x.combat?.mode === 'flee')) continue;
+      const d = dist(a, x);
+      if (d <= bd) { best = x; bd = d }
+    }
+    return best;
+  }
+  function power(s, a) {
+    if (a.kind === 'animal') {
+      const sp = species(a);
+      return Math.max(.05, (sp?.risk || 0) * 2.6 + (sp?.predator || 0) * .6) * (.3 + .7 * clamp(health(a), 0, 1));
+    }
+    const allies = s.agents.filter(b => b !== a && !b.dead && b.adult && dist(a, b) < 95 && (Life.kin(a, b) || a.group >= 0 && a.group === b.group)).length;
+    return a.strength * (1 + .35 * s.econ.toolTier(a, 'spear') + .2 * (s.armorOf?.(a) || 0)) *
+      (.25 + .75 * clamp(health(a), 0, 1)) * (.4 + .6 * (a.stamina ?? 100) / 100) *
+      (.4 + .6 * a.energy / 100) * (1 + .25 * Math.min(4, allies));
+  }
+  function able(a) {
+    return Life.canFight(a) && !a.pregnant && a.hp > 25 && a.energy > 15 && (a.stamina ?? 100) > 12;
+  }
+  function willing(s, a, opponent, role, wounded) {
+    if (!able(a)) return false;
+    const ratio = power(s, a) / Math.max(.05, power(s, opponent));
+    const bold = clamp(a.boldness ?? 1, .4, 1.6);
+    const threshold = role === 'defender' ? 1.15 - .3 * bold : .94 - .25 * bold;
+    return ratio >= threshold + (wounded ? .15 : 0);
+  }
+  function engagement(s, a, opponent, role, t) {
+    const lethal = role === 'attacker' && opponent.kind === 'agent' &&
+      (t?.lethal || t?.why === 'war' || ((a.grudge?.get(opponent.id) || 0) > 2.5 && (a.boldness || 0) > .9));
+    const state = { opponent, role, mode: 'fight', kind: t?.kind || (opponent.kind === 'animal' ? 'hunt' : 'assault'),
+      why: t?.why || 'defense', r: t?.r, effort: t?.t || (opponent.kind === 'animal' ? .6 : .4),
+      lethal: !!lethal, rounds: 0, hp: a.hp, since: s.frame, lastContact: s.frame, contacted: dist(a, opponent) <= 130 };
+    a.combat = state;
+    return state;
+  }
+  function avoid(s, a, target) {
+    return on(s) && target && a.combatAvoid?.opponent === target && a.combatAvoid.until > s.frame;
+  }
+  function end(s, a, replace, reason) {
+    const state = a.combat;
+    if (!state) return;
+    if (!state.opponent.dead) a.combatAvoid = { opponent: state.opponent, until: s.frame + 120 };
+    a.combat = null;
+    if ((isAttack(a.task) && a.task.site === state.opponent && !a.task.prepaid) || a.task?.kind === 'combatFlee') replace(s, a, null);
+    count(s, reason);
+  }
+  function away(s, a, opponent) {
+    const w = s.world, angle = dist(a, opponent) < 1 ? a.id * 2.4 : Math.atan2(a.y - opponent.y, a.x - opponent.x);
+    let best = null, score = -Infinity;
+    for (const offset of [0, .6, -.6, 1.2, -1.2, 1.8, -1.8]) {
+      const p = { x: clamp(a.x + Math.cos(angle + offset) * 145, 12, w.w - 12),
+        y: clamp(a.y + Math.sin(angle + offset) * 145, 22, w.h - 12) };
+      if (w.bank(p.x, p.y) < 6 || dist(a, p) < 30) continue;
+      const reach = w.reach(a, p);
+      if (reach > dist(a, p) * 2.5) continue;
+      const v = dist(p, opponent) - .2 * reach;
+      if (v > score) { best = p; score = v }
+    }
+    return best;
+  }
+  function flee(s, a, state, replace) {
+    if (state.mode !== 'flee') {
+      state.mode = 'flee'; state.retreatAt = s.frame;
+      count(s, state.role === 'attacker' ? 'combatRetreats' : 'combatFlees');
+    }
+    if (a.task?.kind === 'combatFlee' && a.task.site === state.opponent) return;
+    const dest = away(s, a, state.opponent);
+    replace(s, a, { kind: 'combatFlee', site: state.opponent, t: .12, dur: dest ? 1 : 8, dest, main: true });
+  }
+  function strike(s, a, state, replace) {
+    const opponent = state.opponent;
+    const kind = opponent.kind === 'animal' ? 'hunt' : state.kind === 'raid' && state.rounds === 0 ? 'raid' : 'assault';
+    const range = kind === 'hunt' ? 60 : kind === 'raid' ? 85 : 80;
+    const aim = { x: opponent.x, y: opponent.y };
+    const dest = dist(a, opponent) <= range ? null : aim;
+    const effort = kind === 'hunt' ? .6 : kind === 'raid' ? state.effort : .4;
+    const assigned = replace(s, a, { kind, site: opponent, r: state.r, t: effort, dur: Math.round(30 + 36 * effort),
+      why: state.why, lethal: state.lethal, dest, aim: dest ? aim : null, main: true });
+    if (!assigned) { end(s, a, replace, 'combatLostTarget'); return }
+    if (state.rounds) count(s, 'combatContinued');
+  }
+  function tick(s, a, replace) {
+    if (!on(s) || a.dead || a.task?.prepaid) return;
+    let state = a.combat;
+    const incoming = threat(s, a);
+    if (!state && isAttack(a.task)) state = engagement(s, a, a.task.site, 'attacker', a.task);
+    // Uma ameaca nova interrompe trabalho, sono, conversa e entregas.
+    if (incoming && (!state || (state.opponent !== incoming && state.mode !== 'flee'))) {
+      state = engagement(s, a, incoming, 'defender', null);
+      count(s, 'combatReactions');
+      if (willing(s, a, incoming, 'defender', false)) {
+        count(s, 'combatDefenses'); strike(s, a, state, replace);
+      } else flee(s, a, state, replace);
+      return;
+    }
+    if (!state) return;
+    const opponent = state.opponent, distance = dist(a, opponent);
+    if (opponent.dead) { end(s, a, replace, 'combatEndedDeath'); return }
+    if (distance <= 130) { state.lastContact = s.frame; state.contacted = true }
+    if (state.mode === 'flee') {
+      if (distance > 155 || (!incoming && s.frame - state.retreatAt > 45 && distance > 100)) end(s, a, replace, 'combatEscaped');
+      else flee(s, a, state, replace);
+      return;
+    }
+    // Depois de cada golpe, ou quando se recebe um, o risco pode mudar.
+    const wounded = state.hp - a.hp > .01;
+    if (state.role === 'attacker' && state.rounds > 0 && opponent.kind === 'agent' && !state.lethal && health(opponent) <= .33) {
+      end(s, a, replace, 'combatEndedInjury'); return;
+    }
+    if (state.contacted && (distance > 240 || s.frame - state.lastContact > 115)) {
+      end(s, a, replace, 'combatLostTarget'); return;
+    }
+    if (state.role === 'defender' && !incoming && distance > 100) { end(s, a, replace, 'combatSafe'); return }
+    const reacting = opponent.kind === 'agent' ? opponent.combat?.opponent === a && opponent.combat.mode === 'fight' : opponent.combatMode === 'fight';
+    if (!able(a) || (wounded || reacting && (state.roundPending || state.contacted && !state.checkedReaction)) &&
+        !willing(s, a, opponent, state.role, wounded)) {
+      flee(s, a, state, replace); return;
+    }
+    if (reacting) state.checkedReaction = true;
+    state.hp = a.hp;
+    if (isAttack(a.task) && a.task.site === opponent) return;
+    // Mantem o intervalo normal entre golpes, sem retomar a atividade anterior no meio do combate.
+    if (a.wait > 0) return;
+    if (state.role === 'defender' && !incoming) { end(s, a, replace, 'combatSafe'); return }
+    state.roundPending = false;
+    strike(s, a, state, replace);
+  }
+  function after(s, a, t) {
+    if (!on(s) || a.dead || !isAttack(t) || t.prepaid) return;
+    const state = a.combat?.opponent === t.site ? a.combat : engagement(s, a, t.site, 'attacker', t);
+    state.rounds++; state.roundPending = true;
+    if (t.site.kind === 'agent' && !t.site.dead && dist(a, t.site) <= 85) noteHit(s, t.site, a);
+    count(s, 'combatRounds');
+  }
+  function busy(s, a) {
+    return on(s) && (!!a.combat || isAttack(a.task) || !!threat(s, a));
+  }
+  // A presa reage ao cacador que realmente se aproxima; uma fera sadia e ousada pode contra-atacar.
+  function animal(s, n, bite) {
+    if (!on(s) || n.dead || !n.wild || n.hibernating) return;
+    const hunter = threat(s, n);
+    if (!hunter) { if (n.combatMode) { n.combatMode = null; n.combatHunter = null } return }
+    const sp = species(n), brave = (n.genes?.bold ?? .5) > .35;
+    const nearbyHunters = (s.combatThreats?.get(n) || []).filter(a => !a.dead && a.combat?.mode !== 'flee' && dist(a,n) <= 105).length;
+    const defend = (sp?.predator || sp?.risk >= .5) && brave && health(n) > .50 && nearbyHunters < 3;
+    if (defend && n.cool <= 0) {
+      n.fleeing = 0; n.tx = hunter.x; n.ty = hunter.y;
+      n.combatHunter = hunter;
+      if (sp.predator) n.prey = hunter;
+      else if (dist(n, hunter) < 11) bite(s, s.acc, n, hunter);
+      if (n.combatMode !== 'fight') { n.combatMode = 'fight'; count(s, 'combatAnimalDefenses') }
+    } else {
+      const angle = Math.atan2(n.y - hunter.y, n.x - hunter.x);
+      n.prey = null; n.combatHunter = null;
+      n.tx = clamp(n.x + Math.cos(angle) * 120, 20, s.world.w - 20);
+      n.ty = clamp(n.y + Math.sin(angle) * 120, 40, s.world.h - 20);
+      n.fleeing = 20;
+      if (n.combatMode !== 'flee') { n.combatMode = 'flee'; count(s, 'combatAnimalFlees') }
+    }
+  }
+  return { frame, tick, after, avoid, busy, animal, noteHit };
+})();

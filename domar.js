@@ -98,6 +98,7 @@ const Domar = (() => {
       const c = W.cellAt(n.x, n.y); if (!c?.crop || (c.fence || 0) >= 1) continue;
       if (s.rng() < .05 * 5) {
         c.crop.growth -= .25; tally(s, 'pisoteio');
+        if (typeof Reparacao !== 'undefined' && c.crop.planter != null && n.tamer != null && n.tamer !== c.crop.planter) Reparacao.offense(s, s.all[n.tamer], s.all[c.crop.planter], c, 0, 'lavoura'); // RE-12B (#390)
         if (c.crop.growth < 0) { if (typeof Lavoura !== 'undefined') Lavoura.lost(s, c.crop.planter); c.crop = null; }
       }
     }

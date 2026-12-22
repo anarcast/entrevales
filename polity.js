@@ -106,6 +106,7 @@ const Polity = (() => {
   // Apuração conforme o modo do grupo naquele domínio.
   function tally(s,g,domain,yes,n,ballots){
     const gov=g?.gov?.[domain],mode=gov?.mode||'assembleia';
+    if(typeof DividaVoto!=='undefined')yes=DividaVoto.sway(s,g,yes,ballots);
     let ok;
     if(mode==='chefe'){const h=gov.holders[0];ok=ballots?.has(h)?ballots.get(h)&&yes>=n*.2:yes>=n*.5}
     else if(mode==='conselho'){const hs=gov.holders.filter(h=>ballots?.has(h));const y=hs.filter(h=>ballots.get(h)).length;ok=hs.length?y*2>hs.length&&yes>=n*.25:yes>=n*.5}
@@ -241,7 +242,7 @@ const Polity = (() => {
   }
   function truceDebts(s,A,B){
     if(s.cfg.truceBloodLock===0||!A||!B)return [];
-    return (s.pol?.blood||[]).filter(d=>!d.done&&d.paid<d.due-.05&&((d.group===A.id&&d.kgroup===B.id)||(d.group===B.id&&d.kgroup===A.id)));
+    return (s.pol?.blood||[]).filter(d=>!d.done&&!d.dano&&d.paid<d.due-.05&&((d.group===A.id&&d.kgroup===B.id)||(d.group===B.id&&d.kgroup===A.id)));
   }
   // A familia aceita adiar o pagamento se o custo da guerra supera a perda esperada da espera.
   function moratoriumTerms(s,A,B,w){
@@ -460,6 +461,7 @@ const Polity = (() => {
       const prosper=energy/100+.06*log1p(trade)+(fund?.12:0)+.05*log1p(list.length)-.5*danger+(typeof Regras!=='undefined'?Regras.agglom(s,people.length,trade):0);
       out.push({x,y,n:list.length,people:people.length,prosper,caves:list,kind:list.length>=14&&trade>3?'vila':list.length>=6?'aldeia':list.length>=3?'povoado':'casas isoladas'});
     }
+    if(typeof Myrdal!=='undefined')Myrdal.apply(s,out);
     s.pol.settlements=out.sort((a,b)=>b.n-a.n);
     for(const st of out)for(const c of st.caves)c.settlement=st;
     m.settlements=out.filter(x=>x.n>=3).length;m.largest=out[0]?.people||0;
@@ -486,7 +488,7 @@ const Polity = (() => {
       const rule=Social.rule(s,'feast',a);
       // A parte que veio do fundo não rende prestígio próprio (Issue #157): quem sabe disso espera menos do banquete.
       const notOwn=fundShare(s,a,food),rival=typeof Regras!=='undefined'?Regras.rivalry(s,a):0;
-      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+rival+(typeof Destilar!=='undefined'?.2*Destilar.has(s,a):0)-(notOwn>0?(.55*(1-a.status)+rival)*notOwn:0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
+      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+rival+(typeof Elite!=='undefined'?.8*Elite.push(a):0)+(typeof Destilar!=='undefined'?.2*Destilar.has(s,a):0)-(notOwn>0?(.55*(1-a.status)+rival)*notOwn:0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
       ctx.consider({kind:'feast',site:f,t:.4},v-ctx.work(.4)-ctx.travel(f)*.5);
     }
     for(const fe of P.feasts){
@@ -530,7 +532,7 @@ const Polity = (() => {
       const rule=Social.rule(s,'wergeld',a);
       const have=food+a.stock.c+a.cave.stock.c;if(have<1)continue;
       const v=.2+.45*log1p(b.kin.length)*s.cfg.pressure+.25*grudge+(rule?.45:0)+.2*(a.group>=0&&a.group===s.all[b.victim]?.group?1:0)-.25*V.f*min(2,b.due-b.paid,have);
-      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave)+(typeof Moral!=='undefined'?Moral.compensationBias(s,a):0));
+      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave)+(typeof Moral!=='undefined'?Moral.compensationBias(s,a):0)+(b.dano&&typeof Reparacao!=='undefined'?Reparacao.defaultCost(s,a,b):0));
     }
     // Ir ao mercado com sobras.
     if(P.markets.length&&!night&&s.frame-(a.atMarket??-1e9)>=2*FPM){
@@ -640,13 +642,13 @@ const Polity = (() => {
         b.paid+=x;m.flows.compensation+=x;
         if(x>0&&typeof Moral!=='undefined')Moral.sanction(s,a,t.to,'compensation');
         if(b.paid>=b.due-.05){
-          b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;
+          b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;if(b.dano){s.tot??={};s.tot.danoPago=(s.tot.danoPago||0)+1}
           for(const id of b.kin){const k=s.all[id];if(!k)continue;k.grudge.delete(a.id);Social.observe(s,k,a.id,true,.8);Social.record(s,k,'wergeld')}
           Social.record(s,a,'wergeld');
           if(b.group>=0&&b.kgroup>=0&&b.group!==b.kgroup){const key=Social.key2(b.group,b.kgroup);s.feuds.set(key,max(0,(s.feuds.get(key)||0)-2))}
-          s.emit('give',a.id,b.fire?a.name+' indenizou '+s.all[b.victim].name+' pelo fogo que causou.':a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
+          s.emit('give',a.id,b.dano?a.name+' reparou '+s.all[b.victim].name+' pelo dano; a rixa acabou.':b.fire?a.name+' indenizou '+s.all[b.victim].name+' pelo fogo que causou.':a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
         }
-        a.detail='Entregou '+fmt(x)+' como compensação pela morte de '+s.all[b.victim].name+'.';
+        a.detail='Entregou '+fmt(x)+(b.dano?' como reparação a ':' como compensação pela morte de ')+s.all[b.victim].name+'.';
         return x;
       }
       case 'market':{a.detail='Esteve no lugar de trocas.';a.atMarket=s.frame;return 1}

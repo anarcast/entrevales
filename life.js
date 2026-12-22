@@ -345,7 +345,7 @@ const Life = (() => {
   // Defesa de quem dorme ou anda à noite: companhia, abrigo, vigias, tochas e lanças.
   function defense(s,a){
     const allies=s.agents.filter(b=>b!==a&&abs(b.x-a.x)<60&&dist(b,a)<60).length;
-    let d=.28*s.econ.toolTier(a,'spear')+.12*min(6,allies)+.08*a.strength+(a.adult?0:-.1);
+    let d=.28*s.econ.toolTier(a,'spear')+.12*min(6,allies)+.08*a.strength+(a.adult?0:-.1)+(a.especDef||0);
     const site=a.task?.kind==='sleep'?a.task.site:null;
     if(site?.kind==='fund')d+=.18*site.shelter+.15*site.guards.size;
     else if(site?.kind==='cave')d+=.08*site.level+.12*site.guards.size;

@@ -200,6 +200,7 @@ const Social = (() => {
     if(a.service?.patron===own&&a.service.kind==='servidão'&&a.group===o.group&&
        ['plot','tree','deposit','rock'].includes(obj.kind))return a.service;
     for(const [p,c,,side] of myClauses(s,o,'grant'))if(onSide(p,side==='a'?'b':'a',a)&&covers(s,c,obj))return p;
+    if(typeof Avos!=='undefined'){const x=Avos.grant(s,a,obj,own);if(x)return x}
     return null;
   }
   // Há entre a e b um pacto em vigor (individual ou entre seus lados)?
@@ -232,7 +233,7 @@ const Social = (() => {
     if(!obj)return out;
     const guards=new Set(obj.guards||[]);
     if(obj.kind==='tree'||obj.kind==='rock'||obj.kind==='deposit'){for(const g of s.world.cellAt(obj.x,obj.y).guards)guards.add(g)}
-    for(const g of guards)if(!g.dead&&blocks(s,g,a,obj,mode))out.resist+=g.strength*(1+.35*(s.econ.toolTier(g,'spear'))+.16*(1-Math.exp(-(g.exp?.guard||0)/6)))*(g.task?.h?min(1.2,.5+g.task.h):1);
+    for(const g of guards)if(!g.dead&&blocks(s,g,a,obj,mode))out.resist+=g.strength*(1+.35*(s.econ.toolTier(g,'spear'))+.16*(1-Math.exp(-(g.exp?.guard||0)/6)))*(g.task?.h?min(1.2,.5+g.task.h):1)*(typeof Vigia!=='undefined'?Vigia.alert(s,g,obj):1);
     // Um pacto dá ao vigia uma área de resposta. Ele pode trabalhar por perto e intervir
     // quando percebe uma tentativa, sem ficar preso ao objeto durante todo o turno.
     if(mode!=='raid'&&obj.uid!=null)for(const g of s.agents){
@@ -240,6 +241,9 @@ const Social = (() => {
       const pledged=myClauses(s,g,'protect').some(([,c])=>c.obj===obj.uid);
       if(pledged)out.resist+=.72*g.strength*(1+.35*s.econ.toolTier(g,'spear')+.16*(1-Math.exp(-(g.exp?.guard||0)/6)));
     }
+    if(mode!=='raid'&&typeof Vigia!=='undefined')out.resist+=Vigia.extra(s,a,obj,g=>blocks(s,g,a,obj,mode));
+    if(s.caesN&&typeof Caes!=='undefined')out.resist+=Caes.resist(s,a,obj);
+    if(mode==='raid'&&s.torreN&&typeof Torre!=='undefined')out.resist+=Torre.wakes(s,a,obj,g=>blocks(s,g,a,obj,mode));
     if(obj.kind==='plot'&&obj.fence>0&&out.resist>0)out.resist+=.3*obj.fence;
     // Obrigações de abstenção (de pessoas ou de grupos inteiros, como territórios).
     for(const [p,c,partner] of myClauses(s,a,'abstain'))if(covers(s,c,obj))out.cost+=.45+.6*s.cfg.pressure*(.3+rel(a,partner))+.15*(p.misses?0:1);
@@ -282,7 +286,7 @@ const Social = (() => {
     if(typeof Regras!=='undefined')Regras.shame(s,a,obj);
     obj.breached=(obj.breached||0)+1;
     if(typeof Polity!=='undefined')Polity.offense(s,a,victim,obj,info);
-    const seen=dist(victim,obj)<220||obj.guards.size>0||s.rng()<.45;
+    const seen=dist(victim,obj)<220||(typeof Vigia!=='undefined'?Vigia.seen(s,obj):obj.guards.size>0)||s.rng()<.45;
     if(seen){observe(s,victim,a.id,false,1);grudge(victim,a.id,1)}
     witnesses(s,a,obj,cheater(victim,a.id),.5);
     for(const [p,c,,side] of abst){
@@ -300,6 +304,7 @@ const Social = (() => {
     let pen=.31*c.pressure*(.2+a.trust)+.32*c.altruism*a.solidarity;
     if(typeof Dissuasao!=='undefined')pen=Dissuasao.base(s,a,victim,pen); // RE-11 (#385): freio moral pesa conforme o Estado é real
     if(site.kind==='fund')pen*=1.5-a.social.betray;
+    if(a.surtoUntil>s.frame)pen*=Pavor.norm(s,a);
     if(victim){
       const rv=rel(a,victim.id),e=Life.estrangement(a,victim);
       if(a.reprisals?.get(victim.id)?.raid>s.frame)pen-=.65;
@@ -313,6 +318,7 @@ const Social = (() => {
       if(typeof Migrante!=='undefined')pen+=Migrante.truce(s,a,victim);
       if(typeof Polity!=='undefined')pen=Polity.raidPenalty(s,a,victim,site,pen);
       if(Life.kin(a,victim))pen+=.6;
+      if(typeof Reparacao!=='undefined')pen+=Reparacao.clanRisk(s,a,victim); // RE-12B (#390): parentela grande espera revide
       pen*=1+.6*victim.status;
       // Pactos de não agressão.
       let peacePen=0,peacePacts=null;
@@ -347,6 +353,7 @@ const Social = (() => {
     const justified=cheater(a,victim.id);
     observe(s,victim,a.id,false,loot>0?1.2:.6);
     grudge(victim,a.id,1);
+    if(typeof Seguro!=='undefined')Seguro.claim(s,victim,a,loot);
     for(const b of s.agents){
       if(b===a||b===victim||dist(b,obj)>150)continue;
       observe(s,b,a.id,cheater(b,victim.id),.5);
@@ -362,6 +369,7 @@ const Social = (() => {
     if(a.group>=0&&victim.group>=0&&a.group!==victim.group){const k=key2(a.group,victim.group);s.feuds.set(k,(s.feuds.get(k)||0)+.5)}
     if(justified||punishment)s.acc.punish++;
     if(typeof Polity!=='undefined')Polity.raided(s,a,victim,obj,loot);
+    if(typeof Reparacao!=='undefined')Reparacao.offense(s,a,victim,obj,loot); // RE-12B (#390): a vítima escolhe a resposta ao dano
   }
   const key2=(x,y)=>x<y?x+':'+y:y+':'+x;
   function what(obj){
@@ -494,6 +502,7 @@ const Social = (() => {
         const def=kind==='composed'?s.composedDefs?.[rk]:null;
         if(kind==='composed'&&!def)return;
         const r=register(s,kind,frac,true,{convention:key,prevalence:fraction,res:rk,scope,...(def?{label:def.label,clause:def.clause}:{})});
+        if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0)for(const id of voters)Reify.bumpCRED(s.all[id],'rule:'+kind);
         // Uma norma geral absorve as normas iguais de grupos.
         if(scope==null)s.rules=s.rules.filter(x=>x===r||!(x.convention===key&&x.scope!=null));
         s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Nova norma · '+ruleText(s,r)});
@@ -719,6 +728,7 @@ const Social = (() => {
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
     if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty);
+    if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
     if(!f.accessRule)return;
     const legal=ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     tally(s,a,legal,f.accessRule);
@@ -860,7 +870,7 @@ const Social = (() => {
     if(!a.adult||a.pregnant||s.rng()>.3)return null;
     for(const [,c] of myClauses(s,a,'protect')){const o=s.objects.get(c.obj);if(o?.kind==='fund'&&o.built&&o.shelter>0)return o}
     const r=rule(s,'guard',a),f=a.fund!=null?s.world.funds[a.fund]:null;
-    if(r&&f?.built&&f.shelter>0&&s.rng()<r.frac*2)return f;
+    if(r&&f?.built&&f.shelter>0&&s.rng()<r.frac*2&&!(s.torreN&&Torre.enough(s,f)))return f;
     return null;
   }
   function carer(s,a){
@@ -1215,8 +1225,8 @@ const Social = (() => {
         return [cost,.05+.2*partner.cul[4]+certainty];
       }
       case 'care':{
-        const amt=c.frac*prodRate(actor,'food')*.8;
-        const mine=(partner.kids||[]).some(id=>actor.kids.includes(id))?.5:0;
+        const amt=c.frac*prodRate(actor,'food')*.8*(c.sus?Sustento.mult(s,partner):1);
+        const mine=(partner.kids||[]).some(id=>actor.kids.includes(id))||(c.sus&&Sustento.parents(s,actor,partner))?.5:0;
         return [amt*Va.f*(1-mine),amt*Vp.f*needOf(s,partner)];
       }
       case 'peace':return [.06+.1*actor.boldness*(1-actor.solidarity/2.5),.12+.3*min(1,partner.threat+(partner.danger||0)*.5)+(s.frame-partner.peaceDemand<6*FPM?.14:0)];
@@ -1382,6 +1392,7 @@ const Social = (() => {
         out.push({kind:'lend',grid:true,make:(x,y)=>({ta:[C('lend',0,{res:k})],tb:[C('give',y,{res:'all'})]})});break;
       }
     }
+    if(typeof Sustento!=='undefined')out.push(...Sustento.designs(s,a,b));
     // Uniões: as mesmas cláusulas para qualquer um dos dois lados; o que é aceito depende de quem ganha o quê.
     if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null&&(typeof Reproducao==='undefined'||Reproducao.unionAllowed(s,a,b))){
       out.push({kind:'union',make:()=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('exclusive',0,{to:a.id})]})});
@@ -1392,8 +1403,12 @@ const Social = (() => {
       out.push({kind:'custody',grid:true,make:(x,y)=>({ta:[C('protect',x*.4,{obj:b.uid})],tb:[C('exclusive',0,{to:a.id})]})});
     }
     if(s.cfg.causalPactos!==0){
-      if(max(rocaCrenca(a),rocaCrenca(b))>.3&&oa){const cell=s.world.cellAt(oa.x??a.cave.x,oa.y??a.cave.y);
-        out.push({kind:'vigia da roça',grid:true,make:(x,y)=>({ta:[C('protect',x*.5,{obj:cell.uid,area:2,against:'outsiders'})],tb:[C('protect',y*.5,{obj:cell.uid,area:2,against:'outsiders'})]})})}
+      // Vigia mútua (RE-14B): também quem de fato perdeu lavoura propõe revezar, sem precisar de teoria sobre a causa. cfg.vigiaMutua=0 desliga.
+      if((max(rocaCrenca(a),rocaCrenca(b))>.3||s.cfg.vigiaMutua!==0&&(a.perdaLavoura||0)+(b.perdaLavoura||0)>=2)){
+        // Cada um vigia a roça do outro (a lavoura que plantou); sem as duas lavouras, não há o que revezar.
+        const roca=x=>s.world.cells.find(c=>c.crop&&c.crop.planter===x.id),ca=roca(a),cb=roca(b);
+        if(ca&&cb&&ca!==cb)
+        out.push({kind:'vigia da roça',grid:true,make:(x,y)=>({ta:[C('protect',x*.5,{obj:cb.uid,area:2,against:'outsiders'})],tb:[C('protect',y*.5,{obj:ca.uid,area:2,against:'outsiders'})]})})}
       if(max(pescaCrenca(a),pescaCrenca(b))>.3){const q={verb:'not',act:'extract',tgt:{type:'low',res:'p'},cond:{type:'always'}};
         out.push({kind:'trégua de pesca',make:()=>({ta:[{...q,tgt:{...q.tgt}}],tb:[{...q,tgt:{...q.tgt}}]})})}
     }
@@ -1435,7 +1450,8 @@ const Social = (() => {
     return c.verb;
   }
   const FRACS=[.1,.2,.3,.4,.5];
-  function propose(s,a,b,had=null){
+  function propose(s,a,b,had=null,only=null){
+    const baseA=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,a):0,baseB=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,b):0;
     const Va=s.econ.values(a),Vb=s.econ.values(b);
     let options=[];
     // Retorno decrescente: o segundo ou terceiro pacto do mesmo tipo (com outras pessoas) vale menos que o primeiro de um tipo novo.
@@ -1446,7 +1462,7 @@ const Social = (() => {
     const Xa=pactRel(s,a,b),Xb=pactRel(s,b,a);
     for(const d of designs(s,a,b)){
       // Um par pode ter vários pactos, mas não dois do mesmo tipo.
-      if(had?.has(d.kind))continue;
+      if(had?.has(d.kind)||only&&!only(d))continue;
       const grid=d.grid?FRACS:[0];
       if(blood){const tt=d.make(.2,.2);if([...tt.ta,...tt.tb].some(c=>c.verb==='peace'||c.verb==='aid'||c.verb==='give'||c.verb==='share')){const t=s.tot??={};t.truceRefuse=(t.truceRefuse||0)+1;continue}}
       const trapaca=s.cfg.causalPactos!==0&&(cheater(a,b.id)||cheater(b,a.id));
@@ -1462,7 +1478,8 @@ const Social = (() => {
         const terms=d.make(x||.2,y||.2);
         const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA-.03*rep+ganhoCausal(s,a,terms.ta.concat(terms.tb)),ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB-.03*rep+ganhoCausal(s,b,terms.ta.concat(terms.tb));
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
-        if(ua<=0||ub<=0)continue;
+        // baseA/baseB: valor de uma tarefa inteira; o pacto de sustento rende por minuto e dura ao menos 8 (d.dur), então compara-se o total.
+        if(ua*(d.dur||1)<=baseA||ub*(d.dur||1)<=baseB)continue;
         const directive=dirMemo??=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
         // Barganha de Nash com ponto de desacordo: vence o desenho que mais soma acima do que cada um teria sem o pacto.
         const sa=th?R.surplus(ua,th.da):ua,sb=th?R.surplus(ub,th.db):ub;
@@ -1514,12 +1531,17 @@ const Social = (() => {
     }
     if(TRIVIAL.has(pick.d.kind)&&s.cfg.pactoContexto!==0){const H=s.trivialHist??=new Map(),k=pairKey(a,b,pick.d.kind),h=H.get(k);H.set(k,{n:(h?h.n*Math.pow(.5,(s.frame-h.f)/(10*FPM)):0)+1,f:s.frame})}
     const union=pick.d.kind==='union'||pick.d.kind==='pledge'||pick.d.kind==='custody';
-    const label=a.name+' '+ta.map(c=>describe(s,c,a)).join(' e ')+' · '+b.name+' '+tb.map(c=>describe(s,c,b)).join(' e ');
+    const label=a.name+' '+(ta.map(c=>describe(s,c,a)).join(' e ')||'aceita')+' · '+b.name+' '+(tb.map(c=>describe(s,c,b)).join(' e ')||'aceita');
     if(R&&pick.tx){R.paid(s,a,b,pick.tx);s.reg.powerGap+=abs(th.oa-th.ob);s.reg.threatN++}
     return {id:++s.pactSerial,a:a.id,b:b.id,ga:null,gb:null,ta,tb,label,kind:pick.d.kind,sign,game:sign,since:time(s),round:time(s),power:th?th.oa-th.ob:0,tx:pick.tx?.total||0,
       activeA:false,activeB:false,until:time(s)+(union?25+25*s.rng():8+12*s.rng()),misses:0,frame:s.frame,last:{a:-1e9,b:-1e9}};
   }
 
+  // Pedido dirigido (sustento.js): a foi até b para tratar só de um assunto; a negociação é a mesma de um encontro.
+  function ask(s,a,b,only){
+    const p=propose(s,a,b,null,only);if(!p)return null;
+    stipulate(s,p,a,b);s.pacts.push(p);startPact(s,p,a,b);return p;
+  }
   // ---------- Pactos com grupos ----------
   function centroidCell(s,g){
     let x=0,y=0,n=0;for(const id of g.members){const m=s.all[id];if(m){x+=m.cave.x;y+=m.cave.y;n++}}
@@ -1626,6 +1648,7 @@ const Social = (() => {
     s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:a.name+' e outros que mais contribuem em '+g.name+' levaram uma proposta à pauta sem o porta-voz.'});
     return true;
   }  function proposeGroup(s,a,b){
+    const baseA=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,a):0,baseB=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,b):0;
     const A=a.group>=0&&G(s,a.group)&&(G(s,a.group).leader===a.id||petition(s,a,G(s,a.group)))?G(s,a.group):null;
     const B=b.group>=0&&G(s,b.group)?.leader===b.id?G(s,b.group):null;
     if(!A&&!B)return null;
@@ -1651,7 +1674,7 @@ const Social = (() => {
         const t=d.make(x||.2,y||.2);
         const ua=memberUtility(s,a,proto,'a',t.ta,t.tb,b),ub=memberUtility(s,b,proto,'b',t.ta,t.tb,a);
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
-        if(ua<=0||ub<=0)continue;
+        if(ua<=baseA||ub<=baseB)continue;
         if(!best||ua*ub>best.np)best={d,t,ua,ub,np:ua*ub};
       }
       if(s.probePact)s.probePact('g:'+d.kind,!!best,bu,bv);
@@ -1762,6 +1785,8 @@ const Social = (() => {
     for(const [person,V,use] of [[a,Va,useA],[b,Vb,useB]])for(const k of goods)
       if(V[k]>use[k])V[k]=use[k]+(V[k]-use[k])*(.5+(person.strategy?.trade??.5));
     let best=null;
+    const opportunity=typeof Oportunidade!=='undefined'?Oportunidade:null;
+    const baseA=opportunity?.threshold(s,a)??0,baseB=opportunity?.threshold(s,b)??0;
     const tokenValue=(holder,list)=>list.reduce((v,t)=>v+t.value*rel(holder,t.issuer),0);
     const honorA=hasRule(s,'honor',a);
     // Trocar sem se entender é possível por gestos, mas rende menos.
@@ -1801,7 +1826,8 @@ const Social = (() => {
               ub=getB-q2*Vb.f*.55*(1+.6*(1-b.social.betray));
             }
             ua*=talk;ub*=talk;
-            if(ua<=.02||ub<=.02)continue;
+            if(opportunity){ua=opportunity.trade(s,ua);ub=opportunity.trade(s,ub)}
+            if(ua<=max(.02,baseA)||ub<=max(.02,baseB))continue;
             const np=ua*ub;
             if(!best||np>best.np)best={r1,q1,pay,q2,ua,ub,np,price};
           }
@@ -1820,6 +1846,7 @@ const Social = (() => {
       Estratos.movement(s,b,a,pay.r,back,Va[pay.r]>useA[pay.r]&&
         (gainLin(useA[pay.r],back)-gainLin(Va[r1],got))*talk<=.02);
       s.acc.flows.trade+=got+back;s.acc.swaps++;
+      {const T=s.tot??={},k=min(best.ua,best.ub)<.25?'opportunitySmall':'opportunityUseful';T[k+'N']=(T[k+'N']||0)+1;T[k+'V']=(T[k+'V']||0)+got+back}
       // Circulação (SPEC §30.4, #53): troca dentro do grupo × entre grupos, e entre conhecidos × estranhos (só leitura; alimenta a aba Circulação).
       {const T=s.tot??={},v=got+back,known=familiarity(a,b,s.frame)>.42,gk=a.group<0||b.group<0?'Sem':a.group===b.group?'Intra':'Inter';
        T['circ'+gk+'N']=(T['circ'+gk+'N']||0)+1;T['circ'+gk+'V']=(T['circ'+gk+'V']||0)+v;
@@ -1886,13 +1913,14 @@ const Social = (() => {
 
   // ---------- Encontros ----------
   function encounter(s,a){
+    if(typeof Combate!=='undefined'&&Combate.busy(s,a))return;
     if(s.frame<a.nextContact||s.frame<a.busyUntil)return;
     a.nextContact=s.frame+3+Math.floor(s.rng()*5);
     const market=(a.task?.kind==='market'&&dist(a,a.task.site)<85)||s.frame-(a.atMarket??-1e9)<.5*FPM;
     const reach=market?85:36;
     let best=reach,b=null;
     for(const o of s.agents){
-      if(a===o||o.busyUntil>s.frame)continue;
+      if(a===o||o.busyUntil>s.frame||(typeof Combate!=='undefined'&&Combate.busy(s,o)))continue;
       if((a.lastContact===o.id&&a.retryContact>s.frame)||(o.lastContact===a.id&&o.retryContact>s.frame))continue;
       if(abs(a.x-o.x)>best||abs(a.y-o.y)>best)continue;
       const d=dist(a,o);if(d>best)continue;
@@ -2249,7 +2277,7 @@ const Social = (() => {
         }else if(c.verb==='care'){
           // Sustento: só quando o parceiro está grávido, amamentando ou criando filhos pequenos.
           if(needOf(s,partner)>1){
-            const g=fromProduction('food',c.frac);
+            const g=fromProduction('food',min(1,c.frac*(c.sus?Sustento.mult(s,partner):1)));
             const reserve=total(g)<=1e-6&&s.econ.foodOf(partner.cave.stock)+s.econ.foodOf(partner.stock)<1.5;
             if(reserve)for(const k of s.econ.FOOD){const n=a.cave.stock[k]*c.frac*.5;if(n>1e-6)g[k]=n}
             if(total(g)>1e-6)job={goods:g,to:partner,flow:'gift',need:1,src:reserve?'cave':'stock'};
@@ -2729,6 +2757,7 @@ const Social = (() => {
           for(const r of s.rules.filter(r=>r.scope===og))s.rules.push({...r,scope:id,since:time(s)});
         }else if(time(s)>1)s.events.push({tick:s.tick,frame:s.frame,type:'group',agent:leader,text:'Surgiu um novo grupo: '+g.name+' ('+members.length+' pessoas, em torno de '+s.all[leader].name+').'});
       }
+      if(!g.initial&&!prev.has(g.id)&&typeof Subgrupos!=='undefined')Subgrupos.reborn(s,g);
       taken.add(g.name);next.push(g);
     });
     // Grupos que sumiram: fundidos em outro ou dissolvidos. Suas regras vão junto ou se perdem.
@@ -2738,6 +2767,7 @@ const Social = (() => {
       for(const x of g.members){const l=next.find(n=>n.members.includes(x));if(l)dest.set(l.id,(dest.get(l.id)||0)+1)}
       const [did,dn]=[...dest.entries()].sort((p,q)=>q[1]-p[1])[0]||[null,0];
       if(did!=null&&dn>=g.members.length*.4){
+        if(typeof Subgrupos!=='undefined')Subgrupos.merged(s,g,did);
         m.merges++;(s.groupCauses||(s.groupCauses={merge:0,split:0,morte:0,'dispersão':0,'laços perdidos':0})).merge++;
         const into=next.find(n=>n.id===did);
         s.events.push({tick:s.tick,frame:s.frame,type:'group',agent:into.leader,text:g.name+' se juntou a '+into.name+'.'});
@@ -2815,7 +2845,7 @@ const Social = (() => {
     }
     return n;
   }
-  return {brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
+  return {ask,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,needOf,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};

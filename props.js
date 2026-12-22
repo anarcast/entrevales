@@ -373,7 +373,7 @@ const Props = (() => {
   }
   // Instalações: armadilha, jiqui, cerco de pesca, forno, celeiro, canal, moquém.
   function device(ctx, d) {
-    const c = canvas('dev-' + d.type + (d.stock > .2 ? 1 : 0), 20, 18, g => {
+    const c = canvas('dev-' + d.type + (d.stock > .2 || d.agua > 0 ? 1 : 0), 20, 18, g => {
       g.fillStyle = '#12302a30'; g.fillRect(2, 14, 16, 3);
       const o = '#2a1d18', w = '#8b5a34', l = '#c8955c';
       if (d.type === 'armadilha') { g.fillStyle = o; g.fillRect(4, 8, 12, 6); g.fillStyle = w; g.fillRect(5, 9, 10, 4); g.fillStyle = l; g.fillRect(4, 6, 1, 3); g.fillRect(15, 6, 1, 3); g.fillRect(4, 6, 12, 1); }
@@ -382,6 +382,7 @@ const Props = (() => {
       else if (d.type === 'celeiro') { g.fillStyle = o; g.fillRect(4, 3, 12, 11); g.fillStyle = '#c9a25a'; g.fillRect(5, 4, 10, 9); g.fillStyle = '#7a5a30'; g.fillRect(3, 2, 14, 2); }
       else if (d.type === 'forja') { g.fillStyle = '#4a2c22'; g.fillRect(2, 7, 12, 8); g.fillStyle = '#9a5a3c'; g.fillRect(3, 6, 10, 7); g.fillStyle = '#241414'; g.fillRect(5, 9, 5, 3); g.fillStyle = '#ff8a2a'; g.fillRect(6, 10, 3, 2); g.fillStyle = '#5a6068'; g.fillRect(14, 10, 5, 2); g.fillRect(16, 12, 1, 3); }
       else if (d.type === 'altoforno') { g.fillStyle = '#4a2c22'; g.fillRect(5, 1, 10, 14); g.fillStyle = '#a8653f'; g.fillRect(6, 1, 8, 13); g.fillStyle = '#7a4630'; for (let j = 0; j < 4; j++) g.fillRect(6, 3 + j * 3, 8, 1); g.fillStyle = '#241414'; g.fillRect(8, 10, 4, 4); g.fillStyle = '#ffb04a'; g.fillRect(9, 11, 2, 3); g.fillStyle = '#cfcfcf88'; g.fillRect(9, 0, 2, 1); }
+      else if (d.type === 'pote') { g.fillStyle = '#8a4a2e'; g.fillRect(4, 6, 12, 8); g.fillStyle = '#c0703f'; g.fillRect(5, 5, 10, 8); g.fillStyle = d.agua > 0 ? '#5f7f86' : '#d9b877'; g.fillRect(6, 5, 8, 2); g.fillStyle = '#5c2f20'; g.fillRect(8, 4, 4, 2); }
       else if (d.type === 'moquem') { g.fillStyle = o; g.fillRect(3, 4, 1, 10); g.fillRect(16, 4, 1, 10); g.fillStyle = l; g.fillRect(3, 6, 14, 1); g.fillRect(3, 9, 14, 1); g.fillStyle = '#b23a2a'; g.fillRect(6, 7, 3, 2); g.fillRect(11, 7, 3, 2); g.fillStyle = '#ffb04a'; g.fillRect(8, 12, 4, 2); }
       else { g.fillStyle = '#3d8fb0'; g.fillRect(2, 10, 16, 3); g.fillStyle = w; g.fillRect(2, 9, 16, 1); g.fillRect(2, 13, 16, 1); }
       if (d.stock > .2 && d.type !== 'canal') { g.fillStyle = '#fff3b0'; g.fillRect(15, 2, 3, 3); }
@@ -399,7 +400,7 @@ const Props = (() => {
     if (w.type === 'templo' && w.done) return;
     if (w.type === 'praca' && w.done) { plaza(ctx, w); return; }
     if (w.type === 'ponte' && w.done) { bridge(ctx, w); return; }
-    const key = 'wk-' + w.type + (w.done ? 1 : 0) + (w.found || '');
+    const key = 'wk-' + w.type + (w.done ? 1 : 0) + (w.found || '') + (w.lenha > .02 ? 'f' : '');
     const c = canvas(key, 24, 22, g => {
       const o = '#2a1d18';
       g.fillStyle = '#12302a30'; g.fillRect(2, 18, 20, 3);
@@ -410,6 +411,7 @@ const Props = (() => {
       else if (w.type === 'poco') { g.fillStyle = '#5c5a66'; g.fillRect(4, 10, 16, 8); g.fillStyle = '#9a96a8'; g.fillRect(5, 10, 14, 3); g.fillStyle = '#1e4a6a'; g.fillRect(7, 11, 10, 2); g.fillStyle = o; g.fillRect(5, 2, 1, 9); g.fillRect(18, 2, 1, 9); g.fillRect(5, 2, 14, 1); g.fillStyle = '#c8955c'; g.fillRect(11, 3, 2, 5); }
       else if (w.type === 'escavacao') { g.fillStyle = '#3a2a20'; g.fillRect(4, 10, 16, 7); g.fillStyle = '#1a120e'; g.fillRect(7, 12, 10, 4); g.fillStyle = '#8a6a4a'; g.fillRect(2, 9, 6, 2); g.fillRect(16, 8, 6, 3); if (w.found === 'o') { g.fillStyle = '#d08a52'; g.fillRect(10, 13, 2, 1); } }
       else if (w.type === 'casacomercio') { g.fillStyle = '#7a5a34'; g.fillRect(3, 9, 18, 9); g.fillStyle = '#c9a050'; g.fillRect(4, 10, 16, 3); g.fillStyle = '#b8503a'; g.fillRect(2, 4, 20, 5); g.fillStyle = '#e07a5a'; g.fillRect(2, 4, 20, 1); g.fillStyle = '#2a1d18'; g.fillRect(10, 13, 4, 5); }
+      else if (w.type === 'torre') { g.fillStyle = o; g.fillRect(6, 7, 2, 12); g.fillRect(16, 7, 2, 12); g.fillStyle = '#8a5a34'; g.fillRect(7, 11, 10, 1); g.fillRect(7, 15, 10, 1); g.fillRect(4, 5, 16, 3); g.fillStyle = '#9a96a8'; g.fillRect(9, 3, 6, 2); if (w.lenha > .02) { g.fillStyle = '#ff8a3a'; g.fillRect(10, 1, 4, 2); g.fillStyle = '#ffd35a'; g.fillRect(11, 0, 2, 2); } }
       else if (w.type === 'moinho') { g.fillStyle = '#7a7690'; g.fillRect(8, 8, 13, 10); g.fillStyle = '#9a96a8'; g.fillRect(9, 9, 11, 2); g.fillStyle = '#8a5a34'; g.fillRect(6, 4, 16, 4); g.fillStyle = o; g.fillRect(14, 12, 4, 6); g.fillStyle = '#5a3a24'; g.fillRect(1, 9, 8, 8); g.fillStyle = '#c99a62'; g.fillRect(4, 9, 2, 8); g.fillRect(1, 12, 8, 2); }
       else { g.fillStyle = '#8a5a34'; g.fillRect(4, 12, 16, 5); }
     });

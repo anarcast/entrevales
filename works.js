@@ -15,31 +15,56 @@ const Works = (() => {
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const FPM=120;
   const DESIGNS={
-    panela:{name:'panela fixa',cost:{a:1.5,s:1},h:.6,home:true},
-    fornalha:{name:'fornalha',cost:{s:3,a:2},h:1.1,home:true},
-    decantador:{name:'decantador',cost:{a:2,j:1},h:.8,home:true},
-    poco:{name:'poço',cost:{s:3},h:2,home:true,tool:'pick'},
+    panela:{name:'panela fixa',parts:[['conter',1.5],['segurar fogo',1]],h:.6,home:true},
+    fornalha:{name:'fornalha',parts:[['segurar fogo',3],['vedar',2]],h:1.1,home:true},
+    decantador:{name:'decantador',parts:[['conter',2],['filtrar',1]],h:.8,home:true},
+    poco:{name:'poço',parts:[['conduzir água',3]],h:2,home:true,tool:'pick'},
     // Defesa da entrada da caverna (SPEC §24.6): portão reforçado (+.3 de defesa) e armadilhas de entrada (+.1 cada, até 3; 4 cargas que se gastam com o tempo).
-    portao:{name:'portão reforçado',cost:{w:6,s:2},h:3.5,home:true,gate:true},
-    armadilha:{name:'armadilha de entrada',cost:{w:2,s:1},h:1.2,home:true,trap:true},
-    silo:{name:'silo elevado',cost:{w:10,s:4},h:4,home:true,silo:true},
-    carroca:{name:'carroça com rodas',cost:{w:5},h:1.2,good:'cr',tool:'axe'},
-    escavacao:{name:'escavação',cost:{},h:1.4,tool:'pick'},
-    muro:{name:'muro',cost:{s:8,w:2},h:2.5,collective:true,max:3},
-    ponte:{name:'ponte',cost:{w:16,s:5},h:6,collective:true},
-    templo:{name:'templo',cost:{s:8,w:8},h:6,collective:true},
-    praca:{name:'praça',cost:{w:4,s:2},h:3,collective:true},
-    casacomercio:{name:'casa de comércio',cost:{w:6,s:4},h:4,collective:true},
+    portao:{name:'portão reforçado',parts:[['fechar',6],['ancorar',2]],h:3.5,home:true,gate:true},
+    armadilha:{name:'armadilha de entrada',parts:[['prender',2],['ancorar',1]],h:1.2,home:true,trap:true},
+    silo:{name:'silo elevado',parts:[['abrigar',10],['elevar',4]],h:4,home:true,silo:true},
+    carroca:{name:'carroça com rodas',parts:[['girar',5]],h:1.2,good:'cr',tool:'axe'},
+    escavacao:{name:'escavação',parts:[],h:1.4,tool:'pick'},
+    muro:{name:'muro',parts:[['barrar',8],['sustentar',2]],h:2.5,collective:true,max:3},
+    ponte:{name:'ponte',parts:[['sustentar',16],['ancorar',5]],h:6,collective:true},
+    templo:{name:'templo',parts:[['elevar',8],['abrigar',8]],h:6,collective:true},
+    praca:{name:'praça',parts:[['cobrir',4],['pavimentar',2]],h:3,collective:true},
+    casacomercio:{name:'casa de comércio',parts:[['abrigar',6],['elevar',4]],h:4,collective:true},
     // Moinho d'água (#392): mói mais rápido e rende mais (moinho.js); fica na margem do rio.
+    moinho:{name:'moinho',parts:[['girar',8],['esmagar',6]],h:5,collective:true},
+    // Torre de vigia (S7, #318): vista noturna e aviso; efeito, lenha e valor em torre.js.
+    torre:{name:'torre de vigia',parts:[['avistar',8],['segurar fogo',3]],h:4,collective:true},
     // Cais (#134): ponto de atracação na margem; barcos que saem ou chegam perto dele ganham caminho (cfg.cais=0 desliga).
-    cais:{name:'cais',cost:{w:7,s:3},h:4,collective:true},
-    moinho:{name:'moinho',cost:{w:8,s:6},h:5,collective:true},
+    cais:{name:'cais',parts:[['sustentar',7],['ancorar',3]],h:4,collective:true},
     // Escada de abrigos (SPEC §25.1): cada degrau soma capBonus à capacidade do pouso (base 10 + caverna + obras a <70 px) e exige o anterior.
-    palhoca:{name:'palhoça',cost:{w:4},h:3,home:true,capBonus:2,needs:null},
-    taipa:{name:'casa de taipa',cost:{a:3,w:3},h:5,home:true,capBonus:6,needs:'palhoca'},
-    sobrado:{name:'sobrado de pedra',cost:{s:8,w:4},h:9,home:true,capBonus:14,needs:'taipa'},
-    monumento:{name:'monumento',cost:{s:24,w:6},h:14,home:true,capBonus:30,needs:'sobrado',civic:true}
+    palhoca:{name:'palhoça',parts:[['abrigar',4]],h:3,home:true,capBonus:2,needs:null},
+    taipa:{name:'casa de taipa',parts:[['vedar',3],['abrigar',3]],h:5,home:true,capBonus:6,needs:'palhoca'},
+    sobrado:{name:'sobrado de pedra',parts:[['elevar',8],['abrigar',4]],h:9,home:true,capBonus:14,needs:'taipa'},
+    monumento:{name:'monumento',parts:[['elevar',24],['abrigar',6]],h:14,home:true,capBonus:30,needs:'sobrado',civic:true}
   };
+  // Obras por função e propriedade (RE-13D, Issue #397). Cada obra é feita de partes com uma função (conter, segurar fogo, abrigar,
+  // elevar, girar, esmagar…), e cada função pede PROPRIEDADES do material (as de Technic.BASE: D dureza, S solidez, P plasticidade,
+  // F fibra), não um material. O material de cada parte é o primeiro material bruto de obra que atende a todas as propriedades pedidas,
+  // e o custo da obra (DESIGNS[k].cost, lido em analysis, app, aluguel, descoberta, social e works) sai das partes.
+  // Este primeiro passo só converte as obras que já existiam: cada função foi escrita para cair no mesmo material de antes, então custo,
+  // ordem das chaves e comportamento são idênticos. Combinações novas (outra parte para a mesma função, combinação ruim) vêm depois.
+  const NEED={
+    leve:{D:.4,F:.2},        // estrutura leve, que se corta e se encaixa (madeira)
+    massa:{D:.8,S:.4},       // massa dura e pesada, que não queima (pedra)
+    moldavel:{P:.5},         // massa que se molda e veda (argila)
+    fibra:{F:.8}             // fibra que filtra e amarra (junco)
+  };
+  const FUNCS={'conter':'moldavel','vedar':'moldavel','segurar fogo':'massa','conduzir água':'massa','ancorar':'massa','barrar':'massa',
+    'elevar':'massa','esmagar':'massa','pavimentar':'massa','fechar':'leve','prender':'leve','abrigar':'leve','girar':'leve',
+    'sustentar':'leve','cobrir':'leve','avistar':'leve','filtrar':'fibra'};
+  const RAW=['w','s','a','j'];
+  const fits=(k,need)=>{const p=(typeof Technic!=='undefined'&&Technic.BASE?.[k])||{};for(const q in need)if(!((p[q]||0)>=need[q]))return false;return true};
+  function materialFor(fn){const need=NEED[FUNCS[fn]];if(!need)return null;return RAW.find(k=>fits(k,need))||null}
+  for(const d of Object.values(DESIGNS)){
+    const cost={};
+    for(const [fn,q] of d.parts){const k=materialFor(fn);if(!k)throw new Error('obra '+d.name+': nenhum material atende "'+fn+'"');cost[k]=(cost[k]||0)+q}
+    d.cost=cost;
+  }
   const START={panela:.3,decantador:.08,fornalha:.06,poco:.1,muro:.12,escavacao:.12};
 
   function init(s){
@@ -255,6 +280,7 @@ const Works = (() => {
       if(a.designs.has('muro')&&fund?.built&&(fund.wall||0)<DESIGNS.muro.max&&!open.some(w=>w.type==='muro'&&w.fund===fund.id)){
         const B=pub(s,a,'muro',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'muro',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
       }
+      if(typeof Torre!=='undefined')Torre.found(s,a,ctx,pub);
       if(a.designs.has('ponte')&&a.crossNeed>.3){
         const y=clamp(a.cave.y,80,W.h-80);
         const near=W.bridges.some(b=>abs(b.y-y)<230)||W.fords.some(f=>abs(f.y-y)<180)||open.some(w=>w.type==='ponte'&&abs(w.y-y)<300);
@@ -307,6 +333,7 @@ const Works = (() => {
       const mine=a.fund===f.id?1:a.group>=0&&f.group===a.group?.6:.15;
       return mine*(.3+.6*min(2,f.attacks||0)+.6*(a.danger||0)+.6*a.threat+.2*(s.acc.raids>0?1:0));
     }
+    if(type==='torre')return Torre.worth(s,a,site);
     if(type==='ponte'){
       const y=site.y,dy=W.bridges.concat(W.fords).reduce((v,c)=>min(v,abs(c.y-y)),1e9);
       return a.crossNeed*clamp((dy-120)/500)*2.2*(abs(a.cave.y-y)<400?1:.3);
@@ -476,8 +503,8 @@ const Works = (() => {
   const KINDS=new Set(['construct','found','contribute','rite','plaza','adorn']);
   function label(s,a,t){
     if(t.kind==='construct')return [t.design==='escavacao'?'Escavando o chão':t.design==='carroca'?'Montando uma carroça com rodas':'Construindo '+(t.design==='poco'?'um poço':'uma '+DESIGNS[t.design].name),'build'];
-    if(t.kind==='found')return ['Marcando o lugar de '+(t.design==='ponte'?'uma ponte':t.design==='templo'?'um templo':t.design==='praca'?'uma praça':t.design==='casacomercio'?'uma casa de comércio':t.design==='moinho'?'um moinho':t.design==='cais'?'um cais':'um muro'),'build'];
-    if(t.kind==='contribute')return [(t.give?'Levando material para ':'Trabalhando em ')+(t.work.type==='ponte'?'a ponte':t.work.type==='templo'?'o templo':t.work.type==='praca'?'a praça':t.work.type==='casacomercio'?'a casa de comércio':t.work.type==='moinho'?'o moinho':t.work.type==='cais'?'o cais':'o muro'),'build'];
+    if(t.kind==='found')return ['Marcando o lugar de '+(t.design==='torre'?'uma torre de vigia':t.design==='ponte'?'uma ponte':t.design==='templo'?'um templo':t.design==='praca'?'uma praça':t.design==='casacomercio'?'uma casa de comércio':t.design==='moinho'?'um moinho':t.design==='cais'?'um cais':'um muro'),'build'];
+    if(t.kind==='contribute')return [(t.give?'Levando material para ':'Trabalhando em ')+(t.work.type==='torre'?'a torre de vigia':t.work.type==='ponte'?'a ponte':t.work.type==='templo'?'o templo':t.work.type==='praca'?'a praça':t.work.type==='casacomercio'?'a casa de comércio':t.work.type==='moinho'?'o moinho':t.work.type==='cais'?'o cais':'o muro'),'build'];
     if(t.kind==='plaza')return ['Passando um tempo na praça','ritual'];
     if(t.kind==='adorn')return ['Enfeitando '+(t.site.kind==='temple'?'o templo':'a praça')+' com conchas','build'];
     if(t.kind==='rite')return ['Participando de um rito no templo','ritual'];
@@ -512,7 +539,7 @@ const Works = (() => {
       const w=make(s,t.design,at.x,at.y,{fund:at.kind==='fund'?at.id:null,starter:a.id,level:t.design==='muro'?(at.wall||0):0,group:a.group});
       w.builders.set(a.id,.3);
       if(t.design==='praca'||t.design==='casacomercio'){const ps=plazaSite(s,at);if(!ps){w.done=true;w.dead=true;s.works.splice(s.works.indexOf(w),1);s.objects.delete(w.uid);return 0}w.x=ps.x;w.y=ps.y}
-      s.emit('build',a.id,a.name+' começou '+(t.design==='ponte'?'uma ponte sobre o rio':t.design==='templo'?'a construção de um templo no fundo '+(at.id+1):t.design==='praca'?'uma praça junto ao fundo '+(at.id+1):t.design==='casacomercio'?'uma casa de comércio junto ao fundo '+(at.id+1):t.design==='moinho'?'um moinho na margem do rio, perto do fundo '+(at.id+1):t.design==='cais'?'um cais na margem do rio':'um muro em volta do fundo '+(at.id+1))+'. Precisa de ajuda.',1,w.x,w.y);
+      s.emit('build',a.id,a.name+' começou '+(t.design==='torre'?'uma torre de vigia':t.design==='ponte'?'uma ponte sobre o rio':t.design==='templo'?'a construção de um templo no fundo '+(at.id+1):t.design==='praca'?'uma praça junto ao fundo '+(at.id+1):t.design==='casacomercio'?'uma casa de comércio junto ao fundo '+(at.id+1):t.design==='moinho'?'um moinho na margem do rio, perto do fundo '+(at.id+1):t.design==='cais'?'um cais na margem do rio':'um muro em volta do fundo '+(at.id+1))+'. Precisa de ajuda.',1,w.x,w.y);
       a.detail='Marcou o lugar da obra.';
       return 1;
     }
@@ -550,7 +577,7 @@ const Works = (() => {
     }
     if(t.kind==='rite'){
       const T=t.site;if(!T||dist(a,T)>90)return 0;
-      a.didRite=Life.day(s);if(typeof Reify!=='undefined')Reify.bump(a,'temple:'+T.id,.08);
+      a.didRite=Life.day(s);if(typeof Reify!=='undefined'){if(s.cfg.reifyReform===0)Reify.bump(a,'temple:'+T.id,.08);else Reify.bumpCRED(a,'temple:'+T.id)}
       T.gather??={frame:s.frame,ids:new Set()};T.gather.ids.add(a.id);
       // Efeito cultural: aproxima do credo do templo e dos outros presentes; reunir dá ânimo.
       const k=.06*(s.cfg.drift??1);
@@ -585,6 +612,8 @@ const Works = (() => {
       s.emit('build',null,'Ergueram uma casa de comércio junto ao fundo '+(f.id+1)+': '+who+'.',1,w.x,w.y);
     }else if(w.type==='cais'){
       s.emit('build',null,'Ergueram um cais na margem do rio: '+who+'.',1,w.x,w.y);
+    }else if(w.type==='torre'){
+      s.torreN=(s.torreN||0)+1;s.emit('build',null,'Ergueram uma torre de vigia: '+who+'.',1,w.x,w.y);
     }else if(w.type==='moinho'){
       s.emit('build',null,'Ergueram um moinho na margem do rio: '+who+'.',1,w.x,w.y);
     }else if(w.type==='templo'){
@@ -637,5 +666,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {init,minute,options,label,finish,values,KINDS,DESIGNS,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
+  return {conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
 })();

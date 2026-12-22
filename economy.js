@@ -67,7 +67,7 @@ const Economy = (() => {
   const RECIPES={kw:{w:.6},ks:{w:.35,s:.5},pw:{w:.7},ps:{w:.35,s:.6},hw:{w:.6},hs:{w:.35,s:.5},lw:{w:.5},ls:{w:.3,s:.4},tc:{w:.4},ar:{w:.6},dd:{w:.4},
     kf:{w:.3,bf:.5},pf:{w:.3,bf:.6},hf:{w:.3,bf:.5},lf:{w:.3,bf:.4},ac:{cc:1.4},am:{bf:1.4,cc:.5},gr:{bf:.8},cn:{w:4},vl:{w:8,j:3}};
   // Esconderijos e fundos podem crescer muito, mas cada nível custa mais.
-  const CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
+  const SILO_CAP=40,CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
   const CAVE_UP=[null,{w:3},{w:4,s:3},{w:6,s:6},{w:9,s:10},{w:13,s:15},{w:18,s:22}], FUND_UP=[null,{w:4},{w:6,s:4},{w:9,s:8},{w:14,s:13},{w:20,s:20},{w:28,s:30}];
   const KEEP=[1,.85,.7,.55,.47,.4,.34];
   function storageKeep(s,site,level=site.level){
@@ -405,6 +405,8 @@ const Economy = (() => {
         const fl=25+110*(1-(n.genes?.bold??.5));
         for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
       }
+      if(typeof Combate!=='undefined')Combate.animal(s,n,bite);
+      if(n.dead)continue;
       if(n.fleeing>0){n.fleeing--;speed*=1.7}
       // Cobras: não perseguem, mas picam quem passa muito perto.
       if(SPEC(n).venom&&n.wild&&s.frame%20===n.id%20&&n.cool<=0){
@@ -447,7 +449,7 @@ const Economy = (() => {
       // Javalis reviram plantações sem cerca.
       if(SPEC(n).crops&&s.frame%15===n.id%15){
         const c=W.cellAt(n.x,n.y);
-        if(c.crop&&c.fence<1&&rng()<.35){
+        if(c.crop&&c.fence<1&&rng()<.35&&!(typeof Vigia!=='undefined'&&Vigia.repels(s,n,c))){
           c.crop.growth-=.35;
           if(typeof Causal!=='undefined')Causal.harm(s,'solo',null,s.all[c.crop.planter],c.x,c.y);
           if(c.crop.growth<0){
@@ -499,9 +501,13 @@ const Economy = (() => {
     }
   }
   function bite(s,m,wolf,prey){
-    wolf.cool=260;
+    wolf.cool=wolf.combatHunter===prey&&s.cfg.reactiveCombat!==0?30:260;
+    if(prey.kind==='agent'&&typeof Combate!=='undefined')Combate.noteHit(s,prey,wolf);
     const a=s.rng()*6.28;wolf.tx=wolf.x+Math.cos(a)*160;wolf.ty=wolf.y+Math.sin(a)*160;wolf.prey=null;
+    if(s.torreN&&Torre.warns(s,wolf))return;
+    if(s.caesN&&Caes.warns(s,wolf,prey))return;
     if(prey.kind==='animal'){
+      if(prey.tamer!=null&&typeof Vigia!=='undefined'&&Vigia.repels(s,wolf,prey))return;
       prey.dead=true;prey.cause='predação';wolf.food=Math.min(1,(wolf.food??.5)+.6);
       s.emit('attack',null,Nature.animalName(wolf).replace(/^u/,'U')+' abateu '+Nature.animalName(prey)+(prey.tamer!=null&&s.all[prey.tamer]?' de '+s.all[prey.tamer].name:'')+'.',0,prey.x,prey.y);
       return;
@@ -585,13 +591,13 @@ const Economy = (() => {
     const hungerP=a.nut?clamp((.7-a.nut.prot)/.7):0,wantP=1+1.6*hungerP*(s.cfg.proteinNeed??1);
     const V={};for(const k of KEYS)V[k]=0;V.f=fv;V.g=fv*1.04;V.m=fv*1.45*wantP;V.p=fv*1.3*wantP;
     const toolsN=TOOLS.reduce((v,k)=>v+stock(a,k),0);
-    const upNeed=a.cave.level<CAVE_UP.length-1&&quantity(a.cave.stock)>(CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0))*.6?.45:0;
+    const upNeed=a.cave.level<CAVE_UP.length-1&&quantity(a.cave.stock)>(CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0))*.6?.45:0;
     V.w=.05+1.35*exp(-stock(a,'w')/2.05-toolsN/4)+upNeed;
     V.s=.04+1.05*exp(-stock(a,'s')/2.2)+(a.cave.level>=1?upNeed:0);
     const use={axe:1.15,pick:.55+.5*(a.nearRocks?1:0),hoe:.5+.45*(a.planted?1:0),spear:.45+.6*min(1,a.threat+(a.danger||0))};
     {const hq=min(1,.55*(a.nut?clamp((.7-a.nut.prot)/.7):0)+.35*min(1,a.threat+(a.danger||0))+.25*(a.strategy?.explore??.5));const he=min(1,(a.exp?.h||0)/4);use.bow=.95+1.1*hq+.55*he;use.dart=.7+.8*hq+.4*he}
     // A tocha vale por permitir trabalhar à noite, afastar predadores e abrir roça com fogo.
-    use.torch=.3+.55*min(1,(a.danger||0)+(Life.isNight(s)||Life.isDusk(s)?.5:0))+.25*(a.kids.length?1:0)+.25*(a.planted?1:0);
+    use.torch=.3+.55*min(1,(a.danger||0)+(Life.isNight(s)||Life.isDusk(s)?.5:0))+.25*(a.kids.length?1:0)+.25*(a.planted?1:0)+(typeof Pavor!=='undefined'?Pavor.need(s,a):0);
     for(const k of TOOLS){
       const g=GOODS[k];if(!g.tool)continue;
       const have=toolTier(a,g.tool);
@@ -651,7 +657,7 @@ const Economy = (() => {
     const unreach=site=>{const f=a.unreach?.get(site.uid);return f!=null&&s.frame-f<6*FPM?4:0};
     // Com canoa, o mar e o rio viram caminho (mais lento que a terra, mas abre as ilhas).
     // Barco à vela (SPEC §11.4, #134): atravessa a água mais depressa que a canoa (boat=2 em world.reach). cfg.barcoVela=0 desliga.
-    const boat=(s.cfg.barcoVela!==0&&(a.stock.vl||0)+(a.cave.stock.vl||0)>=1)?2:(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
+    const boat=typeof Barco!=='undefined'?Barco.level(s,a)||false:(s.cfg.barcoVela!==0&&(a.stock.vl||0)+(a.cave.stock.vl||0)>=1)?2:(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
     // Exploradores pesam menos a distância e se sentem atraídos por onde nunca estiveram.
     const ex=a.strategy?.explore??.5,exK=(s.cfg.exploreDrive??1)*(ex-.5);
     const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(boat&&typeof Works!=='undefined'&&W.landOf(a.x,a.y)!==W.landOf(site.x,site.y)?Works.caisFator(s,a,site):1)*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
@@ -660,6 +666,7 @@ const Economy = (() => {
     const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0};
     // Aprendizado: cada um ajusta o valor das atividades pelo sucesso que teve nelas.
     let requested=null;
+    if(typeof Oportunidade!=='undefined')Oportunidade.begin(s,a);
     // Medo da emboscada (SPEC #223/#225 §19.4): em guerra do próprio grupo, trabalho solitário longe do abrigo perde valor.
     // Risco_isolado = dist_abrigo/400 × (1 − aliados perto/3) × 0.35. cfg.warFear=0 desliga.
     let warRisk=null;
@@ -676,11 +683,13 @@ const Economy = (() => {
     };
     const AMBUSH=new Set(['gather','mine','hunt','clear','plant','harvest']);
     const consider=(o,value)=>{
+      if(typeof Combate!=='undefined'&&['hunt','assault','raid'].includes(o.kind)&&Combate.avoid(s,a,o.site))return;
       if(!fighter&&(o.kind==='raid'||o.kind==='hunt'||o.kind==='burn'))return;
       if(AMBUSH.has(o.kind)){const r=ambush(o);if(r>0){value-=r;(s.tot??={}).warAmbushCuts=(s.tot.warAmbushCuts||0)+1}}
       // Cozinhar junto ao fogo é coisa da noite: a própria chama ilumina (cuisine 'cook', receitas de fogo do technic).
       const byFire=s.cfg.cookPlan!==0&&s.cfg.cookNight!==0&&(o.kind==='cook'||o.kind==='process'&&o.recipe?.fire&&o.recipe.op!=='carbonizar'&&o.recipe.op!=='fundir');
       if(night&&!NIGHTOK[o.kind]&&!byFire)value=value*(torch?.7:.3)-(torch?.04:.15);
+      if(a.medoEscuro)value-=Pavor.late(s,a,o);
       value+=clamp((a.learn[o.kind]||0)*.3,-.2,.2)*c.learning;
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
@@ -692,6 +701,7 @@ const Economy = (() => {
       if(a.army!=null&&typeof Exercito!=='undefined')value+=Exercito.adjust(s,a,o);
       // Programa genético e aprendido (genome.js): empurrões por tipo de ação enquanto uma regra está ativa.
       if(a.drive){const d=a.drive[o.kind+':'+(o.r||o.site?.res)]||a.drive[o.kind];if(d){value+=d.v;o.gene=d.rule}}
+      if(typeof Oportunidade!=='undefined')Oportunidade.option(s,a,o,value);
       if(s.probe)s.probe(a,o.kind,value);
       s.labOption?.(a,o,value);
       if(s.labRequests?.get(a.id)===o.kind&&(!requested||value>requested.value))requested={...o,value};
@@ -798,7 +808,7 @@ const Economy = (() => {
           const keepV=n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?(same<=2?1.5:same>=6?.1:.3)*V.m+(SPn.milk?.5*V.m:0)+(SPn.eggs?.45*V.m:0)+(SPn.draft?.35*(V.w+V.s):0):0;
           // Montaria vale viva para todos (é o que leva, carrega e puxa); só a fome grande a põe na panela.
           const mealG=gain('m',min(free,max(1,.6*n.meat))),rideV=SPn.ride?((V.m>8?.5:1.25)*mealG+2.5)*(n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?1:2.4):0;
-          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-keepV-rideV);
+          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-keepV-rideV-(n.cao?Caes.keep(s,a,n):0));
         }
         continue;
       }
@@ -939,7 +949,7 @@ const Economy = (() => {
       for(const b of s.agents)if(b!==a&&dist(b,o)<130)risk+=.5;
       if(o.kind==='tree')risk*=o.stock/o.max;
       if(o.kind==='plot')risk*=(o.crop?.6:0)+W.animals.filter(n=>n.pen===o&&!n.dead).length*.4;
-      if(o.kind==='cave')risk=a.threat;
+      if(o.kind==='cave')risk=a.threat*(s.caesN?Caes.relief(s,o):1);
       risk+=(o.breached||0);
       if(risk<.3)continue;
       const h=min(left,.5);
@@ -1102,7 +1112,7 @@ const Economy = (() => {
   function walkOpts(s,a,t,fresh){
     const att=a.traits?.attention??.6,wan=a.traits?.wander??.5;
     const site=t.site;
-    const boat=(a.stock.cn||0)+(a.cave?.stock.cn||0)+(s.cfg.barcoVela!==0?(a.stock.vl||0)+(a.cave?.stock.vl||0):0)>=1;
+    const boat=typeof Barco!=='undefined'?Barco.level(s,a)>0:(a.stock.cn||0)+(a.cave?.stock.cn||0)+(s.cfg.barcoVela!==0?(a.stock.vl||0)+(a.cave?.stock.vl||0):0)>=1;
     // À noite sem tocha a pessoa enxerga pouco: tropeça mais e serpenteia (a tocha ajuda só um pouco).
     const dark=Life.isNight(s)?(toolTier(a,'torch')?.35:1):0;
     return {boat,avoid:true,miss:fresh?0:clamp(.04+.3*(1-att)+.25*dark,0,.6),wobble:.35+.9*wan+1.2*dark,seed:a.id*7.31+(s.frame>>7)*.37,
@@ -1120,6 +1130,7 @@ const Economy = (() => {
     if(t.kind==='sleep'&&(Life.isNight(s)||Life.isDusk(s)))u+=.6;
     if(a.energy<28&&(t.kind==='rest'||t.kind==='fund'||t.kind==='redeem'))u+=.6;
     if(t.kind==='extinguish'||t.kind==='assault')u+=1.1;
+    if(t.kind==='combatFlee')u+=2.8;
     if(t.kind==='deliver'||t.kind==='ritual')u+=.15;
     u+=.5*(a.traits?.haste??.4);
     return u;
@@ -1143,6 +1154,7 @@ const Economy = (() => {
   }
   function label(s,a,t){
     const site=t.site;
+    if(t.kind==='combatFlee')return ['Fugindo de '+(site?.name||Nature.animalName(site)),'raid'];
     let tl=Technic.label(s,a,t)||Conduct.label(s,a,t)||(typeof Polity!=='undefined'&&Polity.label(s,a,t));
     if(!tl)for(const M of s.mods){if(M.KINDS?.has(t.kind)){tl=M.label(s,a,t);break}}
     if(tl)return tl;
@@ -1180,6 +1192,11 @@ const Economy = (() => {
     }
   }
   function assign(s,a,t){
+    if(t.combatPaused){
+      const previous=t;
+      t=task(s,a,{...t,phase:'walk',elapsed:0,travelled:0,dist:0,started:false,combatPaused:false});
+      if(previous.kind==='deliver'&&t.kind!=='deliver')for(const [r,n] of Object.entries(previous.parcel.goods))a.stock[r]+=draw(a.carry,r,n);
+    }
     a.task=t;
     if(t.site&&t.site.crew!=null)t.site.crew++;
     if(t.kind==='gather')s.natureLabor+=t.t;
@@ -1211,6 +1228,7 @@ const Economy = (() => {
   }
   function choose(s,a){
     if(!Life.canWork(a))return childTask(s,a);
+    if(a.correUntil>s.frame)return task(s,a,Pavor.flee(s,a));
     if(Life.isNight(s)){
       const w=Social.nightWatch(s,a);
       if(w)return task(s,a,{kind:'guard',site:w,h:.6,t:.6,dur:frames(.6)+60,dest:spot(s,a,w),main:true,claim:false,night:true});
@@ -1219,7 +1237,7 @@ const Economy = (() => {
       const site=Social.sleepSite(s,a);
       return task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:spot(s,a,site),main:true});
     }
-    if(a.threat>.3&&quantity(a.cave.stock)>.25&&s.rng()<min(.7,a.threat*.5)){
+    if(a.threat>.3&&quantity(a.cave.stock)>.25&&s.rng()<min(.7,a.threat*.5)*(s.caesN?Caes.relief(s,a.cave):1)){
       const h=min(a.capacity*.48,.42*a.threat);
       return task(s,a,{kind:'guard',site:a.cave,h,t:h,dur:frames(h),dest:spot(s,a,a.cave),main:true,claim:true});
     }
@@ -1228,7 +1246,7 @@ const Economy = (() => {
     if(p.kind==='rest')return task(s,a,{kind:'rest',site:p.site,t:0,dur:28+floor(s.rng()*20),dest,main:true});
     if(p.kind==='pause')return task(s,a,{kind:'pause',site:null,t:0,dur:40+floor(s.rng()*50*(1-(a.stamina??100)/100)+20),main:true});
     const o={...p,dur:frames(p.t||.3),dest,main:true,q:1};
-    if(p.kind==='guard'){o.h=p.h}
+    if(p.kind==='guard'){o.h=p.h;if(p.watch)Vigia.start(s,o)}
     if(['raid','hunt','tame','slaughter','assault'].includes(p.kind)&&['agent','animal'].includes(p.site.kind))o.aim={x:p.site.x,y:p.site.y};
     // Quem vai cortejar segue a pessoa, que anda, como no saque e na caça; sem isso chegava aonde ela estava e 70% das vezes
     // ela já tinha ido embora. cfg.courtTrack=0 volta ao antigo.
@@ -1332,8 +1350,8 @@ const Economy = (() => {
       else{
         m.hunts++;(s.tot??={}).hunts=(s.tot.hunts||0)+1;
         const spear=huntTier(a);
-        const hunters=s.agents.filter(b=>b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work');
-        const q=max(1,hunters.length);
+        const hunters=s.agents.filter(b=>b!==a&&!b.dead&&b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work'&&dist(b,n)<=60);
+        const q=1+hunters.length;
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
         force=t.t;
         if(s.rng()<success(p,n.tough)){
@@ -1430,15 +1448,15 @@ const Economy = (() => {
       const spear=tierMult(toolTier(a,'spear'));
       const q=1+crewOf(s,obj,'raid');
       const pw=raidPower(a,t.t,spear)*sqrt(q)*(a.army!=null&&typeof Exercito!=='undefined'?Exercito.power(s,a):1);
-      const escaped=obj.kind==='agent'&&dist(a,obj)>85;
-      const chance=escaped?0:success(pw,resistance(s,obj,a));
+      const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>85);
+      const chance=escaped?0:success(pw,typeof FlechaFogo!=='undefined'?FlechaFogo.apply(s,a,obj,resistance(s,obj,a)):resistance(s,obj,a));
       const loot=s.rng()<chance?draw(obj.stock,t.r,min(free(),raidPower(a,t.t,spear)*3.15)):0;
       got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;
       if(obj.kind==='fund'&&loot>0)Social.take(s,a,obj,t.r,loot);
       const victim=obj.kind==='cave'&&!obj.abandoned?obj.owner:obj.kind==='agent'?obj:null;
       if(victim)victim.threat+=obj.kind==='cave'?1:.6;
       // Luta corporal: quem defende pode ferir quem ataca, e vice-versa.
-      const present=victim&&!victim.dead&&dist(victim,obj.kind==='cave'?obj:victim)<75&&Life.canFight(victim);
+      const present=!escaped&&victim&&!victim.dead&&dist(victim,obj.kind==='cave'?obj:victim)<75&&Life.canFight(victim);
       if(present&&!loot)Life.hurt(s,a,(6+16*s.rng())*victim.strength*(1+.4*toolTier(victim,'spear')),'conflito',victim);
       else if(present&&loot){
         // Primeiro golpe (SPEC §19.1, #111): quem saqueia com arma um alvo ISOLADO (sem colega de grupo a <160 px, nem parente em casa) acerta antes de a vítima reagir:
@@ -1681,6 +1699,7 @@ const Economy = (() => {
       }
       const total=quantity(p.goods);
       const ok=n>=total*.98-EPS;
+      if(typeof Sustento!=='undefined'&&p.pledges.some(pl=>pl.clause?.sus))Sustento.paid(s,n);
       for(const pl of p.pledges)Social.fulfill(s,a,pl,ok);
       Social.delivered(s,a,p,n);
       const text=n>.6||s.rng()<.12?a.name+(isFund?' depositou ':' entregou ')+fmt(n)+' em bens'+(isFund?' no fundo '+(p.to.id+1):' para '+p.to.name)+'.':'';
@@ -1692,7 +1711,7 @@ const Economy = (() => {
       Social.fulfill(s,a,t.pledge,true);
       a.detail='Dedicou '+fmt(t.h)+' h à proteção prometida.';
     }else if(t.kind==='store'){
-      const cap=CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0);
+      const cap=CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0);
       let room=max(0,cap-load(a.cave.stock)),n=0;
       for(const r of KEYS){
         const wt=unit(r)?.3:1;
@@ -1721,8 +1740,22 @@ const Economy = (() => {
     if(t.kind==='guard'){t.site.guards.add(a);a.guarding=t.site;a.guardAgainst=t.against||null}
     const [action,type]=label(s,a,t);a.action=action;a.taskType=type;
   }
+  // Suspender a atividade sem perder a carga que ja estava a caminho.
+  function combatReplace(s,a,o){
+    const previous=a.task;
+    if(previous){
+      release(s,a,previous);
+      if(!previous.main)a.queue.unshift(previous);
+      a.task=null;
+    }
+    for(const queued of a.queue)queued.combatPaused=true;
+    a.wait=0;
+    if(o)assign(s,a,task(s,a,o));
+    return !!o&&a.task?.kind===o.kind;
+  }
   function tick(s,a){
     if(a.dead)return;
+    if(typeof Combate!=='undefined')Combate.tick(s,a,combatReplace);
     if(a.wait>0){a.wait--;a.walking=false;return}
     if(!a.task)assign(s,a,a.queue.shift()||choose(s,a));
     const t=a.task;
@@ -1772,10 +1805,11 @@ const Economy = (() => {
     }
     a.running=false;
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
+    if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);
     if(a.stamina==null)a.stamina=100;
     if(t.kind==='pause'||t.kind==='rest')a.stamina=min(100,a.stamina+.45);
     else if(t.kind==='sleep')a.stamina=min(100,a.stamina+.9);
-    else if(HEAVY.has(t.kind))a.stamina=max(0,a.stamina-.06);
+    else if(HEAVY.has(t.kind))a.stamina=max(0,a.stamina-.06*(typeof AtaqueRapido!=='undefined'?AtaqueRapido.staminaFactor(t):1));
     else a.stamina=min(100,a.stamina+.04);
     if(!t.started){t.started=true;begin(s,a,t)}
     a.walking=false;t.elapsed++;
@@ -1791,7 +1825,7 @@ const Economy = (() => {
       // Contador genérico de desfecho (#209, CONTADORES_CEGOS): fin_<tipo> = conclusões; fin0_<tipo> = conclusões sem ganho (got<=0). Atenção: nem todo 0 é falha
       // (finishMain devolve 'force', então o ganho vem de a.lastGot, gravado no fim dele; ex.: muster longe do ponto de reunião, deveres de posto, tarefas cujo ganho não é um bem). Só contador: nada decide por ele.
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
-      if(!a.dead)settle(s,a,t,f)}
+      if(!a.dead){if(typeof Combate!=='undefined')Combate.after(s,a,t);settle(s,a,t,f)}}
     else {finishAux(s,a,t);s.labAction?.(a,t,null)}
     a.wait=3+floor(s.rng()*8);
   }
@@ -1799,6 +1833,7 @@ const Economy = (() => {
     bind(s);
     s.effects=[];s.frame++;s.tick=floor(s.frame/FPM);
     const m=s.acc;
+    if(typeof Combate!=='undefined')Combate.frame(s);
     renew(s,m);
     Life.nightAnimals(s);
     Life.fires(s,m);
@@ -1839,5 +1874,5 @@ const Economy = (() => {
     return s;
   }
   function step(s){for(let i=0;i<FPM;i++)advance(s);return s}
-  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
+  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
 })();
