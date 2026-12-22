@@ -1006,17 +1006,31 @@ const Economy = (() => {
     // tarefas, de modo que quem está saciado passa a gastar tempo com relações. cfg.court=0 desliga.
     // Escala: média móvel do valor da melhor tarefa, atualizada em toda decisão de dia (não só quando se pode cortejar).
     if(a.adult&&!night)a.vAvg=a.vAvg==null?max(.5,best.value):.95*a.vAvg+.05*max(.5,best.value);
-    if(s.cfg.court!==0&&a.adult&&!night&&s.frame>=(a.nextMate||0)&&a.ties?.size){
+    // Cortejo como busca (cfg.courtSeek=0 volta ao antigo): além de quem já tem laço, entra quem se encontrou nos últimos
+    // 20 min e quem se vê por perto (até 350 px). E quem tem poucos parceiros possíveis morando perto (sem parentesco) quer
+    // mais ir atrás: sem isso, quem vive cercado de parentes quase nunca encontra com quem ter filhos.
+    const seek=s.cfg.courtSeek!==0;
+    if(s.cfg.court!==0&&a.adult&&!night&&s.frame>=(a.nextMate||0)&&(a.ties?.size||seek)){
       let kids=0;for(const id of a.kids){const k=s.all[id];if(k&&!k.dead&&!k.adult)kids++}
       const readiness=clamp((a.energy-38)/35)*clamp((foodOf(a.stock)+foodOf(a.cave.stock)+.8)/3);
       const plan=Life.reproductivePlan(s,a);
-      const desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan);
+      let desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan);
+      if(seek&&desire>.025){
+        let near=0;for(const y of s.agents)if(y.adult&&!y.dead&&y.sex!==a.sex&&abs(y.cave.x-a.cave.x)<200&&abs(y.cave.y-a.cave.y)<200&&Life.fertile(s,y)&&!Life.kin(a,y)&&++near>=3)break;
+        desire*=2-near/3;
+        s.acc.courtLonely=(s.acc.courtLonely||0)+(near===0?1:0);
+      }
       if(desire>.05){
         let by=null,bu=0;
-        for(const [id] of a.ties){
-          const y=s.all[id];if(!y||y.dead||!y.adult||y.sex===a.sex||Life.kin(a,y)||s.frame<(y.nextMate||0))continue;
-          if(abs(y.x-a.x)>600||abs(y.y-a.y)>600)continue;
+        const look=y=>{
+          if(!y||y.dead||!y.adult||y.sex===a.sex||Life.kin(a,y)||s.frame<(y.nextMate||0))return;
+          if(abs(y.x-a.x)>600||abs(y.y-a.y)>600)return;
           const u=Social.mateUtility(s,a,y).u;if(u>bu){bu=u;by=y}
+        };
+        for(const [id] of a.ties)look(s.all[id]);
+        if(seek){
+          for(const [id,h] of a.contactHistory||[])if(s.frame-h.last<20*FPM&&!a.ties.has(id))look(s.all[id]);
+          for(const y of s.agents)if(y!==a&&!a.ties.has(y.id)&&!a.contactHistory?.has(y.id)&&abs(y.x-a.x)<350&&abs(y.y-a.y)<350&&dist(a,y)<350)look(y);
         }
         if(by)consider({kind:'court',site:by,t:.15},desire*min(1,bu)*a.vAvg-work(.15)-travel(by));
       }
