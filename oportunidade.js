@@ -3,15 +3,22 @@ const Oportunidade = (() => {
   'use strict';
   const BASIC = new Set(['rest', 'pause', 'gather', 'mine', 'harvest', 'hunt', 'extract', 'shells', 'leaves']);
   const on = s => s.cfg.opportunityCost !== 0;
+  // O valor da melhor tarefa básica é o de uma tarefa inteira (ida e trabalho). Negociar prende a pessoa só HOLD quadros (social.js, hold);
+  // o que ela deixa de ganhar é o rendimento da tarefa nesse tempo. cfg.opportunityTempo=0 volta a cobrar a tarefa inteira.
+  const HOLD = 30, STEP = 2.1;
+  const tempo = s => s.cfg.opportunityTempo !== 0;
   function begin(s, a) {
-    if (on(s)) a.opportunity = { frame: s.frame, base: .035 };
+    if (on(s)) a.opportunity = { frame: s.frame, base: .035, dur: 38 };
   }
   function option(s, a, o, value) {
-    if (on(s) && BASIC.has(o.kind)) a.opportunity.base = Math.max(a.opportunity.base, value);
+    if (!on(s) || !BASIC.has(o.kind) || value <= a.opportunity.base) return;
+    a.opportunity.base = value;
+    a.opportunity.dur = 30 + 36 * (o.t || .3) + (o.site ? Math.hypot(a.x - o.site.x, a.y - o.site.y) / STEP : 0);
   }
   function threshold(s, a) {
     const o = a.opportunity;
-    return on(s) && o && s.frame - o.frame <= 240 ? .75 * o.base : 0;
+    if (!on(s) || !o || s.frame - o.frame > 240) return 0;
+    return .75 * o.base * (tempo(s) ? Math.min(1, HOLD * Math.max(0, s.cfg.busyBargain ?? 1) / o.dur) : 1);
   }
   function trade(s, gain) {
     return on(s) && gain < .25 ? gain - .60 : gain;
