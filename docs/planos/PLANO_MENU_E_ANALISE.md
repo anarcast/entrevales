@@ -97,12 +97,12 @@ Nada é apagado: o que sai da frente vai para "Ver detalhes".
 
 | Etapa | Entrega | Mexe no motor? | Pronto quando |
 |---|---|---|---|
-| **E1** | Catálogo, limpeza da seção 2, abas 1 a 3 e 6 com o que já existe | não | configuração antiga abre igual; mesma semente dá a mesma partida |
-| **E2** | Análise: forma nova, Panorama, destino das 18 abas | não | nenhuma informação de hoje fica inalcançável |
-| **E3** | Abas 7 e 8 da análise | não (sacra: só o coletor) | cada aba responde às suas perguntas em partida de 30 min |
-| **E4** | Coletor, "o que não aconteceu", gráficos por tema, aba 10 | só leitura | partida idêntica com e sem coletor; custo de até 2% |
-| **E5** | Menu 4, 5, 7 e 9: condições de partida por pessoa e grupo | sim, só no início | padrão dá a mesma partida de hoje; bens dados entram na contabilidade |
-| **E6** | Avançado por famílias, cenários revistos, conferência automática | não | desligar uma família zera o que ela promete |
+| **E1** (#562) | Catálogo, limpeza da seção 2, abas 1 a 3 e 6 com o que já existe | não | configuração antiga abre igual; mesma semente dá a mesma partida |
+| **E2** (#563) | Análise: forma nova, Panorama, destino das 18 abas | não | nenhuma informação de hoje fica inalcançável |
+| **E3** (#564) | Abas 7 e 8 da análise | não (sacra: só o coletor) | cada aba responde às suas perguntas em partida de 30 min |
+| **E4** (#565) | Coletor, "o que não aconteceu", gráficos por tema, aba 10 | só leitura | partida idêntica com e sem coletor; custo de até 2% |
+| **E5** (#566) | Menu 4, 5, 7 e 9: condições de partida por pessoa e grupo | sim, só no início | padrão dá a mesma partida de hoje; bens dados entram na contabilidade |
+| **E6** (#567) | Avançado por famílias, cenários revistos, conferência automática | não | desligar uma família zera o que ela promete |
 
 **Ordem sugerida:** E1 → E2 → E3 → E4 → E5 → E6. Depois de E3 o usuário já vê língua, cultura, religião, moral e sagrado.
 
