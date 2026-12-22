@@ -8,6 +8,10 @@ const Ideology=(()=>{
     share:['gift','deliver','contribute','fund'],rite:['ritual','rite','plaza'],protectSacra:['guard','patrol','build','contribute'],
     publicWork:['contribute','construct','found','build'],exchange:['market','barter','trade']
   };
+  // #595: ações que existem como tarefas e que mostram cada doutrina coletiva (GOAL_ACTIONS acima tem tarefas que não existem).
+  const ACT2={share:['gift','deliver','contribute','deposit','feast','redistribute','cuidar','aid'],rite:['ritual','rite','plaza','burnoffer','flagrite','recite'],
+    protectSacra:['guard','contribute','preservesacra','defense','extinguish'],publicWork:['contribute','construct','found','monument','repair','cleanditch','digditch','pave'],
+    exchange:['market','exchange','lend','credit']};
   const CULTURE={survive:[.3,.3,.2,.2,.3,.3],subsistence:[.3,.3,.2,.2,.3,.3],share:[.4,.4,.4,.9,.4,.3],rite:[.4,.8,.9,.5,.7,.3],protectSacra:[.5,.8,.9,.6,.6,.2],publicWork:[.6,.6,.6,.6,.8,.5],exchange:[.4,.3,.4,.4,.4,.9]};
   function createIdeologyNode(id,parentId,name,level,targetCul,adicoRules){return {id,parentId,name,level,targetCul,adicoRules,credScore:0,reified:false}}
   function node(s,kind){
@@ -89,9 +93,18 @@ const Ideology=(()=>{
   function applyIdeologicalBias(s,a,action,baseUtility){
     if(s.cfg.ideology===0)return baseUtility;
     const kind=a.ideologyGoal?.kind;
-    if(!kind||!GOAL_ACTIONS[kind]?.includes(action.kind))return baseUtility;
+    if(!kind)return baseUtility;
+    const novo=s.cfg.objetivoAcao!==0&&!!ACT2[kind];
+    if(novo?!ACT2[kind].includes(action.kind):!GOAL_ACTIONS[kind]?.includes(action.kind))return baseUtility;
     const belief=a.instBelief?.['ideol:'+kind],strength=belief?.s>=.35?belief.s*(belief.trust||.5):.15;
     const target=CULTURE[kind]||[],culture=a.cul||[],affinity=target.length?1-target.reduce((v,x,i)=>v+Math.abs(x-(culture[i]??.5)),0)/target.length:.5;
+    // #595: o objetivo coletivo é motivo de ação na medida em que a pessoa crê nele. O empurrão é proporcional ao valor
+    // típico das opções dela (vAvg), para não sumir ao lado de opções que valem ~3: ~2% só com o objetivo, até 15% com crença plena
+    // (crença × confiança, como no portão). Só desempata escolhas próximas; sobreviver/subsistir seguem como antes. cfg.objetivoAcao=0 volta ao antigo.
+    if(novo){
+      const conv=belief?belief.s*Math.min(1,(belief.trust??.6)/.6):0;
+      return baseUtility+.15*(.2+.8*conv)*(.5+.5*affinity)*Math.max(1,a.vAvg||1);
+    }
     let drive=kind==='share'?.1:kind==='protectSacra'?.12:kind==='publicWork'?.08:.1;
     // Scarcity shifts collective doctrines toward immediate provisioning and mutual aid.
     const scarcity=food(s,a)<4;
