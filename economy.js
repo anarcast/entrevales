@@ -67,7 +67,7 @@ const Economy = (() => {
   const RECIPES={kw:{w:.6},ks:{w:.35,s:.5},pw:{w:.7},ps:{w:.35,s:.6},hw:{w:.6},hs:{w:.35,s:.5},lw:{w:.5},ls:{w:.3,s:.4},tc:{w:.4},ar:{w:.6},dd:{w:.4},
     kf:{w:.3,bf:.5},pf:{w:.3,bf:.6},hf:{w:.3,bf:.5},lf:{w:.3,bf:.4},ac:{cc:1.4},am:{bf:1.4,cc:.5},gr:{bf:.8},cn:{w:4},vl:{w:8,j:3}};
   // Esconderijos e fundos podem crescer muito, mas cada nível custa mais.
-  const CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
+  const SILO_CAP=40,CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
   const CAVE_UP=[null,{w:3},{w:4,s:3},{w:6,s:6},{w:9,s:10},{w:13,s:15},{w:18,s:22}], FUND_UP=[null,{w:4},{w:6,s:4},{w:9,s:8},{w:14,s:13},{w:20,s:20},{w:28,s:30}];
   const KEEP=[1,.85,.7,.55,.47,.4,.34];
   function storageKeep(s,site,level=site.level){
@@ -586,7 +586,7 @@ const Economy = (() => {
     const hungerP=a.nut?clamp((.7-a.nut.prot)/.7):0,wantP=1+1.6*hungerP*(s.cfg.proteinNeed??1);
     const V={};for(const k of KEYS)V[k]=0;V.f=fv;V.g=fv*1.04;V.m=fv*1.45*wantP;V.p=fv*1.3*wantP;
     const toolsN=TOOLS.reduce((v,k)=>v+stock(a,k),0);
-    const upNeed=a.cave.level<CAVE_UP.length-1&&quantity(a.cave.stock)>(CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0))*.6?.45:0;
+    const upNeed=a.cave.level<CAVE_UP.length-1&&quantity(a.cave.stock)>(CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0))*.6?.45:0;
     V.w=.05+1.35*exp(-stock(a,'w')/2.05-toolsN/4)+upNeed;
     V.s=.04+1.05*exp(-stock(a,'s')/2.2)+(a.cave.level>=1?upNeed:0);
     const use={axe:1.15,pick:.55+.5*(a.nearRocks?1:0),hoe:.5+.45*(a.planted?1:0),spear:.45+.6*min(1,a.threat+(a.danger||0))};
@@ -1693,7 +1693,7 @@ const Economy = (() => {
       Social.fulfill(s,a,t.pledge,true);
       a.detail='Dedicou '+fmt(t.h)+' h à proteção prometida.';
     }else if(t.kind==='store'){
-      const cap=CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0);
+      const cap=CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0);
       let room=max(0,cap-load(a.cave.stock)),n=0;
       for(const r of KEYS){
         const wt=unit(r)?.3:1;
@@ -1840,5 +1840,5 @@ const Economy = (() => {
     return s;
   }
   function step(s){for(let i=0;i<FPM;i++)advance(s);return s}
-  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
+  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
 })();
