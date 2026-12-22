@@ -66,8 +66,8 @@ const C = {
   // ---- cenas da bateria única (#543); a montagem de cada uma está na seção 4 de docs/planos/PLANO_BATERIA_UNICA.md ----
   safra: { min: 14, cobre: 'lavoura já plantada, moinho, custo de moer, bicho na roça e seca no minuto 4',
     faz: `const G=grupos(3,1),r=moer(),cel=new Set();for(const a of ad()){for(const k of ['g','f','y','r'])a.crops.add(k);dar(a,{g:8,f:3,w:3,s:3});if(r)Motor.Technic.learn(s,a,r,null,true);
-      const L=s.world.cells.filter(c=>!c.crop&&!cel.has(c)&&D(c,a.cave)<260&&s.world.dry(c.x,c.y)).sort((x,y)=>D(x,a.cave)-D(y,a.cave)).slice(0,2);
-      for(const c of L){cel.add(c);c.crop={planter:a.id,sown:s.frame,growth:.5,yield:5*(c.fert||1),base:5,kind:'g',good:'g',speed:1,mix:0,fit:0,fitN:0};Motor.Social.claim(s,a,c,1)}}
+      const L=s.world.cells.filter(c=>c.arable&&!c.crop&&!cel.has(c)&&D(c,a.cave)<420&&s.world.dry(c.x,c.y)).sort((x,y)=>D(x,a.cave)-D(y,a.cave)).slice(0,2);
+      for(const c of L){cel.add(c);c.crop={planter:a.id,sown:s.frame,growth:.5,yield:5*(c.fert||1),base:5,kind:'g',good:'g',speed:1,mix:null,fit:0,fitN:0};Motor.Social.claim(s,a,c,1)}}
       G.forEach(g=>fundo(g,{f:8}));const m=gente(G[0]),c=meio(m.map(a=>a.cave));for(const a of m)a.designs.add('moinho');
       if(s.cfg.taxaMoagem!==0){const y=c.y,x=s.world.river(y);let p=null;for(let d=20;d<160&&!p;d+=6)for(const q of [x-d,x+d])if(!p&&s.world.dry(q,y))p={x:q,y};if(p)obra('moinho',p,{owner:m[0].id,group:G[0].id})}
       [...cel].filter((_,i)=>i%8===0).forEach(c=>bicho('javali',c.x+60,c.y+20))`.replace(/\n\s*/g,''), choques: [{ em: 4, fn: 'seca' }] },
