@@ -103,7 +103,12 @@ const Agro = (() => {
       const k=c.crop.kind||'g',acc=ctx.access(c);
       const cells=[c,...neighbors(s,c).filter(x=>x.crop&&x.crop.growth>=1&&x.crop.planter===c.crop.planter)].slice(0,6);
       const out=min(ctx.free,cells.reduce((v,x)=>v+x.crop.yield,0));
-      ctx.consider({kind:'harvest',site:c,cells,r:k,t:.2+.08*cells.length,acc},acc.chance*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1)-ctx.work(.2+.08*cells.length)-ctx.travel(c)-acc.cost);
+      // Mutirão (SPEC §23, #93): colher a lavoura madura de um aliado (laço > .35, mesmo grupo ou parente) rende a parte do dia trabalhado (40%)
+      // e o resto vai ao dono: quem ajuda ganha um pouco menos que colhendo o próprio, mas ganha o laço e vira credor de ajuda na sua colheita.
+      // cfg.mutirao=0 desliga.
+      const ally=helper(s,a,c.crop.planter);
+      const mut=ally?.4*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1):null;
+      ctx.consider({kind:'harvest',site:c,cells,r:k,t:.2+.08*cells.length,acc,mutirao:ally?c.crop.planter:undefined},mut!=null?mut+.1*ally-ctx.work(.2+.08*cells.length)-ctx.travel(c):acc.chance*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1)-ctx.work(.2+.08*cells.length)-ctx.travel(c)-acc.cost);
     }
     // Adubar a roça inteira de uma vez (lotes próprios em crescimento). Folha amarela e planta fraca mostram
     // a terra cansada: o ganho esperado é maior onde o vigor da planta é baixo (o vigor reflete o nitrogênio, com ruído).
@@ -216,6 +221,13 @@ const Agro = (() => {
         }
       }
       if(!got){a.detail='A colheita não estava mais lá.';return 0}
+      if(t.mutirao!=null&&t.mutirao!==a.id){
+        const o=s.all[t.mutirao],T=s.tot??={};
+        if(o&&!o.dead&&helper(s,a,o.id)){
+          const dono=E.use(a,t.r,.6*got);
+          if(dono>0){o.stock[t.r]=(o.stock[t.r]||0)+dono;T.mutiraoDias=(T.mutiraoDias||0)+1;T.mutiraoParaDono=(T.mutiraoParaDono||0)+dono;(o.mutirao??={})[a.id]=(o.mutirao[a.id]||0)+1;Social.tie?.(a,o,.03);got-=dono}
+        }
+      }
       const k=t.r;a.detail='Colheu '+got.toFixed(1).replace('.',',')+' de '+E.GOODS[k].name+(t.cells.length>1?' em '+t.cells.length+' lotes':'')+'.';
       s.emit('grain',a.id,'',got);a.lastObj=t.site;Social.claim(s,a,t.site,.4);
       return got;
@@ -241,6 +253,13 @@ const Agro = (() => {
     return 0;
   }
   // ---------- Ciclo ----------
+  // Aliado de quem planta: a colheita alheia só vira mutirão com laço > .35, parentesco ou mesmo grupo (retorna a força do laço, ou 0).
+  function helper(s,a,id){
+    if(s.cfg.mutirao===0||id==null||id===a.id)return 0;
+    const o=s.all[id];if(!o||o.dead)return 0;
+    const t=a.ties?.get(id)||0;
+    return t>.35||Life.kin(a,o)||(a.group>=0&&a.group===o.group&&t>.15)?max(.2,min(1,t)):0;
+  }
   function minute(s,m){
     const W=s.world;
     for(const c of W.cells){
