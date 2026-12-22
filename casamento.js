@@ -47,7 +47,16 @@ const Casamento = (() => {
     }
     return heir;
   }
+  // Custo de busca de parceiro (SPEC §4/D3, #264): cortejar um desconhecido ou um estranho custa mais do que alguém já ligado (laço, familiaridade, mesma cultura);
+  // pesa no valor da opção 'court' em economy.js. .05·(1+2·estranhamento)·(1 − metade se há laço) + .03 se nunca se encontraram (sem a.contactHistory). cfg.buscaParceiro=0 desliga.
+  function searchCost(s, a, y) {
+    if (s.cfg.buscaParceiro === 0 || !y) return 0;
+    const tie = (a.ties?.get(y.id) || 0) > .2, known = tie || a.contactHistory?.has(y.id);
+    const c = .05 * (1 + 2 * Life.estrangement(a, y)) * (tie ? .5 : 1) + (known ? 0 : .03);
+    const T = s.tot ??= {}; T.buscaParceiroN = (T.buscaParceiroN || 0) + 1; T.buscaParceiroSoma = (T.buscaParceiroSoma || 0) + c;
+    return c;
+  }
   const summary = s => { const t = s.tot || {}; return { conjuge: t.herdaConjuge || 0, filho: t.herdaFilho || 0, coabitante: t.herdaCoabit || 0, terra: t.herdaTerra || 0, viuvaSemAbrigo: t.viuvaSemAbrigo || 0 } };
-  return { succeed, spouse, summary };
+  return { succeed, spouse, searchCost, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Casamento', ordem: 100, mod: Casamento });
