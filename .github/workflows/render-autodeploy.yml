@@ -65,7 +65,7 @@ jobs:
             case "$status" in
               200) break ;;
               409) echo 'Battery jobs still running; waiting.' ;;
-              404)
+              404|405)
                 # First deployment from a version without the atomic drain endpoint.
                 jobs=$(curl --fail --silent --show-error -b "$BATT_COOKIE" "$SIM_URL/api/batteries")
                 if [[ $(jq -r '.active' <<< "$jobs") == 0 ]]; then break; fi
