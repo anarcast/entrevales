@@ -460,6 +460,7 @@ const Polity = (() => {
       const prosper=energy/100+.06*log1p(trade)+(fund?.12:0)+.05*log1p(list.length)-.5*danger+(typeof Regras!=='undefined'?Regras.agglom(s,people.length,trade):0);
       out.push({x,y,n:list.length,people:people.length,prosper,caves:list,kind:list.length>=14&&trade>3?'vila':list.length>=6?'aldeia':list.length>=3?'povoado':'casas isoladas'});
     }
+    if(typeof Myrdal!=='undefined')Myrdal.apply(s,out);
     s.pol.settlements=out.sort((a,b)=>b.n-a.n);
     for(const st of out)for(const c of st.caves)c.settlement=st;
     m.settlements=out.filter(x=>x.n>=3).length;m.largest=out[0]?.people||0;
