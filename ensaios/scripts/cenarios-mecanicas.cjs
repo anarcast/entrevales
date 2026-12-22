@@ -53,14 +53,14 @@ const C = {
     faz: "letrados();const G=grupos(3),K=[{g:14,y:4},{p:8,l:5,c:6},{w:10,s:8,ks:1,pe:3}];G.forEach((g,n)=>{fundo(g,{});for(const i of g.members)dar(s.all[i],{f:2,...K[n%3]})});for(const a of ad())a.designs.add('casacomercio');" },
   poder: { min: 12, cobre: 'Estado por contrato, por indivíduo e por coalizão, polícia, imposto, município, motim, queda',
     faz: "letrados();const G=grupos(4);for(const g of G)fundo(g,{f:15,g:15});const R=s.all[G[0].leader];R.status=1;dar(R,{f:20,g:20});for(const a of ad()){a.victimized=1.5;dar(a,{f:4});if(a!==R&&a.defer)for(const d of ['guerra','juizo','partilha'])a.defer[d]?.set(R.id,.6)}" },
-  peste: { min: 12, cobre: 'doença, remédio (ervas), cura, órfão, herança, fundo em crise (T-2, #521)',
-    faz: 'const G=grupos(3);for(const g of G)fundo(g,{f:8,z:6});for(const a of ad())dar(a,{f:4,z:3,w:2});', choques: [{ em: 1, fn: 'peste' }, { em: 2, fn: 'fome' }] },
-  ilha: { min: 12, cobre: 'barco, cais, sal, coco, tartaruga, viagem entre ilhas (T-2, #521)',
-    faz: "ideias();const G=grupos(2);for(const g of G)fundo(g,{f:8});for(const a of ad()){a.designs.add('cais');dar(a,{f:4,w:7,s:4,co:3,sm:3,cn:1,j:3})}" },
-  bicho: { min: 12, cobre: 'cavalo, cão, rebanho, pasto, onça, isca, corda, pastorear (T-2, #521)',
-    faz: "for(const a of ad())dar(a,{f:4,j:3,m:3,rs:1,w:2,c:2});const G=grupos(2);for(const g of G)fundo(g,{f:8,m:6});" },
+  peste: { min: 12, cfg: { disutility: .25 }, cobre: 'doença, remédio (ervas), cura, órfão, herança, fundo em crise (T-2, #521)',
+    faz: 'const G=grupos(3);for(const g of G)fundo(g,{f:120,z:6});for(const f of s.world.funds)f.wall=1;s.pol??={};s.pol.recentRaids=6;s.tot??={};s.tot.raidsNear={};for(const f of s.world.funds)s.tot.raidsNear[f.id]=8;const L=ad();for(const a of L){dar(a,{f:4,z:3,w:2});a.debtTo??=new Map();for(const b of L.slice(0,6))if(b!==a)a.debtTo.set(b.id,1.2)}', choques: [{ em: 1, fn: 'peste' }, { em: 2, fn: 'fome' }] },
+  ilha: { min: 12, cfg: { bridges: 3, disutility: .25 },cobre: 'barco, cais, sal, coco, tartaruga, viagem entre ilhas (T-2, #521)',
+    faz: "ideias();const G=grupos(2);for(const g of G)fundo(g,{f:8});for(const a of ad()){a.designs.add('cais');dar(a,{f:4,w:7,s:4,co:3,sm:3,cn:1,j:3})}for(const p of s.world.bridges)p.integrity=.3;" },
+  bicho: { min: 12, cfg: { disutility: .25 }, cobre: 'cavalo, cão, rebanho, pasto, onça, isca, corda, pastorear (T-2, #521)',
+    faz: "for(const a of ad())dar(a,{f:4,j:3,m:3,rs:1,w:2,c:2});const G=grupos(2);for(const g of G)fundo(g,{f:8,m:6});ad().slice(0,8).forEach((a,i)=>{const d={uid:'D'+(s.tech.devSerial++),id:s.tech.devSerial,kind:'device',type:'canal',x:Math.round(a.cave.x+20+i*3),y:Math.round(a.cave.y+20),owner:a.id,mat:null,eff:.8,integrity:.12,stock:0,born:s.frame,home:null,dep:null,cell:null,claims:new Map(),guards:new Set(),crew:0};s.tech.devices.push(d);s.register(d)});" },
   cidade: { min: 12, cobre: 'zona, lotação, mofo, incêndio, aluguel: adultos juntos num raio de 90 px, cfg.urbanReal ligado (T-2, #521)',
-    faz: "s.cfg.urbanReal=1;ideias();const L=ad(),cx=L.reduce((v,a)=>v+a.x,0)/L.length,cy=L.reduce((v,a)=>v+a.y,0)/L.length;L.forEach((a,i)=>{const r=20+(i%5)*14,t=i*2.4;a.x=cx+r*Math.cos(t);a.y=cy+r*Math.sin(t)});const G=grupos(2);for(const g of G)fundo(g,{f:12,g:8});for(const a of L)dar(a,{f:4,w:6,s:6,a:3,y:2});" },
+    faz: "s.cfg.urbanReal=1;ideias();const L=ad(),cx=L.reduce((v,a)=>v+a.x,0)/L.length,cy=L.reduce((v,a)=>v+a.y,0)/L.length;L.forEach((a,i)=>{const r=20+(i%5)*14,t=i*2.4;a.x=cx+r*Math.cos(t);a.y=cy+r*Math.sin(t)});const G=grupos(2);for(const g of G)fundo(g,{f:12,g:8});for(const f of s.world.funds)f.wall=1;for(const a of L)dar(a,{f:4,w:6,s:6,a:3,y:2});" },
   // ---- cenas da bateria única (#543); a montagem de cada uma está na seção 4 de docs/planos/PLANO_BATERIA_UNICA.md ----
   safra: { min: 14, cobre: 'lavoura já plantada, moinho, custo de moer, bicho na roça e seca no minuto 4',
     faz: `const G=grupos(3,1),r=moer(),cel=new Set();for(const a of ad()){for(const k of ['g','f','y','r'])a.crops.add(k);dar(a,{g:8,f:3,w:3,s:3});if(r)Motor.Technic.learn(s,a,r,null,true);
@@ -105,7 +105,7 @@ module.exports = { C, BASE };
 if (require.main === module) {
   const [, , nome = 'lista', semente = 'rio', pasta = '.', over = '{}', trocas = '[]'] = process.argv;
   if (nome === 'lista' || !C[nome]) { for (const k in C) console.log(k.padEnd(9), C[k].min + ' min', C[k].cobre); process.exit(nome === 'lista' ? 0 : 1) }
-  const c = C[nome], op = { preparar: 's=>{' + BASE + c.faz + '}', choques: c.choques || [], trocas: JSON.parse(trocas) };
-  const r = spawnSync(process.execPath, [path.join(__dirname, 'censo-mecanicas.cjs'), semente, String(c.min), path.join(pasta, 'cen-' + nome + '-' + semente + '.json'), nome, over, JSON.stringify(op)], { cwd: path.resolve(__dirname, '..', '..'), encoding: 'utf8' });
+  const c = C[nome], op ={ preparar: 's=>{' + BASE + c.faz + '}', choques: c.choques || [], trocas: JSON.parse(trocas) };
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'censo-mecanicas.cjs'), semente, String(c.min), path.join(pasta, 'cen-' + nome + '-' + semente + '.json'), nome, JSON.stringify({ ...(c.cfg || {}), ...JSON.parse(over) }), JSON.stringify(op)], { cwd: path.resolve(__dirname, '..', '..'), encoding: 'utf8' });
   process.stdout.write(r.stdout || ''); if (r.status) { process.stderr.write((r.stderr || '').slice(0, 1500)); process.exit(r.status) }
 }
