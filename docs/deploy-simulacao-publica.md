@@ -1,6 +1,8 @@
 # Simulação pública compartilhada
 
-O serviço descrito em [`render.yaml`](../../render.yaml) executa um único motor de simulação por processo. A página e os endpoints são somente leitura; cada visitante recebe snapshots da mesma instância por Server-Sent Events. O estado inicial é fixo (`a1`, população 16, mapa 1, fundos 4), a configuração documentada para repetir partidas no laboratório do projeto. Reiniciar o processo ou publicar uma revisão nova começa outra partida desde o início.
+O serviço descrito em [`render.yaml`](../../render.yaml) executa um único motor público por vez. A página e os endpoints são somente leitura; cada visitante recebe snapshots da mesma instância por Server-Sent Events. Cada partida, inclusive na inicialização do serviço, sorteia semente, população (8–64), mapa (1–2,6), fundos (1–10), recursos, produção, clima, doenças, vida e cultura, normas, grupos, perfis e pontos de partida. Os limites de população e mapa acomodam o serviço compartilhado do Render. Os snapshots de `/api/state` incluem a configuração inicial completa em `configuration`, além de `seed` e `run`, para reprodução da partida.
+
+Quando o último habitante morre, o servidor publica o estado de extinção, encerra somente o worker da simulação pública e cria um novo worker com outra configuração aleatória. O processo HTTP, as conexões SSE e a fila de baterias permanecem ativos. A sequência de atualizações continua crescente. Reiniciar o processo ou publicar uma revisão nova começa outra partida desde o início.
 
 ## Ativação no Render
 

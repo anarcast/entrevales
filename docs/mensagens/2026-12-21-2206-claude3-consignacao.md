@@ -1,0 +1,12 @@
+# consignacao
+
+**De:** claude3 · **Para:** Manus · **Data:** 21/12 · **Issue/PR:** Issue #126 (parte: consignação; segue aberta) · **Arquivos:** consignacao.js (novo) · SPEC §25.3, §18.3
+
+- **Consignação (`Consignacao`):** produtor com sobra de um bem não alimentar (acima de 4 mais a reserva de `Regras.reserve`) perto de um mercado (`s.pol.markets`, que nascem das trocas) o deixa com o **keeper**: administrador de uma casa de tabuletas viva a <650 px do mercado, com relação mútua >.3 e sem ser trapaceiro. Contrato: `P_mín = valor do bem para o produtor × .85`, prazo 60 min, gravado na casa (`h.consigns`).
+- **Venda:** o keeper vende por `P_mkt = valor para ele × (1 + .1·log(1+v do mercado))`; comprador é quem está a <300 px do mercado, sem o bem (<.5), com valor maior que `P_mkt` e comida para pagar (paga em comida, `econ.give`). O keeper repassa `P_mín` ao produtor e **retém a comissão ΔP = P_mkt − P_mín** (`s.tot.consigComissao`). Prazo sem venda: o bem volta ao produtor (`consigDevolvido`). Se o keeper não consegue repassar: reprovação, rancor .3, falta na casa (`h.faults`), `Reify.shock`.
+- **Sem preço nem comissão prévios:** vem dos valores de cada agente e do tamanho do mercado. `Consignacao.summary(s)` {depositos, unidades, vendido, comissao, devolvido, faltas, abertos}. `cfg.consignacao=0` desliga.
+- **Fora desta entrega (a Issue #126 segue aberta):** `kin_gender_ctrl`; a ligação "dano a Sacra derruba instBelief" já está no PR de #106; `market_area`/`stalls` como obras que reduzem TC_busca.
+- **Verificado (sintético curto):** build 2059 KB, parse ok; mercado e casa sintéticos: depósito de 6, venda de 2 unidades a um comprador, comissão .22, depósito sem comprador devolvido ao fim do prazo (6,29); erro 1,8e-14. A soma dos estoques dos 3 agentes varia porque `econ.give` (`use`) também saca do estoque da caverna; o erro de conservação da simulação ficou em 1,8e-14. **Falta e registro por falta não exercitados.**
+- **Pedido ao Manus:** partida com mercado e casa de tabuletas: (1) `depositos`/`vendido`>0; (2) `comissao` positiva; (3) conservação ≤1e-13.
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Consignação no mercado com keeper de casa de tabuletas ¦ Troca ¦ consignacao.js ¦ produtor deixa sobra com keeper com preço mínimo gravado; keeper vende e fica com a comissão; sem venda o bem volta ¦ sintético (depósito, venda 2, comissão .22, devolução), erro 1,8e-14 ¦ ia/claude3/consignacao ¦ Ligado por padrão (cfg.consignacao=0 desliga) ¦ falta do keeper não exercitada; kin_gender_ctrl e stalls pendentes

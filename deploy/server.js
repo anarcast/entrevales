@@ -12,25 +12,43 @@ const clients = new Set();
 let latest = null;
 let failure = null;
 
-const simulation = new Worker(path.join(__dirname, 'simulation-worker.js'));
-simulation.on('message', message => {
-  if (message.type === 'snapshot') {
-    latest = message.snapshot;
-    failure = null;
-    const payload = `event: snapshot\ndata: ${JSON.stringify(latest)}\n\n`;
-    for (const client of clients) client.write(payload);
-  } else if (message.type === 'error') {
-    failure = message.message;
-    const payload = `event: status\ndata: ${JSON.stringify({ error: 'A simulação encontrou um erro.' })}\n\n`;
-    for (const client of clients) client.write(payload);
-    console.error('Simulation stopped:', failure);
-  }
-});
-simulation.on('error', error => {
-  failure = error.stack || error.message;
-  console.error('Simulation worker failed:', failure);
-});
+let simulation;
+let run = 0;
+let sequence = 0;
+let shuttingDown = false;
 
+function startSimulation() {
+  const worker = new Worker(path.join(__dirname, 'simulation-worker.js'), { workerData: { run: ++run } });
+  simulation = worker;
+  worker.on('message', message => {
+    if (simulation !== worker || shuttingDown) return;
+    if (message.type === 'snapshot') {
+      latest = { ...message.snapshot, sequence: ++sequence };
+      failure = null;
+      const payload = `event: snapshot\ndata: ${JSON.stringify(latest)}\n\n`;
+      for (const client of clients) client.write(payload);
+      if (latest.population === 0) {
+        console.log(`Simulation ${run} (seed ${latest.seed}) ended in extinction; starting a new world.`);
+        simulation = null;
+        worker.terminate().then(() => {
+          if (!shuttingDown) startSimulation();
+        }).catch(error => { failure = error.message; console.error(error) });
+      }
+    } else if (message.type === 'error') {
+      failure = message.message;
+      const payload = `event: status\ndata: ${JSON.stringify({ error: 'A simulação encontrou um erro.' })}\n\n`;
+      for (const client of clients) client.write(payload);
+      console.error('Simulation stopped:', failure);
+    }
+  });
+  worker.on('error', error => {
+    if (simulation !== worker || shuttingDown) return;
+    failure = error.stack || error.message;
+    console.error('Simulation worker failed:', failure);
+  });
+}
+
+startSimulation();
 const server = http.createServer((request, response) => {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
   if (batteryService.matches(url.pathname)) {
@@ -87,8 +105,9 @@ const server = http.createServer((request, response) => {
 server.listen(PORT, '0.0.0.0', () => console.log(`Live simulation listening on ${PORT}`));
 
 function shutdown() {
+  shuttingDown = true;
   batteryService.shutdown();
-  simulation.terminate().finally(() => server.close(() => process.exit(0)));
+  Promise.resolve(simulation?.terminate()).finally(() => server.close(() => process.exit(0)));
 }
 
 process.on('SIGTERM', shutdown);
