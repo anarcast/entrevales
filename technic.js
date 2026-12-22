@@ -37,7 +37,7 @@ const Technic = (() => {
     al:{F:.95,H:.1,warm:.35,gn:'ms',stem:'algodão'}, la:{F:.85,H:.15,warm:.7,gn:'fs',stem:'lã'}, pe:{F:.5,D:.3,H:.6,hide:1,warm:.5,gn:'fs',stem:'pele crua'},
     cc:{F:.7,D:.55,H:.1,leather:1,warm:.55,wet:.6,gn:'ms',stem:'couro curtido'},
     tu:{dye:'vermelho',B:.5,H:.4,gn:'ms',stem:'urucum'}, ta:{dye:'azul',B:.5,H:.4,gn:'ms',stem:'anil'}, tj:{dye:'amarelo',B:.5,H:.4,gn:'fs',stem:'açafroa'},
-    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
+    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},ce:{B:.2,Z:.7,D:.15,gn:'fs',stem:'cera'},pp:{B:.15,Z:.5,gn:'fs',stem:'própolis'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
     l:{Z:1,D:.2,gn:'ms',stem:'sal'},
     r:{E:.9,H:.6,gn:'fp',stem:'raízes'}, u:{E:.6,H:.9,gn:'mp',stem:'cogumelos'}, n:{E:1.5,H:.1,D:.4,gn:'fp',stem:'castanhas'},
     q:{F:.35,B:.2,H:.3,Z:.1,gn:'mp',stem:'temperos'}, z:{F:.4,H:.5,B:.1,gn:'fp',stem:'ervas'}, y:{E:1.1,H:.12,gn:'ms',stem:'feijão'},
@@ -742,6 +742,7 @@ const Technic = (() => {
       if(!E.contest(s,a,t))return 0;
       const n=min(d.stock,max(0,E.hand(a)-E.load(a.stock)),yieldOf(s,a,d,t.t,a.q||1)*(typeof Flores!=='undefined'?Flores.melMult(s,d):1));
       d.stock-=n;E.produce(s,a,t.r,n);
+      if(t.r==='i'&&typeof Cera!=='undefined')Cera.harvest(s,a,d,n);
       if(t.r==='p')a.fished=1;
       // Colmeias: as abelhas picam, a menos que haja fumaça (tocha).
       if(d.sting&&!E.toolTier(a,'torch')&&s.rng()<d.sting){a.energy=max(0,a.energy-6);a.detail+=' ';s.emit('attack',a.id,s.rng()<.3?a.name+' foi picad'+(a.sex==='f'?'a':'o')+' por abelhas.':'',3)}
