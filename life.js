@@ -304,7 +304,7 @@ const Life = (() => {
         const c=W.cellAt(t.x,t.y);
         c.ash=min(.8,(c.ash||0)+.35);
         if(s.cfg.fireTactics!==0&&t.controlledBurn!=null)c.veg=max(0,(c.veg||0)*.5);
-        if(c.crop){const who=s.all[c.crop.planter];c.crop=null;s.emit('destroy',null,'O fogo destruiu a plantação'+(who?' de '+who.name:'')+'.',0,c.x,c.y);s.onFireHarm?.(t.firedBy,who,c)}
+        if(c.crop){const who=s.all[c.crop.planter];c.crop=null;s.emit('destroy',null,'O fogo destruiu a plantação'+(who?' de '+who.name:'')+'.',0,c.x,c.y);s.onFireHarm?.(t.firedBy,who,c);if(typeof Causal!=='undefined')Causal.harm(s,'lavoura',s.all[t.firedBy]||null,who,c.x,c.y)}
         for(const [id] of claimsNear(s,t))s.onFireHarm?.(t.firedBy,s.all[id],t);
       }
     }
