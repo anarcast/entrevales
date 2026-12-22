@@ -43,11 +43,11 @@ const Aluguel = (() => {
       let paid=0;
       for(const k of s.econ.FOOD){if(paid>=ls.rent-1e-9)break;const g=s.econ.give(a,l,k,min(ls.rent-paid,a.stock[k]||0));paid+=g}
       tally(s,'aluguelPago',paid);
-      if(paid>=ls.rent-.05){ls.miss=0;Social.observe(l,a.id,true,.15)}
+      if(paid>=ls.rent-.05){ls.miss=0;Social.observe(s,l,a.id,true,.15)}
       else{
         ls.miss++;tally(s,'aluguelFalta');
         if(ls.miss>=2){
-          Social.observe(l,a.id,false,.5);Social.grudge(l,a.id,.3);
+          Social.observe(s,l,a.id,false,.5);Social.grudge(l,a.id,.3);
           const h=ls.reg!=null?(s.arch?.houses||[]).find(y=>y.id===ls.reg):null;
           if(h){h.faults=(h.faults||0)+1;tally(s,'aluguelFaltaRegistrada');if(typeof Reify!=='undefined')Reify.shock(a,'house:'+h.id)}
           a.leaseBloq=s.tick+120;endLease(s,ls,'despejo');continue;
