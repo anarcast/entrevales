@@ -505,6 +505,7 @@ const Economy = (() => {
     if(prey.kind==='agent'&&typeof Combate!=='undefined')Combate.noteHit(s,prey,wolf);
     const a=s.rng()*6.28;wolf.tx=wolf.x+Math.cos(a)*160;wolf.ty=wolf.y+Math.sin(a)*160;wolf.prey=null;
     if(s.torreN&&Torre.warns(s,wolf))return;
+    if(s.caesN&&Caes.warns(s,wolf,prey))return;
     if(prey.kind==='animal'){
       if(prey.tamer!=null&&typeof Vigia!=='undefined'&&Vigia.repels(s,wolf,prey))return;
       prey.dead=true;prey.cause='predação';wolf.food=Math.min(1,(wolf.food??.5)+.6);
@@ -807,7 +808,7 @@ const Economy = (() => {
           const keepV=n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?(same<=2?1.5:same>=6?.1:.3)*V.m+(SPn.milk?.5*V.m:0)+(SPn.eggs?.45*V.m:0)+(SPn.draft?.35*(V.w+V.s):0):0;
           // Montaria vale viva para todos (é o que leva, carrega e puxa); só a fome grande a põe na panela.
           const mealG=gain('m',min(free,max(1,.6*n.meat))),rideV=SPn.ride?((V.m>8?.5:1.25)*mealG+2.5)*(n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?1:2.4):0;
-          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-keepV-rideV);
+          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-keepV-rideV-(n.cao?Caes.keep(s,a,n):0));
         }
         continue;
       }
@@ -948,7 +949,7 @@ const Economy = (() => {
       for(const b of s.agents)if(b!==a&&dist(b,o)<130)risk+=.5;
       if(o.kind==='tree')risk*=o.stock/o.max;
       if(o.kind==='plot')risk*=(o.crop?.6:0)+W.animals.filter(n=>n.pen===o&&!n.dead).length*.4;
-      if(o.kind==='cave')risk=a.threat;
+      if(o.kind==='cave')risk=a.threat*(s.caesN?Caes.relief(s,o):1);
       risk+=(o.breached||0);
       if(risk<.3)continue;
       const h=min(left,.5);
@@ -1236,7 +1237,7 @@ const Economy = (() => {
       const site=Social.sleepSite(s,a);
       return task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:spot(s,a,site),main:true});
     }
-    if(a.threat>.3&&quantity(a.cave.stock)>.25&&s.rng()<min(.7,a.threat*.5)){
+    if(a.threat>.3&&quantity(a.cave.stock)>.25&&s.rng()<min(.7,a.threat*.5)*(s.caesN?Caes.relief(s,a.cave):1)){
       const h=min(a.capacity*.48,.42*a.threat);
       return task(s,a,{kind:'guard',site:a.cave,h,t:h,dur:frames(h),dest:spot(s,a,a.cave),main:true,claim:true});
     }

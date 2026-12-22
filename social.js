@@ -242,6 +242,7 @@ const Social = (() => {
       if(pledged)out.resist+=.72*g.strength*(1+.35*s.econ.toolTier(g,'spear')+.16*(1-Math.exp(-(g.exp?.guard||0)/6)));
     }
     if(mode!=='raid'&&typeof Vigia!=='undefined')out.resist+=Vigia.extra(s,a,obj,g=>blocks(s,g,a,obj,mode));
+    if(s.caesN&&typeof Caes!=='undefined')out.resist+=Caes.resist(s,a,obj);
     if(mode==='raid'&&s.torreN&&typeof Torre!=='undefined')out.resist+=Torre.wakes(s,a,obj,g=>blocks(s,g,a,obj,mode));
     if(obj.kind==='plot'&&obj.fence>0&&out.resist>0)out.resist+=.3*obj.fence;
     // Obrigações de abstenção (de pessoas ou de grupos inteiros, como territórios).
