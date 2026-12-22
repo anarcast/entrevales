@@ -254,6 +254,7 @@ const Registro = (() => {
           for(const q of witnesses)if(q&&!q.dead)Reify.bump(q,'house:'+h.id,.08);
         }
         p.reg={by:h.id,frame:s.frame,tb:true};h.tablets++;h.regs++;tally(s,'regRegistered');
+        if(typeof SacraCirculacao!=='undefined')SacraCirculacao.register(s,h,p);
         for(const side of ['a','b']){
           const rep=Social.repOf(s,p,side);
           if(rep&&rep!==a&&!rep.dead&&(rep.stock.f||0)>.1){const x=min(.06,rep.stock.f);rep.stock.f-=x;a.stock.f=(a.stock.f||0)+x;tally(s,'regFees',x);if(typeof Regras!=='undefined')Regras.flow?.(rep,a,'f',x)}

@@ -1803,6 +1803,7 @@ const Social = (() => {
     const tokenValue=(holder,list)=>list.reduce((v,t)=>v+t.value*rel(holder,t.issuer),0);
     const honorA=hasRule(s,'honor',a);
     // Trocar sem se entender é possível por gestos, mas rende menos.
+    const port=typeof SacraCirculacao!=='undefined'?SacraCirculacao.port(s,a,b):null;
     const talk=.62+.38*Lang.intel(a,b);
     // Bens unitários (ferramentas, cestos, mochilas) só trocam de mão em unidades inteiras.
     const U=k=>s.econ.unit(k);
@@ -1822,11 +1823,13 @@ const Social = (() => {
         if(held.length)pays.push({kind:'tokens',list:held});
         if(b.stock.s+b.cave.stock.s+b.stock.w+b.cave.stock.w>=.06&&!cheater(a,b.id)&&familiarity(a,b,s.frame)>.42&&Lang.intel(a,b)>.35&&Life.estrangement(a,b)<.78&&s.tokens.filter(t=>!t.dead&&t.issuer===b.id).length<6)pays.push({kind:'credit'});
         for(const pay of pays){
-          for(const price of [.4,.6,.8,1,1.3,1.7,2.2,3]){
+          const fixed=pay.kind==='good'&&port?SacraCirculacao.price(port,r1,pay.r):null;
+          const prices=fixed?[1]:[.4,.6,.8,1,1.3,1.7,2.2,3];
+          for(const price of prices){
             let ua,ub,q2;
             const giveA=gainLin(Va[r1],q1),getB=gainLin(Vb[r1],q1)*seenA;
             if(pay.kind==='good'){
-              q2=q1*price*Va[r1]/max(.01,Va[pay.r]);
+              q2=fixed?q1*fixed:q1*price*Va[r1]/max(.01,Va[pay.r]);
               if(U(pay.r))q2=Math.round(q2);
               if(q2>pay.max||q2<(U(pay.r)?1:.15))continue;
               ua=gainLin(Va[pay.r],q2)*pay.seen-giveA;ub=getB-gainLin(Vb[pay.r],q2);
@@ -1841,22 +1844,24 @@ const Social = (() => {
               ua=q2*trust*Va.f*.8*s.cfg.utility-giveA;
               ub=getB-q2*Vb.f*.55*(1+.6*(1-b.social.betray));
             }
-            ua*=talk;ub*=talk;
+            const understood=fixed?max(talk,.92):talk;
+            ua*=understood;ub*=understood;
             if(opportunity){ua=opportunity.trade(s,ua);ub=opportunity.trade(s,ub)}
             if(ua<=max(.02,baseA)||ub<=max(.02,baseB))continue;
             const np=ua*ub;
-            if(!best||np>best.np)best={r1,q1,pay,q2,ua,ub,np,price};
+            if(!best||np>best.np)best={r1,q1,pay,q2,ua,ub,np,price,fixed};
           }
         }
       }
     }
-    if(!best)return false;
+    if(!best){if(port)SacraCirculacao.rejected(s,port);return false}
     const {r1,q1,pay,q2}=best;
     const got=s.econ.use(a,r1,q1);b.stock[r1]+=got;
     if(mk)Marca.sold(s,a,b,r1,got);
     let text;
     if(pay.kind==='good'){
       const back=s.econ.use(b,pay.r,q2);a.stock[pay.r]+=back;
+      if(best.fixed)SacraCirculacao.traded(s,port,a,b,got+back);
       if(mk)Marca.sold(s,b,a,pay.r,back);
       // A troca só depende da revenda se o valor de uso isolado não bastava.
       Estratos.movement(s,a,b,r1,got,Vb[r1]>useB[r1]&&
@@ -2463,6 +2468,7 @@ const Social = (() => {
       a.given+=n;tie(a,p.to,.1*n);observe(s,p.to,a.id,true,.3);
       if(p.flow==='gift'){
         a.generosity=(a.generosity||0)+n;
+        if(typeof SacraCirculacao!=='undefined')SacraCirculacao.gift(s,a,p.to,n);
         if(p.pledges.some(pl=>(pl.rule?.kind||pl.clause?.verb)==='aid'))p.to.lastHelp.set(a.id,s.frame);
       }
     }
