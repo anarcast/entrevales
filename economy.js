@@ -281,7 +281,7 @@ const Economy = (() => {
     s.natureLabor=0;
     s.econ={values:a=>values(s,a),use,draw,bag,foodOf,quantity,load,KEYS,FOOD,TOOLS,GOODS,HAND,hand,give:transfer,toolTier,sk,FUND_BUILD,SHELTER_UP,KEEP,
       contest,produce:(s2,a,r,n)=>produce(s2,a,r,n),define:(k,g)=>define(s,k,g),BASEGOODS,believed,learnPlot:learn,stock,
-      unit,whole,move,wearUnit:(a,k,x)=>wearUnit(s,a,k,x),wornOf,mkTask:(a,o)=>task(s,a,o)};
+      unit,whole,move,wearUnit:(a,k,x)=>wearUnit(s,a,k,x),wornOf,passWear,mkTask:(a,o)=>task(s,a,o)};
     Technic.init(s);
     Social.init(s);
     Lang.init(s);
@@ -554,6 +554,11 @@ const Economy = (() => {
     return broke;
   }
   function wornOf(b,k){return WEAR.get(b)?.[k]||0}
+  // Numa troca (marca.js): o desgaste dos estoques de quem deu que ficaram sem nenhuma peça vai para o estoque de quem recebeu.
+  function passWear(from,to,k){
+    let w=0;for(const b of [from.stock,from.cave.stock]){const f=WEAR.get(b);if(b[k]<1&&f?.[k]>0){w+=f[k];f[k]=0}}
+    w=min(w,.95);if(w>0){const t=wearOf(to.stock);t[k]=(t[k]||0)+w}return w;
+  }
   function toolTier(a,kind){
     let t=0;
     for(const k of TOOLS)if(stock(a,k)>=.999)t=max(t,tierOf(k,kind));
