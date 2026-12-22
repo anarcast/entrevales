@@ -101,6 +101,24 @@ const Entes = (() => {
     if(typeof o.who==='string'){const L=(s.entesPat??={})[o.who]??={deve:0,compensado:0};L.compensado+=net;L.deve=Math.max(0,L.deve-net)}
     const t=s.tot??={};t.regNetEntes=(t.regNetEntes||0)+net;
   }
-  return {init,use:init,find,head,member,holds,onSide,sideOf,repOf,sideName,sideSize,owedKeys,netted};
+  // Legitimidade do mandato (SPEC §10.1, Issue #149). Na primeira vez que o pacto é lido, vê-se se quem assinou pelo ente ocupava o cargo
+  // (holds). Assinado com mandato, obriga cada membro como sempre (fator 1). Sem mandato o pacto vale, mas a adesão interna é baixa:
+  // o membro pesa a obrigação em .35 + .5 × a crença dele no ente (a.instBelief['<kind>:<id>'].s). Quem assinou se obriga por inteiro.
+  // Quem é do ente desconfia de quem assinou sem mandato (observe negativo de peso .3 a cada membro, uma vez).
+  // Pacto sem ente, ou de agente, fica com 1. cfg.entesMandato=0 desliga (fator 1).
+  function binding(s,p,side,a){
+    if(s.cfg.entesMandato===0)return 1;
+    const e=ent(p,side);if(!e||e.kind==='agent'||e.signerId==null)return 1;
+    if(e.bound==null){
+      const sg=s.all[e.signerId];e.bound=!!(sg&&!sg.dead&&holds(s,e,sg));
+      const t=s.tot??={};
+      if(!e.bound){t.entesSemMandato=(t.entesSemMandato||0)+1;const x=find(s,e);if(x)for(const b of s.agents)if(b!==sg&&member(s,e,b,x))Social.observe(s,b,e.signerId,false,.3)}
+      else t.entesComMandato=(t.entesComMandato||0)+1;
+    }
+    if(e.bound||a.id===e.signerId)return 1;
+    const b=a.instBelief?.[e.kind+':'+e.id]?.s||0;
+    return .35+.5*Math.min(1,Math.max(0,b));
+  }
+  return {init,use:init,find,head,member,holds,onSide,sideOf,repOf,sideName,sideSize,owedKeys,netted,binding};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Entes',ordem:0,mod:Entes});
