@@ -94,7 +94,34 @@ const Life = (() => {
   const canWork=a=>a.adult||a.dev.work>=.3;
   const canPact=a=>a.adult||a.dev.pact>=.6;
   const canFight=a=>a.adult||a.dev.body>=.6;
-  const workMult=a=>(a.adult?1:clamp(a.dev.work))*(a.pregnant?.45:1)*(a.lactating>0?.8:1)*(a.sickMult??1);
+  // Envelhecimento gradual: a idade reduz produtividade e capacidade antes do risco de morte.
+  const senescence=a=>clamp(((a?.age||0)-35)/35);
+  const workMult=a=>(a.adult?1:clamp(a.dev.work))*(1-.45*senescence(a))*(a.pregnant?.45:1)*(a.lactating>0?.8:1)*(a.sickMult??1);
+  function familyCarePotential(s,a){
+    let support=0;
+    for(const id of a.kids||[]){
+      const child=s.all[id];if(!child||child.dead)continue;
+      const maturity=child.adult?1:clamp((child.age+62-a.age-15)/20);
+      support+=maturity*(1-.45*clamp(dist(a,child)/800));
+    }
+    return clamp(support/2);
+  }
+  function careSupport(s,a){
+    let support=0;
+    for(const id of a.kids||[]){const child=s.all[id];if(child&&!child.dead&&child.adult)support+=1-.45*clamp(dist(a,child)/800)}
+    for(const [id,w] of a.ties||[]){
+      const b=s.all[id];if(!b||b.dead||!b.adult||b.age>a.age-12||w<.5||dist(a,b)>300)continue;
+      support+=.3*clamp(w/1.5);
+    }
+    return clamp(support/2);
+  }
+  function careNeed(s,a){return senescence(a)*(1-careSupport(s,a))}
+  function reproductivePlan(s,a){
+    if(!fertile(s,a))return 0;
+    const end=a.sex==='f'?45:62,remaining=end-a.age;
+    const urgency=clamp((28-remaining)/25);
+    return clamp((1-familyCarePotential(s,a))*(.3+.7*urgency));
+  }
   function fertile(s,a){
     if(!a.adult||a.dead||a.pregnant||a.hp<45||a.energy<30)return false;
     if(a.sex==='f'&&(a.age>45||(a.lactating||0)>s.frame))return false;
@@ -164,6 +191,13 @@ const Life = (() => {
     for(const a of s.agents.slice()){
       a.age+=FPM/YEAR;
       a.eAvg=a.eAvg==null?a.energy:.8*a.eAvg+.2*a.energy;
+      // Observações territoriais perdem confiança com a idade e podem ser reaprendidas.
+      const aging=senescence(a);
+      if(aging>0&&a.know?.size){
+        const keep=1-.018*aging;let forgot=false;
+        for(const [id,k] of a.know){k.sum*=keep;k.n*=keep;if(k.n<.2){a.know.delete(id);a.mapMemory?.delete(id);forgot=true}}
+        if(forgot)a.readMaps?.clear();
+      }
       if(!a.adult){
         const nut=clamp(a.energy/75,.1,1.2),prot=a.protectedNow?1.15:(isNightCount(s)?.85:1);
         const cap=clamp(a.age/12,0,1);
@@ -254,7 +288,7 @@ const Life = (() => {
         const d=dist(u,t);if(d>46)continue;
         const controlled=s.cfg.fireTactics!==0&&t.controlledBurn!=null;
         if(controlled&&(W.cellAt(u.x,u.y).uid!==t.controlledBurn||!canControlledBurn(s,s.all[t.firedBy],u)))continue;
-        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62))ignite(s,u,t.fireGen+1,t.firedBy,controlled);
+        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62)*(typeof Fogo!=='undefined'?Fogo.spreadMul(s,t,u):1))ignite(s,u,t.fireGen+1,t.firedBy,controlled);
       }
       for(const a of s.agents.slice())if(abs(a.x-t.x)<24&&dist(a,t)<24)hurt(s,a,1.4,'fogo');
       for(const n of W.animals)if(!n.dead&&dist(n,t)<70){const g=Math.atan2(n.y-t.y,n.x-t.x);n.tx=n.x+Math.cos(g)*140;n.ty=n.y+Math.sin(g)*140}
@@ -318,6 +352,6 @@ const Life = (() => {
   }
 
   return {makeChild,FPM,YEAR,DAY,ADULT,GESTATION,CAP,TRAITS,TRAIT_TEXT,phase,isNight,isDusk,period,untilMorning,day,darkness,
-    culture,cdist,estrangement,influence,cultureMinute,talents,canWork,canPact,canFight,workMult,fertile,kin,conceive,birth,
+    culture,cdist,estrangement,influence,cultureMinute,talents,senescence,careSupport,careNeed,reproductivePlan,canWork,canPact,canFight,workMult,fertile,kin,conceive,birth,
     bodyMinute,die,hurt,canControlledBurn,ignite,fires,extinguish,nightAnimals,defense,prestige};
 })();

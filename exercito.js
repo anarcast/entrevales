@@ -95,7 +95,7 @@ const Exercito = (() => {
       if(army.phase==='march'&&army.reached<=0&&near>=.5*men.length)army.reached=1;
       tally(s,'armMen_min',men.length);
       // Deserção.
-      if(army.morale<.4)for(const a of men){if(a.id===army.cmd)continue;if(s.rng()<.25*(1-.6*(a.strategy?.loyal??.5))){army.men.delete(a.id);a.army=null;tally(s,'armDeserted');Social.observe?.(s,a,cmd.id,false,.1)}}
+      if(army.morale<.4)for(const a of men){if(a.id===army.cmd)continue;if(s.rng()<.25*(1-.6*(a.strategy?.loyal??.5))){army.men.delete(a.id);a.army=null;tally(s,'armDeserted');if(typeof Mobilizacao!=='undefined')Mobilizacao.deserted(s,a,army,cmd);Social.observe?.(s,a,cmd.id,false,.1)}}
       if(army.morale<.2||age>10){disband(s,army,army.morale<.2?'moral baixa':'campanha longa')}
     }
     S(s).list=S(s).list.filter(x=>!x.over||s.frame-x.endAt<20*FPM);

@@ -91,7 +91,7 @@ const Agro = (() => {
           const t=min(1.2,(.3+(P.mix?.17:.13)*n)*(plow?.6:1)*(hoe?.85:1));
           const seedCost=Object.entries(need).reduce((v,[k,x])=>v+x*(ctx.V[k]||.3),0);
           const v=.6*log1p(exp0)*2-ctx.work(t)-seedCost*.6-ctx.travel(c)+(a.claims.has(c.uid)?.1:0);
-          ctx.consider({kind:'plant',site:c,cells,crops,mix:P.mix,t,r:crops[0]},v);
+          if(!(c.noPlantUntil>s.frame))ctx.consider({kind:'plant',site:c,cells,crops,mix:P.mix,t,r:crops[0]},v);
         }
       }
     }
@@ -103,7 +103,12 @@ const Agro = (() => {
       const k=c.crop.kind||'g',acc=ctx.access(c);
       const cells=[c,...neighbors(s,c).filter(x=>x.crop&&x.crop.growth>=1&&x.crop.planter===c.crop.planter)].slice(0,6);
       const out=min(ctx.free,cells.reduce((v,x)=>v+x.crop.yield,0));
-      ctx.consider({kind:'harvest',site:c,cells,r:k,t:.2+.08*cells.length,acc},acc.chance*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1)-ctx.work(.2+.08*cells.length)-ctx.travel(c)-acc.cost);
+      // Mutirão (SPEC §23, #93): colher a lavoura madura de um aliado (laço > .35, mesmo grupo ou parente) rende a parte do dia trabalhado (40%)
+      // e o resto vai ao dono: quem ajuda ganha um pouco menos que colhendo o próprio, mas ganha o laço e vira credor de ajuda na sua colheita.
+      // cfg.mutirao=0 desliga.
+      const ally=helper(s,a,c.crop.planter);
+      const mut=ally?.4*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1):null;
+      ctx.consider({kind:'harvest',site:c,cells,r:k,t:.2+.08*cells.length,acc,mutirao:ally?c.crop.planter:undefined},mut!=null?mut+.1*ally-ctx.work(.2+.08*cells.length)-ctx.travel(c):acc.chance*ctx.gain(k,out)*(ctx.keep?ctx.keep(k):1)-ctx.work(.2+.08*cells.length)-ctx.travel(c)-acc.cost);
     }
     // Adubar a roça inteira de uma vez (lotes próprios em crescimento). Folha amarela e planta fraca mostram
     // a terra cansada: o ganho esperado é maior onde o vigor da planta é baixo (o vigor reflete o nitrogênio, com ruído).
@@ -216,6 +221,13 @@ const Agro = (() => {
         }
       }
       if(!got){a.detail='A colheita não estava mais lá.';return 0}
+      if(t.mutirao!=null&&t.mutirao!==a.id){
+        const o=s.all[t.mutirao],T=s.tot??={};
+        if(o&&!o.dead&&helper(s,a,o.id)){
+          const dono=E.use(a,t.r,.6*got);
+          if(dono>0){o.stock[t.r]=(o.stock[t.r]||0)+dono;T.mutiraoDias=(T.mutiraoDias||0)+1;T.mutiraoParaDono=(T.mutiraoParaDono||0)+dono;(o.mutirao??={})[a.id]=(o.mutirao[a.id]||0)+1;Social.tie?.(a,o,.03);got-=dono}
+        }
+      }
       const k=t.r;a.detail='Colheu '+got.toFixed(1).replace('.',',')+' de '+E.GOODS[k].name+(t.cells.length>1?' em '+t.cells.length+' lotes':'')+'.';
       s.emit('grain',a.id,'',got);a.lastObj=t.site;Social.claim(s,a,t.site,.4);
       return got;
@@ -241,6 +253,13 @@ const Agro = (() => {
     return 0;
   }
   // ---------- Ciclo ----------
+  // Aliado de quem planta: a colheita alheia só vira mutirão com laço > .35, parentesco ou mesmo grupo (retorna a força do laço, ou 0).
+  function helper(s,a,id){
+    if(s.cfg.mutirao===0||id==null||id===a.id)return 0;
+    const o=s.all[id];if(!o||o.dead)return 0;
+    const t=a.ties?.get(id)||0;
+    return t>.35||Life.kin(a,o)||(a.group>=0&&a.group===o.group&&t>.15)?max(.2,min(1,t)):0;
+  }
   function minute(s,m){
     const W=s.world;
     for(const c of W.cells){
@@ -248,6 +267,12 @@ const Agro = (() => {
       const cr=c.crop;
       if(!cr){c.N=min(.55+.35*min(1.5,c.base),c.N+.012);c.pest*=.85;c.org=min(.8,c.org+.004);continue}
       const k=cr.kind||'g';
+      // Janela rígida da safra (SPEC §23.1, #94): lavoura madura que ninguém colhe apodrece no pé. Passados 3 min de madura, perde cfg.ripeDecay (.06)
+      // do rendimento por minuto (some de vez aos 9 min, em economy.js). O que se perde é a oportunidade de quem estava ocupado em outra coisa:
+      // s.tot.safraAtrasoPerda soma a comida que deixou de ser colhida por atraso. cfg.ripeDecay=0 volta ao corte seco.
+      if(cr.growth>=1&&(cr.ripe||0)>3*120&&(s.cfg.ripeDecay??.06)>0){
+        const d=cr.yield*(s.cfg.ripeDecay??.06);cr.yield-=d;const T=s.tot??={};T.safraAtrasoPerda=(T.safraAtrasoPerda||0)+d;
+      }
       cr.fit+=fit(s,k,c);cr.fitN++;
       // O feijão põe nitrogênio no lote e nos vizinhos.
       if(k==='y'){c.N=min(1.8,c.N+.02);for(const n of neighbors(s,c))if(n.N!=null)n.N=min(1.8,n.N+.006)}

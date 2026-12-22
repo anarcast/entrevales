@@ -53,7 +53,7 @@ const Conduct = (() => {
     if(c.cond?.items?.length>1||c.cond?.items?.some(x=>x.items?.length))return 4;
     if(c.cond?.items?.length||(c.cond?.type&&c.cond.type!=='always'))return 3;
     if(c.verb==='peace')return 1;
-    if(['aid','report'].includes(c.verb))return 2;
+    if(['aid','report','brigade'].includes(c.verb))return 2;
     if(['do','not'].includes(c.verb)&&['assault','raid'].includes(c.act)&&['agent','any'].includes(c.tgt?.type))return c.verb==='not'||c.once?2:3;
     return 3;
   }

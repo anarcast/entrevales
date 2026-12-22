@@ -308,6 +308,7 @@ const Social = (() => {
       // Estranhamento cultural: é mais fácil atacar quem parece estranho.
       pen*=1-min(.7,1.5*e);
       if(a.group>=0&&a.group===victim.group){pen*=1.8;const r=rule(s,'peace',a);if(r)pen+=.8*c.pressure*(.5+r.opinion)}
+      if(typeof Protecao!=='undefined')pen+=Protecao.raidPenalty(s,a,site);
       if(typeof Polity!=='undefined')pen=Polity.raidPenalty(s,a,victim,site,pen);
       if(Life.kin(a,victim))pen+=.6;
       pen*=1+.6*victim.status;
@@ -369,6 +370,7 @@ const Social = (() => {
   // ---------- Normas ----------
   const RULES={
     aid:{label:f=>'Socorrer o vizinho sem comida com '+pct(f)+' das reservas'},
+    brigade:{label:()=>'Acudir juntos aos incêndios num raio de 300 px'},
     give:{label:(f,r)=>'Partilhar '+pct(f)+' da produção'+(r&&r!=='all'?' de '+res(r):'')+' com o vizinho mais pobre'},
     deposit:{label:(f,r)=>'Destinar '+pct(f)+' da produção'+(r&&r!=='all'?' de '+res(r):'')+' ao fundo comum'},
     guard:{label:f=>'Vigiar o fundo comum com '+pct(f)+' do trabalho'},
@@ -846,6 +848,8 @@ const Social = (() => {
         if(v>bv){bv=v;best=c;a.sleepWith=y.id}
       }
     }
+    // Quem ainda dorme em pouso precário pode pernoitar na caverna de outro, pagando aluguel ou guardando a entrada (urbano.js, #86).
+    if(best===a.cave&&a.cave.camp&&typeof Urbano!=='undefined'&&Urbano.lodge){const L=Urbano.lodge(s,a);if(L)best=L}
     return best;
   }
   // Vigia noturna: quem se comprometeu a proteger o fundo, ou segue a norma de vigiar, às vezes passa a noite de guarda.
@@ -956,6 +960,7 @@ const Social = (() => {
     for(const [p,cl] of myClauses(s,a,'noburn'))if(covers(s,cl,tree))c+=.9+.5*s.cfg.pressure;
     const r=rule(s,'nofire',a);if(r)c+=.7*(.5+r.opinion)*s.cfg.pressure;
     if(dist(a.cave,tree)<150)c+=.3;
+    if(typeof Protecao!=='undefined')c+=Protecao.arsonPenalty(s,a,tree);
     return c;
   }
   function arson(s,a,tree,motive){
@@ -970,6 +975,7 @@ const Social = (() => {
       settleClause(p,sideOf(p,a),c,a.id,false,1);
       if(p.misses===1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' ateou fogo onde '+sideName(s,p,sideOf(p,a))+' prometera não queimar.'});
     }
+    if(typeof Incendio!=='undefined')Incendio.trial(s,a,tree,{safe,prohibited,victim:o&&o.id!==a.id?s.all[o.id]:null});
     const r=rule(s,'nofire',a);if(r)tally(s,a,false,r);
   }
   function fireHarm(s,by,victim,obj){
@@ -1039,6 +1045,8 @@ const Social = (() => {
     const rx=rule(s,'exogamy',x);
     if(rx&&x.group>=0)u+=(y.group!==x.group?.4:-.25)*(.5+rx.opinion)*c.pressure;
     if(typeof Moral!=='undefined')u+=Moral.kinBias(s,x,ex!=null&&ex!==y.id,!!(r&&x.group>=0&&y.group!==x.group&&!rx&&!wedBetween(s,x.group,y.group)));
+    // Quem prevê pouca ajuda familiar futura valoriza formar uma família enquanto ainda é fértil.
+    if(Life.fertile(s,x)&&Life.fertile(s,y))u+=.18*Life.reproductivePlan(s,x);
     // Quem pode engravidar pesa o custo de mais uma criança sem apoio.
     if(x.sex==='f'&&Life.fertile(s,x)){
       const care=myClauses(s,y,'care').some(([p])=>onSide(p,sideOf(p,y)==='a'?'b':'a',x));
@@ -1206,6 +1214,7 @@ const Social = (() => {
         return [amt*Va.f*(1-mine),amt*Vp.f*needOf(s,partner)];
       }
       case 'peace':return [.06+.1*actor.boldness*(1-actor.solidarity/2.5),.12+.3*min(1,partner.threat+(partner.danger||0)*.5)+(s.frame-partner.peaceDemand<6*FPM?.14:0)];
+      case 'brigade':return [.05+.05*(actor.danger||0),.1+.12*min(1,partner.claims.size/4)+(s.fires.length?.1:0)]; // brigada de incêndio (SPEC §27.3, #60): custa pouco, vale pelo que o parceiro protege
       case 'noburn':{const obj=s.objects.get(c.obj);return [.02+.08*actor.boldness*(s.econ.toolTier(actor,'torch')?1:.3),.1+.06*(partner.claims.size)+(obj?.crop?.2:0)]}
       case 'ritual':return [.04+.05*(1-actor.cul[2]),.05+.22*partner.cul[2]];
       case 'adopt':{const n=s.rules.filter(r=>r.scope===c.group).length;return [.04*n+.1*(1-actor.cul[5])*.5,.08+.03*n]}
@@ -1315,6 +1324,12 @@ const Social = (() => {
     const ca=s.world.cellAt(a.cave.x,a.cave.y),cb=s.world.cellAt(b.cave.x,b.cave.y);
     if(s.fires.length||s.econ.toolTier(a,'torch')||s.econ.toolTier(b,'torch'))
       out.push({kind:'nofire',make:()=>({ta:[C('noburn',0,{obj:cb.uid,area:2})],tb:[C('noburn',0,{obj:ca.uid,area:2})]})});
+    // Brigada de incêndio e contrato de lenha (SPEC §27.3, #60). cfg.firePacts=0 desliga. arson_raid fica para quando houver incêndio doloso (#66).
+    if(s.cfg.firePacts!==0&&typeof Fogueiras!=='undefined'){
+      if(s.fires.length||Fogueiras.live(s).length)out.push({kind:'brigade',make:()=>({ta:[C('brigade',0,{r:300})],tb:[C('brigade',0,{r:300})]})});
+      const hb=Fogueiras.live(s).find(h=>h.lit&&h.owner===b.id&&h.owner!==a.id);
+      if(hb&&(a.stock.w||0)+(a.cave.stock.w||0)>=2)out.push({kind:'fuel',grid:true,make:(x,y)=>({ta:[C('give',x*.5,{res:'w',to:b.id})],tb:[C('give',y*.5,{res:'food',to:a.id})]})});
+    }
     out.push({kind:'peace',make:()=>({ta:[C('peace',0)],tb:[C('peace',0)]})});
     const leader=s.agents.filter(c=>c!==a&&c!==b&&c.adult&&dist(c,a)<500).sort((x,y)=>y.status-x.status)[0];
     if(leader&&leader.status>.55)out.push({kind:'third',grid:true,third:leader.id,make:(x,y)=>({ta:[C('give',x,{to:leader.id})],tb:[C('give',y,{to:leader.id})]})});
@@ -1471,6 +1486,9 @@ const Social = (() => {
     out.push({kind:'tribute',grid:true,make:(x,y)=>({ta:[C('peace',0)],tb:[C('give',y*.4,{res:'food'})]})});
     out.push({kind:'nofire',make:()=>({ta:[C('noburn',0,{obj:cb.uid,area:3})],tb:[C('noburn',0,{obj:ca.uid,area:3})]})});
     out.push({kind:'exchange',grid:true,make:(x,y)=>({ta:[C('give',x*.4,{res:ra})],tb:[C('give',y*.4,{res:rb})]})});
+    // Amizade comercial entre grupos (SPEC §21.3, #97): paz e troca no mesmo pacto. A grade de frações já deixa um lado dar mais que o outro: o saldo
+    // em aberto não é erro, é o que obriga a se reencontrar; faltar à troca quebra a paz do mesmo pacto (a falta pesa nas duas cláusulas). cfg.tradeFriendship=0 desliga.
+    if(s.cfg.tradeFriendship!==0&&ra!==rb)out.push({kind:'amizade comercial',grid:true,make:(x,y)=>({ta:[C('peace',0),C('give',x*.3,{res:ra})],tb:[C('peace',0),C('give',y*.3,{res:rb})]})});
     if(A&&B){
       out.push({kind:'territory',make:()=>({ta:[C('abstain',0,{obj:cb.uid,area:2})],tb:[C('abstain',0,{obj:ca.uid,area:2})]})});
       // Espelho da paz entre grupos: cada lado se obriga a agredir gente do outro (guerra combinada).
@@ -1585,7 +1603,7 @@ const Social = (() => {
     s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:'Acordo de '+kindName(p.kind)+' ('+vt+') · '+p.label});
     return p;
   }
-  const kindName=k=>({peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
+  const kindName=k=>({brigade:'brigada de incêndio',fuel:'contrato de lenha',peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
   // Pacto entre grupos que resulta de uma guerra ou de uma submissão: os dois lados já aceitaram.
   function imposePact(s,A,B,ta,tb,kind,len=25){
     const a=s.all[A.leader],b=s.all[B.leader];if(!a||!b||a.dead||b.dead)return null;
@@ -1700,6 +1718,10 @@ const Social = (() => {
       Estratos.movement(s,b,a,pay.r,back,Va[pay.r]>useA[pay.r]&&
         (gainLin(useA[pay.r],back)-gainLin(Va[r1],got))*talk<=.02);
       s.acc.flows.trade+=got+back;s.acc.swaps++;
+      // Circulação (SPEC §30.4, #53): troca dentro do grupo × entre grupos, e entre conhecidos × estranhos (só leitura; alimenta a aba Circulação).
+      {const T=s.tot??={},v=got+back,known=familiarity(a,b,s.frame)>.42,gk=a.group<0||b.group<0?'Sem':a.group===b.group?'Intra':'Inter';
+       T['circ'+gk+'N']=(T['circ'+gk+'N']||0)+1;T['circ'+gk+'V']=(T['circ'+gk+'V']||0)+v;
+       T[known?'circConhN':'circEstrN']=(T[known?'circConhN':'circEstrN']||0)+1;T[known?'circConhV':'circEstrV']=(T[known?'circConhV':'circEstrV']||0)+v}
       const food=s.econ.FOOD;
       const priceIn=(k,qk,qf)=>{(s.prices[k]=s.prices[k]||[]).push({frame:s.frame,p:qf/max(.01,qk)});if(s.prices[k].length>60)s.prices[k].shift()};
       if(food.includes(pay.r)&&!food.includes(r1))priceIn(r1,got,back);
@@ -1803,6 +1825,10 @@ const Social = (() => {
     if(boycotted(a,b)||boycotted(b,a)){
       record(s,boycotted(a,b)?a:b,'boycott');s.acc.punish++;
       if(s.rng()<.3)s.emit('punish',a.id,(boycotted(a,b)?a.name+' recusou negociar com '+b.name:b.name+' recusou negociar com '+a.name)+' por causa da má fama.',0,(a.x+b.x)/2,(a.y+b.y)/2);
+      // A má fama fecha a negociação (troca, pacto), não a intimidade: se deitar ou não com quem se tem por trapaceiro é decidido
+      // em mateUtility, que já desconta o trapaceiro. Sem isto, a má fama que só cresce corta cada vez mais encontros antes do
+      // acasalamento (queda da reprodução com o tempo). cfg.boycottMate=0 volta ao antigo.
+      if((s.cfg.boycottMate??1)>0&&a.sex!==b.sex&&a.adult&&b.adult){s.acc.boycottMate=(s.acc.boycottMate||0)+1;mating(s,a,b)}
       return;
     }
     // Negociar com quem se tem por trapaceiro, sem boicote nem represália, é o costume de que "pardon" nasce.
@@ -1988,10 +2014,12 @@ const Social = (() => {
     for(const b of near){
       if(b.dead||cheater(a,b.id)||(r.scope!=null&&b.group!==r.scope))continue;
       const stock=s.econ.foodOf(b.cave.stock)+s.econ.foodOf(b.stock);
-      if(stock>=1)continue;
+      const elderNeed=Life.careNeed(s,b);
+      if(stock>=1&&elderNeed<.65)continue;
+      if(stock>=2)continue;
       const last=a.lastHelp.get(b.id);
       const recognition=last==null?0:Math.pow(.5,(s.frame-last)/(10*FPM));
-      const priority=1-stock+clamp((60-b.energy)/60)+.15*recognition;
+      const priority=1-stock+clamp((60-b.energy)/60)+.4*elderNeed+.15*recognition;
       if(priority>score){best=b;score=priority}
     }
     return best;
@@ -2673,7 +2701,17 @@ const Social = (() => {
     m.groupList=s.groups.map(g=>({id:g.id,name:g.name,n:g.members.length,leader:g.leader,rules:g.rules||0,fund:g.fund,initial:g.initial,born:g.born,cul:g.cul}));
   }
   function report(s){s.reportReady=true}
-  return {fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
+  // Quantos parceiros de brigada de a têm abrigo a menos de 300 px do fogo (economy.js valoriza apagar por eles).
+  function brigade(s,a,fire){
+    if(s.cfg.firePacts===0||!fire)return 0;let n=0;
+    for(const p of s.pacts){
+      if(!isIndividual(p)||(p.a!==a.id&&p.b!==a.id))continue;
+      if(![...p.ta,...p.tb].some(c=>c.verb==='brigade'))continue;
+      const o=s.all[p.a===a.id?p.b:p.a];if(o&&!o.dead&&dist(o.cave,fire)<300)n++;
+    }
+    return n;
+  }
+  return {brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};

@@ -19,13 +19,20 @@ const Works = (() => {
     fornalha:{name:'fornalha',cost:{s:3,a:2},h:1.1,home:true},
     decantador:{name:'decantador',cost:{a:2,j:1},h:.8,home:true},
     poco:{name:'poço',cost:{s:3},h:2,home:true,tool:'pick'},
+    // Defesa da entrada da caverna (SPEC §24.6): portão reforçado (+.3 de defesa) e armadilhas de entrada (+.1 cada, até 3; 4 cargas que se gastam com o tempo).
+    portao:{name:'portão reforçado',cost:{w:6,s:2},h:3.5,home:true,gate:true},
+    armadilha:{name:'armadilha de entrada',cost:{w:2,s:1},h:1.2,home:true,trap:true},
     carroca:{name:'carroça com rodas',cost:{w:5},h:1.2,good:'cr',tool:'axe'},
     escavacao:{name:'escavação',cost:{},h:1.4,tool:'pick'},
     muro:{name:'muro',cost:{s:8,w:2},h:2.5,collective:true,max:3},
     ponte:{name:'ponte',cost:{w:16,s:5},h:6,collective:true},
     templo:{name:'templo',cost:{s:8,w:8},h:6,collective:true},
     praca:{name:'praça',cost:{w:4,s:2},h:3,collective:true},
-    casacomercio:{name:'casa de comércio',cost:{w:6,s:4},h:4,collective:true}
+    casacomercio:{name:'casa de comércio',cost:{w:6,s:4},h:4,collective:true},
+    // Escada de abrigos (SPEC §25.1): cada degrau soma capBonus à capacidade do pouso (base 10 + caverna + obras a <70 px) e exige o anterior.
+    palhoca:{name:'palhoça',cost:{w:4},h:3,home:true,capBonus:2,needs:null},
+    taipa:{name:'casa de taipa',cost:{a:3,w:3},h:5,home:true,capBonus:6,needs:'palhoca'},
+    sobrado:{name:'sobrado de pedra',cost:{s:8,w:4},h:9,home:true,capBonus:14,needs:'taipa'}
   };
   const START={panela:.3,decantador:.08,fornalha:.06,poco:.1,muro:.12,escavacao:.12};
 
@@ -34,7 +41,8 @@ const Works = (() => {
     for(const a of s.agents)prep(s,a,true);
     s.stationNear=(a,type)=>s.works.some(w=>w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60));
     s.wellNear=cave=>s.works.some(w=>w.done&&w.type==='poco'&&dist(w,cave)<140);
-    s.wallAt=site=>site?.kind==='fund'?.35*(site.wall||0):site?.kind==='cave'?.15*max(0,...s.world.funds.filter(f=>f.wall&&dist(f,site)<110).map(f=>f.wall),0):0;
+    s.entryDef=site=>{let d=0,n=0;for(const w of s.works)if(w.done&&dist(w,site)<45){if(DESIGNS[w.type]?.gate)d+=.3;else if(DESIGNS[w.type]?.trap&&(w.charges??4)>0&&n++<3)d+=.1}return d};
+    s.wallAt=site=>site?.kind==='fund'?.35*(site.wall||0):site?.kind==='cave'?.15*max(0,...s.world.funds.filter(f=>f.wall&&dist(f,site)<110).map(f=>f.wall),0)+(s.cfg.portao===0?0:s.entryDef(site)):0;
     s.walled=a=>s.world.funds.some(f=>f.wall&&abs(f.x-a.x)<70&&dist(f,a)<60+8*f.wall);
   }
   function prep(s,a,first=false){
@@ -78,7 +86,13 @@ const Works = (() => {
   }
   function minute(s,m){
     const rng=s.rng,inn=s.cfg.innovation??1,W=s.world;
+    if(s.frame%(1440*FPM)<FPM)for(const w of s.works)if(DESIGNS[w.type]?.trap&&w.done)w.charges=max(0,(w.charges??4)-.2);
     s.recentDeaths=.7*(s.recentDeaths||0)+(s.acc.deaths||0);
+    // Superlotação (SPEC §25.1): acima de 1 de lotação, cansaço (1/(1+.35·(L-1)) de rendimento), contágio de gripe (+.25·(L-1)) e rancor por espaço.
+    if(s.cfg.lotacao!==0){const T=s.tot??={};s.lotMax=0;for(const c of new Set(s.agents.filter(b=>!b.dead).map(b=>b.cave))){const L=crowdOf(s,c);if(L>s.lotMax)s.lotMax=L;if(L<=1)continue;T.lotMin=(T.lotMin||0)+1;
+      const mates=s.agents.filter(b=>!b.dead&&b.cave===c&&dist(b,c)<70);
+      for(const b of mates){b.energy=max(0,b.energy-.35*(1-1/(1+.35*(L-1))));if(typeof Health!=='undefined'&&rng()<.02)Health.expose(s,b,'gripe',.25*(L-1));
+        if(rng()<.01*(L-1)&&mates.length>1){const o=mates[floor(rng()*mates.length)];if(o!==b&&typeof Social!=='undefined')Social.grudge(b,o.id,.05)}}}}
     for(const a of s.agents){
       prep(s,a);if(!a.adult)continue;
       const t=a.task;
@@ -91,8 +105,13 @@ const Works = (() => {
       if(!a.designs.has('carroca')&&tier('axe')>0&&(a.hauls>4||a.mount)&&rng()<p*(1+(W.road[W.cellOf(a.x,a.y)]?1:0))*(a.mount?6:1))conceive(s,a,'carroca',a.mount?'ao ver o cavalo aguentar peso':'de tanto carregar peso');
       if(!a.designs.has('ponte')&&a.crossNeed>.35&&rng()<p*2)conceive(s,a,'ponte','de tanto contornar o rio');
       if(!a.designs.has('muro')&&(a.threat+(a.danger||0))>.6&&rng()<p*2)conceive(s,a,'muro','depois de tantos ataques');
+      if(!a.designs.has('portao')&&(a.threat+(a.danger||0))>.45&&rng()<p*2)conceive(s,a,'portao','de tanto temer a entrada aberta');
+      if(a.designs.has('portao')&&!a.designs.has('armadilha')&&(a.threat+(a.danger||0))>.35&&rng()<p*2)conceive(s,a,'armadilha','para guardar a entrada quando não há ninguém');
       if(!a.designs.has('poco')&&(bio==='deserto'||bio==='savana'||a.ills?.disenteria)&&rng()<p*2)conceive(s,a,'poco',bio==='deserto'?'para ter água no deserto':'depois de adoecer da água');
       if(!a.designs.has('panela')&&has(a,'a',.5)&&rng()<p*2)conceive(s,a,'panela','mexendo com argila');
+      if(!a.designs.has('palhoca')&&(crowdOf(s,a.cave)>.7||(a.chill||0)>1)&&rng()<p*2)conceive(s,a,'palhoca',crowdOf(s,a.cave)>.7?'de tanta gente apertada no abrigo':'para se proteger do frio');
+      if(a.designs.has('palhoca')&&!a.designs.has('taipa')&&has(a,'a',1)&&rng()<p)conceive(s,a,'taipa','ao ver a argila segurar as paredes');
+      if(a.designs.has('taipa')&&!a.designs.has('sobrado')&&has(a,'s',4)&&rng()<p)conceive(s,a,'sobrado','para morar em pedra');
       if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
       if(a.designs.has('panela')&&!a.designs.has('decantador')&&has(a,'j',.5)&&rng()<p)conceive(s,a,'decantador','para separar caldos e deixar fermentar');
       if(!a.designs.has('moinho')&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='moer')&&Math.abs(a.cave.x-W.river(a.cave.y))<180&&rng()<p*2)conceive(s,a,'moinho','para moer gr?o com a corrente do rio');
@@ -143,12 +162,20 @@ const Works = (() => {
     if(a.designs.has('carroca')&&stock(a,'cr')<.5)V.cr=max(V.cr||0,.3+.12*min(10,a.hauls)+(a.mount?1.4:0));
   }
   // ---------- Opções ----------
+  // Lotação do pouso: moradores a <70 px da caverna sobre a capacidade (10 + bônus da caverna + capBonus das obras prontas a <70 px).
+  const capOf=(s,c)=>10+4+Math.min(2,Math.floor((c.level||0)/3))+s.works.reduce((v,w)=>v+(w.done&&DESIGNS[w.type]?.capBonus&&dist(w,c)<70?DESIGNS[w.type].capBonus:0),0);
+  const crowdOf=(s,c)=>s.agents.reduce((v,b)=>v+(!b.dead&&b.cave===c&&dist(b,c)<70?1:0),0)/capOf(s,c);
   function benefit(s,a,type){
     const W=s.world,bio=W.biome(a.cave.x,a.cave.y);
     switch(type){
       case 'panela':return .45+.3*(a.curiosity||.6)+.15*min(4,a.cook?.size||0)/4;
+      case 'palhoca':return .15+.9*clamp(crowdOf(s,a.cave)-.5)+.4*clamp((a.chill||0)/2);
+      case 'taipa':return homeWork(s,a,'palhoca')?.2+.9*clamp(crowdOf(s,a.cave)-.5)+.3*clamp((a.chill||0)/2):0;
+      case 'sobrado':return homeWork(s,a,'taipa')?.2+.9*clamp(crowdOf(s,a.cave)-.6):0;
       case 'fornalha':return homeWork(s,a,'panela')?.35+.25*(a.curiosity||.6)+.1*(a.tech?.size||0)/5:0;
       case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(Object.keys(a.ills||{}).length?.3:0):0;
+      case 'portao':return s.cfg.portao===0?0:.1+.9*clamp((a.threat||0)+(a.danger||0))+.4*clamp(s.econ.quantity(a.cave.stock)/20);
+      case 'armadilha':return s.cfg.portao===0?0:.1+.7*clamp((a.threat||0)+(a.danger||0))+(homeWork(s,a,'portao')?.2:0);
       case 'poco':return .25+(bio==='deserto'?1.2:bio==='savana'?.6:0)+(a.ills?.disenteria?1:0)+.04*s.agents.filter(b=>dist(b.cave,a.cave)<180).length;
       case 'carroca':return .25+.09*min(12,a.hauls)+(W.road[W.cellOf(a.cave.x,a.cave.y)]?.3:0)+(a.mount?2:0);
       case 'moinho':return .35+.12*min(8,s.agents.filter(b=>!b.dead&&dist(b,a.cave)<240).length)+(s.world.biome(a.cave.x,a.cave.y)==='campo'?.25:0);
@@ -539,5 +566,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {init,minute,options,label,finish,values,KINDS,DESIGNS,progress,religiosity,plazaNet,mechanicalBonus};
+  return {init,minute,options,label,finish,values,KINDS,DESIGNS,progress,religiosity,plazaNet,mechanicalBonus,capOf,crowdOf};
 })();

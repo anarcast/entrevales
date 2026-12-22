@@ -121,7 +121,7 @@ const Claims = (() => {
       }
     }
     // Reivindicar para si: vale o que se tira dali; quem se identifica com o grupo e é solidário sente menos vontade.
-    if(bestSelf)ctx.consider({kind:'claimself',site:bestSelf,t:.15},.2+.22*bs*(1.1-.6*(a.ident||0))*(1.15-.5*solid)-ctx.work(.15)-.6*ctx.travel(bestSelf));
+    if(bestSelf)ctx.consider({kind:'claimself',site:bestSelf,t:.15},.2+.22*bs*(1.1-.6*(a.ident||0))*(1.15-.5*solid)-ctx.work(.15)-.6*ctx.travel(bestSelf)+(typeof Creds!=='undefined'?Creds.bias(s,a,'claimself'):0));
     if(g&&bestGrp){
       const go=gowner(s,bestGrp),risk=go&&go.group!==a.group?.25*(1.2-bold):0;
       ctx.consider({kind:'claimgroup',site:bestGrp,t:.15},.2+.4*bg*(.5+a.ident)*(.6+.6*solid)+.3*(a.ident||0)-risk-ctx.work(.15)-.6*ctx.travel(bestGrp));
