@@ -71,8 +71,10 @@ const Works = (() => {
     use(s);s.works=[];s.temples=[];s.workSerial=0;s.wstats={built:0,ideas:0,rites:0};
     for(const a of s.agents)prep(s,a,true);
     s.stationNear=(a,type)=>s.works.some(w=>w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60));
+    // Qualidade da melhor estação desse tipo ao alcance (1 = feita com o material de costume; 0 = nenhuma). Para quem usa a estação pesar o desempenho dela.
+    s.stationQ=(a,type)=>{let q=0;for(const w of s.works)if(w.done&&w.type===type&&(dist(w,a.cave)<70||dist(w,a)<60))q=max(q,w.q??1);return q};
     s.wellNear=cave=>s.works.some(w=>w.done&&w.type==='poco'&&dist(w,cave)<140);
-    s.entryDef=site=>{let d=0,n=0;for(const w of s.works)if(w.done&&dist(w,site)<45){if(DESIGNS[w.type]?.gate)d+=.3;else if(DESIGNS[w.type]?.trap&&(w.charges??4)>0&&n++<3)d+=.1}return d};
+    s.entryDef=site=>{let d=0,n=0;for(const w of s.works)if(w.done&&dist(w,site)<45){if(DESIGNS[w.type]?.gate)d+=.3*(w.q??1);else if(DESIGNS[w.type]?.trap&&(w.charges??4)>0&&n++<3)d+=.1*(w.q??1)}return d};
     s.wallAt=site=>site?.kind==='fund'?.35*(site.wall||0):site?.kind==='cave'?.15*max(0,...s.world.funds.filter(f=>f.wall&&dist(f,site)<110).map(f=>f.wall),0)+(s.cfg.portao===0?0:s.entryDef(site)):0;
     s.walled=a=>s.world.funds.some(f=>f.wall&&abs(f.x-a.x)<70&&dist(f,a)<60+8*f.wall);
   }
@@ -119,6 +121,15 @@ const Works = (() => {
   }
   const have=(a,k)=>amt(a,k)+subs(k).reduce((v,[g,f])=>v+f*amt(a,g),0)+improv(k).reduce((v,[g,f])=>v+f*amt(a,g),0);
   const has=(a,k,n)=>have(a,k)>=n;
+  // Qualidade prevista (a mesma conta de pay, sem gastar): quem teria de improvisar sabe que a obra sai pior e pesa isso no valor dela.
+  function expectQ(a,cost){
+    let tot=0,bad=0;
+    for(const [k,n0] of Object.entries(cost)){
+      tot+=n0;let n=n0-amt(a,k)-subs(k).reduce((v,[g,f])=>v+f*amt(a,g),0);
+      for(const [g,f] of improv(k)){if(n<=1e-9)break;const x=min(n,f*amt(a,g));n-=x;bad+=x*(1-min(1,f/.7))}
+    }
+    return tot>0?1-bad/tot:1;
+  }
   const affordable=(a,cost)=>Object.entries(cost).every(([k,n])=>has(a,k,n));
   const homeWork=(s,a,type)=>s.works.find(w=>w.type===type&&w.home===a.cave);
   // Terreno e trabalho (SPEC §15.5, cellEnv): o mesmo desenho dá mais trabalho onde o chão resiste. Mata densa a menos de 120 px é limpa antes de
@@ -240,7 +251,7 @@ const Works = (() => {
   }
   // ---------- Opções ----------
   // Lotação do pouso: moradores a <70 px da caverna sobre a capacidade (10 + bônus da caverna + capBonus das obras prontas a <70 px).
-  const capOf=(s,c)=>10+4+Math.min(2,Math.floor((c.level||0)/3))+s.works.reduce((v,w)=>v+(w.done&&DESIGNS[w.type]?.capBonus&&dist(w,c)<70?DESIGNS[w.type].capBonus:0),0);
+  const capOf=(s,c)=>10+4+Math.min(2,Math.floor((c.level||0)/3))+s.works.reduce((v,w)=>v+(w.done&&DESIGNS[w.type]?.capBonus&&dist(w,c)<70?DESIGNS[w.type].capBonus*(w.q??1):0),0);
   const crowdOf=(s,c)=>s.agents.reduce((v,b)=>v+(!b.dead&&b.cave===c&&dist(b,c)<70?1:0),0)/capOf(s,c);
   function benefit(s,a,type){
     const W=s.world,bio=W.biome(a.cave.x,a.cave.y);
@@ -277,7 +288,8 @@ const Works = (() => {
       if(D.home&&homeWork(s,a,type))continue;
       if(D.good&&(a.stock[D.good]||0)+(a.cave.stock[D.good]||0)>=.5)continue;
       if(D.tool&&!tier(D.tool))continue;
-      const B=benefit(s,a,type);if(B<=0)continue;
+      let B=benefit(s,a,type);if(B<=0)continue;
+      if(D.capBonus||D.gate||D.trap){const q=expectQ(a,D.cost);if(q<1)B*=q}
       const cost=Object.entries(D.cost).reduce((v,[k,n])=>v+n*(ctx.V[k]||.1)*.45,0);
       if(B>iv&&!affordable(a,D.cost)){iv=B;intent=type}
       if(!affordable(a,D.cost))continue;
@@ -540,15 +552,19 @@ const Works = (() => {
     if(t.kind==='adorn')return ['Enfeitando '+(t.site.kind==='temple'?'o templo':'a praça')+' com conchas','build'];
     if(t.kind==='rite')return ['Participando de um rito no templo','ritual'];
   }
+  // Devolve a qualidade da obra (1 = material de costume): a parte improvisada com bem de folga menor que a do material de costume
+  // (f/.7 < 1, ver improv) rende uma obra pior na mesma proporção. Desempenho pelas partes (RE-13D, 3º passo).
   function pay(s,a,cost,m){
-    for(const [k,n0] of Object.entries(cost)){
+    let tot=0,bad=0;
+    for(const [k,n0] of Object.entries(cost)){tot+=n0;
       let n=n0;
       // Primeiro o bem refinado (rende mais por unidade), depois o bruto.
       for(const [g,f] of subs(k)){if(n<=1e-9)break;const x=s.econ.use(a,g,n/f);if(x>0){m.input[g]=(m.input[g]||0)+x;n-=x*f;s.wstats.refinado=(s.wstats.refinado||0)+x}}
       if(n>1e-9){const x=s.econ.use(a,k,n);m.input[k]+=x;n-=x}
       // Faltando o bruto, improvisa com o que atende à mesma função (rende menos).
-      for(const [g,f] of improv(k)){if(n<=1e-9)break;const x=s.econ.use(a,g,n/f);if(x>0){m.input[g]=(m.input[g]||0)+x;n-=x*f;s.wstats.improviso=(s.wstats.improviso||0)+x}}
+      for(const [g,f] of improv(k)){if(n<=1e-9)break;const x=s.econ.use(a,g,n/f);if(x>0){m.input[g]=(m.input[g]||0)+x;n-=x*f;bad+=x*f*(1-min(1,f/.7));s.wstats.improviso=(s.wstats.improviso||0)+x}}
     }
+    return tot>0?1-bad/tot:1;
   }
   function finish(s,a,t){
     const m=s.acc,W=s.world,D=DESIGNS[t.design||t.work?.type];
@@ -556,11 +572,12 @@ const Works = (() => {
       if(!affordable(a,D.cost)){a.detail='Faltou material.';return 0}
       // Margem d'água (Issue #133): obra de casa não se ergue na beira de lago, rio ou mar (W.bank < 14 px); procura chão firme em volta do abrigo e, sem achar, não gasta o material.
       let spot=null;if(!['carroca','escavacao'].includes(t.design)){const off0=(a.id*37%5-2)*7;spot=s.cfg.margemAgua===0?{x:a.cave.x+18+off0,y:a.cave.y+14}:placeDry(s,a.cave,off0);if(!spot){a.detail='Não havia chão firme perto do abrigo para a obra.';s.tot.obraMolhada=(s.tot.obraMolhada||0)+1;return 0}}
-      pay(s,a,D.cost,m);a.exp.b=(a.exp.b||0)+D.h;
+      const q=pay(s,a,D.cost,m);a.exp.b=(a.exp.b||0)+D.h;
       if(t.design==='carroca'){s.econ.produce(s,a,'cr',1);s.emit('build',a.id,a.name+' montou uma carroça com rodas.',1);a.detail='Montou uma carroça.';s.wstats.built++;return 1}
       if(t.design==='escavacao')return dig(s,a,t.site);
       const off=(a.id*37%5-2)*7;
       const w=make(s,t.design,spot.x,spot.y,{home:a.cave,owner:a.id,done:true});
+      if(q<1-1e-9){w.q=q;s.wstats.obraFraca=(s.wstats.obraFraca||0)+1}
       s.wstats.built++;s.emit('build',a.id,a.name+' construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+' junto ao abrigo.',1,w.x,w.y);
       a.detail='Construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+'.';
       return 1;
@@ -699,5 +716,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,improv,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
+  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,improv,expectQ,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
 })();
