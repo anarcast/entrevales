@@ -63,7 +63,7 @@ const Conduct = (() => {
     return max(terms.ta.length>1||terms.tb.length>1?4:1,...terms.ta.map(languageLevel),...terms.tb.map(languageLevel));
   }
   function canEncode(s,a,b,terms){
-    return s.cfg.langAdicoGate===0||typeof Lang==='undefined'||Lang.effective(s,a,b)>=pactLanguageLevel(terms);
+    return s.cfg.langAdicoGate===0||typeof Lang==='undefined'||Lang.effective(s,a,b)>=pactLanguageLevel(terms)||(typeof Fala!=='undefined'&&Fala.allows(s,a,b,terms));
   }
   function normLanguageLevel(r){
     const n=normOf(r);

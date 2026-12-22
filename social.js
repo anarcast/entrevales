@@ -1519,7 +1519,7 @@ const Social = (() => {
     if(R){const F=s.reg?.funnel;if(F){(F.picked||(F.picked=new Map())).set(pick.d.kind,(F.picked.get(pick.d.kind)||0)+1);if(sign.a&&sign.b)(F.signed||(F.signed=new Map())).set(pick.d.kind,(F.signed.get(pick.d.kind)||0)+1)}}
     const {ta,tb}=pick.terms;
     const fidelity=Lang.intel(a,b),estrangement=Life.estrangement(a,b);
-    const confusion=clamp((.9-fidelity)*(.35+.65*estrangement)*(1-.7*familiarity(a,b,s.frame))*.55);
+    const confusion=clamp((.9-fidelity)*(.35+.65*estrangement)*(1-.7*familiarity(a,b,s.frame))*.55+(typeof Fala!=='undefined'?Fala.confusion(s,a,b,{ta,tb}):0));
     let confusedBeliever=null;
     // Uma parte pode assentir, enquanto a outra entende os termos como inaceitáveis.
     if(sign.a&&sign.b&&s.rng()<confusion){
