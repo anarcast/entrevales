@@ -1428,7 +1428,16 @@ const Economy = (() => {
       // Luta corporal: quem defende pode ferir quem ataca, e vice-versa.
       const present=victim&&!victim.dead&&dist(victim,obj.kind==='cave'?obj:victim)<75&&Life.canFight(victim);
       if(present&&!loot)Life.hurt(s,a,(6+16*s.rng())*victim.strength*(1+.4*toolTier(victim,'spear')),'conflito',victim);
-      else if(present&&loot)Life.hurt(s,victim,(3+12*s.rng())*a.strength*(1+.4*toolTier(a,'spear')),'conflito',a);
+      else if(present&&loot){
+        // Primeiro golpe (SPEC §19.1, #111): quem saqueia com arma um alvo ISOLADO (sem colega de grupo a <160 px, nem parente em casa) acerta antes de a vítima reagir:
+        // dano x(1+.8) com lança, x(1+.4) sem; se a vítima já tem hp baixo (<35%) o golpe pode ser letal (o hurt normal já mata se hp<=0). cfg.primeiroGolpe=0 desliga.
+        let first=1;
+        if((s.cfg.primeiroGolpe??1)>0&&victim.kind!=='cave'&&obj.kind==='agent'){
+          let mates=0;for(const b of s.agents){if(b===victim||b.dead||b.group<0||b.group!==victim.group||abs(b.x-victim.x)>160||abs(b.y-victim.y)>160)continue;mates++;break}
+          if(!mates){first=1+(spear?.8:.4);const T=s.tot??={};T.primeiroGolpe=(T.primeiroGolpe||0)+1}
+        }
+        Life.hurt(s,victim,(3+12*s.rng())*a.strength*(1+.4*toolTier(a,'spear'))*first,'conflito',a);
+      }
       Social.raided(s,a,victim,obj,loot);
       if(a.army!=null&&typeof Exercito!=='undefined')Exercito.loot(s,a,loot);
       if(spear)wearTool(s,a,'spear',.04);
