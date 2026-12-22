@@ -1285,6 +1285,21 @@ const Social = (() => {
     if(s.cfg.pactoContexto===0||!TRIVIAL.has(kind)||emergencia(a)||emergencia(b))return 0;
     const h=s.trivialHist?.get(pairKey(a,b,kind));return h?h.n*Math.pow(.5,(s.frame-h.f)/(10*FPM)):0;
   }
+  // Pactos escolhidos pela experiência (SPEC Custos Indiretos, Eixo III; RE-10B, Issue #384). Quem tem o outro por trapaceiro (cheater) não propõe nem aceita com ele
+  // pacto de reciprocidade simples (aid, give, share) sem garantia ou serviço. Quem aprendeu (a.causalMatrix, causal.js) que dano à roça traz fome valoriza pacto com
+  // cláusula de guarda (protect, noburn) e propõe vigilância de roça; quem aprendeu que pescar no limite some com o peixe valoriza e propõe a trégua de pesca.
+  // O valor é somado à utilidade de quem acredita; nada é imposto. cfg.causalPactos=0 desliga.
+  const crenca=(x,k)=>Math.max(0,x.causalMatrix?.[k]||0);
+  const rocaCrenca=x=>max(crenca(x,'lavoura>fome'),crenca(x,'solo>fome'));
+  const pescaCrenca=x=>crenca(x,'pesca>sumico');
+  const simples=t=>t.some(c=>c.verb==='aid'||c.verb==='give'||c.verb==='share')&&!t.some(c=>c.verb==='protect'||c.verb==='build'||c.verb==='care');
+  function ganhoCausal(s,x,terms){
+    if(s.cfg.causalPactos===0||!x.causalMatrix)return 0;
+    let g=0;
+    if(terms.some(c=>c.verb==='protect'||c.verb==='noburn'))g+=.15*rocaCrenca(x);
+    if(terms.some(c=>c.verb==='quota'||(c.verb==='not'&&c.act==='extract')))g+=.2*pescaCrenca(x);
+    return g;
+  }
   function designs(s,a,b){
     const out=[],fund=a.fund!=null?s.world.funds[a.fund]:null;
     const ctx=s.cfg.pactoContexto===0||motivo(s,a,b);
@@ -1373,6 +1388,12 @@ const Social = (() => {
       out.push({kind:'custody',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('protect',y*.4,{obj:a.uid})]})});
       out.push({kind:'custody',grid:true,make:(x,y)=>({ta:[C('protect',x*.4,{obj:b.uid})],tb:[C('exclusive',0,{to:a.id})]})});
     }
+    if(s.cfg.causalPactos!==0){
+      if(max(rocaCrenca(a),rocaCrenca(b))>.3&&oa){const cell=s.world.cellAt(oa.x??a.cave.x,oa.y??a.cave.y);
+        out.push({kind:'vigia da roça',grid:true,make:(x,y)=>({ta:[C('protect',x*.5,{obj:cell.uid,area:2,against:'outsiders'})],tb:[C('protect',y*.5,{obj:cell.uid,area:2,against:'outsiders'})]})})}
+      if(max(pescaCrenca(a),pescaCrenca(b))>.3){const q={verb:'not',act:'extract',tgt:{type:'low',res:'p'},cond:{type:'always'}};
+        out.push({kind:'trégua de pesca',make:()=>({ta:[{...q,tgt:{...q.tgt}}],tb:[{...q,tgt:{...q.tgt}}]})})}
+    }
     out.push(...Conduct.designs(s,a,b,C));
     // Pactos compostos: ofício e várias condições juntas (regras.js).
     if(typeof Regras!=='undefined'&&s.cfg.compose!==0)out.push(...Regras.compose(s,a,b,C));
@@ -1425,6 +1446,8 @@ const Social = (() => {
       if(had?.has(d.kind))continue;
       const grid=d.grid?FRACS:[0];
       if(blood){const tt=d.make(.2,.2);if([...tt.ta,...tt.tb].some(c=>c.verb==='peace'||c.verb==='aid'||c.verb==='give'||c.verb==='share')){const t=s.tot??={};t.truceRefuse=(t.truceRefuse||0)+1;continue}}
+      const trapaca=s.cfg.causalPactos!==0&&(cheater(a,b.id)||cheater(b,a.id));
+      if(trapaca){const tt=d.make(.2,.2);if(simples([...tt.ta,...tt.tb])){const t=s.tot??={};t.pactoRecusaTrapaca=(t.pactoRecusaTrapaca||0)+1;continue}}
       let best=null,bu=-1e9,bv=-1e9;
       const tx=R?R.txCost(s,a,b,d.kind):null;
       // Desempenho (mesmo resultado): afinidade, pressão meta, preferência de conduta e parceria não dependem das frações
@@ -1434,7 +1457,7 @@ const Social = (() => {
       let dirMemo=null;
       for(const x of grid)for(const y of grid){
         const terms=d.make(x||.2,y||.2);
-        const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA-.03*rep,ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB-.03*rep;
+        const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA-.03*rep+ganhoCausal(s,a,terms.ta.concat(terms.tb)),ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB-.03*rep+ganhoCausal(s,b,terms.ta.concat(terms.tb));
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
         if(ua<=0||ub<=0)continue;
         const directive=dirMemo??=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
