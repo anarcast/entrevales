@@ -2525,6 +2525,7 @@ const Social = (() => {
       const rep=n?sum/n:.5,known=min(1,n/(N*.25));
       j.status=(.5*(rep*known+.5*(1-known))+.5*(j.given/maxGiven))*(j.adult?1:.4);
       if(typeof Seda!=='undefined'&&s.cfg.seda!==0)j.status=min(1,j.status+Seda.prestige(s,j));
+      if(typeof Velhice!=='undefined'&&s.cfg.velhice!==0)j.status=min(1,j.status+Velhice.recognition(s,j));
       j.fame=n;
     }
     funds(s);
