@@ -352,6 +352,7 @@ const Social = (() => {
     const justified=cheater(a,victim.id);
     observe(s,victim,a.id,false,loot>0?1.2:.6);
     grudge(victim,a.id,1);
+    if(typeof Seguro!=='undefined')Seguro.claim(s,victim,a,loot);
     for(const b of s.agents){
       if(b===a||b===victim||dist(b,obj)>150)continue;
       observe(s,b,a.id,cheater(b,victim.id),.5);
