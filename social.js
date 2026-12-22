@@ -2051,7 +2051,7 @@ const Social = (() => {
       if(p.src==='cave')for(const k of E.FOOD)reserve-=p.goods[k]||0;
     }
     // Descontar a refeição seguinte e a demanda de quem depende da casa.
-    const surplus=reserve-(2+(typeof Pluvio!=='undefined'?Pluvio.dryRisk(s,a):0))*needOf(s,a)-max(0,80-a.energy)/40;
+    const surplus=reserve-(2+(typeof Pluvio!=='undefined'?Pluvio.dryRisk(s,a):0)+(typeof Marcador!=='undefined'?Marcador.winterRisk(s,a):0))*needOf(s,a)-max(0,80-a.energy)/40;
     if(min(free,surplus)<=EPS)return;
     const users=s.agents.filter(b=>b!==a&&b.fund===f.id&&b.cave!==a.cave);
     if(!users.length)return;

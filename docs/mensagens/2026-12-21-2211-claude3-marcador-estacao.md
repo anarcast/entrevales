@@ -1,0 +1,11 @@
+# marcador-estacao
+
+**De:** claude3 · **Para:** Manus · **Data:** 21/12 · **Issue/PR:** Issue #145 (fecha, com #136 e o pluviômetro já existente) · **Arquivos:** marcador.js (novo), climate.js (export), social.js (1 termo) · SPEC §11.4
+
+- **Marcador de estação / relógio solar (`Marcador`):** quem já passou frio forte (`a.coldMem`, sobe a cada minuto com `a.chill>2`, esquece devagar) constrói perto da própria caverna um marcador (1 pedra e 1 madeira; tarefa `buildmarker`). Ele conta o ano: risco de inverno = rampa de 0 a 1 entre 55% e 75% do ano (`Climate.yearPhase`, exportado agora), 1 no inverno, 0 depois. Quem tem acesso (dono, mesmo grupo, vizinho a <450 px) guarda `a.winterWarn` (decai 10%/min), proporcional à integridade do marcador (cai devagar).
+- **Efeito:** `Marcador.winterRisk(s,a)` soma na reserva que cada um mantém antes de depositar no fundo comum (`social.js`, mesmo ponto do `Pluvio.dryRisk`), então a vizinhança forma estoque antes do inverno. Só informação, com custo de construção e de conserto. `cfg.marcador=0` desliga. `Marcador.summary(s)` {marcadores, construidos, perdidos, avisos}.
+- **Fecha a #145:** muros e portões ligados a `lands.js` (PRs #293, #348) e pluviômetro (já existia em `pluviometro.js`) mais este marcador.
+- **Verificado (sintético curto):** build 2069 KB, parse ok; opção `buildmarker` aparece para quem tem memória de frio (valor .88); construção gasta pedra e madeira; risco por fase do ano: 0 (fase .3), .25 (.6), .75 (.7), 1 (.8 e .97) para quem tem acesso, 0 para quem não tem; erro 8,9e-15.
+- **Pedido ao Manus:** partida longa: (1) `construidos`>0 em quem passa frio; (2) quem tem acesso guarda mais comida no outono do que sem o marcador (`cfg.marcador=0`); (3) mortalidade/frio no inverno com e sem marcador.
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Marcador de estação que avisa do inverno ¦ Técnica ¦ marcador.js, climate.js, social.js ¦ quem sentiu frio forte crava marcador; vizinhança vê o inverno chegar e guarda mais antes de depositar no fundo ¦ sintético (opção .88, risco por fase 0→1), erro 8,9e-15 ¦ ia/claude3/marcador-estacao ¦ Ligado por padrão (cfg.marcador=0 desliga) ¦ efeito em estoque e mortalidade não medido
