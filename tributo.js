@@ -8,7 +8,9 @@
      que existem.
    - Aliança defensiva: quando dois Estados (B e C, sedes a menos de 900 px) sofrem pressão do mesmo A e juntos tiram a vantagem dele
      (A abaixo de 1,8 × B+C), os governantes se aliam. Na conta seguinte a força do aliado entra na de B, e o tributo cessa quando a
-     vantagem some. A aliança se desfaz quando o Estado ou o governante morre, ou quando acaba a pressão comum por 15 minutos.
+     vantagem some. A aliança se desfaz quando o Estado ou o governante morre, quando os dois entram em guerra um com o outro, ou quando
+     acaba a pressão comum por 15 minutos.
+   Este é o único lugar onde tributo e aliança entre Estados nascem; diplomacia.js lê estes registros para a ajuda e a anexação.
    cfg.tributo=0 desliga. Registro em s.est.tributos e s.est.aliancas. Contadores s.tot.tributoExigido, tributoPago (comida),
    tributoRecusado, aliancaFirmada, aliancaDesfeita. */
 const Tributo = (() => {
@@ -24,6 +26,7 @@ const Tributo = (() => {
     return paid;
   }
   const seatDist=(A,B)=>hypot(A.seat.x-B.seat.x,A.seat.y-B.seat.y);
+  const foes=(s,A,B)=>typeof Diplomacia!=='undefined'&&Diplomacia.foes(s,A,B);
   function minute(s){
     if(s.cfg.tributo===0||typeof Estado==='undefined'||s.tick%3!==0)return;
     const states=Estado.alive(s).filter(st=>st.seat&&s.all[st.ruler]&&!s.all[st.ruler].dead);
@@ -32,7 +35,7 @@ const Tributo = (() => {
     for(const al of e.aliancas){
       if(al.done)continue;
       const ok=[al.a,al.b].every(id=>states.some(st=>st.id===id&&st.ruler===al.rulers[id]));
-      if(!ok||s.frame-al.pressed>15*FPM){al.done=true;tally(s,'aliancaDesfeita')}
+      if(!ok||foes(s,states.find(st=>st.id===al.a),states.find(st=>st.id===al.b))||s.frame-al.pressed>15*FPM){al.done=true;tally(s,'aliancaDesfeita')}
     }
     if(states.length<2){for(const t of e.tributos)t.done=true;return}
     // Força e população por Estado.
@@ -78,7 +81,7 @@ const Tributo = (() => {
       if(b>=c)continue;
       const common=As.find(id=>Cs.includes(id));if(common==null)continue;
       const B=states.find(st=>st.id===b),C=states.find(st=>st.id===c);
-      if(seatDist(B,C)>900)continue;
+      if(seatDist(B,C)>900||foes(s,B,C))continue;
       let al=e.aliancas.find(x=>!x.done&&((x.a===b&&x.b===c)||(x.a===c&&x.b===b)));
       if(al){al.pressed=s.frame;continue}
       if(P.get(common)>1.8*(P.get(b)+P.get(c)))continue;
