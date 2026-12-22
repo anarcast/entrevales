@@ -52,6 +52,7 @@ const Editor = (() => {
   </style>`;
   function open(s) {
     let cfg = Object.assign(defaults(),JSON.parse(JSON.stringify(s.cfg)));
+    cfg.pyramid ??= .8;
     cfg.terms ??= [];
     cfg.groups = (cfg.groups ?? []).map(g=>({...g,name:g.name||'',share:+g.share||0,culture:Array.isArray(g.culture)?g.culture.slice(0,6):Life.TRAITS.map(()=>Math.round(Math.random()*100)/100),terms:g.terms||[]}));
     cfg.profiles??=[];cfg.spawns??=[];
@@ -208,7 +209,7 @@ const Editor = (() => {
     }
     function page(){
       if(tab===0)return title('Território inicial','Escolha quem habita o vale e quais recursos estarão disponíveis.')+
-        card('Cenário de partida','<select id="epreset"><option value="">Escolher um cenário</option><option value="free">Sem regras iniciais</option><option value="aid">Ajuda mútua</option><option value="share">Contribuição ao fundo e partilha da comida</option><option value="scarce">Alta escassez</option><option value="property">Respeito ao que é reivindicado e repasse de parte do que se extrai</option><option value="market">Honrar marcas de crédito e contar quem trapaceia</option><option value="chief">Entrega de parte da produção ao grupo e defesa mútua</option><option value="clans">Dois clãs de costumes diferentes</option><option value="lineage">Uniões exclusivas, endogamia e cuidado dos filhos</option><option value="pcoop">Perfil cooperativo com regras de ajuda e fundo</option><option value="ppred">Perfil predador sem regras de partida</option><option value="pmerc">Perfil voltado à troca, com dívida honrada</option><option value="pmix">Mosaico de três perfis (cooperativo, predador, mercador)</option><option value="drought">Seca e migração</option><option value="commons">Fundo comum e pastagens</option><option value="frontier">Fronteira disputada</option><option value="trade">Rotas de troca</option><option value="war">Trégua após guerra</option><option value="island">Vale isolado</option></select>','Os cenários preparam população, território, recursos, grupos e normas. Você pode ajustar tudo depois.')+
+        card('Cenário de partida','<select id="epreset"><option value="">Escolher um cenário</option><option value="free">Sem regras iniciais</option><option value="aid">Ajuda mútua</option><option value="share">Contribuição ao fundo e partilha da comida</option><option value="scarce">Alta escassez</option><option value="property">Respeito ao que é reivindicado e repasse de parte do que se extrai</option><option value="market">Honrar marcas de crédito e contar quem trapaceia</option><option value="chief">Entrega de parte da produção ao grupo e defesa mútua</option><option value="clans">Dois clãs de costumes diferentes</option><option value="lineage">Uniões exclusivas, endogamia e cuidado dos filhos</option><option value="drought">Seca e migração</option><option value="commons">Fundo comum e pastagens</option><option value="frontier">Fronteira disputada</option><option value="trade">Rotas de troca</option><option value="war">Trégua após guerra</option><option value="island">Vale isolado</option></select>','Os cenários preparam população, território, recursos, grupos e normas. Você pode ajustar tudo depois.')+
         '<div class="egrid" style="margin-top:9px">'+num('population','Habitantes',120,2)+num('funds','Clareiras para fundos comuns',10,1)+
         range('scarcityF','Escassez de alimentos','Valores maiores reduzem as árvores frutíferas e toda comida silvestre: raízes, castanhas, cogumelos, mel, ninhos, cardumes e a caça.','pct',.95)+
         range('scarcityW','Escassez de madeira','Valores maiores reduzem o número de árvores de madeira.','pct',.95)+
@@ -239,6 +240,7 @@ const Editor = (() => {
         card('Regras emergentes',`<span><input type="checkbox" data-key="evolve" ${cfg.evolve?'checked':''}> Permitir novas regras</span>`,'Os encontros podem dar origem a novos compromissos.')+
 ''+'</div>';
       if(tab===5)return title('Vida e cultura','Os habitantes nascem, crescem, se unem, têm filhos e morrem. Cada um carrega traços culturais que se espalham, se misturam e geram estranhamento. Um ano dura 2 minutos simulados; um dia, 5.')+'<div class="egrid">'+
+        range('pyramid','Variedade de idades iniciais','Distribui os fundadores entre 15 e 65 anos para evitar envelhecimento em uma unica leva. Zero usa a distribuicao antiga, mais jovem.','pct',1,0)+
         range('fecundity','Fecundidade','Chance de gravidez em cada encontro consentido entre adultos férteis.')+range('mortality','Mortalidade','Peso da velhice, do parto e de outros riscos.')+
         range('nightDanger','Perigo da noite','Quantos lobos a mais saem da mata ao anoitecer.')+range('fireSpread','Propagação do fogo','Velocidade com que um incêndio passa de árvore em árvore, e frequência de raios.')+
         range('drift','Propagação cultural','Quanto cada encontro aproxima os costumes de quem se parece.')+range('conformity','Conformidade','Pressão para se parecer com os mais próximos e com o próprio grupo.')+
@@ -363,11 +365,6 @@ const Editor = (() => {
           {name:'Os Leais',share:.5,culture:[.4,.5,.5,.4,.9,.15],terms:[{action:'exclusive',resource:'all',frac:0},{action:'endogamy',resource:'all',frac:0},{action:'care',resource:'all',frac:.2},{action:'tribute',resource:'all',frac:.1}]},
           {name:'Os Abertos',share:.3,culture:[.5,.4,.6,.7,.2,.9],terms:[{action:'aid',resource:'all',frac:.2}]}];
         // Perfis de conduta (traços iniciais de cada pessoa) + regras de partida: a marca das condições iniciais (regras.js, cfg.imprint).
-        const PF={coop:{name:'Cooperativos',coop:.9,fraud:.05,loyal:.85,copy:.6,trade:.3,claim:.2},pred:{name:'Predadores',coop:.1,fraud:.85,loyal:.15,copy:.2,trade:.7,claim:.9},merc:{name:'Mercadores',coop:.4,fraud:.3,loyal:.6,copy:.8,trade:.95,claim:.8}};
-        if(t.value==='pcoop'){cfg.population=60;cfg.funds=6;cfg.reciprocity=.5;cfg.contribution=.35;cfg.collective=1.2;cfg.terms=[{when:'need',action:'aid',resource:'all',fund:-1,frac:.25},{when:'low',action:'deposit',resource:'food',fund:0,frac:.2},{when:'always',action:'care',resource:'all',fund:-1,frac:.15}];cfg.profiles=[{...PF.coop,share:1}]}
-        if(t.value==='ppred'){cfg.population=60;cfg.funds=5;cfg.pressure=1.2;cfg.terms=[];cfg.profiles=[{...PF.pred,share:1}]}
-        if(t.value==='pmerc'){cfg.population=60;cfg.funds=6;cfg.reciprocity=.1;cfg.gossip=1.3;cfg.terms=[{when:'always',action:'market',resource:'all',fund:-1,frac:0},{when:'always',action:'repay',resource:'all',fund:-1,frac:0},{when:'always',action:'honor',resource:'all',fund:-1,frac:0}];cfg.profiles=[{...PF.merc,share:1}]}
-        if(t.value==='pmix'){cfg.population=66;cfg.funds=6;cfg.reciprocity=.2;cfg.terms=[{when:'always',action:'honor',resource:'all',fund:-1,frac:0},{when:'always',action:'report',resource:'all',fund:-1,frac:0}];cfg.profiles=[{...PF.coop,share:.4},{...PF.pred,share:.25},{...PF.merc,share:.35}]}
         // Mistura completa de partida por cenário: perfis de agentes (traços), regras gerais (inclusive com condição e por ofício), grupos com costumes e viés próprio.
         {
           const P=(name,share,coop,fraud,loyal,copy,trade,claim)=>({name,share,coop,fraud,loyal,copy,trade,claim});
