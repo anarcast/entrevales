@@ -335,7 +335,7 @@ const Props = (() => {
     l: ['#8c8a9a', '#e9e6ee', '#ffffff'], g: ['#8a6a2a', '#d8b450', '#f4dc8a'], p: ['#1b4a6a', '#6ec0e0', '#d8f4ff'],
     fe: ['#3a2a28', '#7a4a3a', '#b0603a'], ag: ['#3a3a44', '#9aa0ae', '#eef2f8'], au: ['#5a4a1a', '#c8a030', '#ffe070'], cm: ['#141418', '#2a2a30', '#5a5a66'],
     cv: ['#1a1414', '#2e2626', '#6a5a50'], al: ['#3f6b35', '#78a84f', '#ffffff'], tu: ['#3f6b35', '#5a8a3a', '#d8402a'], ta: ['#2f5a3a', '#4a8a5a', '#3a5ad8'],
-    tj: ['#4a6a2a', '#8ab84a', '#f0c020'], co: ['#5a3a1a', '#3f8a3a', '#8a6a3a'], pu: ['#4a1a5a', '#8a2a9a', '#c070d0'], sm: ['#d8d8d0', '#f4f4ee', '#a8c8d8'], es: ['#6a3a1a', '#c8502a', '#e8a030'] };
+    tj: ['#4a6a2a', '#8ab84a', '#f0c020'], co: ['#5a3a1a', '#3f8a3a', '#8a6a3a'], pu: ['#4a1a5a', '#8a2a9a', '#c070d0'], fl: ['#4a6a2a', '#e060a0', '#f0d040'], sm: ['#d8d8d0', '#f4f4ee', '#a8c8d8'], es: ['#6a3a1a', '#c8502a', '#e8a030'] };
   function deposit(ctx, d, now) {
     const k = Math.max(0, Math.min(4, Math.ceil(4 * d.stock / d.max)));
     const pal = DEP[d.res]; if (!pal) return;

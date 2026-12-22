@@ -6,7 +6,7 @@
    bandeira, cera para selos, flores por bioma além do que as plantas já têm. */
 const Flores = (() => {
   'use strict';
-  const RES = new Set(['z', 'q', 'ta', 'tu', 'tj', 'al', 'y']);
+  const RES = new Set(['z', 'q', 'ta', 'tu', 'tj', 'al', 'y', 'fl']);
   const SEASON = [1, .85, .35, .1];
   let cache = { frame: -1, list: [] };
   function blooms(s) {
@@ -28,7 +28,14 @@ const Flores = (() => {
     T.melFlorN = (T.melFlorN || 0) + 1; T.melFlorSoma = (T.melFlorSoma || 0) + m;
     return m;
   }
+  // Flores silvestres (res 'fl'): o estoque sobe e desce com a estação. Fora da primavera e do verão o teto cai (outono .35, inverno .1 do máximo + .15 de resto), então
+  // quem colhe no inverno acha pouco. cfg.floresSazonal=0 desliga o teto. Os usos (remédio em health.js, colar em technic enfeitar, corante tingir 'rosa', mel) surgem pelas regras comuns.
+  function minute(s) {
+    if (s.cfg.floresSazonal === 0 || s.tick % 5) return;
+    const k = .15 + .85 * (SEASON[s.climate?.season ?? 0] ?? .5);
+    for (const o of s.world.deposits) if (o.res === 'fl' && o.stock > o.max * k) o.stock = o.max * k;
+  }
   const summary = s => { const T = s.tot || {}; return { colheitas: T.melFlorN || 0, multMedio: T.melFlorN ? T.melFlorSoma / T.melFlorN : null } };
-  return { melMult, bloom, summary };
+  return { melMult, bloom, minute, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Flores', ordem: 100, mod: Flores });
