@@ -196,6 +196,7 @@ const Technic = (() => {
     const G=s.econ.GOODS,O=OPS[op],D=design!=null?(O.dress?GARMENTS:DESIGNS)[design]:null;
     const xs=ins.map(k=>({...(G[k].props||{}),name:G[k].name,stem:G[k].props?.stem||G[k].name,gn:G[k].props?.gn||'ms'}));
     const props=O.f(xs,D);
+    if(typeof Seda!=='undefined')Seda.inherit(props,xs);
     props.name=O.name(xs,D);props.gn=O.gn(xs,D);props.stem=props.name;
     props.depth=1+max(...ins.map(k=>G[k].props?.depth||0));
     const proteinRot=['m','p'].includes(ins[0])?G[ins[0]].rot:G[ins[0]].props?.proteinRot;
@@ -549,7 +550,7 @@ const Technic = (() => {
     const base=(a.curiosity||.6)*c.innovation*(.12+.25*pressure+.22*leisure);
     // Escolhe uma operação e insumos ao acaso entre os que satisfazem as condições.
     // Quem anda de mãos cheias pensa mais vezes em algo para carregar (costurar, armar, forrar).
-    const ops=Object.keys(OPS),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
+    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
     let op=s.rng()<.35*min(1,a.fullHands||0)?dops[floor(s.rng()*dops.length)]:ops[floor(s.rng()*ops.length)],O=OPS[op];
     const pick=pred=>{const l=have.filter(k=>{const p=G[k].props;return p&&pred(p)});return l.length?l[floor(s.rng()*l.length)]:null};
     let ins=null;
@@ -745,6 +746,7 @@ const Technic = (() => {
       if(!E.contest(s,a,t))return 0;
       const n=min(d.stock,max(0,E.hand(a)-E.load(a.stock)),yieldOf(s,a,d,t.t,a.q||1)*(typeof Flores!=='undefined'?Flores.melMult(s,d):1));
       d.stock-=n;E.produce(s,a,t.r,n);
+      if(typeof Seda!=='undefined')Seda.harvested(s,t.r,n);
       if(t.r==='i'&&typeof Cera!=='undefined')Cera.harvest(s,a,d,n);
       if(t.r==='p')a.fished=1;
       // Colmeias: as abelhas picam, a menos que haja fumaça (tocha).
@@ -776,6 +778,7 @@ const Technic = (() => {
       // Um objeto sai inteiro ou não sai; a habilidade dá a chance de dar certo.
       let n=outUnit?min(1,.55+.4*E.sk(a,'k')*kiln):r.y*scale*(.8+.35*E.sk(a,'k'))*kiln;
       n=E.produce(s,a,r.out,n);r.uses++;
+      if(typeof Seda!=='undefined')Seda.produced(s,r,n);
       a.exp.k=(a.exp.k||0)+.2;
       a.detail=outUnit?(n>=1?'Fez '+G[r.out].name+'.':'Tentou fazer '+G[r.out].name+', mas não deu certo.'):'Fez '+fmt(n)+' de '+G[r.out].name+'.';
       if(outUnit&&n>=1&&G[r.out].aff?.pack&&s.rng()<.5)s.emit('build',a.id,a.name+' fez '+(G[r.out].props?.gn?.[0]==='f'?'uma ':'um ')+G[r.out].name+'.',1);

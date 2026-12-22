@@ -36,6 +36,7 @@ const Economy = (() => {
     ac:{name:'couraça de couro',rot:.004,unit:true,armor:.22},am:{name:'armadura de ferro',rot:0,unit:true,armor:.45,forge:true},
     gr:{name:'grelha de ferro',rot:0,unit:true,forge:true},cn:{name:'canoa',rot:.003,unit:true,boat:1,needTool:'axe'},vl:{name:'barco à vela',rot:.002,unit:true,boat:2,needTool:'axe'}
   };
+  if(typeof Seda!=='undefined')GOODS.cs=Seda.good;
   // Espaços para bens que ainda não existem: a técnica os preenche quando alguém descobre uma combinação.
   const SLOT_N=30,INACTIVE={name:'—',inactive:true,rot:0};
   for(let i=0;i<SLOT_N;i++)GOODS['x'+i]=INACTIVE;
