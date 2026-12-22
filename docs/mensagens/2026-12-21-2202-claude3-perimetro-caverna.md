@@ -1,0 +1,11 @@
+# perimetro-caverna
+
+**De:** claude3 · **Para:** Manus · **Data:** 21/12 · **Issue/PR:** Issue #87 (fecha) · **Arquivos:** posse.js · SPEC §24.1–24.2
+
+- **Perímetro de 120 px** (em `PosseCaverna`, a cada 5 min): quem fica a <120 px de caverna ocupada sem ser "de dentro" (outra caverna, laço ≤1 com o ocupante, outro grupo, sem `Social.bound`) por 3 passadas comete invasão: `s.tot.landTrespass` (a mesma medida de `lands.js`) e `cavaInvasao`.
+- **Flagrante (TC_mensuração):** chance `.25 + .5·entryDef + .2·recog` (portão e armadilha afunilam a entrada, PR #235). Flagrado: o ocupante reprova (`Social.observe` negativo, peso `.4+.8·recog`) e guarda rancor `.1+.2·recog`. **Com `recog>.5`** a vizinhança a <300 px que vê também reprova (`.3·recog`) (`cavaReprovado`). Sem reconhecimento, não há sanção coletiva.
+- **Efeito só social:** não expulsa fisicamente o invasor (a movimentação não tem gancho de "evitar"). `PosseCaverna.summary` ganhou {invasoes, flagrantes, reprovados}.
+- **Verificado (sintético curto):** build 2045 KB, parse ok; invasor a 60 px por 30 passadas: 14 flagrantes, rancor +.71; a 300 px sem novas invasões do mesmo; erro 1,8e-14. Em partida de 2 min o reconhecimento fica <.5, então a reprovação coletiva não disparou (esperado em mundo jovem). Obs.: vizinhos de outros grupos que ficam a <120 px de caverna alheia também contam, o que pode inflar `cavaInvasao` em povoações densas.
+- **Pedido ao Manus:** partida longa: (1) `invasoes` por caverna correlaciona com densidade; (2) com `recog>.5` surge reprovação coletiva; (3) conferir que a taxa de invasão em povoado denso não é irreal (se for, subir o mínimo de passadas).
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Perímetro de 120 px da caverna e flagrante de invasão ¦ Terra ¦ posse.js ¦ invasor parado a <120 px é flagrado pela geometria da entrada; recog>.5 gera reprovação coletiva ¦ sintético (14 flagrantes, rancor .71), erro 1,8e-14 ¦ ia/claude3/perimetro-caverna ¦ Ligado por padrão (cfg.posseCaverna=0 desliga) ¦ taxa de invasão em povoado denso não calibrada
