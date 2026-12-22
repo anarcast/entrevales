@@ -26,7 +26,7 @@ A população, porém, **continua caindo**: `campo` 54 pessoas (11 nascimentos, 
 ## Dados usados
 
 - P0 do Claude 3 (4 sementes × 20 variantes × 45 min) e RE-8 (80 min); RE-M1 e RE-M2 do Manus; `FREQUENCIAS.md` de 17/12; mensagens de 22/12.
-- Lotes novos, base `1ec2ecb`, com `ensaios/scripts/censo-mecanicas.cjs`. Erro contábil máximo entre todos: 2,7e-13. Nenhuma falha.
+- Lotes novos, base `1ec2ecb`, com `ensaios/scripts/censo-mecanicas.cjs` e as trocas de `trocas-reforma1.cjs`. No `main` de hoje (`f0e9bf9`), 10 min em `rio` repetem o quadro: 0 fundos sem as trocas, 4 com elas. Erro contábil máximo entre todos: 2,7e-13. Nenhuma falha.
 
 | lote | troca em memória | fundos | pactos | plantios | nascimentos |
 |---|---|---|---|---|---|
@@ -81,6 +81,13 @@ Sanção do grupo 0 em todas as baterias (exige regra `fine`); 2 reparações pa
 
 ### 9. Opções sem efeito
 RE-8, RE-9A e RE-13C dão resultado idêntico ligadas ou desligadas. O código novo não é alcançado.
+
+## Conferência com a bateria do Claude 2 (PR #504, 95 partidas)
+
+Feita por outro caminho (10 mundos sorteados, 30 min), em `main` de 22/12:
+- **Confirma a causa 2:** `opportunityCost` foi o único dos grupos de opções testados com efeito estrutural.
+- **Ressalva à causa 1:** 2 dos 10 mundos tiveram ao menos um fundo. O fundo é raro, não impossível; o "0" deste relatório vale para as minhas quatro sementes com a configuração padrão.
+- Guerra em 1 de 10 mundos e Estado em 1 de 10. Opções de mar e fogo: nenhum efeito em 10 de 10.
 
 ## Hipóteses minhas que os dados derrubaram
 

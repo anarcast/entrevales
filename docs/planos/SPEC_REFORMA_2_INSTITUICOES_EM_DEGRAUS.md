@@ -48,7 +48,7 @@ Cada bloco traz: o que o texto diz, o que o código faz hoje, o que mudar, a gra
   partir dos próprios dados: ato, alvo, condição e remédio.
 - **Gramática.** Quatro remédios para o mesmo dano, e o voto escolhe: proibir (`not`), obrigar o reparo (`do` compensar), cobrar
   (`give` por uso) ou **permitir sob condição** (`may`, verbo novo). Ostrom conta três operadores: proibir, exigir e permitir (cap. 4, p. 139); a
-  gramática só tem os dois primeiros. Toda proibição mantém a sua obrigação espelho em `Conduct.MIRROR`.
+  gramática tem os dois primeiros e só um caso do terceiro (`grant`, que permite usar um lugar); `may` generaliza. Toda proibição mantém a sua obrigação espelho em `Conduct.MIRROR`.
 - **Prova.** Em cenário com queimadas repetidas, surge regra sobre fogo em até 10 min, e o remédio varia entre sementes.
 
 ### M3. O futuro vale conforme a segurança (Ostrom)
@@ -160,7 +160,7 @@ Ostrom (2011, p. 19-20) separa sete tipos de regra. Cruzamento com os 19 verbos 
 |---|---|---|---|
 | fronteira | quem entra e sai | `adopt`, admissão, exclusão | condição de entrada composta (trabalho, tempo, padrinho) |
 | posição | que papéis existem | `mandate` em 5 domínios | criar cargo com prazo, revezamento e destituição |
-| escolha | o que se deve, não se deve, **pode** | `do`, `not` | `may`: permissão sob condição (M2) |
+| escolha | o que se deve, não se deve, **pode** | `do`, `not`, `grant` (só uso de lugar) | `may`: permissão de qualquer ato sob condição (M2) |
 | agregação | como se decide | modo por domínio | regra que muda a regra: quórum, veto, sorteio, delegação |
 | informação | quem conta o quê a quem | `report`, `inform` | prestação de contas obrigatória, segredo, prova escrita |
 | ganho | quem recebe e paga | `give`, `share`, `deposit`, `lend` | `quinhao`, `reparte` por critério, multa graduada (M4, M7) |
