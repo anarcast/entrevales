@@ -36,6 +36,7 @@ const Avos = (() => {
       // Ração e deferência em troca, a cada 10 min.
       const st=B(s).get(m.id);
       if(s.tick%10===0){
+        lend(s,m,e,st);
         const extra=s.econ.foodOf(m.stock)-3;
         if(extra>0){let left=.1*extra,paid=0;for(const k of s.econ.FOOD){if(left<=1e-9)break;const g=s.econ.give(m,e,k,min(left,m.stock[k]||0));left-=g;paid+=g}st.ration+=paid;tally(s,'avosRacao',paid)}
         if(typeof Polity!=='undefined')Polity.addDefer(m,e,'partilha',.02);
@@ -43,10 +44,26 @@ const Avos = (() => {
       }
     }
   }
+  // Terra: enquanto o vínculo dura, a mãe usa o que o avô ou a avó reivindica (roça, árvore, veio) como quem tem permissão. cfg.avosBens=0 desliga terra e ferramenta.
+  function grant(s,a,obj,own){
+    if(s.cfg.avos===0||s.cfg.avosBens===0||!['plot','tree','deposit','rock'].includes(obj.kind))return null;
+    const x=B(s).get(a.id);if(!x||x.e!==own)return null;
+    tally(s,'avosTerra');return x;
+  }
+  // Ferramenta: quem já recebeu ração entrega um utensílio de um tipo que a mãe não tem (só muda de dono).
+  function lend(s,m,e,st){
+    if(s.cfg.avosBens===0||!(st.ration>0))return;
+    for(const k of s.econ.TOOLS){
+      const tipo=s.econ.GOODS[k].tool;
+      if((e.stock[k]||0)+(e.cave.stock[k]||0)<1||s.econ.toolTier(m,tipo)>0)continue;
+      if(s.econ.give(e,m,k,1)>0){tally(s,'avosFerramenta');s.emit('give',e.id,e.name+' passou uma ferramenta a '+m.name+'.',1,e.x,e.y)}
+      return;
+    }
+  }
   function summary(s){
     const t=s.tot||{},r=x=>+(x||0).toFixed(2);
     return {vinculos:t.avosN||0,ativos:B(s).size,minutosCuidado:t.avosMin||0,racao:r(t.avosRacao),fins:t.avosFim||0};
   }
-  return {init,minute,summary};
+  return {init,minute,grant,summary};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Avos',ordem:100,mod:Avos});

@@ -200,6 +200,7 @@ const Social = (() => {
     if(a.service?.patron===own&&a.service.kind==='servidão'&&a.group===o.group&&
        ['plot','tree','deposit','rock'].includes(obj.kind))return a.service;
     for(const [p,c,,side] of myClauses(s,o,'grant'))if(onSide(p,side==='a'?'b':'a',a)&&covers(s,c,obj))return p;
+    if(typeof Avos!=='undefined'){const x=Avos.grant(s,a,obj,own);if(x)return x}
     return null;
   }
   // Há entre a e b um pacto em vigor (individual ou entre seus lados)?
