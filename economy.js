@@ -1714,6 +1714,7 @@ const Economy = (() => {
       const tired=(a.stamina<20?.8+.01*a.stamina:1)*load;
       const run=a.running?1.75:1;
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
+      const tr0=t.travelled;
       t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride;
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
       // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
@@ -1736,6 +1737,8 @@ const Economy = (() => {
         route(s,a,t,t.aim||t.dest,true);
         return;
       }
+      // Cerca fechada (SPEC §13.1, colisao.js): o passo que atravessa um trecho erguido é barrado; a pessoa desliza pela cerca até a abertura. Preso demais, pula e conta como invasão.
+      if(s.wallBlock&&f<1){const q=s.wallBlock(a,p);if(q){t.travelled=tr0;a.x=q.x;a.y=q.y;if(q.dir)a.dir=q.dir;a.walking=true;a.progress=0;return}}
       a.x=p.x;a.y=p.y;a.dir=p.dir;a.walking=true;a.progress=0;
       if(f>=1){t.phase='work';t.started=true;a.running=false;begin(s,a,t)}
       return;
