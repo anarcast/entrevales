@@ -1123,6 +1123,7 @@ const Social = (() => {
 
   // ---------- Mortes ----------
   function death(s,a,cause,killer){
+    const regs=s.arch?.houses.length?s.pacts.filter(p=>p.reg&&(p.a===a.id||p.b===a.id)):null;
     for(let i=s.pacts.length-1;i>=0;i--){
       const p=s.pacts[i];
       if((p.ga==null&&p.a===a.id)||(p.gb==null&&p.b===a.id)){endPact(s,p);s.pacts.splice(i,1)}
@@ -1138,6 +1139,7 @@ const Social = (() => {
       if(heir&&v>0){o.claims.set(heir.id,(o.claims.get(heir.id)||0)+v*.8);heir.claims.add(uid)}
     }
     Estratos.inherit(s,a,heir);
+    if(typeof Escritura!=='undefined'&&(regs||s.escDividas?.length))Escritura.death(s,a,heir,regs||[]);
     a.claims.clear();
     Technic.forget(s,a);
     for(const d of s.tech.devices)if(d.owner===a.id)d.owner=heir?heir.id:-1;
@@ -1245,7 +1247,7 @@ const Social = (() => {
   // propose() calcula uma vez por par e reaproveita em toda a grade de frações (desempenho; mesmo resultado).
   function pactRel(s,me,peer){
     // Quem mal se entende confia menos no que foi combinado.
-    const estrangement=Life.estrangement(me,peer),intel=Lang.intel(me,peer),familiar=familiarity(me,peer,s.frame);
+    const estrangement=Life.estrangement(me,peer),intel=Lang.intel(me,peer),fam0=familiarity(me,peer,s.frame),esc=s.arch?.houses.length&&typeof Escritura!=='undefined'?Escritura.cover(s,me,peer):0,familiar=esc>0?max(fam0,.7*esc):fam0;
     const R=typeof Regras!=='undefined'?Regras:null;
     let trust=rel(me,peer.id)*(1-.65*estrangement)*(.05+.95*intel)*(.35+.65*familiar)*(R?R.faith(s,me):1);
     const bond=.05+.08*min(2,me.ties.get(peer.id)||0);
