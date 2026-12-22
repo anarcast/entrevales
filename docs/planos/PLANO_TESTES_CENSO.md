@@ -78,6 +78,8 @@ Critério de variedade: cada mecânica natural deve surgir em ao menos 1 de 12 p
 
 ## 6. O que substitui as baterias abertas
 
+**Atualização (22/12):** a rodada que encerra todas elas está em [PLANO_BATERIA_UNICA.md](PLANO_BATERIA_UNICA.md) (63 partidas, uma vez). A tabela abaixo fica como referência.
+
 | Issues abertas | passa a ser medido por |
 |---|---|
 | #184 | `letras`, `oficina`, `troca` |
