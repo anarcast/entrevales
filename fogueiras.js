@@ -45,6 +45,7 @@ const Fogueiras = (() => {
     if(Life.isNight(s))v+=.15+(s.cfg.fireTactics===0?0:.35*min(1,(a.danger||0)));
     // Quem quer cozinhar e não tem fogo por perto (cuisine.js: a.cookWant) também precisa de uma fogueira.
     v+=min(.6,a.cookWant||0);
+    if(typeof Pavor!=='undefined')v+=Pavor.need(s,a);
     return min(1.3,v);
   }
   function anchor(s,a){

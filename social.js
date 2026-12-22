@@ -303,6 +303,7 @@ const Social = (() => {
     let pen=.31*c.pressure*(.2+a.trust)+.32*c.altruism*a.solidarity;
     if(typeof Dissuasao!=='undefined')pen=Dissuasao.base(s,a,victim,pen); // RE-11 (#385): freio moral pesa conforme o Estado é real
     if(site.kind==='fund')pen*=1.5-a.social.betray;
+    if(a.surtoUntil>s.frame)pen*=Pavor.norm(s,a);
     if(victim){
       const rv=rel(a,victim.id),e=Life.estrangement(a,victim);
       if(a.reprisals?.get(victim.id)?.raid>s.frame)pen-=.65;
