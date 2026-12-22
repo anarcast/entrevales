@@ -250,6 +250,7 @@ const Technic = (() => {
     if(p.garment)return p.leather?.003:.007;
     if(p.leather||p.metal)return p.leather?.004:0;
     if(p.E>0){
+      if(p.ration)return .005;
       if(p.brew)return .25;
       const rot=clamp((.12+1.3*Math.pow(p.H||0,1.4))*(1-.85*(p.Z||0)),.03,2.2);
       if(preserve&&p.proteinRot&&(p.cooked||p.salted||p.smoked))return min(rot,p.proteinRot/(p.salted||p.smoked?5:3));
@@ -318,7 +319,7 @@ const Technic = (() => {
     if(own<.5&&!g.derived)v=max(v,.08+.18*(a.curiosity||.6));
     // Valor de opção: insumo de receitas que a pessoa conhece.
     const w=ctx.inputWorth?.[k];if(w)v=max(v,w*exp(-own/3));
-    return v;
+    return typeof Racao!=='undefined'?Racao.value(s,a,k,v):v;
   }
   // Calcula, para quem conhece receitas, o valor dos insumos a partir do valor dos produtos.
   function inputWorth(s,a,V){
@@ -549,7 +550,7 @@ const Technic = (() => {
     const base=(a.curiosity||.6)*c.innovation*(.12+.25*pressure+.22*leisure);
     // Escolhe uma operação e insumos ao acaso entre os que satisfazem as condições.
     // Quem anda de mãos cheias pensa mais vezes em algo para carregar (costurar, armar, forrar).
-    const ops=Object.keys(OPS),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
+    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
     let op=s.rng()<.35*min(1,a.fullHands||0)?dops[floor(s.rng()*dops.length)]:ops[floor(s.rng()*ops.length)],O=OPS[op];
     const pick=pred=>{const l=have.filter(k=>{const p=G[k].props;return p&&pred(p)});return l.length?l[floor(s.rng()*l.length)]:null};
     let ins=null;
@@ -780,6 +781,7 @@ const Technic = (() => {
       a.detail=outUnit?(n>=1?'Fez '+G[r.out].name+'.':'Tentou fazer '+G[r.out].name+', mas não deu certo.'):'Fez '+fmt(n)+' de '+G[r.out].name+'.';
       if(outUnit&&n>=1&&G[r.out].aff?.pack&&s.rng()<.5)s.emit('build',a.id,a.name+' fez '+(G[r.out].props?.gn?.[0]==='f'?'uma ':'um ')+G[r.out].name+'.',1);
       observe(s,a,r);
+      if(typeof Racao!=='undefined')Racao.produced(s,r,n);
       return n;
     }
     if(t.kind==='tinker'){
