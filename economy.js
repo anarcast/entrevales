@@ -1449,7 +1449,7 @@ const Economy = (() => {
       const q=1+crewOf(s,obj,'raid');
       const pw=raidPower(a,t.t,spear)*sqrt(q)*(a.army!=null&&typeof Exercito!=='undefined'?Exercito.power(s,a):1);
       const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>85);
-      const chance=escaped?0:success(pw,resistance(s,obj,a));
+      const chance=escaped?0:success(pw,typeof FlechaFogo!=='undefined'?FlechaFogo.apply(s,a,obj,resistance(s,obj,a)):resistance(s,obj,a));
       const loot=s.rng()<chance?draw(obj.stock,t.r,min(free(),raidPower(a,t.t,spear)*3.15)):0;
       got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;
       if(obj.kind==='fund'&&loot>0)Social.take(s,a,obj,t.r,loot);
