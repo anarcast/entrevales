@@ -321,7 +321,7 @@ const Economy = (() => {
       for(const c of W.cells){
         const p=c.crop;if(!p)continue;
         if(p.growth<1)p.growth=min(1,p.growth+10*growth*(p.speed||1)*(s.grow?s.grow(c):1)*(.55+.45*(c.fert+(c.ash||0)))/(5.5*FPM));
-        else if((p.ripe=(p.ripe||0)+10)>9*FPM){c.crop=null;s.emit('destroy',null,'',0,c.x,c.y)}
+        else if((p.ripe=(p.ripe||0)+10)>9*FPM){const T=s.tot??={};T.safraPerdida=(T.safraPerdida||0)+(p.yield||0);T.safraPerdidaLotes=(T.safraPerdidaLotes||0)+1;c.crop=null;s.emit('destroy',null,'',0,c.x,c.y)}
       }
     }
     // Entropia dos estoques: tudo que é orgânico se degrada; recipientes, celeiros, sal e secagem retardam.
