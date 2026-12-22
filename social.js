@@ -1546,8 +1546,25 @@ const Social = (() => {
     }
     return ratify(s,g,[...ta,...tb],ballots);
   }
-  function proposeGroup(s,a,b){
-    const A=a.group>=0&&G(s,a.group)?.leader===a.id?G(s,a.group):null;
+  // Iniciativa da minoria contribuinte (COORD. agenda #5, Issue #158): quem mais contribui entre os descontentes com o porta-voz pode levar uma proposta à pauta sem passar por ele.
+  // Contribuintes = membros adultos com a.given >= mediana do grupo (precisa de 3+). Descontentes = contribuintes com relação ao porta-voz abaixo de .4. Se são pelo menos 1/3 dos
+  // contribuintes e a é o que mais deu entre eles, a pode propor em nome do grupo (a votação do grupo continua valendo: a maioria ainda precisa aprovar). Um por grupo a cada 20 min.
+  // Mede s.tot.minoriaIniciativa. cfg.minoria=0 desliga.
+  function petition(s,a,g){
+    if(s.cfg.minoria===0||!g||g.leader==null||g.leader===a.id||!a.adult)return false;
+    const leader=s.all[g.leader];if(!leader||leader.dead)return false;
+    const ms=g.members.map(id=>s.all[id]).filter(m=>m&&!m.dead&&m.adult);if(ms.length<4)return false;
+    const gv=ms.map(m=>m.given||0).sort((x,y)=>x-y),med=gv[Math.floor(gv.length/2)];
+    const con=ms.filter(m=>(m.given||0)>=med&&m!==leader);if(con.length<3||!con.includes(a))return false;
+    const dis=con.filter(m=>rel(m,leader.id)<.4);if(!dis.includes(a)||dis.length*3<con.length)return false;
+    if(dis.some(m=>(m.given||0)>(a.given||0)))return false;
+    const cd=s.petCool??=new Map();if(s.frame<(cd.get(g.id)||0))return false;
+    cd.set(g.id,s.frame+20*FPM);
+    const T=s.tot??={};T.minoriaIniciativa=(T.minoriaIniciativa||0)+1;
+    s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:a.name+' e outros que mais contribuem em '+g.name+' levaram uma proposta à pauta sem o porta-voz.'});
+    return true;
+  }  function proposeGroup(s,a,b){
+    const A=a.group>=0&&G(s,a.group)&&(G(s,a.group).leader===a.id||petition(s,a,G(s,a.group)))?G(s,a.group):null;
     const B=b.group>=0&&G(s,b.group)?.leader===b.id?G(s,b.group):null;
     if(!A&&!B)return null;
     if(A&&B&&A===B)return null;
