@@ -16,8 +16,34 @@ const Ideology=(()=>{
   }
   const food=(s,a)=>s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
   const lang=(s,a)=>typeof Lang!=='undefined'&&Lang.level?Lang.level(s,a):(a.langLevel||1);
+  // Objetivo pelo peso dos motivos (Issue #48), no lugar de uma escada fixa de prioridades. Cada objetivo tem a sua força,
+  // medida pelo quanto o motivo passa do limiar em que antes ele valia:
+  //   sobreviver  falta de comida (< 2) ou de energia (< 24), pesando 2 (fome vem primeiro quando aperta, mas não sempre);
+  //   partilhar   valor de partilha (cul[3]) acima de .68, para quem tem grupo;
+  //   rito        valor do sagrado (cul[2]) acima de .72, vezes a língua (nível 3 ou mais para valer inteiro);
+  //   proteger o sagrado  ameaça ou perigo acima de .25, se há sacra reificada do grupo a até 600 px;
+  //   obra pública  língua 4, escrita, 3 técnicas e Estado reificado (todos), pela técnica que tiver;
+  //   troca       valor da troca (cul[5]) acima de .62, para quem tem grupo.
+  // Vence o mais forte; empate fica com o primeiro da lista. Sem motivo nenhum, subsistência. cfg.objetivosEV=0 volta à escada.
   function derive(s,a){
     if(a.dead||!a.adult)return null;
+    if(s.cfg.objetivosEV===0)return deriveLadder(s,a);
+    const DUR={survive:2,share:3,rite:3,protectSacra:2,publicWork:4,exchange:3};
+    const cl=x=>Math.max(0,Math.min(1,x)),c=a.cul||[],L=lang(s,a),f=food(s,a);
+    const sc={};
+    sc.survive=2*Math.max(cl((2-f)/2),cl((24-a.energy)/24));
+    if(a.group>=0)sc.share=cl(((c[3]||0)-.68)/.32);
+    sc.rite=cl(((c[2]||0)-.72)/.28)*Math.min(1,L/3);
+    const risk=Math.max(a.threat||0,a.danger||0);
+    if(risk>.25&&a.group>=0&&sacredNear(s,a))sc.protectSacra=cl((risk-.25)/.5)+.2;
+    if(L>=4&&a.writing_system&&a.tech?.size>=3&&typeof Reify!=='undefined'&&Reify.has(s,a.group,'state:'+s.states?.[0]?.id,.55,3))sc.publicWork=cl(a.tech.size/6);
+    if(a.group>=0)sc.exchange=cl(((c[5]||0)-.62)/.38);
+    let kind='subsistence',bv=0;
+    for(const k in sc)if(sc[k]>bv){bv=sc[k];kind=k}
+    return {kind,until:s.frame+(DUR[kind]||2)*FPM};
+  }
+  const sacredNear=(s,a)=>typeof Conduct!=='undefined'&&typeof Reify!=='undefined'&&[...(s.world.funds||[]),...(s.temples||[]),...(s.works||[]),...(s.arch?.houses||[])].some(o=>!o.dead&&dist(a,o)<600&&(()=>{const key=Conduct.sacraKey(o);return !!key&&Reify.has(s,a.group,key,.55,3)})());
+  function deriveLadder(s,a){
     if(food(s,a)<2||a.energy<24)return {kind:'survive',until:s.frame+2*FPM};
     if((a.cul?.[3]||0)>.68&&a.group>=0)return {kind:'share',until:s.frame+3*FPM};
     if((a.cul?.[2]||0)>.72&&lang(s,a)>=3)return {kind:'rite',until:s.frame+3*FPM};
