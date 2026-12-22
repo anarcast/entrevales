@@ -24,7 +24,7 @@ const Flores = (() => {
   }
   function melMult(s, d) {
     if (s.cfg.floresMel === 0 || !d || d.res !== 'i') return 1;
-    const m = .6 + .8 * Math.min(1, bloom(s, d) / 4), T = s.tot ??= {};
+    const m = (.6 + .8 * Math.min(1, bloom(s, d) / 4)) * (d.apiary != null && s.cfg.apiario !== 0 ? 1.3 : 1), T = s.tot ??= {};
     T.melFlorN = (T.melFlorN || 0) + 1; T.melFlorSoma = (T.melFlorSoma || 0) + m;
     return m;
   }
