@@ -38,7 +38,7 @@ const C = {
   troca: { min: 12, cobre: 'mercado, crédito, marca, custódia, consignação, casa de comércio, comércio entre grupos, especialização',
     faz: "letrados();const G=grupos(3),K=[{g:14,y:4},{p:8,l:5,c:6},{w:10,s:8,ks:1,pe:3}];G.forEach((g,n)=>{fundo(g,{});for(const i of g.members)dar(s.all[i],{f:2,...K[n%3]})});for(const a of ad())a.designs.add('casacomercio');" },
   poder: { min: 12, cobre: 'Estado por contrato, por indivíduo e por coalizão, polícia, imposto, município, motim, queda',
-    faz: "letrados();const G=grupos(4);for(const g of G)fundo(g,{f:15,g:15});const R=s.all[G[0].leader];R.status=1;dar(R,{f:20,g:20});for(const a of ad()){a.victimized=1.5;dar(a,{f:4});if(a!==R&&a.defer)for(const d of ['guerra','juizo','partilha'])a.defer[d]?.set(R.id,.6)}" }
+    faz: "letrados();const G=grupos(4);for(const g of G)fundo(g,{f:15,g:15});const R=s.all[G[0].leader];R.status=1;dar(R,{f:20,g:20});for(const a of ad()){a.victimized=1.5;dar(a,{f:4});if(a!==R&&a.defer)for(const d of ['guerra','juizo','partilha'])a.defer[d]?.set(R.id,.6)}" },
   peste: { min: 12, cobre: 'doença, remédio (ervas), cura, órfão, herança, fundo em crise (T-2, #521)',
     faz: 'const G=grupos(3);for(const g of G)fundo(g,{f:8,z:6});for(const a of ad())dar(a,{f:4,z:3,w:2});', choques: [{ em: 1, fn: 'peste' }, { em: 2, fn: 'fome' }] },
   ilha: { min: 12, cobre: 'barco, cais, sal, coco, tartaruga, viagem entre ilhas (T-2, #521)',
