@@ -136,7 +136,7 @@ const Marcos = (() => {
     const what={fichas:'Um fundo passou a controlar a retirada por fichas de trabalho.',plano:'Um fundo passou a seguir um plano central de produção e retirada.',jfi:'Um fundo passou a ajustar a produção por rodadas de propostas entre os membros.'};
     mark('regime_'+k,'com',names[k],what[k],(s,v)=>{const f=v.funds.filter(C=>C.regime===k);return f.length?f.length+' fundo(s): '+f.map(C=>'fundo '+(C.id+1)).join(', '):null});
   }
-  mark('federacao','com','Federação de fundos','Dois ou mais fundos se coordenam como uma federação.',(s,v)=>{const f=v.funds.filter(C=>C.fed);return f.length?f.length+' fundo(s) federado(s)':null});
+  mark('federacao','com','Federação de fundos','Dois ou mais fundos se coordenam como uma federação.',(s,v)=>{const f=v.funds.filter(C=>C.fed!=null);return f.length?f.length+' fundo(s) federado(s)':null});
   mark('planejador_firme','com','Planejador entrincheirado','O planejador de um fundo se manteve no posto contra a vontade de parte dos membros.',(s,v)=>{const f=v.funds.filter(C=>C.entrenched);return f.length?f.map(C=>'fundo '+(C.id+1)).join(', '):null});
 
   // ---------- Ciclo ----------
@@ -174,7 +174,7 @@ const Marcos = (() => {
       tax:alive.length?alive.reduce((n,x)=>n+x.tax*(1+(x.asym||0)),0)/alive.length:0,pol:alive.reduce((n,x)=>n+(x.enforcers?.length||0),0),
       grupos:alive.reduce((n,x)=>n+(x.groups?.size||0),0),coletado:alive.reduce((n,x)=>n+(x.collected||0),0)};
     const fundReg={livre:0,fichas:0,plano:0,jfi:0,fed:0,firme:0};
-    for(const C of v.funds){fundReg[C.regime]=(fundReg[C.regime]||0)+1;if(C.fed)fundReg.fed++;if(C.entrenched)fundReg.firme++}
+    for(const C of v.funds){fundReg[C.regime]=(fundReg[C.regime]||0)+1;if(C.fed!=null)fundReg.fed++;if(C.entrenched)fundReg.firme++}
     m.marcos={modes,topShare:v.total?v.ranked[0]?v.ranked[0][1].recv/v.total:0:0,top5Share:v.total?top/v.total:0,leaders,
       states:sts,wars:(v.P.wars||[]).filter(w=>!w.over).length,armies:v.army?.ativos||0,share:v.share,funds:fundReg,
       active:active.length,ever:Object.keys(R.first).length,total:DEF.length,g:byGroup};
