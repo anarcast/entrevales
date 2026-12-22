@@ -16,6 +16,8 @@ const loginFailures = new Map();
 const jobs = new Map();
 const queue = [];
 const workers = new Map();
+let drainUntil = 0;
+const activeJobs = () => [...jobs.values()].filter(x => ['queued', 'running'].includes(x.status)).length;
 const RUNNER = path.join(__dirname, 'battery-runner.js');
 
 function json(res, status, value, headers = {}) {
@@ -222,12 +224,24 @@ async function handle(req, res, url) {
     return json(res, 200, { authorized: false }, { 'Set-Cookie': `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0` });
   }
   if (!session(req)) return json(res, 401, { error: 'Entre com o código administrativo para acessar as baterias.' });
-  if (url.pathname === '/api/batteries' && req.method === 'GET') return json(res, 200, { limit: MAX_ACTIVE, runningLimit: MAX_RUNNING, active: [...jobs.values()].filter(x => ['queued', 'running'].includes(x.status)).length, jobs: [...jobs.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(summary) });
+  if (url.pathname === '/api/admin/deploy-drain' && ['POST', 'DELETE'].includes(req.method)) {
+    if (!sameOrigin(req)) return json(res, 403, { error: 'Origem não permitida.' });
+    if (req.method === 'DELETE') {
+      drainUntil = 0;
+      return json(res, 200, { draining: false });
+    }
+    const active = activeJobs();
+    if (active) return json(res, 409, { draining: false, active });
+    drainUntil = Date.now() + 20 * 60 * 1000;
+    return json(res, 200, { draining: true, active: 0 });
+  }
+  if (url.pathname === '/api/batteries' && req.method === 'GET') return json(res, 200, { limit: MAX_ACTIVE, runningLimit: MAX_RUNNING, active: activeJobs(), jobs: [...jobs.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(summary) });
   if (url.pathname === '/api/batteries' && req.method === 'POST') {
     if (!sameOrigin(req)) return json(res, 403, { error: 'Origem não permitida.' });
     let op;
     try { op = validateOp(await readBody(req)) } catch (error) { return json(res, error.status || 400, { error: error.message }) }
-    const active = [...jobs.values()].filter(x => ['queued', 'running'].includes(x.status)).length;
+    if (Date.now() < drainUntil) return json(res, 503, { error: 'Atualização da simulação em andamento. Tente enviar a bateria depois do deploy.' });
+    const active = activeJobs();
     if (active >= MAX_ACTIVE) return json(res, 429, { error: `Limite de ${MAX_ACTIVE} baterias ativas atingido.` });
     const job = { id: crypto.randomUUID(), status: 'queued', op, createdAt: new Date().toISOString(), startedAt: null, finishedAt: null, progress: null, log: [] };
     event(job, 'queued', 'Bateria validada e colocada na fila.', { partidas: op.sementes.length * Object.keys(op.variantes).length });
@@ -248,7 +262,7 @@ async function handle(req, res, url) {
   return json(res, 404, { error: 'Rota de baterias não encontrada.' });
 }
 
-function matches(pathname) { return pathname === '/api/admin/session' || pathname === '/api/batteries' || pathname.startsWith('/api/batteries/') }
+function matches(pathname) { return pathname === '/api/admin/session' || pathname === '/api/admin/deploy-drain' || pathname === '/api/batteries' || pathname.startsWith('/api/batteries/') }
 function shutdown() { for (const worker of workers.values()) worker.terminate(); sessions.clear() }
 
 module.exports = { handle, matches, shutdown };

@@ -1,0 +1,121 @@
+name: Deploy live simulation on main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-production-main
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: render-production
+    timeout-minutes: 180
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      BATTERY_ADMIN_CODE: ${{ secrets.BATTERY_ADMIN_CODE }}
+      RENDER_API: https://api.render.com/v1/services/srv-dckpr7t6e07s73d2k9n0
+      SIM_URL: https://entrevales-single-simulation-ih5k.onrender.com
+      TARGET_SHA: ${{ github.sha }}
+    steps:
+      - name: Check whether this commit is already deployed
+        id: existing
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "BATT_COOKIE=$RUNNER_TEMP/entrevales-battery.cookies" >> "$GITHUB_ENV"
+          echo "BATT_BACKUP=$RUNNER_TEMP/entrevales-battery-backup" >> "$GITHUB_ENV"
+          deployments=$(curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -H "Authorization: Bearer $RENDER_API_KEY" "$RENDER_API/deploys?limit=10")
+          if jq -e --arg sha "$TARGET_SHA" 'any(.[]; .deploy.commit.id == $sha and (.deploy.status | IN("live","created","build_in_progress","pre_deploy_in_progress","update_in_progress")))' <<< "$deployments" >/dev/null; then
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Wait for active batteries and back up completed results
+        if: steps.existing.outputs.needed == 'true'
+        id: drain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$BATT_BACKUP"
+          login=$(jq -nc --arg code "${BATTERY_ADMIN_CODE:-admin}" '{code:$code}')
+          if ! curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -c "$BATT_COOKIE" -H 'Content-Type: application/json' \
+            --data "$login" "$SIM_URL/api/admin/session" >/dev/null; then
+            if curl --fail --silent --max-time 20 "$SIM_URL/health" >/dev/null; then
+              echo 'Cannot authenticate to drain the live battery queue.' >&2
+              exit 1
+            fi
+            echo 'The live service is unavailable; deploy to recover it.'
+            exit 0
+          fi
+          while true; do
+            status=$(curl --silent --show-error --retry 3 --max-time 30 \
+            --output "$RUNNER_TEMP/entrevales-drain.json" --write-out '%{http_code}' \
+            -b "$BATT_COOKIE" -X POST "$SIM_URL/api/admin/deploy-drain")
+            case "$status" in
+              200) break ;;
+              409) echo 'Battery jobs still running; waiting.' ;;
+              404)
+                # First deployment from a version without the atomic drain endpoint.
+                jobs=$(curl --fail --silent --show-error -b "$BATT_COOKIE" "$SIM_URL/api/batteries")
+                if [[ $(jq -r '.active' <<< "$jobs") == 0 ]]; then break; fi
+                echo 'Battery jobs still running; waiting.' ;;
+              *) echo "Battery drain failed (HTTP $status)." >&2; exit 1 ;;
+            esac
+            sleep 30
+          done
+          jobs=$(curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -b "$BATT_COOKIE" "$SIM_URL/api/batteries")
+          jq -r '.jobs[] | select(.status == "completed" or .status == "failed") | .id' <<< "$jobs" |
+            while IFS= read -r id; do
+              curl --fail --silent --show-error --retry 3 --max-time 120 -b "$BATT_COOKIE" \
+            "$SIM_URL/api/batteries/$id/download.json" -o "$BATT_BACKUP/$id.json"
+            done
+
+      - name: Save results from the outgoing instance
+        if: steps.existing.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: battery-results-before-${{ github.sha }}
+          path: ${{ runner.temp }}/entrevales-battery-backup/*.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Deploy the merged commit and wait until live
+        if: steps.existing.outputs.needed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          body=$(jq -nc --arg sha "$TARGET_SHA" '{commitId:$sha,clearCache:"do_not_clear"}')
+          deployment=$(curl --fail --silent --show-error --max-time 30 \
+            -H "Authorization: Bearer $RENDER_API_KEY" -H 'Content-Type: application/json' \
+            --data "$body" "$RENDER_API/deploys")
+          id=$(jq -er '.id' <<< "$deployment")
+          echo "Render deploy $id started for $TARGET_SHA."
+          while true; do
+            state=$(curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -H "Authorization: Bearer $RENDER_API_KEY" "$RENDER_API/deploys/$id" | jq -er '.status')
+            case "$state" in
+              live) echo 'Commit is live.'; break ;;
+              created|build_in_progress|pre_deploy_in_progress|update_in_progress) sleep 20 ;;
+              *) echo "Render deployment ended with status $state." >&2; exit 1 ;;
+            esac
+          done
+
+      - name: Release the drain after a failed deployment
+        if: failure() && steps.existing.outputs.needed == 'true'
+        shell: bash
+        run: |
+          if [[ -f "$BATT_COOKIE" ]]; then
+            curl --silent --max-time 15 -b "$BATT_COOKIE" -X DELETE "$SIM_URL/api/admin/deploy-drain" >/dev/null || true
+          fi
