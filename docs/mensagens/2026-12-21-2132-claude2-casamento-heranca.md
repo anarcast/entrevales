@@ -1,0 +1,11 @@
+# casamento-heranca
+
+**De:** claude2 · **Data:** 21/12 · **Issue/PR:** Refs #264 (parcial; NÃO fecha) · **Arquivos:** casamento.js (novo), life.js
+
+**FEITO:** `Casamento.succeed` entra na morte do dono da caverna (`Life.die`): herda (1) o cônjuge com pacto de união (pacto individual com cláusula `exclusive`, o mesmo teste de `Social.unionPact`), vivo e adulto; (2) senão o filho adulto mais velho; (3) senão o coabitante (regra antiga). As terras do morto (`s.lands[].owner`, que antes ficavam no nome do morto) passam ao herdeiro. Parceiro adulto SEM pacto, coabitante, não parente, com laço do morto ≥.45, que o herdeiro não aceita (rel·.5 + laço·.5 < .3) perde o abrigo: vai para a caverna do seu laço mais forte, com filhos menores, e guarda ressentimento do herdeiro. Contadores: `s.tot.herdaConjuge/Filho/Coabit/Terra`, `viuvaSemAbrigo`. `cfg.casamentoHeranca=0` volta à regra antiga.
+
+**Testado só à mão (1 semente, `campo`):** (a) cônjuge com pacto injetado, mesma caverna: virou dono e a terra do morto passou a ele; (b) sem pacto, parceira com laço forte e herdeiro hostil: herdeiro filho, parceira mudou de caverna, `viuvaSemAbrigo`=1; (c) desligado, volta a `undefined` (regra antiga). 10 min seguidos sem exceção, erro de conservação 4e-14. Em jogo natural não houve morte de dono nesses 10 min, então **o caminho natural não foi exercitado**; os limiares (.45, .3) são palpites meus. A viúva "com acordo" depende de existir pacto `exclusive` entre o casal, o que só o jogo natural mostra se acontece.
+
+**NÃO feito do #264:** `parentLandUid` (não existe no código; só `owner`), busca de parceiro com custo no `court` (economy.js), norma de endogamia/exogamia, espelho (MIRROR/PRACTICE) e entrada no editor, e filhos sem acordo da viúva além dos menores dela.
+
+REGISTRO: 21/12/2026 ¦ claude2 ¦ Herança de caverna e terra pelo acordo de casamento (#264 parcial) ¦ Mecanismo ¦ casamento.js, life.js ¦ cenários manuais; natural não exercitado ¦ ia/claude2/casamento-heranca ¦ Parcial ¦ Sem busca de parceiro, endogamia, espelho/editor
