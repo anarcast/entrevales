@@ -173,16 +173,16 @@ function render(now,alpha){
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
       const k=world.road[r*world.gc+c];if(!k)continue;
       const x=c*GS+GS/2,y=r*GS+GS/2;
-      ctx.fillStyle=k===2?'#b9a27a':'#a48c5e88';
-      const R=k===2?9:5;
+      ctx.fillStyle=k>=3?'#c9c2b4':k>=2?'#b9a27a':'#a48c5e88';
+      const R=k>=2?9:5;
       ctx.fillRect(x-R,y-R*.6,R*2,R*1.2);
       for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){
         const c2=c+dc,r2=r+dr;if(c2>=world.gc||r2<0||r2>=world.gr)continue;
         const k2=world.road[r2*world.gc+c2];if(!k2)continue;
-        const w=Math.min(k,k2)===2?6:3;ctx.strokeStyle=Math.min(k,k2)===2?'#b9a27a':'#a48c5e88';ctx.lineWidth=w;
+        const w=Math.min(k,k2)>=2?6:3;ctx.strokeStyle=Math.min(k,k2)>=2?'#b9a27a':'#a48c5e88';ctx.lineWidth=w;
         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dc*GS,y+dr*GS);ctx.stroke();
       }
-      if(k===2){ctx.fillStyle='#8a7656';ctx.fillRect(x-3,y,2,1);ctx.fillRect(x+3,y-2,2,1)}
+      if(k>=2){ctx.fillStyle='#8a7656';ctx.fillRect(x-3,y,2,1);ctx.fillRect(x+3,y-2,2,1)}
     }
   }
   // Brilho da água.

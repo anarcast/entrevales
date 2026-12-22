@@ -30,7 +30,7 @@ const Fogo = (() => {
   }
   function blocked(s, c) {
     const W = s.world;
-    return !!(c.water || c.ditch || c.canal || W.road?.[W.cellOf(c.x, c.y)] === 2);
+    return !!(c.water || c.ditch || c.canal || W.road?.[W.cellOf(c.x, c.y)] >= 2);
   }
   // Multiplicador da chance de o foco t passar à árvore u (1 quando desligado).
   function spreadMul(s, t, u) {
