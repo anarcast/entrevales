@@ -43,7 +43,15 @@ const Habito = (() => {
             const bel = max(0, min(1, .8 * (1 - (b.cul?.[5] ?? .5)) + .4 * (b.danger || 0)));
             const w = .15 * bel; if (w < .01) continue;
             Social.observe(s, b, a.id, false, w); seen++;
-            if (bel > .8) Social.grudge?.(b, a.id, .5);
+            if (s.cfg.habitoSancao === 0) { if (bel > .8) Social.grudge?.(b, a.id, .5); }
+            else {
+              // Sanção proporcional (#138): gravidade do desvio sev (0..1) = quão abaixo do limiar a pessoa está; rancor e esfriamento do laço crescem com sev e com a belicosidade.
+              const sev = max(0, min(1, 1 - (a.habito[x] || 0) / (.25 * mean[x])));
+              if (bel * sev > .05) Social.grudge?.(b, a.id, .6 * bel * sev);
+              if (bel > .4 && sev > .5) {
+                const w0 = b.ties.get(a.id); if (w0) { b.ties.set(a.id, w0 * (1 - .04 * bel * sev)); T(s).habitoLaco = (T(s).habitoLaco || 0) + 1; }
+              }
+            }
             T(s).habitoObs = (T(s).habitoObs || 0) + 1;
           }
         }
@@ -51,7 +59,7 @@ const Habito = (() => {
     }
     s.habito = { consolidados: cons, desviantes: des };
   }
-  const summary = s => ({ ...(s.habito || {}), observacoes: (s.tot || {}).habitoObs || 0 });
+  const summary = s => ({ ...(s.habito || {}), observacoes: (s.tot || {}).habitoObs || 0, lacosEsfriados: (s.tot || {}).habitoLaco || 0 });
   return { minute, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Habito', ordem: 100, mod: Habito });
