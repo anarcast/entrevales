@@ -653,7 +653,7 @@ const Economy = (() => {
     const unreach=site=>{const f=a.unreach?.get(site.uid);return f!=null&&s.frame-f<6*FPM?4:0};
     // Com canoa, o mar e o rio viram caminho (mais lento que a terra, mas abre as ilhas).
     // Barco à vela (SPEC §11.4, #134): atravessa a água mais depressa que a canoa (boat=2 em world.reach). cfg.barcoVela=0 desliga.
-    const boat=(s.cfg.barcoVela!==0&&(a.stock.vl||0)+(a.cave.stock.vl||0)>=1)?2:(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
+    const boat=typeof Barco!=='undefined'?Barco.level(s,a)||false:(s.cfg.barcoVela!==0&&(a.stock.vl||0)+(a.cave.stock.vl||0)>=1)?2:(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
     // Exploradores pesam menos a distância e se sentem atraídos por onde nunca estiveram.
     const ex=a.strategy?.explore??.5,exK=(s.cfg.exploreDrive??1)*(ex-.5);
     const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
@@ -1106,7 +1106,7 @@ const Economy = (() => {
   function walkOpts(s,a,t,fresh){
     const att=a.traits?.attention??.6,wan=a.traits?.wander??.5;
     const site=t.site;
-    const boat=(a.stock.cn||0)+(a.cave?.stock.cn||0)+(s.cfg.barcoVela!==0?(a.stock.vl||0)+(a.cave?.stock.vl||0):0)>=1;
+    const boat=typeof Barco!=='undefined'?Barco.level(s,a)>0:(a.stock.cn||0)+(a.cave?.stock.cn||0)+(s.cfg.barcoVela!==0?(a.stock.vl||0)+(a.cave?.stock.vl||0):0)>=1;
     // À noite sem tocha a pessoa enxerga pouco: tropeça mais e serpenteia (a tocha ajuda só um pouco).
     const dark=Life.isNight(s)?(toolTier(a,'torch')?.35:1):0;
     return {boat,avoid:true,miss:fresh?0:clamp(.04+.3*(1-att)+.25*dark,0,.6),wobble:.35+.9*wan+1.2*dark,seed:a.id*7.31+(s.frame>>7)*.37,
