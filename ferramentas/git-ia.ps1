@@ -7,13 +7,14 @@
    .\ferramentas\git-ia.ps1 entregar   -Mensagem "feat: casa de comércio" [-Sem-Push]
    .\ferramentas\git-ia.ps1 mensagem   -Assunto pluviometro-feito   # cria docs/mensagens/<data>-<ia>-<assunto>.md
    .\ferramentas\git-ia.ps1 mensagens  [-N 15]        # últimas mensagens (main e PRs abertos)
+   .\ferramentas\git-ia.ps1 censo                  # duas sementes de 15 min, avisos de regressão
    .\ferramentas\git-ia.ps1 status                 # worktrees, branches, atrasos, mudanças
    .\ferramentas\git-ia.ps1 limpar     -IA claude2 -Tarefa urbano-casa-comercio   # após o merge
    .\ferramentas\git-ia.ps1 instalar               # liga os hooks (rodar uma vez por clone)
  Pastas: $env:SIMULADOR_IAS (padrão: %USERPROFILE%\SimuladorIAs) — fora do OneDrive de propósito.
 #>
 param(
-  [Parameter(Position=0)][ValidateSet('iniciar','sincronizar','entregar','mensagem','mensagens','status','limpar','instalar')][string]$Cmd='status',
+  [Parameter(Position=0)][ValidateSet('iniciar','sincronizar','entregar','mensagem','mensagens','status','limpar','instalar','censo')][string]$Cmd='status',
   [string]$IA,[string]$Tarefa,[string]$Mensagem,[string]$Assunto,[int]$N=15,[int]$Issue=0,[switch]${Sem-Push}
 )
 $ErrorActionPreference='Continue'
@@ -27,6 +28,10 @@ function Slug($t){(($t.ToLower() -replace '[^a-z0-9]+','-').Trim('-'))}
 function Tronco{ $r=git -C $principal symbolic-ref --short refs/remotes/origin/HEAD 2>$null; if($LASTEXITCODE -eq 0 -and $r){return ($r -replace '^origin/','')}; foreach($b in 'main','master'){if(Existe "refs/heads/$b"){return $b}}; 'main' }
 $T=Tronco
 switch($Cmd){
+ 'censo'{
+   node (Join-Path $raiz 'ensaios\scripts\censo-regressao.cjs')
+   if($LASTEXITCODE -ne 0){throw 'O censo não pôde ser executado.'}
+ }
  'instalar'{ git -C $principal config core.hooksPath ferramentas/hooks; git -C $principal config merge.union.driver true; "Hooks ligados (core.hooksPath=ferramentas/hooks)." }
  'iniciar'{
    if(-not $IA -or -not $Tarefa){throw 'Informe -IA e -Tarefa.'}
