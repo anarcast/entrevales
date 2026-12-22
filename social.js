@@ -2421,6 +2421,7 @@ const Social = (() => {
       else r[side].faults=(r[side].faults||0)+1;
       r.history.push({side,ok,weight});
     }
+    if(ok&&weight>0)p._reifyKept=(p._reifyKept||0)+weight; // reify.js #571: cláusula cumprida conta como uso do pacto
     const debts=p.unrepaired??=[];
     const i=debts.findIndex(d=>d.side===side&&d.clause===c&&d.agentId===agentId);
     if(!ok){

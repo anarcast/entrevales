@@ -11,6 +11,9 @@ const Reify = (() => {
   const THETA_INFORMAL = .25, THETA_COLETIVO = .40, THETA_PLENO = .55, THETA = THETA_PLENO;
   const DECAY = .008, FLOOR = .02;
   const LABOR = { 'trabalho assalariado': 'labor:wage', 'cativeiro': 'labor:captive', 'guarda paga': 'labor:guard' };
+  // Tarefas feitas para o grupo ou diante dele (#572): só estas tornam o grupo real quando cfg.reifyUso está ligado.
+  const COLLECTIVE = new Set(['guard', 'fund', 'deposit', 'contribute', 'ritual', 'burnoffer', 'rite', 'feast', 'redistribute', 'deliver',
+    'construct', 'monument', 'publicWork', 'muster', 'march', 'defense', 'repair', 'cleanditch', 'digditch', 'tendwell', 'cuidar', 'aid', 'share']);
   let S = null;
   // Experiência direta: aproxima s de 1 (saturando) e recupera um pouco da confiança.
   function bump(a, key, e) {
@@ -61,7 +64,7 @@ const Reify = (() => {
   }
   function minute(s, m) {
     S = s; const R = s.reify; R.cache.clear(); R.turn++;
-    const reform = s.cfg.reifyReform !== 0;
+    const reform = s.cfg.reifyReform !== 0, uso = s.cfg.reifyUso !== 0;
     const A_OBS = reform ? .16 : .08, A_PEER = reform ? .18 : .12, A_KIN = reform ? .25 : .2;
     const performers = reform ? s.agents.filter(a => !a.dead && a.adult && (a.didRitual?.fire || a.didRitual?.shell)) : [];
     if (s.cfg.routineStats !== 0) routine(s);
@@ -73,7 +76,13 @@ const Reify = (() => {
       const sideA = p.ga != null ? membersOf(s, p.ga) : [s.all[p.a]], sideB = p.gb != null ? membersOf(s, p.gb) : [s.all[p.b]];
       const miss = (p.misses || 0) > (p._reifyMiss || 0); p._reifyMiss = p.misses || 0;
       const w = p.ga != null || p.gb != null ? A_OBS * .4 : A_OBS * .6;
-      for (const a of sideA.concat(sideB)) { if (!a || a.dead) continue; if (miss) shock(a, key); else bump(a, key, w) }
+      // #571: com cfg.reifyUso ligado, só reforça no minuto em que alguma cláusula foi cumprida (Social.settleClause soma
+      // p._reifyKept); um pacto parado não fica mais real por existir. Desligado: reforça todo minuto sem calote (antigo).
+      const kept = (p._reifyKept || 0) - (p._reifyKept0 || 0); p._reifyKept0 = p._reifyKept || 0;
+      // Abster-se (cláusula 'not') não gera evento de cumprimento: cada minuto de abstenção mantida conta como uso fraco.
+      const abst = uso && kept <= 0 && [...(p.ta || []), ...(p.tb || [])].some(c => c && c.verb === 'not' && !c.done);
+      const wk = uso ? (kept > 0 ? w * Math.min(1, kept) : abst ? w * .3 : 0) : w;
+      for (const a of sideA.concat(sideB)) { if (!a || a.dead) continue; if (miss) shock(a, key); else if (wk > 0) bump(a, key, wk) }
       // O uso continuado de pactos registrados torna a casa conhecida pelas partes e pelo zelador.
       const archive = s.cfg.reifyGate !== 0 && archives.get(p.reg?.by);
       if (archive) {
@@ -81,10 +90,18 @@ const Reify = (() => {
         for (const a of users) bump(a, 'house:' + archive.id, A_OBS * .4);
       }
     }
-    // 2. Estados: pertencer a um grupo de um Estado vivo.
+    // 2. Estados. Antigo (cfg.reifyUso=0): pertencer a um grupo de um Estado vivo já reforça.
+    // #572: o Estado fica real por atos que o envolvem: pagar imposto (a.taxPaid subiu), servir como guarda dele, governar.
     for (const st of s.states || []) {
       if (!st || st.dead || st.fallen || !st.groups) continue;
-      for (const gid of st.groups) for (const a of membersOf(s, gid)) bump(a, 'state:' + st.id, A_OBS * .3);
+      const key = 'state:' + st.id;
+      if (!uso) { for (const gid of st.groups) for (const a of membersOf(s, gid)) bump(a, key, A_OBS * .3); continue }
+      for (const gid of st.groups) for (const a of membersOf(s, gid)) {
+        const paid = (a.taxPaid || 0) - (a._reifyTax ?? 0); a._reifyTax = a.taxPaid || 0;
+        if (paid > 1e-9) bump(a, key, A_OBS * .6);
+      }
+      for (const id of st.enforcers || []) bump(s.all[id], key, A_OBS * .6);
+      bump(s.all[st.ruler], key, A_OBS * .6);
     }
     for (const a of s.agents) {
       if (a.dead) continue;
@@ -103,9 +120,24 @@ const Reify = (() => {
       if (a.tokens?.some(t => t.issuer !== a.id)) bump(a, 'credit:fiat', A_OBS * .4);
       // 5. Relações de trabalho, dos dois lados.
       const v = a.service;
-      if (v) { const key = LABOR[v.kind] || ('labor:' + v.kind); bump(a, key, A_OBS * .5); bump(s.all[v.patron], key, A_OBS * .25) }
-      // 6. Grupo: fazer parte já é reconhecer o grupo como ente.
-      if (a.group >= 0) bump(a, 'group:' + a.group, A_OBS * .2);
+      if (v && !uso) { const key = LABOR[v.kind] || ('labor:' + v.kind); bump(a, key, A_OBS * .5); bump(s.all[v.patron], key, A_OBS * .25) }
+      // #573: a relação vivida reforça o dependente; cada pagamento (v.paid subiu) reforça os dois lados por igual;
+      // atraso novo (v.arrears subiu) é quebra para os dois.
+      if (v && uso) {
+        const key = LABOR[v.kind] || ('labor:' + v.kind), b = s.all[v.patron];
+        const pay = (v.paid || 0) - (v._reifyPaid ?? 0), late = (v.arrears || 0) > (v._reifyArr || 0);
+        v._reifyPaid = v.paid || 0; v._reifyArr = v.arrears || 0;
+        bump(a, key, A_OBS * .25);
+        if (late) { shock(a, key); shock(b, key) }
+        else if (pay > 1e-9) { bump(a, key, A_OBS * .5); bump(b, key, A_OBS * .5) }
+      }
+      // 6. Grupo. Antigo (cfg.reifyUso=0): fazer parte já é reconhecer o grupo como ente.
+      // #572: o grupo fica real por ato coletivo visível (guarda, fundo, rito, banquete, entrega, obra comum, mobilização);
+      // a amostra é a tarefa em curso na virada do minuto, então pesa pelo tempo gasto nela.
+      if (a.group >= 0) {
+        if (!uso) bump(a, 'group:' + a.group, A_OBS * .2);
+        else if (COLLECTIVE.has(a.task?.kind)) bump(a, 'group:' + a.group, A_OBS * .5);
+      }
       // A repeated public rite makes an emerging ideology observable as a shared belief.
       // Personal goals alone remain private; the agent must perform a symbolic act.
       const goal = a.ideologyGoal?.kind;
