@@ -147,7 +147,7 @@ const Urbano = (() => {
     const o=cave.owner,T=s.tot??={};
     if(L.mode==='rent'&&(a.stock[L.k]||0)>=.3){a.stock[L.k]-=.3;cave.stock[L.k]=(cave.stock[L.k]||0)+.3;s.acc.flows.rent+=.3;T.lodgingRent=(T.lodgingRent||0)+.3}
     else{cave.guardedUntil=s.frame+8*120;T.lodgingGuard=(T.lodgingGuard||0)+1;if(o&&!o.dead)Social.tie?.(o,a,.04)}
-    T.lodgingNights=(T.lodgingNights||0)+1;a.lodge=null;
+    T.lodgingNights=(T.lodgingNights||0)+1;if(typeof Migrante!=='undefined')Migrante.hosted(s,a,o);a.lodge=null;
   }
   return {lodge,lodged,minute:(s,m)=>{
       _min(s,m);

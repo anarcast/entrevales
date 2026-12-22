@@ -30,7 +30,9 @@ const Life = (() => {
   // ---------- Cultura ----------
   function culture(rng,center,spread=1){return TRAITS.map((_,i)=>clamp((center?center[i]:rng())+(rng()-.5)*.5*spread))}
   function cdist(a,b){let d=0;for(let i=0;i<5;i++)d+=abs(a.cul[i]-b.cul[i]);return d/5}
-  function estrangement(a,b){return max(0,cdist(a,b)-(.06+.22*a.cul[5])+(typeof Relig!=='undefined'?Relig.estrangement(a,b):0))}
+  function estrangement(a,b){const e=max(0,cdist(a,b)-(.06+.22*a.cul[5])+(typeof Relig!=='undefined'?Relig.estrangement(a,b):0));
+    // Acolhimento (#270): cada noite hospedado na caverna do outro, em troca de aluguel ou guarda, encurta o estranhamento (a.hosp[id] = noites). cfg.acolhimento=0 desliga.
+    const n=a.hosp?.get?.(b.id);return n&&globalThis.Entrevales?.sim?.cfg?.acolhimento!==0?e/(1+.12*n):e}
   const prestige=a=>.25+(a.status||0)+.004*a.energy+.004*(a.sat||0);
   // a aprende com b: quanto mais prestígio de b e menos estranhamento, mais a se aproxima.
   function influence(s,a,b,w=1){
