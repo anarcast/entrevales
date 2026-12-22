@@ -1866,6 +1866,7 @@ const Economy = (() => {
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
       if(!a.dead){if(typeof Combate!=='undefined')Combate.after(s,a,t);settle(s,a,t,f)}}
     else {finishAux(s,a,t);s.labAction?.(a,t,null)}
+    if(typeof Reify!=='undefined')Reify.act(s,a,t);
     a.wait=pursuing?1:3+floor(s.rng()*8);
   }
   function advance(s){

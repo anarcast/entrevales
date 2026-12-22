@@ -14,6 +14,11 @@ const Reify = (() => {
   // Tarefas feitas para o grupo ou diante dele (#572): só estas tornam o grupo real quando cfg.reifyUso está ligado.
   const COLLECTIVE = new Set(['guard', 'fund', 'deposit', 'contribute', 'ritual', 'burnoffer', 'rite', 'feast', 'redistribute', 'deliver',
     'construct', 'monument', 'publicWork', 'muster', 'march', 'defense', 'repair', 'cleanditch', 'digditch', 'tendwell', 'cuidar', 'aid', 'share']);
+  // O que um rito mostra a quem assiste (#576): doutrina, divindade e templo; não fundos, pactos ou grupos alheios. cfg.ritoConteudo=0 copia tudo.
+  const RITUAL = key => /^(ideol|deity|temple):/.test(key);
+  // Atos feitos para os outros ou diante deles, por objetivo (#574). Sustentar a si mesmo não é ato público.
+  const PUBLIC = { share: ['gift', 'deliver', 'contribute', 'fund', 'feast', 'redistribute', 'cuidar'], rite: ['plaza'], protectSacra: ['guard', 'contribute'],
+    publicWork: ['contribute', 'found', 'cleanditch', 'pave', 'repair'], exchange: ['market'] };
   let S = null;
   // Experiência direta: aproxima s de 1 (saturando) e recupera um pouco da confiança.
   function bump(a, key, e) {
@@ -33,6 +38,15 @@ const Reify = (() => {
     S.reify.cache.clear();
   }
   // Quebra, calote ou desvio: a instituição parece menos real e menos confiável.
+  // Ato público concluído, coerente com o objetivo de quem faz e com testemunha (#574): metade do peso do rito para quem faz e uma
+  // experiência fraca para os do mesmo grupo que veem a até 120 px. cfg.ideolAto=0 desliga.
+  function act(s, a, t) {
+    const goal = a.ideologyGoal?.kind;
+    if (s.cfg.ideolAto === 0 || s.cfg.ideology === 0 || a.dead || !a.adult || !(a.group >= 0) || !PUBLIC[goal]?.includes(t.kind)) return;
+    const saw = s.agents.filter(b => b !== a && !b.dead && b.adult && b.group === a.group && Math.hypot(b.x - a.x, b.y - a.y) <= 120); if (!saw.length) return;
+    S = s; bumpCRED(a, 'ideol:' + goal, .5); for (const b of saw) bump(b, 'ideol:' + goal, .1);
+    (s.tot ??= {}).ideolAtos = (s.tot.ideolAtos || 0) + 1;
+  }
   function shock(a, key) {
     const b = a?.instBelief?.[key];
     if (b) { b.trust *= .65; b.s *= .85; b.last = S.tick }
@@ -158,7 +172,7 @@ const Reify = (() => {
     }
     // Presenciou o rito realizado neste minuto: aprende com o participante.
     for (const a of performers) for (const observer of s.agents) {
-      if (!observer.dead && observer !== a && Math.hypot(observer.x - a.x, observer.y - a.y) <= 120) learn(observer, a, A_PEER * 1.5);
+      if (!observer.dead && observer !== a && Math.hypot(observer.x - a.x, observer.y - a.y) <= 120) learn(observer, a, A_PEER * 1.5, s.cfg.ritoConteudo === 0 ? null : RITUAL);
     }
     if (reform) R.cache.clear();
     // 8. Esquecimento: devagar para o que já foi real por muito tempo (histerese), rápido para o recente.
@@ -182,6 +196,12 @@ const Reify = (() => {
     protectSacra: ['protectSacra', 'guard', 'contribute'], publicWork: ['publicWork', 'civicWorks', 'contribute'],
     exchange: ['exchange', 'market'], survive: ['survive', 'subsistence'], subsistence: ['survive', 'subsistence']
   };
+  // Atos que contrariam a doutrina, só com tarefas que existem (#576). Guardar para si só é quebra da partilha se alguém do grupo passa fome por perto.
+  const CONTRA = { share: ['raid', 'claimself', 'fenceland'], rite: ['raid', 'profanesacra'], protectSacra: ['burn', 'raid', 'profanesacra'], publicWork: ['raid', 'fenceland'], exchange: ['raid'] };
+  function contra(s, g, leader, kind, task) {
+    if (CONTRA[kind]?.includes(task)) return true;
+    return kind === 'share' && task === 'store' && g.members.some(id => { const b = s.all[id]; return b && !b.dead && b !== leader && b.energy < 35 && Math.hypot(b.x - leader.x, b.y - leader.y) < 300 });
+  }
   function updateIdeologies(s) {
     const registry = s.ideologies ??= { entities: {}, heresies: 0 };
     for (const g of s.groups) {
@@ -199,8 +219,9 @@ const Reify = (() => {
           // A leader materially acting against a publicly established doctrine is challenged
           // only when their own surplus makes the breach plausibly self-serving.
           const taskByGoal = { share: ['raid', 'hoard', 'refuseAid'], rite: ['raid', 'burnoffer'], protectSacra: ['burn', 'raid'], publicWork: ['raid', 'hoard'], exchange: ['raid'], survive: [], subsistence: [] };
+          const real = s.cfg.heresiaReal !== 0, breach = real ? contra(s, g, leader, kind, task) : (taskByGoal[kind] || []).includes(task);
           const surplus = leader && s.econ.foodOf(leader.stock) + s.econ.foodOf(leader.cave?.stock) > 8;
-          if (leader && surplus && (taskByGoal[kind] || []).includes(task) && s.tick - entity.lastHeresy >= 5) {
+          if (leader && surplus && breach && s.tick - entity.lastHeresy >= 5) {
             entity.lastHeresy = s.tick; entity.heresies = (entity.heresies || 0) + 1; registry.heresies++;
             s.events.push({ tick: s.tick, frame: s.frame, type: 'heresy', agent: leader.id, text: leader.name + ' foi acusado de heresia por agir contra a doutrina de ' + kind + ' em benefício próprio.' });
           }
@@ -208,23 +229,26 @@ const Reify = (() => {
       }
     }
   }
-  function learn(a, y, w) {
+  function learn(a, y, w, only = null) {
     const By = y?.instBelief; if (!By || w <= 0) return;
     const B = a.instBelief ??= {};
     for (const key in By) {
+      if (only && !only(key)) continue;
       const sy = By[key].s * By[key].trust;
       const b = B[key] ??= { s: 0, trust: .6, last: 0, old: 0 };
       if (sy > b.s) b.s += w * (sy - b.s);
     }
   }
+  // Crença que vale no portão (#576): a confiança só desconta depois de calote ou quebra (.6 é a de quem só ouviu falar). cfg.reifyConfianca=0 ignora.
+  const eff = b => b ? b.s * Math.min(1, b.trust / .6) : 0;
   // Grau médio de realidade da instituição no escopo: uma pessoa, um grupo (número) ou um lugar {x, y, r}.
   function level(s, scope, key) {
-    if (scope?.kind === 'agent') { const b = scope.instBelief?.[key]; return { s: b ? b.s : 0, n: 1 } }
+    if (scope?.kind === 'agent') { const b = scope.instBelief?.[key]; return { s: b ? b.s : 0, e: eff(b), n: 1 } }
     // Escopo explícito: participantes reais, independentemente de residência ou grupo.
     if (Array.isArray(scope)) {
       const list = [...new Set(scope)].filter(a => a && !a.dead);
       const total = list.reduce((sum, a) => sum + (a.instBelief?.[key]?.s || 0), 0);
-      return { s: list.length ? total / list.length : 0, n: list.length };
+      return { s: list.length ? total / list.length : 0, e: list.length ? list.reduce((v, a) => v + eff(a.instBelief?.[key]), 0) / list.length : 0, n: list.length };
     }
     const ck = (typeof scope === 'number' ? 'g' + scope : scope ? scope.x + ',' + scope.y + ',' + scope.r : '*') + '|' + key;
     const R = s.reify; if (R?.cache.has(ck)) return R.cache.get(ck);
@@ -233,8 +257,8 @@ const Reify = (() => {
     else if (scope && scope.r) list = s.agents.filter(a => !a.dead && Math.hypot(a.x - scope.x, a.y - scope.y) <= scope.r);
     else list = s.agents.filter(a => !a.dead);
     if (s.cfg.reifyReform !== 0) list = list.filter(a => a.adult);
-    let t = 0; for (const a of list) t += a.instBelief?.[key]?.s || 0;
-    const out = { s: list.length ? t / list.length : 0, n: list.length };
+    let t = 0, e = 0; for (const a of list) { t += a.instBelief?.[key]?.s || 0; e += eff(a.instBelief?.[key]) }
+    const out = { s: list.length ? t / list.length : 0, e: list.length ? e / list.length : 0, n: list.length };
     R?.cache.set(ck, out);
     return out;
   }
@@ -242,11 +266,11 @@ const Reify = (() => {
   function has(s, scope, key, theta = THETA, k = 3) {
     if (s.cfg.reify === 0) return true;
     const L = level(s, scope, key);
-    return L.s >= theta && (L.n === 1 || L.n >= k);
+    return (s.cfg.reifyConfianca === 0 ? L.s : L.e) >= theta && (L.n === 1 || L.n >= k);
   }
   // SPEC 33.1.1: chave separada para os novos requisitos institucionais.
   function gate(s, scope, key) { return s.cfg.reifyGate === 0 || has(s, scope, key, THETA) }
   // Chaves de uma pessoa ordenadas pela força, para inspeção.
   function of(a) { return Object.entries(a?.instBelief || {}).sort((x, y) => y[1].s - x[1].s).map(([k, b]) => k + ' ' + b.s.toFixed(2)) }
-  return { init, use: s => { S = s }, minute, has, gate, level, of, bump, bumpCRED, shock, THETA, THETA_INFORMAL, THETA_COLETIVO, THETA_PLENO };
+  return { init, use: s => { S = s }, act, minute, has, gate, level, of, bump, bumpCRED, shock, THETA, THETA_INFORMAL, THETA_COLETIVO, THETA_PLENO };
 })();
