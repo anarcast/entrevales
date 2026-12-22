@@ -38,7 +38,17 @@ const Barco = (() => {
       a._barcoU = s.frame; used(s, a);
     }
   }
+  // Carga que o barco leva por quem está sobre a água (#134): canoa 3 e barco à vela 6 unidades acima do que mãos e mochila levam, mais 2 por tripulante
+  // (até 2) que esteja a menos de 40 px, também sobre a água e com o mesmo barco ao alcance. Fora da água vale 0. cfg.barcoCarga=0 desliga.
+  function carga(s, a) {
+    if (s.cfg.barcoCarga === 0 || !s.world.wet?.(a.x, a.y)) return 0;
+    const lv = level(s, a); if (!lv) return 0;
+    let crew = 0;
+    for (const b of s.agents) { if (b === a || b.dead || !b.adult || Math.hypot(b.x - a.x, b.y - a.y) > 40 || !s.world.wet?.(b.x, b.y)) continue; if (++crew >= 2) break }
+    const c = (lv === 2 ? 6 : 3) + 2 * crew, T = s.tot ??= {}; T.barcoCarga = (T.barcoCarga || 0) + 1;
+    return c;
+  }
   const summary = s => ({ emprestimos: s.tot?.barcoEmprestado || 0 });
-  return { level, used, minute, summary };
+  return { level, used, minute, carga, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Barco', ordem: 100, mod: Barco });
