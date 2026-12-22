@@ -186,6 +186,13 @@ const Polity = (() => {
     if(off.energy<25){Social.record(s,monitor,'aid');return}
     const severity=s.cfg.punishment??1;
     if(severity<=0||s.rng()>=min(1,severity*(s.cfg.institutions??1)))return;
+    // Nível 1 (RE-12A, #389): primeira falta leve = advertência pública, sem multa; vale uma vez a cada 60 min por pessoa. O fogo tem a sua escada (fogueiras.js/incendio.js): não pune de novo.
+    if(s.cfg.sancoes!==0&&!info.arson&&off.offenses<=1.5&&!(off.warnedAt>s.frame-60*FPM)){
+      off.warnedAt=s.frame;s.pol.warned=(s.pol.warned||0)+1;s.acc.warnings=(s.acc.warnings||0)+1;
+      Social.observe(s,monitor,off.id,false,.5);Social.grudge(monitor,off.id,.2);Social.witnesses(s,off,monitor,false,.35,200);
+      if(s.rng()<.4)s.emit('punish',monitor.id,monitor.name+' advertiu '+off.name+' diante dos outros.',0);
+      return;
+    }
     const lvl=min(3,off.offenses-1),fine=min(.35*severity*Math.pow(2,lvl),foodOf(s,off)+off.stock.c+off.cave.stock.c);
     if(fine<.1)return;
     const V=s.econ.values(off);
@@ -197,6 +204,7 @@ const Polity = (() => {
       let paid=typeof Regras!=='undefined'?Regras.fineUnit(s,off,monitor,fine):0;
       if(paid<fine-EPS)paid+=payAny(s,off,monitor,fine-paid);
       if(paid<=EPS)return;
+      if(s.cfg.sancoes!==0&&!info.arson&&off.offenses>=3)suspend(s,off,monitor,obj);
       s.acc.punish++;s.acc.fines=(s.acc.fines||0)+1;s.pol.fines++;s.acc.flows.tribute+=paid;
       if(typeof Moral!=='undefined')Moral.sanction(s,monitor,off,monitor===judge?'court':'public');
       Social.record(s,monitor,'fine');
@@ -204,6 +212,7 @@ const Polity = (() => {
       if(s.rng()<.3)s.emit('punish',monitor.id,monitor.name+' cobrou de '+off.name+' uma multa de '+fmt(paid)+(lvl>0?' (reincidência '+(lvl+1)+')':'')+'.',paid);
     }else{
       s.pol.refused++;s.acc.refusedFines=(s.acc.refusedFines||0)+1;
+      if(s.cfg.sancoes!==0&&!info.arson&&off.offenses===3)suspend(s,off,monitor,obj);
       Social.observe(s,monitor,off.id,false,1);Social.grudge(monitor,off.id,.6);
       Social.witnesses(s,off,monitor,false,.5,200);
       if(off.offenses>=4&&g&&monitor.group===g.id){
@@ -212,6 +221,14 @@ const Polity = (() => {
         s.emit('punish',monitor.id,off.name+' foi expulso de '+g.name+' por reincidir e recusar as multas.',0);
       }else if(s.rng()<.25)s.emit('punish',off.id,off.name+' recusou pagar a multa cobrada por '+monitor.name+'.',0);
     }
+  }
+
+  // Nível 3 (RE-12A, #389): suspensão temporária do uso dos poços comuns perto do infrator (w.excl, agua.js) por 20 min. Não expulsa; o guarda ou o grupo pode ver e cobrar.
+  function suspend(s,off,monitor,obj){
+    if(typeof Agua==='undefined'||!s.wat?.wells)return;
+    let n=0;const until=s.frame+20*FPM;
+    for(const w of s.wat.wells){if(w.dead||dist(w,off.cave)>380&&dist(w,obj||off)>260)continue;(w.excl??=new Map());if((w.excl.get(off.id)||0)<until){w.excl.set(off.id,until);n++}}
+    if(n){s.pol.suspended=(s.pol.suspended||0)+1;s.acc.suspensions=(s.acc.suspensions||0)+1;s.emit('punish',monitor.id,off.name+' ficou suspenso do poço comum por 20 min, por reincidir.',0)}
   }
 
   // ---------- Morte: vingança ou compensação ----------
