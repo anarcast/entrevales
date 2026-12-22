@@ -233,7 +233,7 @@ const Polity = (() => {
 
   // ---------- Morte: vingança ou compensação ----------
   function death(s,a,cause,killer){
-    for(const w of s.pol.wars){if(w.over)continue;if(a.group===w.a)w.loss.a++;else if(a.group===w.b)w.loss.b++}
+    for(const w of s.pol.wars){if(w.over)continue;if(a.group===w.a)w.loss.a++;else if(a.group===w.b)w.loss.b++;else continue;(w.dead??=[]).push(a.id)}
     if(!killer||killer.dead||Life.kin(a,killer))return;
     const kin=s.agents.filter(b=>b!==a&&b!==killer&&!b.dead&&b.adult&&(Life.kin(a,b)||(b.ties.get(a.id)||0)>1)).map(b=>b.id);
     if(!kin.length)return;
@@ -278,20 +278,29 @@ const Polity = (() => {
       const A=G(s,w.a),B=G(s,w.b);
       if(!A||!B){w.over=true;w.end='dissolução';continue}
       const dur=time(s)-w.since;
-      // RE-9B (Issue #382): com cfg.warVote ligado (padrão), a guerra dura ao menos 10 min antes do primeiro voto, e o voto pesa
-      // custos reais de quem vota (fome, ferimento) e o tempo desde o último combate ou saque, em vez de um termo que cai só com
-      // a duração e de um −.2 fixo. A trava da dívida de sangue (truceBloodLock) segue valendo na trégua. cfg.warVote=0: antigo.
+      // RE-9B (Issue #382), com cfg.warVote ligado (padrão). A paz custa caro depois que há mortos: aceitar a trégua é deixar sem
+      // vingança os mortos do próprio lado (mais ainda os parentes de quem vota) e pagar a dívida de sangue pelos que se matou.
+      // Continuar custa a fração do próprio grupo que já morreu (cresce em quadrado: a guerra fica insustentável), a fome e o
+      // ferimento de quem vota, e um pouco o tempo sem nenhum combate nem saque. Só se vota pela paz quando continuar custa mais
+      // que a paz. O primeiro voto vem aos 10 min. A trava da dívida de sangue (truceBloodLock) segue valendo. cfg.warVote=0: antigo.
       const wv=s.cfg.warVote!==0;
-      if(wv){const act=w.loss.a+w.loss.b+w.raids.a+w.raids.b;if(act!==w.act){w.act=act;w.actT=time(s)}}
+      if(wv){const act=w.loss.a+w.loss.b+w.raids.a+w.raids.b;if(act!==w.act){w.act=act;w.actT=time(s)}
+        w.size??={a:A.members.length,b:B.members.length}}
       if(dur<(wv?10:3))continue;
       const idle=wv?time(s)-(w.actT??w.since):0;
       // Cada lado avalia continuar: perdas, duração e cansaço pesam contra; rancor e saque, a favor.
       const judge=(g,side)=>{
         const mine=w.loss[side],theirs=w.loss[side==='a'?'b':'a'],loot=w.loot[side];
+        const frac=wv?mine/max(3,w.size?.[side]||g.members.length):0;
         let yes=0,n=0;const ballots=new Map();
         for(const id of g.members){const x=s.all[id];if(!x||!x.adult)continue;n++;
-          const u=wv?.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot-.5*mine+.2*theirs+.3*x.boldness-.8*clamp((45-x.energy)/45)-.4*clamp(1-x.hp/100)-.06*idle+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0)
-            :.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot-.5*mine+.2*theirs-.08*dur+.3*x.boldness-.2+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0);
+          let u;
+          if(wv){
+            let kinDead=0;for(const d of w.dead||[]){const y=s.all[d];if(y&&y.group===g.id&&Life.kin(x,y))kinDead++}
+            const peaceCost=.3*mine+.9*kinDead+(s.cfg.truceBloodLock===0?0:.25*theirs);
+            const goOn=8*frac*frac+.8*clamp((45-x.energy)/45)+.4*clamp(1-x.hp/100)+.03*idle;
+            u=.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot+.3*x.boldness+peaceCost-goOn+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0);
+          }else u=.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot-.5*mine+.2*theirs-.08*dur+.3*x.boldness-.2+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0);
           ballots.set(x.id,u>0);if(u>0)yes++}
         return tally(s,g,'guerra',yes,n,ballots);
       };
