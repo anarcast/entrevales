@@ -510,6 +510,7 @@ const Estratos=(()=>{
     }
     m.roles={};
     for(const a of adults){
+      if(typeof Seda!=='undefined'&&Seda.wearing(s,a))a.roles.push('portador de seda');
       a.roles=[...new Set(a.roles)];
       for(const role of a.roles)m.roles[role]=(m.roles[role]||0)+1;
     }

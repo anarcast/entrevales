@@ -823,13 +823,19 @@ const Analysis = (() => {
       return {g,cm,out,own:own[i],e,p:(1-cm)*Math.min(1,e*2+.1)*(1-tie)};
     }).sort((a,b)=>b.p-a.p);
     const table=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+    // Posse plural da terra por bioma (Issue #178): ocupação individual, terra de grupo, comum (Ostrom), sub-lote arrendado ou próprio, terra do governante (Estado) e aluguel de moradia, lado a lado.
+    const regs={},rk=(x,y)=>{const r=typeof Climate!=='undefined'&&Climate.regionAt?Climate.regionAt(s,x,y):null;const k=r?.biome||'—';return regs[k]??={ind:0,grp:0,com:0,arr:0,fre:0,est:0,alu:0}};
+    const rulers=new Set((s.est?.states||[]).filter(t=>!t.dead).map(t=>t.ruler));
+    for(const l of s.lands||[]){if(l.dead)continue;const r=rk(l.x,l.y);if(rulers.has(l.owner))r.est++;else if(l.commons)r.com++;else if(l.tenure==='leasehold')r.arr++;else if(l.tenure==='freehold')r.fre++;else if(l.group!=null)r.grp++;else r.ind++}
+    for(const ls of s.alug?.leases||[])if(!ls.done){const lo=s.all[ls.L];if(lo?.cave)rk(lo.cave.x,lo.cave.y).alu++}
+    const posse='<h4>Posse da terra por bioma (coexistência)</h4>'+(Object.keys(regs).length?table(['Bioma','Ocupação individual','De grupo','Comum','Sub-lote arrendado','Sub-lote próprio','Do governante','Moradia alugada'],Object.entries(regs).map(([k,r])=>[k,r.ind,r.grp,r.com,r.arr,r.fre,r.est,r.alu])):'<p>Sem terras reivindicadas ainda.</p>');
     return '<h3>Topologia de redes</h3>'
       +'<h4>Alianças entre grupos</h4><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">'+svg+'<div>'+table(['Grupo','Pactos com outros','Pactos internos'],gs.map((g,i)=>[g.name,W[i].reduce((p,x)=>p+x,0),own[i]]))+'</div></div>'
       +'<h4>Clearing de dívidas (registro)</h4>'+table(['Redes','Unidades compensadas','Redes com 3 ou mais'],[[T.regNets||0,f(T.regNetUnits,1),T.regNetMulti||0]])
       +'<h4>Dialetos</h4>'+(cen.length?table(['Idioma','Pessoas'],cen.map(c=>[c.id,c.n]))+`<p>Distância média entre idiomas: ${f(dn?dsum/dn:0,3)}</p>`:'<p>Sem idiomas formados.</p>')
       +'<h4>Cosseno normativo entre grupos</h4>'+(kinds.length?table(['',...gs.map(g=>g.name)],gs.map((g,i)=>[g.name,...C[i].map(x=>x==null?'—':f(x))])):'<p>Nenhum grupo tem normas vivas ainda.</p>')
       +'<h4>Pressão de secessão (derivada)</h4><p>(1 − cosseno médio) × exploração de Roemer × (1 − peso dos pactos com outros grupos). Só ordena os grupos; não há limiar.</p>'
-      +table(['Grupo','Cosseno médio','Exploração','Pactos fora','Pactos dentro','Pressão'],sec.map(x=>[x.g.name,f(x.cm),f(x.e),x.out,x.own,f(x.p,3)]));
+      +table(['Grupo','Cosseno médio','Exploração','Pactos fora','Pactos dentro','Pressão'],sec.map(x=>[x.g.name,f(x.cm),f(x.e),x.out,x.own,f(x.p,3)]))+posse;
   }
   // Matriz ADICO (SPEC §30.2, Issue #54): cada norma conhecida (Conduct.NORMS e normas emergentes com cláusula) em colunas A-D-I-C-O,
   // com esfera temática, status (ativa, sem adeptos, só espelho) e cumprimento × violação lidos de r.due e r.support das regras vivas

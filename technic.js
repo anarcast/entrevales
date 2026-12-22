@@ -37,7 +37,7 @@ const Technic = (() => {
     al:{F:.95,H:.1,warm:.35,gn:'ms',stem:'algodão'}, la:{F:.85,H:.15,warm:.7,gn:'fs',stem:'lã'}, pe:{F:.5,D:.3,H:.6,hide:1,warm:.5,gn:'fs',stem:'pele crua'},
     cc:{F:.7,D:.55,H:.1,leather:1,warm:.55,wet:.6,gn:'ms',stem:'couro curtido'},
     tu:{dye:'vermelho',B:.5,H:.4,gn:'ms',stem:'urucum'}, ta:{dye:'azul',B:.5,H:.4,gn:'ms',stem:'anil'}, tj:{dye:'amarelo',B:.5,H:.4,gn:'fs',stem:'açafroa'},
-    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},ce:{B:.2,Z:.7,D:.15,gn:'fs',stem:'cera'},pp:{B:.15,Z:.5,gn:'fs',stem:'própolis'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
+    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},rs:{B:.1,Z:.3,D:.2,resin:1,gn:'fs',stem:'resina'},ce:{B:.2,Z:.7,D:.15,wax:1,gn:'fs',stem:'cera'},pp:{B:.15,Z:.5,gn:'fs',stem:'própolis'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
     l:{Z:1,D:.2,gn:'ms',stem:'sal'},
     r:{E:.9,H:.6,gn:'fp',stem:'raízes'}, u:{E:.6,H:.9,gn:'mp',stem:'cogumelos'}, n:{E:1.5,H:.1,D:.4,gn:'fp',stem:'castanhas'},
     q:{F:.35,B:.2,H:.3,Z:.1,gn:'mp',stem:'temperos'}, z:{F:.4,H:.5,B:.1,gn:'fp',stem:'ervas'}, y:{E:1.1,H:.12,gn:'ms',stem:'feijão'},
@@ -68,6 +68,12 @@ const Technic = (() => {
       f:([x])=>({F:1,H:.1,yarn:1,warm:x.warm||.25,B:x.B||0,color:x.color,dyed:x.dyed}),name:([x])=>'fio de '+x.stem,gn:()=>'ms'},
     tecer:{n:1,t:.6,y:.7,amt:[1.4],need:x=>x.yarn&&!x.cloth,
       f:([x])=>({F:1,D:.3,H:.1,cloth:1,warm:(x.warm||.25)+.15,B:x.B||0,color:x.color,dyed:x.dyed}),name:([x])=>'tecido de '+x.stem.replace(/^fio de /,''),gn:()=>'ms'},
+    // Calafetar (SPEC S9, #320): peça de madeira, trançado ou recipiente + resina = peça impermeável (waterproof), mais durável. Exige resina (resina.js).
+    calafetar:{n:2,t:.4,y:1,amt:[1,.2],need:(x,y)=>(x.woven||x.Q>=.8||x.C>=.6)&&!x.waterproof&&!(x.E>0)&&!x.brew&&y.resin>0&&!(y.E>0),
+      f:([x])=>({...x,waterproof:1,D:(x.D||0)+.15,H:(x.H||0)*.5}),name:([x])=>x.name+' calafetad'+(x.gn?.[0]==='f'?'a':'o'),gn:([x])=>x.gn},
+    // Selar (SPEC S9, #320): vaso de argila + cera = recipiente hermético (sealed), de boa conservação (Z .8): o que se guarda nele não mofa. Exige ter cera (S1, #312).
+    selar:{n:2,t:.4,y:1,amt:[1,.25],need:(x,y)=>x.C>=1&&!x.sealed&&!x.brew&&y.wax>0&&!(y.E>0),
+      f:([x])=>({...x,sealed:1,Z:Math.max(x.Z||0,.8),D:(x.D||0)+.1}),name:([x])=>x.name+' selad'+(x.gn?.[0]==='f'?'a':'o'),gn:([x])=>x.gn},
     curtir:{n:2,t:.6,y:.8,amt:[1,.3],need:(x,y)=>x.hide&&!x.leather&&(((y.Z||0)>=.5&&!(y.E>0))||((y.Q||0)>=.8&&(y.D||0)>=.3&&!y.haft&&!y.C&&!y.coal&&!(y.E>0))),
       f:()=>({F:.7,D:.55,H:.1,leather:1,warm:.55,wet:.6}),name:()=>'couro curtido',gn:()=>'ms'},
     tingir:{n:2,t:.35,y:1,amt:[1,.4],need:(x,y)=>(x.yarn||x.cloth||x.leather||x.garment)&&!x.dyed&&!!y.dye,
@@ -167,6 +173,8 @@ const Technic = (() => {
     forno:{name:'forno',need:p=>p.fired&&p.D>=.75&&!p.C,amt:2,t:1,decay:.006},
     celeiro:{name:'celeiro',need:p=>(p.fired&&p.C>=1)||(p.coated&&p.C>=1.2),amt:2,t:1,decay:.008},
     canal:{name:'canal de irrigação',need:null,amt:0,t:1.4,decay:.01},
+    // Varal de secar (SPEC S5, #316): 3 peças de madeira montadas no abrigo; secar carne e peixe fica ×1.5 mais produtivo ao sol (e pior com chuva). Sem lenha: a operação secar já não tem fogo. cfg.varal=0 desliga o efeito.
+    varal:{name:'varal de secar',need:p=>p.Q>=.8&&p.D>=.4&&!p.haft&&!p.coal&&!p.C&&!(p.E>0),amt:3,t:.6,decay:.02},
     moquem:{name:'moquém',need:p=>p.Q>=.8&&p.D>=.4&&!p.haft&&!p.coal&&!p.C&&!(p.E>0),amt:1.5,t:.7,decay:.015}
   };
   // ---------- Registro ----------
@@ -193,6 +201,7 @@ const Technic = (() => {
     const G=s.econ.GOODS,O=OPS[op],D=design!=null?(O.dress?GARMENTS:DESIGNS)[design]:null;
     const xs=ins.map(k=>({...(G[k].props||{}),name:G[k].name,stem:G[k].props?.stem||G[k].name,gn:G[k].props?.gn||'ms'}));
     const props=O.f(xs,D);
+    if(typeof Seda!=='undefined')Seda.inherit(props,xs);
     props.name=O.name(xs,D);props.gn=O.gn(xs,D);props.stem=props.name;
     props.depth=1+max(...ins.map(k=>G[k].props?.depth||0));
     const proteinRot=['m','p'].includes(ins[0])?G[ins[0]].rot:G[ins[0]].props?.proteinRot;
@@ -247,6 +256,7 @@ const Technic = (() => {
     if(p.garment)return p.leather?.003:.007;
     if(p.leather||p.metal)return p.leather?.004:0;
     if(p.E>0){
+      if(p.ration)return .005;
       if(p.brew)return .25;
       const rot=clamp((.12+1.3*Math.pow(p.H||0,1.4))*(1-.85*(p.Z||0)),.03,2.2);
       if(preserve&&p.proteinRot&&(p.cooked||p.salted||p.smoked))return min(rot,p.proteinRot/(p.salted||p.smoked?5:3));
@@ -257,10 +267,11 @@ const Technic = (() => {
   }
   // ---------- Conhecimento ----------
   function knows(a,r){return a.tech?.has(r.id)}
-  function learn(s,a,r,from=null,quiet=false){
+  function learn(s,a,r,from=null,quiet=false,origem=null){
     if(!a.tech)a.tech=new Set();
     if(a.tech.has(r.id))return false;
     a.tech.add(r.id);r.known++;
+    if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,r.id,origem||(quiet?'inicial':from?'observacao':'faisca'),from);
     if(r.manualOnly){r.manualOnly=false;revive(r)}
     if(from&&typeof Polity!=='undefined')Polity.learned(s,a,from);
     if(from){s.tech.stats.diffused++;s.acc.diffused=(s.acc.diffused||0)+1}
@@ -281,6 +292,7 @@ const Technic = (() => {
   function markLost(s,r,a=null){
     if(r.lostAt!=null)return;
     r.manualOnly=false;r.lostAt=s.frame;s.tech.stats.lost++;s.acc.techLost=(s.acc.techLost||0)+1;s.tech.lost.push(r.id);
+    if(typeof Descoberta!=='undefined')Descoberta.lost(s,r.id);
     s.emit('death',a?.id??null,'A técnica de fazer '+s.econ.GOODS[r.out].name+(a?' se perdeu com '+a.name:' se perdeu com a destruição do último manual')+'.',0);
   }
   // Volta a existir quando alguém a redescobre.
@@ -315,7 +327,7 @@ const Technic = (() => {
     if(own<.5&&!g.derived)v=max(v,.08+.18*(a.curiosity||.6));
     // Valor de opção: insumo de receitas que a pessoa conhece.
     const w=ctx.inputWorth?.[k];if(w)v=max(v,w*exp(-own/3));
-    return v;
+    return typeof Racao!=='undefined'?Racao.value(s,a,k,v):v;
   }
   // Calcula, para quem conhece receitas, o valor dos insumos a partir do valor dos produtos.
   function inputWorth(s,a,V){
@@ -329,7 +341,7 @@ const Technic = (() => {
     // Material de instalação: vale pelo que a instalação renderia, repartido pela quantidade que ela pede.
     for(const d of a.devKnow||[]){
       const m=DEVICES[d];if(!m?.need)continue;
-      if(s.tech.devices.some(x=>!x.dead&&x.type===d&&x.owner===a.id&&(d==='forno'||d==='celeiro'||d==='moquem')))continue;
+      if(s.tech.devices.some(x=>!x.dead&&x.type===d&&x.owner===a.id&&(d==='forno'||d==='celeiro'||d==='moquem'||d==='varal')))continue;
       let est=.5;
       if(d==='armadilha'){let n=0;for(const x of s.world.animals)if(x.wild&&!x.dead&&x.species!=='lobo'&&abs(x.x-a.cave.x)<420&&dist(x,a.cave)<420)n++;est=min(4,.15*n)*.22*1.4*(V.m??.5)*12*.55}
       else if(d==='covo')est=.3*(V.p??.5)*12*.55*.8;
@@ -547,7 +559,7 @@ const Technic = (() => {
     const base=(a.curiosity||.6)*c.innovation*(.12+.25*pressure+.22*leisure);
     // Escolhe uma operação e insumos ao acaso entre os que satisfazem as condições.
     // Quem anda de mãos cheias pensa mais vezes em algo para carregar (costurar, armar, forrar).
-    const ops=Object.keys(OPS),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
+    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
     let op=s.rng()<.35*min(1,a.fullHands||0)?dops[floor(s.rng()*dops.length)]:ops[floor(s.rng()*ops.length)],O=OPS[op];
     const pick=pred=>{const l=have.filter(k=>{const p=G[k].props;return p&&pred(p)});return l.length?l[floor(s.rng()*l.length)]:null};
     let ins=null;
@@ -653,10 +665,10 @@ const Technic = (() => {
   }
   function placeFor(s,a,type){
     const W=s.world;
-    if(type==='forno'||type==='celeiro'||type==='moquem'||type==='forja'||type==='altoforno'){
+    if(type==='forno'||type==='celeiro'||type==='moquem'||type==='varal'||type==='forja'||type==='altoforno'){
       if(s.tech.devices.some(d=>!d.dead&&d.type===type&&d.home===a.cave))return null;
       if(type==='altoforno'&&!s.tech.devices.some(d=>!d.dead&&d.type==='forja'&&d.home===a.cave))return null;
-      const off={forno:[-22,10],moquem:[2,-16],celeiro:[24,10],forja:[-30,24],altoforno:[32,26]}[type];
+      const off={forno:[-22,10],moquem:[2,-16],varal:[-4,22],celeiro:[24,10],forja:[-30,24],altoforno:[32,26]}[type];
       return {site:a.cave,x:a.cave.x+off[0],y:a.cave.y+off[1],home:a.cave};
     }
     if(type==='covo'||type==='cerco'){
@@ -695,6 +707,7 @@ const Technic = (() => {
       return (a.tech?.size?.6:0)+(ctx.hot?.8:0)+([...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='panificar')?.8:0)+(shared?0:(s.cfg.kilnIdea??1)*(2.1+.9*(a.curiosity||.6)));
     }
     if(type==='moquem')return .3+.5*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
+    if(type==='varal')return s.cfg.varal===0?0:.25+.45*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
     if(type==='celeiro')return .9*min(1,(ctx.food||0)/6)*(1+(a.rotLoss||0));
     if(type==='forja'||type==='altoforno'){
       // Vale para quem tem minério, conhece a fundição ou já quer peças de metal.
@@ -743,6 +756,7 @@ const Technic = (() => {
       if(!E.contest(s,a,t))return 0;
       const n=min(d.stock,max(0,E.hand(a)-E.load(a.stock)),yieldOf(s,a,d,t.t,a.q||1)*(typeof Flores!=='undefined'?Flores.melMult(s,d):1));
       d.stock-=n;E.produce(s,a,t.r,n);
+      if(typeof Seda!=='undefined')Seda.harvested(s,t.r,n);
       if(t.r==='i'&&typeof Cera!=='undefined')Cera.harvest(s,a,d,n);
       if(t.r==='p')a.fished=1;
       // Colmeias: as abelhas picam, a menos que haja fumaça (tocha).
@@ -771,15 +785,17 @@ const Technic = (() => {
         const x=E.use(a,k,r.keep.includes(i)?.06*scale:E.unit(k)?Math.ceil(r.amt[i]-1e-9):r.amt[i]*scale);m.input[k]+=x;
         if(r.op==='fundir'&&i===1)m.fuel=(m.fuel||0)+x*(G[k].props?.Q||1);
       }
-      const kiln=(r.fire&&kilnAt(s,t.site)?1.2:1)*((r.op==='defumar'||r.op==='secar')&&s.tech.devices.some(d=>!d.dead&&d.type==='moquem'&&d.home===a.cave)?1.4:1);
+      const kiln=(r.fire&&kilnAt(s,t.site)?1.2:1)*((r.op==='defumar'||r.op==='secar')&&s.tech.devices.some(d=>!d.dead&&d.type==='moquem'&&d.home===a.cave)?1.4:1)*(r.op==='secar'&&s.cfg.varal!==0&&s.tech.devices.some(d=>!d.dead&&d.type==='varal'&&d.home===a.cave)?1.5*(1-.4*Math.max(0,((typeof Climate!=='undefined'&&Climate.at?Climate.at(s,a.cave.x,a.cave.y).rain:.4)-.45)/.55)):1);
       // Um objeto sai inteiro ou não sai; a habilidade dá a chance de dar certo.
       let n=outUnit?min(1,.55+.4*E.sk(a,'k')*kiln):r.y*scale*(.8+.35*E.sk(a,'k'))*kiln;
       n=E.produce(s,a,r.out,n*(typeof Moinho!=='undefined'?Moinho.yieldMul(s,t):1));r.uses++;
       if(typeof Moinho!=='undefined')Moinho.finish(s,a,t,n);
+      if(typeof Seda!=='undefined')Seda.produced(s,r,n);
       a.exp.k=(a.exp.k||0)+.2;
       a.detail=outUnit?(n>=1?'Fez '+G[r.out].name+'.':'Tentou fazer '+G[r.out].name+', mas não deu certo.'):'Fez '+fmt(n)+' de '+G[r.out].name+'.';
       if(outUnit&&n>=1&&G[r.out].aff?.pack&&s.rng()<.5)s.emit('build',a.id,a.name+' fez '+(G[r.out].props?.gn?.[0]==='f'?'uma ':'um ')+G[r.out].name+'.',1);
       observe(s,a,r);
+      if(typeof Racao!=='undefined')Racao.produced(s,r,n);
       return n;
     }
     if(t.kind==='tinker'){
@@ -818,6 +834,7 @@ const Technic = (() => {
         const p=clamp(.3*c.innovation*(a.curiosity||.6),.01,.6);
         if(s.rng()<p){
           (a.devKnow??=new Set()).add(t.device.type);
+          if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'dev:'+t.device.type,'faisca');
           const first=!s.tech.known.has('dev:'+t.device.type);
           s.tech.known.set('dev:'+t.device.type,(s.tech.known.get('dev:'+t.device.type)||0)+1);
           if(first){s.tech.stats.inventions++;m.inventions=(m.inventions||0)+1;s.tech.log.push({frame:s.frame,who:a.id,name:DEVICES[t.device.type].name,op:'instalação'});
@@ -846,7 +863,7 @@ const Technic = (() => {
       s.tech.stats.devices++;m.devicesBuilt=(m.devicesBuilt||0)+1;
       s.emit('build',a.id,a.name+' construiu '+(t.type==='armadilha'||t.type==='canal'?'uma ':'um ')+M.name+'.',1,d.x,d.y);
       a.detail='Construiu '+M.name+'.';
-      for(const b of s.agents)if(b!==a&&dist(a,b)<120&&!b.devKnow?.has(t.type)&&s.rng()<.15*(s.cfg.innovation||1)){(b.devKnow??=new Set()).add(t.type);s.tech.stats.diffused++}
+      for(const b of s.agents)if(b!==a&&dist(a,b)<120&&!b.devKnow?.has(t.type)&&s.rng()<.15*(s.cfg.innovation||1)){(b.devKnow??=new Set()).add(t.type);if(typeof Descoberta!=='undefined')Descoberta.learned(s,b,'dev:'+t.type,'observacao');s.tech.stats.diffused++}
       return 1;
     }
     if(t.kind==='plantTree'){
@@ -897,7 +914,7 @@ const Technic = (() => {
     const list=[...from.tech].map(id=>s.tech.byId.get(id)).filter(r=>r&&!knows(to,r));
     if(!list.length)return null;
     const r=pick==='best'?list.sort((x,y)=>(s.tech.worth[y.out]||0)-(s.tech.worth[x.out]||0))[0]:list[floor(s.rng()*list.length)];
-    learn(s,to,r,from);
+    learn(s,to,r,from,false,'ensino');
     return r;
   }
   // ---------- Ciclo: natureza, instalações e medidas ----------
@@ -965,7 +982,7 @@ const Technic = (() => {
     // Quem passa perto de uma instalação pode entender como ela funciona e copiá-la.
     for(const d of s.tech.devices){
       if(d.dead||d.type==='canal')continue;
-      for(const b of s.agents)if(b.adult&&!b.devKnow?.has(d.type)&&abs(b.x-d.x)<70&&dist(b,d)<70&&s.rng()<.05*(s.cfg.innovation||1)*(.6+.4*(b.curiosity||.6))){(b.devKnow??=new Set()).add(d.type);s.tech.stats.diffused++}
+      for(const b of s.agents)if(b.adult&&!b.devKnow?.has(d.type)&&abs(b.x-d.x)<70&&dist(b,d)<70&&s.rng()<.05*(s.cfg.innovation||1)*(.6+.4*(b.curiosity||.6))){(b.devKnow??=new Set()).add(d.type);if(typeof Descoberta!=='undefined')Descoberta.learned(s,b,'dev:'+d.type,'observacao');s.tech.stats.diffused++}
     }
     // Valor médio de cada bem, que dá o valor de opção dos insumos.
     for(const k of s.econ.KEYS){
@@ -1062,5 +1079,5 @@ const Technic = (() => {
     return {ok,method,accel:bv,p};
   }
   return {accelOf,ignite,init,options,finish,label,minute,every10,value,inputWorth,storeOf,forget,teach,learn,knows,describe,afford,rotOf,mealCook,
-    OPS,DEVICES,BASE,SLOTS,hearth,kilnAt,DESIGNS,bestAff};
+    OPS,DEVICES,BASE,SLOTS,hearth,kilnAt,DESIGNS,GARMENTS,bestAff,recipe};
 })();

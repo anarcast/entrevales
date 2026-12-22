@@ -22,6 +22,7 @@ const Works = (() => {
     // Defesa da entrada da caverna (SPEC §24.6): portão reforçado (+.3 de defesa) e armadilhas de entrada (+.1 cada, até 3; 4 cargas que se gastam com o tempo).
     portao:{name:'portão reforçado',cost:{w:6,s:2},h:3.5,home:true,gate:true},
     armadilha:{name:'armadilha de entrada',cost:{w:2,s:1},h:1.2,home:true,trap:true},
+    silo:{name:'silo elevado',cost:{w:10,s:4},h:4,home:true,silo:true},
     carroca:{name:'carroça com rodas',cost:{w:5},h:1.2,good:'cr',tool:'axe'},
     escavacao:{name:'escavação',cost:{},h:1.4,tool:'pick'},
     muro:{name:'muro',cost:{s:8,w:2},h:2.5,collective:true,max:3},
@@ -81,7 +82,7 @@ const Works = (() => {
   }
   // ---------- Ideias ----------
   function conceive(s,a,d,why){
-    if(a.designs.has(d))return;a.designs.add(d);s.wstats.ideas++;s.acc.ideas=(s.acc.ideas||0)+1;
+    if(a.designs.has(d))return;a.designs.add(d);if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'obra:'+d,'faisca');s.wstats.ideas++;s.acc.ideas=(s.acc.ideas||0)+1;
     s.emit('tinker',a.id,a.name+' teve a ideia de '+(d==='carroca'?'uma carroça com rodas':d==='escavacao'?'escavar o chão':'fazer '+(d==='poco'?'um poço':d==='ponte'?'uma ponte':d==='templo'?'um templo':d==='muro'?'um muro':'uma '+DESIGNS[d].name))+' '+why+'.',1);
   }
   function uncertainty(s,a){
@@ -96,6 +97,10 @@ const Works = (() => {
       s.protect=(a,c)=>{const P=base(a,c);if(!P||!a.cave||dist(a,a.cave)>70)return P;let keep=1;for(const w of s.works)if(w.done&&B[w.type]&&dist(w,a.cave)<70)keep*=1-B[w.type];const ph=1-keep;if(ph<=0)return P;
         return {cold:clamp(1-(1-P.cold)*(1-ph),0,.95),heat:clamp(P.heat+.4*ph,-.6,.9),wet:clamp(1-(1-P.wet)*(1-.6*ph),0,.9)}}}
     if(s.frame%(1440*FPM)<FPM)for(const w of s.works)if(DESIGNS[w.type]?.trap&&w.done)w.charges=max(0,(w.charges??4)-.2);
+    // Silo elevado (SPEC Sobrevivência S8, Issue #319): a obra pronta marca a caverna (c.silo, lido por mofo.js: exposição ×.1). Quem guarda grão (g, y) acima de 3 em caverna sem silo
+    // numa chuva forte (>.55) acumula memória de perda a.grainMem (esquece devagar), que dá a ideia e o valor do silo. cfg.silo=0 desliga.
+    if(s.cfg.silo!==0&&s.tick%5===0){for(const w of s.works)if(w.done&&DESIGNS[w.type]?.silo&&w.home&&!w.home.silo){w.home.silo=true;(s.tot??={}).siloN=((s.tot??={}).siloN||0)+1}
+      if(typeof Climate!=='undefined')for(const a of s.agents){if(a.dead||!a.adult||!a.cave)continue;a.grainMem=(a.grainMem||0)*.995;if(!a.cave.silo&&((a.cave.stock.g||0)+(a.cave.stock.y||0))>3&&Climate.at(s,a.cave.x,a.cave.y).rain>.55)a.grainMem=min(3,a.grainMem+.12)}}
     s.recentDeaths=.7*(s.recentDeaths||0)+(s.acc.deaths||0);
     // Superlotação (SPEC §25.1): acima de 1 de lotação, cansaço (1/(1+.35·(L-1)) de rendimento), contágio de gripe (+.25·(L-1)) e rancor por espaço.
     if(s.cfg.lotacao!==0){const T=s.tot??={};s.lotMax=0;for(const c of new Set(s.agents.filter(b=>!b.dead).map(b=>b.cave))){const L=crowdOf(s,c);if(L>s.lotMax)s.lotMax=L;if(L<=1)continue;T.lotMin=(T.lotMin||0)+1;
@@ -115,6 +120,7 @@ const Works = (() => {
       if(!a.designs.has('ponte')&&a.crossNeed>.35&&rng()<p*2)conceive(s,a,'ponte','de tanto contornar o rio');
       if(!a.designs.has('muro')&&(a.threat+(a.danger||0))>.6&&rng()<p*2)conceive(s,a,'muro','depois de tantos ataques');
       if(!a.designs.has('portao')&&(a.threat+(a.danger||0))>.45&&rng()<p*2)conceive(s,a,'portao','de tanto temer a entrada aberta');
+      if(!a.designs.has('silo')&&(a.grainMem||0)>1.2&&rng()<p*3)conceive(s,a,'silo','depois de perder grão para o mofo e o roedor');
       if(a.designs.has('portao')&&!a.designs.has('armadilha')&&(a.threat+(a.danger||0))>.35&&rng()<p*2)conceive(s,a,'armadilha','para guardar a entrada quando não há ninguém');
       if(!a.designs.has('poco')&&(bio==='deserto'||bio==='savana'||a.ills?.disenteria)&&rng()<p*2)conceive(s,a,'poco',bio==='deserto'?'para ter água no deserto':'depois de adoecer da água');
       if(!a.designs.has('panela')&&has(a,'a',.5)&&rng()<p*2)conceive(s,a,'panela','mexendo com argila');
@@ -133,7 +139,7 @@ const Works = (() => {
       // Quem vai muito ao lugar de trocas e leva sobras sente falta de um teto e de um guardião para a mercadoria (casa de comércio).
       if(!a.designs.has('casacomercio')&&fund?.built&&s.frame-(a.atMarket??-1e9)<8*FPM&&rng()<p*3*(.5+a.cul[5]))conceive(s,a,'casacomercio','de tanto levar sobras ao lugar de trocas');
       // Ver uma obra ensina como fazê-la.
-      if(s.frame%(FPM*2)===0)for(const w of s.works){if(!a.designs.has(w.type)&&abs(w.x-a.x)<160&&dist(w,a)<160&&rng()<(w.done?.12:.2)){a.designs.add(w.type);break}}
+      if(s.frame%(FPM*2)===0)for(const w of s.works){if(!a.designs.has(w.type)&&abs(w.x-a.x)<160&&dist(w,a)<160&&rng()<(w.done?.12:.2)){a.designs.add(w.type);if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'obra:'+w.type,'observacao');break}}
     }
     // Templos: o efeito do rito sobre a fé depende de a crise passar depois dele (correlação, não causa).
     for(const T of s.temples){
@@ -186,6 +192,7 @@ const Works = (() => {
       case 'fornalha':return homeWork(s,a,'panela')?.35+.25*(a.curiosity||.6)+.1*(a.tech?.size||0)/5:0;
       case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(Object.keys(a.ills||{}).length?.3:0):0;
       case 'portao':return s.cfg.portao===0?0:.1+.9*clamp((a.threat||0)+(a.danger||0))+.4*clamp(s.econ.quantity(a.cave.stock)/20);
+      case 'silo':return s.cfg.silo===0?0:.1+.9*clamp((a.grainMem||0)/3)+.2*clamp(s.econ.quantity(a.cave.stock)/20);
       case 'armadilha':return s.cfg.portao===0?0:.1+.7*clamp((a.threat||0)+(a.danger||0))+(homeWork(s,a,'portao')?.2:0);
       case 'poco':return .25+(bio==='deserto'?1.2:bio==='savana'?.6:0)+(a.ills?.disenteria?1:0)+.04*s.agents.filter(b=>dist(b.cave,a.cave)<180).length;
       case 'carroca':return .25+.09*min(12,a.hauls)+(W.road[W.cellOf(a.cave.x,a.cave.y)]?.3:0)+(a.mount?2:0);

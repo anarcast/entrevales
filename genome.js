@@ -1,4 +1,4 @@
-﻿/* Genoma e programa de comportamento.
+/* Genoma e programa de comportamento.
    Cada pessoa tem um genoma: um punhado de "hashes" em hexadecimal, um para cada tipo de informação.
      corpo         apetite, esforço, vigor, libido, talento do corpo
      aptidão       destreza em frutas, madeira, ferramentas, pedra, grãos e caça, talento para o trabalho
@@ -140,6 +140,11 @@ const Genome = (() => {
     const rng=s.rng;
     a.genome={};for(const [k,n] of Object.entries(GENES))a.genome[k]=rhex(rng,3*n);
     a.genome.comportamento=rhex(rng,16*RULES);
+    const boldness=s.cfg.profiles?.[a.profile]?.boldness;
+    if(Number.isFinite(boldness)){
+      const g=a.genome.temperamento,v=clamp(boldness+.14*(field(g,1)-.5));
+      a.genome.temperamento=g.slice(0,3)+Math.round(v*4095).toString(16).padStart(3,'0')+g.slice(6);
+    }
     express(s,a);
   }
   // Metade de cada gene vem de cada um dos pais (sorteando quais campos), e do programa inicial, metade das regras.

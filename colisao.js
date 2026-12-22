@@ -43,8 +43,38 @@ const Colisao = (() => {
     }
     return null;
   }
-  function init(s){s.wallBlock=(a,p)=>wallBlock(s,a,p)}
-  function summary(s){const t=s.tot||{};return {barrados:t.wallBloq||0,pulos:t.wallPulo||0}}
+  // Muro de fundo (works 'muro', f.wall de 1 a 3): um anel de raio FR em volta do fundo construído, fechado exceto por um portão de ±.3 rad voltado para o
+  // abrigo ou a terra mais próximos (f.gateAng, fixado na primeira vez). Quem atravessa o anel fora do portão é barrado do mesmo modo que na cerca de terra
+  // (desliza rumo ao portão, e preso por 60 passos, 120 se o muro é de nível >=2, pula com 3 de energia, s.tot.wallPuloFundo). Sem regime prévio: o portão
+  // abre para quem o mundo põe do lado de lá. cfg.wallBlock=0 desliga.
+  const FR=60;
+  const gateOf=(s,f)=>{
+    if(f.gateAng!=null)return f.gateAng;
+    let b=null,bd=1e9;for(const c of [...(s.world.caves||[]),...(s.lands||[])]){const d=hypot(c.x-f.x,c.y-f.y);if(d>20&&d<bd){bd=d;b=c}}
+    return f.gateAng=b?Math.atan2(b.y-f.y,b.x-f.x):0;
+  };
+  function fundBlock(s,a,p){
+    for(const f of s.world.funds||[]){
+      if(!f.built||!(f.wall>=1))continue;
+      const d0=hypot(a.x-f.x,a.y-f.y),d1=hypot(p.x-f.x,p.y-f.y);
+      if(d0>FR+40&&d1>FR+40)continue;
+      if((d0<FR)===(d1<FR))continue;
+      const g=gateOf(s,f),th=Math.atan2(p.y-f.y,p.x-f.x);
+      let dth=Math.abs(th-g);dth=min(dth,2*PI-dth);
+      if(dth<.3)continue;
+      const seq=(s.frame-(a.wallLast??-1e9))<30?(a.wallSeq||0)+1:1;
+      a.wallLast=s.frame;a.wallSeq=seq;
+      if(seq>(f.wall>=2?120:60)){a.wallSeq=0;a.energy=max(0,a.energy-3);tally(s,'wallPuloFundo');return null}
+      tally(s,'wallBloqFundo');
+      // Desliza ao longo do anel rumo ao portão.
+      const ta=Math.atan2(a.y-f.y,a.x-f.x);let diff=g-ta;while(diff>PI)diff-=2*PI;while(diff<-PI)diff+=2*PI;
+      const sg=diff>=0?1:-1,ux=-sin(ta)*sg,uy=cos(ta)*sg;
+      return {x:a.x+3*ux,y:a.y+3*uy,dir:ux<0?-1:1};
+    }
+    return null;
+  }
+  function init(s){s.wallBlock=(a,p)=>wallBlock(s,a,p)||(s.cfg.wallBlock===0?null:fundBlock(s,a,p))}
+  function summary(s){const t=s.tot||{};return {barrados:t.wallBloq||0,pulos:t.wallPulo||0,barradosFundo:t.wallBloqFundo||0,pulosFundo:t.wallPuloFundo||0}}
   return {init,summary};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Colisao',ordem:100,mod:Colisao});

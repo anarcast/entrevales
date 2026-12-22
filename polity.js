@@ -672,7 +672,7 @@ const Polity = (() => {
   function encounter(s,a,b){
     if(typeof Knowledge!=='undefined'&&!Knowledge.canTeach(s,a,b))return false;
     // Ideias de instalações também circulam nas conversas.
-    for(const [t,l] of [[a,b],[b,a]])for(const d of t.devKnow||[])if(!l.devKnow?.has(d)&&s.rng()<.08*(typeof Lang!=='undefined'?Lang.intel(t,l):1)){(l.devKnow??=new Set()).add(d);s.tech.stats.diffused++}
+    for(const [t,l] of [[a,b],[b,a]])for(const d of t.devKnow||[])if(!l.devKnow?.has(d)&&s.rng()<.08*(typeof Lang!=='undefined'?Lang.intel(t,l):1)){(l.devKnow??=new Set()).add(d);if(typeof Descoberta!=='undefined')Descoberta.learned(s,l,'dev:'+d,'ensino',t);s.tech.stats.diffused++}
     if(s.rng()>(Social.rule(s,'teach',a)||Social.rule(s,'teach',b)?.3:.18))return false;
     for(const [t,l] of [[a,b],[b,a]]){
       if(!t.tech?.size||!l.adult)continue;
@@ -703,7 +703,7 @@ const Polity = (() => {
         // Ensino pago: uma ponta (o pagamento); canal próprio para não ser dividido por dois como o escambo (#180).
         s.acc.flows.teach+=paid;
       }
-      Technic.learn(s,l,r,t);learned(s,l,t);s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;
+      Technic.learn(s,l,r,t,false,'ensino');learned(s,l,t);s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;
       Social.tie(t,l,.3);
       if(s.rng()<.3)s.emit('trade',t.id,t.name+' ensinou '+l.name+' a fazer '+s.econ.GOODS[r.out].name+(paid?' em troca de '+fmt(paid)+' em bens':'')+'.',paid);
       return true;

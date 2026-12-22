@@ -8,7 +8,7 @@
 const Migrante = (() => {
   'use strict';
   const T = s => s.tot ??= {};
-  const near = (s, a) => { let best = null, bd = 400; for (const c of s.world.caves) { if (c.camp || !c.owner || c.owner.dead || c.owner === a) continue; const d = Math.hypot(a.x - c.x, a.y - c.y); if (d < bd) { bd = d; best = c.owner } } return best };
+  const near = (s, a) => { let best = null, bd = 400; for (const c of [...s.world.caves, ...(s.world.camps || [])]) { if (!c.owner || c.owner.dead || c.owner === a) continue; const d = Math.hypot(a.x - c.x, a.y - c.y); if (d < bd) { bd = d; best = c.owner } } return best };
   function hosted(s, a, host) {
     if (s.cfg.migrante === 0 || !a || !host) return;
     const e = Life.estrangement(a, host); if (e <= .35 && !(a.hosp?.has(host.id))) return;

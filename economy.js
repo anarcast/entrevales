@@ -29,13 +29,14 @@ const Economy = (() => {
     bc:{name:'cobre',rot:0},bf:{name:'ferro',rot:0},bp:{name:'prata',rot:0,symbolic:true},bo:{name:'ouro',rot:0,symbolic:true},
     // Fibras, peles e tinturas: matéria das roupas.
     al:{name:'algodão',rot:.01},la:{name:'lã',rot:.01},pe:{name:'pele crua',rot:.12},cc:{name:'couro curtido',rot:.004},
-    tu:{name:'urucum',rot:.05},ta:{name:'anil',rot:.05},tj:{name:'açafroa',rot:.05},co:{name:'cocos',food:1.2,rot:.06},sm:{name:'sal marinho',rot:.01},ce:{name:'cera',rot:.002},pp:{name:'própolis',rot:.004},pu:{name:'púrpura',rot:.02},es:{name:'especiarias',rot:.04},
+    tu:{name:'urucum',rot:.05},ta:{name:'anil',rot:.05},tj:{name:'açafroa',rot:.05},co:{name:'cocos',food:1.2,rot:.06},sm:{name:'sal marinho',rot:.01},rs:{name:'resina',rot:.002},ce:{name:'cera',rot:.002},pp:{name:'própolis',rot:.004},pu:{name:'púrpura',rot:.02},es:{name:'especiarias',rot:.04},
     // Peças feitas na forja e pelo carpinteiro.
     kf:{name:'machado de ferro',tool:'axe',tier:3,forge:true},pf:{name:'picareta de ferro',tool:'pick',tier:3,forge:true},
     hf:{name:'enxada de ferro',tool:'hoe',tier:3,forge:true},lf:{name:'lança de ferro',tool:'spear',tier:3,forge:true},
     ac:{name:'couraça de couro',rot:.004,unit:true,armor:.22},am:{name:'armadura de ferro',rot:0,unit:true,armor:.45,forge:true},
     gr:{name:'grelha de ferro',rot:0,unit:true,forge:true},cn:{name:'canoa',rot:.003,unit:true,boat:1,needTool:'axe'},vl:{name:'barco à vela',rot:.002,unit:true,boat:2,needTool:'axe'}
   };
+  if(typeof Seda!=='undefined')GOODS.cs=Seda.good;
   // Espaços para bens que ainda não existem: a técnica os preenche quando alguém descobre uma combinação.
   const SLOT_N=30,INACTIVE={name:'—',inactive:true,rot:0};
   for(let i=0;i<SLOT_N;i++)GOODS['x'+i]=INACTIVE;
@@ -564,7 +565,7 @@ const Economy = (() => {
   // Habilidade efetiva: aptidão inata, prática acumulada (especialização), maturidade, gravidez e ânimo.
   function sk(a,k){
     const practice=1+.8*(a.cfgSpec??1)*(1-exp(-(a.exp[k]||0)/7));
-    return (a.skill[k]??1)*practice*Life.workMult(a)*(.94+.12*(a.sat??50)/100);
+    return (a.skill[k]??1)*practice*Life.workMult(a)*(.94+.12*(a.sat??50)/100)*(typeof PCD!=='undefined'?PCD.skill(a,k):1);
   }
   const EXPKEY={clear:'b',gather:null,mine:'s',plant:'g',harvest:'g',hunt:'h',tame:'h',slaughter:'h',craft:'k',build:'b',fence:'b',upgrade:'b',process:'k',tinker:'k',install:'b',repair:'b'};
   const TECHKINDS=new Set(['extract','process','tinker','install','collect','repair','plantTree']);
@@ -1016,7 +1017,7 @@ const Economy = (() => {
       let kids=0;for(const id of a.kids){const k=s.all[id];if(k&&!k.dead&&!k.adult)kids++}
       const readiness=clamp((a.energy-38)/35)*clamp((foodOf(a.stock)+foodOf(a.cave.stock)+.8)/3);
       const plan=Life.reproductivePlan(s,a);
-      let desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan);
+      let desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan)*(typeof Reproducao!=='undefined'?Reproducao.libido(s,a):1);
       if(seek&&desire>.025){
         let near=0;for(const y of s.agents)if(y.adult&&!y.dead&&y.sex!==a.sex&&abs(y.cave.x-a.cave.x)<200&&abs(y.cave.y-a.cave.y)<200&&Life.fertile(s,y)&&!Life.kin(a,y)&&++near>=3)break;
         desire*=2-near/3;
@@ -1266,6 +1267,7 @@ const Economy = (() => {
         const axe=tierMult(toolTier(a,'axe'));
         got=draw(obj,'stock',min(free(),harvest(s,a,t.r,t.t,axe,a.q)));
         produce(s,a,t.r,got);
+        if(t.r==='w'&&typeof Resina!=='undefined')Resina.collect(s,a,obj,got);
         if(axe)wearTool(s,a,'axe',t.r==='w'?.06:.02);
         if(a.q>1){m.collectors++;if(a.q>2&&s.rng()<.2)s.events.push({tick:s.tick,frame:s.frame,type:obj.type,agent:a.id,text:a.name+' e mais '+(a.q-1)+' coletaram '+word(t.r)+' em grupo.'})}
         // Árvore derrubada não volta sozinha: só se alguém replantar.
@@ -1525,6 +1527,7 @@ const Economy = (() => {
         got=min(free(),obj.stock);obj.stock-=got;produce(s,a,t.r,got);
         if(isTree&&obj.type==='fruit'&&got<free()){const w=min(free()-got,2);produce(s,a,'w',w);got+=w}
         obj.removed=true;obj.stock=0;obj.regrow=0;obj.removedAt=s.frame;if(isTree)a.cutDebt=(a.cutDebt||0)+1;
+        if(isTree&&t.r==='w'&&typeof Resina!=='undefined')Resina.collect(s,a,obj,got);
         if(tool)wearTool(s,a,isTree?'axe':'pick',.08);
         m.cleared=(m.cleared||0)+1;
         s.emit(isTree?'cut':'stone',a.id,s.rng()<.2?a.name+(isTree?' derrubou uma árvore para abrir espaço.':' removeu pedras do terreno.'):'',got,obj.x,obj.y);
@@ -1615,11 +1618,11 @@ const Economy = (() => {
       if(GOODS[k].props?.depth&&x>EPS)a.sat=clamp(a.sat+1.6*x*GOODS[k].props.depth,0,100);
     }
     a.ate=ate;m.need+=need;a.ateE=(a.ateE||0)*.95+.05*ate;
-    a.energy=clamp(a.energy+34*(ate-need),0,100);
+    a.energy=clamp(a.energy+(typeof Velhice!=='undefined'?Velhice.recovery(s,a,34*(ate-need)):34*(ate-need)),0,100);
     const ageVigor=1-.35*Life.senescence(a);
     const body=(a.adult?1:.25+.75*a.dev.body)*(a.pregnant?.6:1)*(.5+.5*a.hp/100)*ageVigor;
-    a.strength=(.36+.0065*a.energy+.43*log1p(ate)+.17*log1p(toolTier(a,'spear')))*body;
-    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1)*(.85+.15*ageVigor);
+    a.strength=(.36+.0065*a.energy+.43*log1p(ate)+.17*log1p(toolTier(a,'spear')))*body*(typeof PCD!=='undefined'?PCD.power(a):1)*(typeof Velhice!=='undefined'?Velhice.strength(s,a):1);
+    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1)*(.85+.15*ageVigor)*(typeof PCD!=='undefined'?PCD.capacity(a):1)*(typeof Velhice!=='undefined'?Velhice.capacity(s,a):1);
     if(ate>EPS)s.emit('eat',a.id,'',ate);
     if(t.kind==='rest')a.detail=ate>0?'Consumiu '+fmt(ate)+' de comida.':'Sem comida disponível.';
     for(const g of plan.guards){
@@ -1728,7 +1731,7 @@ const Economy = (() => {
       const run=a.running?1.75:1;
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
       const tr0=t.travelled;
-      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride;
+      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(typeof PCD!=='undefined'?PCD.walk(a):1)*(typeof Velhice!=='undefined'?Velhice.speed(s,a):1);
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
       // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
       // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.
@@ -1813,6 +1816,7 @@ const Economy = (() => {
       Social.minute(s,m);
       if(typeof Polity!=='undefined')Polity.minute(s,m);
       measure(s,m);
+      if(typeof Conselhos!=='undefined')Conselhos.observe(s,m);
       s.history.push(m);s.stats=m;s.labMinute?.(m);
       Social.report(s);
       for(const a of s.agents)a.threat*=.65;

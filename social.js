@@ -1016,7 +1016,7 @@ const Social = (() => {
   function kidsUnder(s,a,age){let n=0;for(const id of a.kids){const k=s.all[id];if(k&&!k.dead&&k.age<age)n++}return n}
   function mateUtility(s,x,y){
     const c=s.cfg,e=Life.estrangement(x,y);
-    let u=x.libido*(.3+.16*min(2,x.ties.get(y.id)||0))+.06*y.status+.04*(y.sat/50);
+    let u=x.libido*(typeof Reproducao!=='undefined'?Reproducao.libido(s,x):1)*(.3+.16*min(2,x.ties.get(y.id)||0))+.06*y.status+.04*(y.sat/50);
     u+=.1*(kidsUnder(s,x,8)<2?1:.3);
     u-=.9*e;
     if(cheater(x,y.id))u-=.3;
@@ -1346,7 +1346,7 @@ const Social = (() => {
       }
     }
     // Uniões: as mesmas cláusulas para qualquer um dos dois lados; o que é aceito depende de quem ganha o quê.
-    if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null){
+    if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null&&(typeof Reproducao==='undefined'||Reproducao.unionAllowed(s,a,b))){
       out.push({kind:'union',make:()=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('exclusive',0,{to:a.id})]})});
       out.push({kind:'union',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id}),C('care',x)],tb:[C('exclusive',0,{to:a.id}),C('care',y)]})});
       out.push({kind:'pledge',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('care',y)]})});
@@ -1544,10 +1544,42 @@ const Social = (() => {
       if(leader&&x!==leader)u+=.1*(rel(x,leader.id)-.45)+.06*min(1,x.ties.get(leader.id)||0);
       ballots.set(x.id,u>0);
     }
-    return ratify(s,g,[...ta,...tb],ballots);
+    const R=ratify(s,g,[...ta,...tb],ballots);
+    // Voto separado (COORD. agenda #5, Issue #158): em pacote com mais de um domínio (passagem, proteção, pagamento...), cada domínio é votado só pelas cláusulas dele (R.sep). R.ok segue sendo o do pacote.
+    if(s.cfg.votoSeparado===0||R.domains.length<2)return R;
+    R.sep=R.domains.map(d=>{
+      const tA=ta.filter(c=>(mandate[c.verb]||'fala')===d),tB=tb.filter(c=>(mandate[c.verb]||'fala')===d),bd=new Map();
+      for(const id of g.members){
+        const x=s.all[id];if(!x||x.dead||!Life.canPact(x))continue;
+        if(!Conduct.canEncode(s,x,leader||other,{ta:tA,tb:tB})){bd.set(x.id,false);continue}
+        let u=memberUtility(s,x,p,side,tA,tB,other);
+        if(leader&&x!==leader)u+=.1*(rel(x,leader.id)-.45)+.06*min(1,x.ties.get(leader.id)||0);
+        bd.set(x.id,u>0);
+      }
+      const y=[...bd.values()].filter(Boolean).length,v=typeof Polity!=='undefined'?Polity.tally(s,g,d,y,bd.size,bd):{ok:bd.size>0&&y>=bd.size*.5};
+      return {domain:d,ok:v.ok,yes:y,n:bd.size};
+    });
+    return R;
   }
-  function proposeGroup(s,a,b){
-    const A=a.group>=0&&G(s,a.group)?.leader===a.id?G(s,a.group):null;
+  // Iniciativa da minoria contribuinte (COORD. agenda #5, Issue #158): quem mais contribui entre os descontentes com o porta-voz pode levar uma proposta à pauta sem passar por ele.
+  // Contribuintes = membros adultos com a.given >= mediana do grupo (precisa de 3+). Descontentes = contribuintes com relação ao porta-voz abaixo de .4. Se são pelo menos 1/3 dos
+  // contribuintes e a é o que mais deu entre eles, a pode propor em nome do grupo (a votação do grupo continua valendo: a maioria ainda precisa aprovar). Um por grupo a cada 20 min.
+  // Mede s.tot.minoriaIniciativa. cfg.minoria=0 desliga.
+  function petition(s,a,g){
+    if(s.cfg.minoria===0||!g||g.leader==null||g.leader===a.id||!a.adult)return false;
+    const leader=s.all[g.leader];if(!leader||leader.dead)return false;
+    const ms=g.members.map(id=>s.all[id]).filter(m=>m&&!m.dead&&m.adult);if(ms.length<4)return false;
+    const gv=ms.map(m=>m.given||0).sort((x,y)=>x-y),med=gv[Math.floor(gv.length/2)];
+    const con=ms.filter(m=>(m.given||0)>=med&&m!==leader);if(con.length<3||!con.includes(a))return false;
+    const dis=con.filter(m=>rel(m,leader.id)<.4);if(!dis.includes(a)||dis.length*3<con.length)return false;
+    if(dis.some(m=>(m.given||0)>(a.given||0)))return false;
+    const cd=s.petCool??=new Map();if(s.frame<(cd.get(g.id)||0))return false;
+    cd.set(g.id,s.frame+20*FPM);
+    const T=s.tot??={};T.minoriaIniciativa=(T.minoriaIniciativa||0)+1;
+    s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:a.name+' e outros que mais contribuem em '+g.name+' levaram uma proposta à pauta sem o porta-voz.'});
+    return true;
+  }  function proposeGroup(s,a,b){
+    const A=a.group>=0&&G(s,a.group)&&(G(s,a.group).leader===a.id||petition(s,a,G(s,a.group)))?G(s,a.group):null;
     const B=b.group>=0&&G(s,b.group)?.leader===b.id?G(s,b.group):null;
     if(!A&&!B)return null;
     if(A&&B&&A===B)return null;
@@ -1595,6 +1627,26 @@ const Social = (() => {
         }
       }
       if(Object.values(votes).every(v=>v.ok)){pick=candidate;break}
+    }
+    // Aprovação parcial (voto separado): o pacote caiu, mas se alguns domínios passam em todos os lados, o acordo segue só com as cláusulas desses domínios, se ainda sobra cláusula dos dois lados e os dois representantes continuam ganhando.
+    if(!pick&&s.cfg.votoSeparado!==0&&options.length){
+      const c=options[0],sides=[[A,'a'],[B,'b']].filter(x=>x[0]);
+      const vs=sides.map(([g,side])=>vote(s,g,proto,side,c.t.ta,c.t.tb));
+      const T=s.tot??={};
+      if(vs.every(v=>v.sep)){
+        const okD=new Set(vs[0].sep.map(x=>x.domain).filter(d=>vs.every(v=>v.sep.find(x=>x.domain===d)?.ok)));
+        const dom=x=>mandate[x.verb]||'fala',ta2=c.t.ta.filter(x=>okD.has(dom(x))),tb2=c.t.tb.filter(x=>okD.has(dom(x)));
+        if(okD.size&&okD.size<vs[0].sep.length&&ta2.length&&tb2.length){
+          const ua=memberUtility(s,a,proto,'a',ta2,tb2,b),ub=memberUtility(s,b,proto,'b',ta2,tb2,a);
+          if(ua>0&&ub>0){
+            const vv={};let all=true;
+            for(const [g,side] of sides){const v=vote(s,g,proto,side,ta2,tb2);vv[side]=v;s.acc.votes++;if(!v.ok)all=false}
+            if(all){pick={d:c.d,t:{...c.t,ta:ta2,tb:tb2},ua,ub,np:ua*ub};votes=vv;T.votoParcial=(T.votoParcial||0)+1;
+              s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:'O pacote de '+kindName(c.d.kind)+' caiu, mas passaram em voto separado: '+[...okD].join(', ')+'.'})}
+          }
+        }
+        if(!pick)T.votoSemParcial=(T.votoSemParcial||0)+1;
+      }
     }
     if(!pick)return null;
     const sign=play(s,[[pick.ua,pick.ub],[-.022,0],[0,-.022],[0,0]]);
@@ -1740,7 +1792,7 @@ const Social = (() => {
       const mat=avail(b,'s')>=.06?'s':'w';const m=s.econ.use(b,mat,.06);s.acc.input[mat]+=m;
       const tok={id:s.tokens.length,issuer:b.id,holder:a.id,value:q2,born:s.frame,dead:false,mat};
       s.tokens.push(tok);a.tokens.push(tok);
-      s.acc.flows.credit+=got;s.acc.issued++;s.acc.credIssueV=(s.acc.credIssueV||0)+got;
+      s.acc.flows.credit+=got;s.acc.issued++;s.acc.credIssueV=(s.acc.credIssueV||0)+got;s.acc.credIssuedNominal=(s.acc.credIssuedNominal||0)+q2;
       text=b.name+' recebeu '+fmt(got)+' de '+s.econ.GOODS[r1].name+' de '+a.name+' e deixou uma marca valendo '+fmt(q2)+' em comida.';
       s.emit('credit',b.id,s.rng()<.6?text:'',q2);text='';
     }
@@ -2051,7 +2103,7 @@ const Social = (() => {
       if(p.src==='cave')for(const k of E.FOOD)reserve-=p.goods[k]||0;
     }
     // Descontar a refeição seguinte e a demanda de quem depende da casa.
-    const surplus=reserve-(2+(typeof Pluvio!=='undefined'?Pluvio.dryRisk(s,a):0))*needOf(s,a)-max(0,80-a.energy)/40;
+    const surplus=reserve-(2+(typeof Pluvio!=='undefined'?Pluvio.dryRisk(s,a):0)+(typeof Marcador!=='undefined'?Marcador.winterRisk(s,a):0))*needOf(s,a)-max(0,80-a.energy)/40;
     if(min(free,surplus)<=EPS)return;
     const users=s.agents.filter(b=>b!==a&&b.fund===f.id&&b.cave!==a.cave);
     if(!users.length)return;
@@ -2472,6 +2524,8 @@ const Social = (() => {
       for(const i of s.agents){if(i===j)continue;const r=i.rep.get(j.id);if(r&&r.g+r.b>.4){sum+=rel(i,j.id);n++}}
       const rep=n?sum/n:.5,known=min(1,n/(N*.25));
       j.status=(.5*(rep*known+.5*(1-known))+.5*(j.given/maxGiven))*(j.adult?1:.4);
+      if(typeof Seda!=='undefined'&&s.cfg.seda!==0)j.status=min(1,j.status+Seda.prestige(s,j));
+      if(typeof Velhice!=='undefined'&&s.cfg.velhice!==0)j.status=min(1,j.status+Velhice.recognition(s,j));
       j.fame=n;
     }
     funds(s);
@@ -2717,5 +2771,5 @@ const Social = (() => {
   return {brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
-    exclusivePartner,mateUtility,mating,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};
+    exclusivePartner,mateUtility,mating,needOf,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};
 })();

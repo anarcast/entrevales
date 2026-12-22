@@ -301,7 +301,7 @@ const Cuisine = (() => {
       const h=t.site;if(!h||h.dead||!h.lit&&h.type!=='stone'||h.pot){a.detail='A fogueira não serve mais.';return 0}
       if((a.stock.a||0)+(a.cave.stock.a||0)<1){a.detail='Faltou argila.';return 0}
       const x=s.econ.use(a,'a',1.2);s.acc.input.a+=x;
-      h.pot={by:a.id,at:s.frame};(a.designs?.add)&&a.designs.add('panela');
+      h.pot={by:a.id,at:s.frame};if(a.designs&&!a.designs.has('panela')){a.designs.add('panela');if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'obra:panela','faisca')}
       s.cuisine.pots=(s.cuisine.pots||0)+1;
       s.emit?.('make',a.id,a.name+' instalou uma panela de argila sobre a fogueira.',0,h.x,h.y);
       return 0;
