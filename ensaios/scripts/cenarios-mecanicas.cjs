@@ -21,6 +21,8 @@ const letrados=()=>{for(const a of ad()){a.langSkill=5;a.writing_system=true}};
 const ideias=()=>{for(const a of ad())for(const k in Motor.Works.DESIGNS)a.designs.add(k)};
 `;
 const C = {
+  aldeia: { min: 60, cobre: 'partida longa com oportunidade: 4 grupos com fundo, metade letrada (bloco F de bateria-unica.cjs)',
+    faz: 'const G=grupos(4);for(const g of G)fundo(g,{f:10,g:8,w:6,s:6});for(const a of ad()){dar(a,{f:3,g:3,w:3,s:2,a:2});if(a.id%2){a.langSkill=5;a.writing_system=true}}' },
   vila: { min: 12, cobre: 'obras coletivas e domésticas, regimes de fundo, templo, praça, muro, moinho, banquete, retirada e depósito',
     faz: 'ideias();for(const g of grupos(3))fundo(g,{f:20,g:20,w:15,s:15});for(const a of ad())dar(a,{f:4,g:4,w:6,s:6,a:4,j:3,c:2});' },
   letras: { min: 12, cobre: 'pactos compostos, mandato, sanção, casa de tabuletas, manual, censo, mapa, ideologias de nível 4 e 5',
