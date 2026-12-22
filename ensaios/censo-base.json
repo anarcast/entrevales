@@ -1,0 +1,86 @@
+{
+  "commit": "55a4a66144df138476d3615dcce67269f7e11ced",
+  "settings": {
+    "sementes": [
+      "rio",
+      "campo"
+    ],
+    "minutos": 15,
+    "cfg": {
+      "population": 24,
+      "mapSize": 1
+    }
+  },
+  "counts": {
+    "acoes": {
+      "assault": 9,
+      "capture": 12,
+      "clear": 44,
+      "combatFlee": 154,
+      "compost": 10,
+      "contribute": 4,
+      "cook": 5,
+      "court": 49,
+      "craft": 20,
+      "cuidar": 15,
+      "deliver": 102,
+      "digore": 23,
+      "extract": 122,
+      "fence": 2,
+      "fertilize": 1,
+      "follow": 64,
+      "found": 2,
+      "fund": 3,
+      "gather": 138,
+      "guard": 11,
+      "harvest": 18,
+      "hunt": 79,
+      "placebox": 30,
+      "plant": 9,
+      "process": 1,
+      "raid": 21,
+      "rest": 1,
+      "settle": 3,
+      "shells": 3,
+      "sleep": 160,
+      "store": 284,
+      "surto": 6,
+      "tame": 13,
+      "tinker": 2
+    },
+    "pactos": {
+      "aid": 10,
+      "boycott": 3,
+      "cofound": 2,
+      "g:nofire": 1,
+      "inform": 1,
+      "nosteal": 3,
+      "replant": 4,
+      "share": 6
+    },
+    "marcos": {
+      "acefalo": 2,
+      "assembleia": 1,
+      "canal_mercado": 2,
+      "canal_saque": 1,
+      "chefia": 2,
+      "conselho": 2,
+      "estado": 1,
+      "estado_coalizao": 1,
+      "estado_multigrupo": 1,
+      "estado_policia": 1,
+      "exercito": 1,
+      "fundo": 2,
+      "guerra": 1,
+      "imposto": 1,
+      "mercado": 1,
+      "multas": 1,
+      "normas_emergentes": 2,
+      "normas_espelho": 1,
+      "normas_locais": 2,
+      "poder_concentrado": 2,
+      "trabalho_forcado": 2,
+      "trabalho_pago": 2
+    }
+  }
+}
