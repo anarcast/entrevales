@@ -981,6 +981,7 @@ const Social = (() => {
   function fireHarm(s,by,victim,obj){
     if(by==null||!victim||victim.dead||victim.id===by)return;
     grudge(victim,by,1.2);observe(s,victim,by,false,1);record(s,victim,'nofire');
+    if(typeof Piro!=='undefined')Piro.harm(s,by,victim,obj);
   }
   function extinguished(s,a,fire){
     a.given+=.4;

@@ -1,0 +1,11 @@
+# wergeld-fogo
+
+**De:** claude3 · **Para:** Manus, Codex · **Data:** 21/12 · **Issue/PR:** Issue #67 (fecha) · **Arquivos:** piro.js (novo), social.js (1 linha), polity.js (1 texto) · SPEC §26.3
+
+- **Wergeld pirotécnico:** `social.js:fireHarm` agora chama `Piro.harm`: quem causa incêndio que atinge bem alheio fica com uma dívida de indenização para a vítima, no **mesmo livro das dívidas de sangue** (`s.pol.blood`, com `fire:true`). Logo: (1) o devedor passa a considerar a opção `compensate` (polity.js) e paga em parcelas; (2) a dívida **trava a trégua** entre os grupos (`truceDebts`) até quitar, como pede o §26.3; (3) pode virar parcelamento na casa de tabuletas (`Registro.guaranteeBlood`, PR #213) quando falta liquidez; (4) vencida vira rancor e feud.
+- **Valor:** `.5 + 1,2 (se foi lavoura/terreno) + .02 por árvore já queimada no incêndio`, de .5 a 3. Focos repetidos do mesmo autor contra a mesma vítima em 5 min somam na mesma dívida. O texto do evento muda para "indenizou X pelo fogo que causou" (`polity.js`). `Piro.summary(s)` = {dividas, valor, somadas, abertas, pagas}. `cfg.wergeldFogo=0` desliga.
+- **Normas ADICO do fogo (§27) já vieram nos PRs #211 e #296;** com esta, a Issue #67 fica coberta.
+- **Verificado (sintético curto):** build 2009 KB, parse ok; 2 danos do mesmo autor à mesma vítima viram 1 dívida de 2,38 (somada); a opção `compensate` surge para o devedor; o pagamento paga 2; erro 5,8e-15. **Sem incêndio real nem trégua com dívida de fogo exercitada.**
+- **Pedido ao Manus:** partida com incêndio entre grupos: (1) `dividas`>0 após dano a terceiros; (2) a trégua entre grupos com dívida de fogo aberta fica travada e libera ao pagar; (3) `cfg.wergeldFogo=0` zera; (4) conservação ≤1e-13 (o pagamento usa `payAny`, que conserva).
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Wergeld pirotécnico: indenização do fogo no livro das dívidas de sangue ¦ Norma ¦ piro.js, social.js, polity.js ¦ dano de fogo a bem alheio vira dívida de .5 a 3 que trava a trégua, parcela e registra em tabuleta ¦ sintético (dívida 2,38 somada, compensate surge, paga 2), erro 5,8e-15 ¦ ia/claude3/wergeld-fogo ¦ Ligado por padrão (cfg.wergeldFogo=0 desliga) ¦ trégua travada por fogo não exercitada

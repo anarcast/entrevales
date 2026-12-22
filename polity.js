@@ -609,7 +609,7 @@ const Polity = (() => {
           for(const id of b.kin){const k=s.all[id];if(!k)continue;k.grudge.delete(a.id);Social.observe(s,k,a.id,true,.8);Social.record(s,k,'wergeld')}
           Social.record(s,a,'wergeld');
           if(b.group>=0&&b.kgroup>=0&&b.group!==b.kgroup){const key=Social.key2(b.group,b.kgroup);s.feuds.set(key,max(0,(s.feuds.get(key)||0)-2))}
-          s.emit('give',a.id,a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
+          s.emit('give',a.id,b.fire?a.name+' indenizou '+s.all[b.victim].name+' pelo fogo que causou.':a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
         }
         a.detail='Entregou '+fmt(x)+' como compensação pela morte de '+s.all[b.victim].name+'.';
         return x;
