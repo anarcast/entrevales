@@ -238,7 +238,7 @@ const Oficios = (() => {
     // Com cfg.fenceFund (padrão), um fundo nasce de um cercado com depósito (lands.js), não de uma marcação no chão.
     if (s.cfg.fenceFund === false && s.frame >= (a.foundAt || 0)) {
       a.foundAt = s.frame + FPM * (1 + s.rng());
-      const cap = max(2, Math.ceil(W.caves.length / 2.5));
+      const cap = max(2, Math.ceil((s.cfg.cavernasEscassas === 1 ? 1.6 * W.starts.length : W.caves.length) / 2.5));
       if (W.funds.length < cap && !W.funds.some(f => dist(f, a.cave) < 360)) {
         const near = W.caves.filter(c => !c.abandoned && c.owner && !c.owner.dead && dist(c, a.cave) < 300 && W.landOf?.(c.x, c.y) === W.landOf?.(a.cave.x, a.cave.y));
         if (near.length >= 2) {
