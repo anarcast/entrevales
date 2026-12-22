@@ -255,7 +255,7 @@ const Works = (() => {
         const near=W.bridges.some(b=>abs(b.y-y)<230)||W.fords.some(f=>abs(f.y-y)<180)||open.some(w=>w.type==='ponte'&&abs(w.y-y)<300);
         if(!near){const site={x:W.river(y),y,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);if(B>.4)ctx.consider({kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B*1.4-ctx.work(.3)-ctx.travel(site))}
       }
-      if(a.designs.has('moinho')&&fund?.built&&Math.abs(fund.x-W.river(fund.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,fund)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,fund)<260)){const B=pub(s,a,'moinho',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'moinho',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));}
+      if(a.designs.has('moinho')&&fund?.built&&Math.abs(fund.x-W.river(fund.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,fund)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,fund)<260)){const B=pub(s,a,'moinho',fund)+(typeof Poupanca!=='undefined'?Poupanca.bonus(s,a,'moinho',ctx,1/(1+.25*s.agents.filter(b=>!b.dead&&dist(b.cave,fund)<240).length)):0);if(B>.4)ctx.consider({kind:'found',site:fund,design:'moinho',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));}
       if(a.designs.has('templo')&&fund?.built&&!s.temples.some(T=>T.fund===fund.id)&&!open.some(w=>w.type==='templo'&&w.fund===fund.id)){
         const B=pub(s,a,'templo',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'templo',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
       }
