@@ -11,6 +11,12 @@ O serviço descrito em [`render.yaml`](../../render.yaml) executa um único moto
 
 O serviço tem uma instância e `autoDeployTrigger: commit`, então um commit incorporado em `main` inicia deploy novo e reinicia a simulação. A workflow `live-simulation-keepalive.yml` consulta `/health` a cada dez minutos para reduzir o tempo em suspensão no plano grátis.
 
+## Aba de baterias
+
+A pagina tem uma segunda aba para o laboratorio. A sessao administrativa e verificada no servidor (cookie `HttpOnly`, oito horas); o codigo e `BATTERY_ADMIN_CODE`, com `admin` como valor padrao se a variavel nao estiver configurada. A criacao e os downloads JSON/CSV exigem sessao. O servico limita cada partida a 15 minutos simulados, cada bateria a 60 partidas, mantem ate 20 baterias ativas e executa no maximo duas ao mesmo tempo; as outras aguardam na fila. A execucao usa `Bateria.rodar()` e os criterios do `docs/planos/PROTOCOLO_TESTES.md`, incluindo paradas precoces, `zStop` e alertas contabeis.
+
+Fila, andamento e logs ficam em memoria no processo Render; o download inclui configuracao, amostras, motivo de parada, erros contabeis e eventos de fila. Reinicio ou novo deploy apaga o historico e reinicia a fila. A simulacao publica segue na primeira aba e continua somente leitura.
+
 ## Limites do plano gratuito
 
 O serviço usa memória local e não grava checkpoints. Se o Render suspender, substituir ou reiniciar a instância, a partida começa de novo. A workflow de keepalive reduz a suspensão por inatividade, mas não transforma o plano gratuito em hospedagem com disponibilidade garantida. O avanço depende da CPU disponível e pode ser mais lento que o relógio real. O motor não expõe ações para reiniciar, pausar, acelerar ou editar a partida.

@@ -1,22 +1,9 @@
 'use strict';
 
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { parentPort } = require('node:worker_threads');
-
-const ROOT = path.resolve(__dirname, '..');
-const MODULES = [
-  'sprites.js', 'props.js', 'world.js', 'nature.js', 'life.js', 'social.js',
-  'conduct.js', 'polity.js', 'lang.js', 'cond.js', 'technic.js', 'climate.js',
-  'agro.js', 'health.js', 'cuisine.js', 'works.js', 'claims.js', 'lands.js',
-  'planejamento.js', 'registro.js', 'estado.js', 'exercito.js', 'fogueiras.js',
-  'agua.js', 'urbano.js', 'cavalaria.js', 'ferraria.js', 'pluviometro.js',
-  'genome.js', 'regras.js', 'oficios.js', 'estratos.js', 'reify.js', 'knowledge.js',
-  'moral.js', 'relig.js', 'ideology.js', 'conselhos.js', 'marcos.js', 'economy.js'
-];
-
-const source = MODULES.map(file => fs.readFileSync(path.join(ROOT, file), 'utf8')).join('\n;\n');
+const { engineSource } = require('./engine-source');
+const source = engineSource();
 const sandbox = {
   console,
   Math,

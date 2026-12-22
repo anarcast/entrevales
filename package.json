@@ -5,6 +5,6 @@
   "description": "Single shared read-only Entrevales simulation",
   "scripts": {
     "start": "node deploy/server.js",
-    "check": "node --check deploy/server.js && node --check deploy/simulation-worker.js"
+    "check": "node --check deploy/server.js && node --check deploy/simulation-worker.js && node --check deploy/engine-source.js && node --check deploy/battery-service.js && node --check deploy/battery-runner.js"
   }
 }

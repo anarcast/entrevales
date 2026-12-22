@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { Worker } = require('node:worker_threads');
+const batteryService = require('./battery-service');
 
 const PORT = Number(process.env.PORT || 3000);
 const PAGE = fs.readFileSync(path.join(__dirname, 'index.html'));
@@ -31,6 +32,15 @@ simulation.on('error', error => {
 });
 
 const server = http.createServer((request, response) => {
+  const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
+  if (batteryService.matches(url.pathname)) {
+    batteryService.handle(request, response, url).catch(error => {
+      if (!response.headersSent) response.writeHead(error.status || 500, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      if (!response.writableEnded) response.end(JSON.stringify({ error: error.message || 'Falha no serviço de baterias.' }));
+      console.error('Battery service error:', error.stack || error.message);
+    });
+    return;
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' });
     response.end();
@@ -77,6 +87,7 @@ const server = http.createServer((request, response) => {
 server.listen(PORT, '0.0.0.0', () => console.log(`Live simulation listening on ${PORT}`));
 
 function shutdown() {
+  batteryService.shutdown();
   simulation.terminate().finally(() => server.close(() => process.exit(0)));
 }
 
