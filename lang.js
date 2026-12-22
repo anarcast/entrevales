@@ -28,6 +28,16 @@ const Lang = (() => {
     const skill=clamp(a?.langLevel??a?.langSkill??s.cfg.langStartLevel??3,1,5);
     return floor(min(skill,a?.writing_system?5:4));
   }
+  const IDEOLOGY_LEVEL={totemism:1,lineage:2,share:2,exchange:2,rite:3,protectSacra:3,state:4,stateDoctrine:4,publicWork:4,party:5,philosophy:5,scientific:5};
+  function ideologyAllowed(s,a,kind){
+    const need=IDEOLOGY_LEVEL[kind];if(!need||level(s,a)<need)return false;
+    // Níveis institucionais e abstratos exigem escrita; fala articulada sozinha não os sustenta.
+    if(need>=4&&!a?.writing_system)return false;
+    const g=s.groups?.find(x=>x.id===a?.group),peers=g?.members.map(id=>s.all[id]).filter(b=>b&&!b.dead&&b!==a)||[];
+    if(peers.length&&peers.reduce((v,b)=>v+effective(s,a,b),0)/peers.length<need)return false;
+    return true;
+  }
+  function allowedIdeologies(s,a){return Object.keys(IDEOLOGY_LEVEL).filter(k=>ideologyAllowed(s,a,k))}
   function effective(s,a,b){
     if(s.cfg.langAdicoGate===0)return 5;
     const it=intel(a,b),bucket=it>=.8?5:it>=.6?4:it>=.35?3:it>=.15?2:1;
@@ -188,5 +198,5 @@ const Lang = (() => {
   }
   const nm=(s,id)=>s.lang.tree.find(x=>x.id===id)?.name||'?';
   function nameOfAgent(s,a){return s.lang?.list.find(L=>L.id===a.langId)?.name||'—'}
-  return {init,meet,minute,intel,level,effective,fields,nameOfAgent,d2,DIM};
+  return {init,meet,minute,intel,level,effective,ideologyAllowed,allowedIdeologies,fields,nameOfAgent,d2,DIM};
 })();
