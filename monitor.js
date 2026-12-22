@@ -10,7 +10,7 @@ const Monitor = (() => {
   const THETA = () => (typeof Reify !== 'undefined' ? Reify.THETA : .55);
   const pc = x => (100 * (x || 0)).toFixed(0) + '%';
   function states(s) {
-    if (typeof Estado === 'undefined' || !s.estado) return [];
+    if (typeof Estado === 'undefined' || !s.est) return [];
     const th = THETA();
     return Estado.alive(s).map(st => {
       const subs = s.agents.filter(a => !a.dead && a.id !== st.ruler && a.group >= 0 && st.groups.has(a.group));
@@ -44,7 +44,7 @@ const Monitor = (() => {
       skimmed: C.skimmed || 0, planner: C.planner, entrenched: C.entrenched, iad: iad(s, C) }));
   }
   function panel(s, h) {
-    const { help, safe } = h, st = states(s), fs = funds(s), fr = fresh(s), E = typeof Estado !== 'undefined' && s.estado ? Estado.summary(s) : null;
+    const { help, safe } = h, st = states(s), fs = funds(s), fr = fresh(s), E = typeof Estado !== 'undefined' && s.est ? Estado.summary(s) : null;
     const RN = { livre: 'acesso livre', fichas: 'fichas de trabalho', plano: 'planejador', jfi: 'iteração participativa' };
     const ok = b => b ? '<b style="color:#9be0a8">sim</b>' : '<span style="color:#c5c2c1">—</span>';
     const stRows = st.map(x => `<tr${x.alerta ? ' style="background:#4a2020"' : ''}><td>${safe(x.nome)}</td><td>${safe(x.origem)}</td><td>${x.grupos}</td><td>${x.suditos}</td>
