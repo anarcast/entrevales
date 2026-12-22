@@ -783,6 +783,53 @@ const Analysis = (() => {
       <section class="an-block an-gap"><h3>Entes por categoria</h3>${kindRows.join('')||help('Sem categorias reconhecidas ainda.')}<div class="an-break"></div><h3>Doutrinas coletivas</h3>${doctrineTable}</section>
       <section class="an-block an-gap"><h3>Reconhecimento compartilhado por grupo</h3>${groups.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Grupo</th><th>Entes reificados</th><th style="text-align:left">Mais reconhecidos</th></tr></thead><tbody>${groups.map(g=>`<tr><td style="text-align:left">${safe(g.name)}</td><td>${g.n}</td><td style="text-align:left">${g.top.map(x=>safe(x.label)+' ('+pct(x.value)+')').join('<br>')||'–'}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há grupos com membros vivos.')}</section>`;
   }
+  // Topologia de redes (SPEC §30.5, Issue #55): quatro retratos só de leitura. (1) Grafo de alianças: grupos como nós, pactos entre grupos
+  // (p.ga e p.gb) como arestas com espessura pelo número de pactos. (2) Clearing: redes de compensação de dívida do registro (s.tot.regNets...).
+  // (3) Dialetos: o idioma de cada pessoa (a.lang, a.langId) em 'dialetos' e a distância média entre eles (Lang.d2). (4) Cosseno normativo:
+  // cada grupo vira um vetor de adesão às normas (regras vivas com escopo no grupo, pelo apoio r.support) e o cosseno entre pares de grupos
+  // mede o quanto compartilham normas. A pressão de secessão de um grupo é derivada, sem limiar: (1 − cosseno médio com os outros) × (exploração
+  // de Roemer do grupo, se positiva) × (1 − peso dos pactos com os outros em relação aos próprios). Nenhum regime é suposto.
+  function redes(s){
+    const gs=(s.groups||[]).filter(g=>g.members.some(id=>s.all[id]&&!s.all[id].dead));
+    if(gs.length<1)return '<p>Sem grupos.</p>';
+    const pc=x=>Math.round(100*x)+'%',f=(x,d=2)=>(+x||0).toFixed(d).replace('.',',');
+    const idx=new Map(gs.map((g,i)=>[g.id,i]));
+    const W=gs.map(()=>gs.map(()=>0)),own=gs.map(()=>0);
+    for(const p of s.pacts||[]){if(p.ended)continue;const i=idx.get(p.ga),j=idx.get(p.gb);if(i==null||j==null)continue;if(i===j)own[i]++;else{W[i][j]++;W[j][i]++}}
+    // SVG de alianças
+    const N=gs.length,R=95,cx=130,cy=120,pos=gs.map((g,i)=>[cx+R*Math.cos(2*Math.PI*i/N-Math.PI/2),cy+R*Math.sin(2*Math.PI*i/N-Math.PI/2)]);
+    let svg='<svg width="260" height="240" viewBox="0 0 260 240" style="background:#0001;border-radius:8px">';
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(W[i][j])svg+=`<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" stroke="#2a7" stroke-width="${Math.min(8,1+W[i][j])}" opacity=".7"><title>${gs[i].name} – ${gs[j].name}: ${W[i][j]} pactos</title></line>`;
+    gs.forEach((g,i)=>{const n=g.members.filter(id=>s.all[id]&&!s.all[id].dead).length;svg+=`<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${8+Math.min(14,n/3)}" fill="${g.color||'#58a'}" stroke="#222"/><text x="${pos[i][0]}" y="${pos[i][1]+4}" font-size="10" text-anchor="middle" fill="#fff">${(g.name||'').slice(0,3)}</text>`});
+    svg+='</svg>';
+    // Cosseno normativo
+    const kinds=[...new Set((s.rules||[]).filter(r=>r.scope!=null&&idx.has(r.scope)).map(r=>r.kind))];
+    const vec=gs.map(g=>kinds.map(k=>{const rs=(s.rules||[]).filter(r=>r.scope===g.id&&r.kind===k);return rs.length?Math.max(...rs.map(r=>r.opinion??.55)):0}));
+    const cos=(a,b)=>{let d=0,x=0,y=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return x&&y?d/Math.sqrt(x*y):null};
+    const C=gs.map((_,i)=>gs.map((_,j)=>i===j?1:cos(vec[i],vec[j])));
+    // Dialetos
+    const ps=s.agents.filter(a=>!a.dead&&a.lang),ids=[...new Set(ps.map(a=>a.langId))];
+    const cen=ids.map(id=>{const m=ps.filter(a=>a.langId===id);return {id,n:m.length,v:m[0].lang.map((_,k)=>m.reduce((p,a)=>p+a.lang[k],0)/m.length)}});
+    const dd=(a,b)=>typeof Lang!=='undefined'&&Lang.d2?Math.sqrt(Lang.d2(a,b)):Math.sqrt(a.reduce((p,x,i)=>p+(x-b[i])**2,0));
+    let dsum=0,dn=0;for(let i=0;i<cen.length;i++)for(let j=i+1;j<cen.length;j++){dsum+=dd(cen[i].v,cen[j].v);dn++}
+    // Clearing
+    const T=s.tot||{};
+    // Secessão
+    const ex=new Map((s.reg?.diag?.exploit||[]).map(e=>[e.grupo,e.indice]));
+    const sec=gs.map((g,i)=>{
+      const cs=C[i].filter((x,j)=>j!==i&&x!=null),cm=cs.length?cs.reduce((p,x)=>p+x,0)/cs.length:1;
+      const out=W[i].reduce((p,x)=>p+x,0),tie=out/(out+own[i]+1);
+      const e=Math.max(0,ex.get(g.name)||0);
+      return {g,cm,out,own:own[i],e,p:(1-cm)*Math.min(1,e*2+.1)*(1-tie)};
+    }).sort((a,b)=>b.p-a.p);
+    const table=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+    return '<h3>Topologia de redes</h3>'
+      +'<h4>Alianças entre grupos</h4><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">'+svg+'<div>'+table(['Grupo','Pactos com outros','Pactos internos'],gs.map((g,i)=>[g.name,W[i].reduce((p,x)=>p+x,0),own[i]]))+'</div></div>'
+      +'<h4>Clearing de dívidas (registro)</h4>'+table(['Redes','Unidades compensadas','Redes com 3 ou mais'],[[T.regNets||0,f(T.regNetUnits,1),T.regNetMulti||0]])
+      +'<h4>Dialetos</h4>'+(cen.length?table(['Idioma','Pessoas'],cen.map(c=>[c.id,c.n]))+`<p>Distância média entre idiomas: ${f(dn?dsum/dn:0,3)}</p>`:'<p>Sem idiomas formados.</p>')
+      +'<h4>Cosseno normativo entre grupos</h4>'+(kinds.length?table(['',...gs.map(g=>g.name)],gs.map((g,i)=>[g.name,...C[i].map(x=>x==null?'—':f(x))])):'<p>Nenhum grupo tem normas vivas ainda.</p>')
+      +'<h4>Pressão de secessão (derivada)</h4><p>(1 − cosseno médio) × exploração de Roemer × (1 − peso dos pactos com outros grupos). Só ordena os grupos; não há limiar.</p>'
+      +table(['Grupo','Cosseno médio','Exploração','Pactos fora','Pactos dentro','Pressão'],sec.map(x=>[x.g.name,f(x.cm),f(x.e),x.out,x.own,f(x.p,3)]));
   // Matriz ADICO (SPEC §30.2, Issue #54): cada norma conhecida (Conduct.NORMS e normas emergentes com cláusula) em colunas A-D-I-C-O,
   // com esfera temática, status (ativa, sem adeptos, só espelho) e cumprimento × violação lidos de r.due e r.support das regras vivas
   // (Social.tally já os mantém). Filtros por esfera e status; sem número novo no jogo, só leitura.
@@ -876,7 +923,7 @@ const Analysis = (() => {
   function open(s,previous=null){
     const box=openModal('Análise',`<style>${style}</style><div id="analysis">
       <div class="an-bar">
-        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação','Entes reificados','Fenômenos recentes','Matriz ADICO'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
+        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação','Entes reificados','Fenômenos recentes','Matriz ADICO','Topologia de redes'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
         <span class="an-period">${clock(s.frame??s.tick*120)}</span>
         <button type="button" class="an-csv" title="Baixar indicadores por minuto${previous?' das duas simulações':''}" data-csv>
         <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M8 1v9M4.5 6.5 8 10l3.5-3.5M2 10v4h12v-4"/></svg> CSV</button>
@@ -916,6 +963,7 @@ const Analysis = (() => {
       if(tab===13){area.innerHTML=reified(s);return}
       if(tab===14){area.innerHTML=phenomena(s);return}
       if(tab===15){adicoTab(area,s);return}
+      if(tab===16){area.innerHTML=redes(s);return}
       if(tab>=5){area.innerHTML=[ecology,polity,languages,material,s=>typeof Regras!=='undefined'?Regras.panel(s,{row,help,pct,n,safe}):''][tab-5](s);return}
       const index=indices[tab],[title,explanation,series,limit]=indicators[index];
       const items=indicators.map(([name],i)=>[i,name]).filter(([i])=>tab?i>=5:i<5);
