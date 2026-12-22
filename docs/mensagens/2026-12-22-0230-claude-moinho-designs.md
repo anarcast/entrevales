@@ -18,3 +18,4 @@
 **NÃO observado:** uso espontâneo do moinho pronto. As ofertas apareceram com valor de −2 a −0,6: moer rende pouco diante das outras opções. É calibração da MO-2 (#401).
 
 REGISTRO: 22/12/2026 ¦ claude ¦ Moinho em DESIGNS, valor e lugar (#392) ¦ Correção ¦ works.js, props.js, app.js ¦ ideia, fundação e obra sem queda; erro ~1e-14 ¦ ia/claude/moinho-designs ¦ Feito ¦ uso espontâneo depende da MO-2
+**Depois do #414:** o bônus do moinho não se soma ao valor novo, vale o maior (medem a mesma poupança). Corrigido em `poupanca.js`: `a.vivido.moer` contava só o experimento (`tinker`); agora conta a moagem de verdade (`process` com receita `moer`).
