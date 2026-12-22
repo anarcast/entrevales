@@ -627,7 +627,7 @@ const Economy = (() => {
     const V=values(s,a);a.lastV=V;
     const fd=foodOf(a.stock)+foodOf(a.cave.stock);
     const costF=.44+.68*c.utility*(1-a.energy/100);
-    const work=(t,force=0,q=1)=>(costF*(effortCost(a,t,force,q)-effortCost(a,0))+a.effort*c.disutility*(.28*t+.15*t*t))*(a.drudgery||1);
+    const work=(t,force=0,q=1)=>(costF*(effortCost(a,t,force,q)-effortCost(a,0))+a.effort*c.disutility*(.28*t+.15*t*t))*(a.drudgery||1)*(a.burnedUntil>s.frame?1.67:1)*(a.panicUntil>s.frame?1.5:1);
     // Obrigações e proibições de conduta (pactos e normas) entram no valor de cada opção.
     const duties=a.conduct=Conduct.items(s,a);
     const gain=(r,n)=>V[r]*2.8*log1p(n/2.8);
@@ -763,7 +763,7 @@ const Economy = (() => {
         const exp=(b.fert+explore)*(2.4+1.3*hoe)*c.prodG*sk(a,'g')*.9;
         const t=min(left,.55);
         const v=acc.chance*.55*gain('g',exp)-work(t)-.35*V.f-travel(cell)-acc.cost+(a.claims.has(cell.uid)?.12:0);
-        consider({kind:'plant',site:cell,r:'g',t,acc},v);
+        if(!(cell.noPlantUntil>s.frame))consider({kind:'plant',site:cell,r:'g',t,acc},v);
       }
     }
     // Animais: caçar, domesticar ou abater.
