@@ -223,7 +223,7 @@ const Nature = (() => {
       const sp = SPECIES[n.species], diet = DIET[n.species];
       n.age = (n.age || 0) + 1;
       // Fome: o corpo gasta conforme o tamanho e a pressa.
-      n.food = (n.food ?? .7) - .028 * Math.sqrt(sp.hp) * (.7 + .6 * (n.genes?.speed ?? .5)) * (n.wild ? 1 : .8);
+      n.food = (n.food ?? .7) - .028 * Math.sqrt(sp.hp) * (.7 + .6 * (n.genes?.speed ?? .5)) * (n.wild ? 1 : .8) * (typeof UrsoFome !== 'undefined' ? UrsoFome.metab(s, n) : 1);
       if (diet !== 'carne') {
         const c = W.cellAt(n.x, n.y), want = Math.min(.12, 1 - n.food);
                 // Pasta em volta de onde está (o lote e os vizinhos).

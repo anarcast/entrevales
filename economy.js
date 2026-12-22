@@ -381,6 +381,7 @@ const Economy = (() => {
         }
         for(const g of W.animals)if(SPEC(g).docile&&!g.dead&&!(g.pen&&(g.pen.fence>0||g.pen.kind==='land'))){const d=dist(g,n);if(d<bd){best=g;bd=d}}
         n.prey=best;
+        if(typeof UrsoFome!=='undefined')UrsoFome.fury(s,n);
       }else if(!n.leaving&&(dist(n,{x:n.tx,y:n.ty})<4||rng()<.004)){
         // Procura de comida: entre alguns lugares, o de mais pasto no hábitat; quem gosta de bando vai para perto dos seus.
         const G=n.genes||{roam:.5,herd:.5};
@@ -504,7 +505,7 @@ const Economy = (() => {
     }
     const def=Life.defense(s,prey);
     // Couraça e armadura amortecem a mordida.
-    const dmg=(16+14*s.rng())*(1-def)*(prey.adult?1:1.6)*(1-(s.armorOf?.(prey)||0));
+    const dmg=(16+14*s.rng())*(1-def)*(prey.adult?1:1.6)*(1-(s.armorOf?.(prey)||0))*(typeof UrsoFome!=='undefined'?UrsoFome.biteMul(s,wolf):1);
     prey.energy=max(0,prey.energy-dmg*.6);
     m.attacks++;
     // Quem está por perto ajuda a espantar o lobo.
