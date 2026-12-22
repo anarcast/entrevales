@@ -62,7 +62,8 @@ const Props = (() => {
       colors: { o: '#1a2a12', g: '#5a8a2a', y: '#c8d84a', e: '#e8402a' } }
   };
   function animal(ctx, n, frame) {
-    const b = BODY[n.species]; if (!b) return;
+    // Caribu (S2): corpo do cervo em pelagem cinza.
+    const b = BODY[n.species]||(n.species==='caribu'&&{...BODY.cervo,colors:{...BODY.cervo.colors,b:'#8d8a80',l:'#4f4b45',w:'#e8e6df'}}); if (!b) return;
     const pose = n.walking ? frame % 2 : 0, dir = n.dir < 0 ? -1 : 1;
     const key = 'an-' + n.species + pose + dir;
     const rows = b.rows.concat(b.legs[pose]);
