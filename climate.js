@@ -148,5 +148,5 @@ const Climate = (() => {
     const C=s.climate;if(!C)return [];
     return C.regions.map(r=>({x:r.x,y:r.y,w:s.world.w/C.cw,h:s.world.h/C.ch,rain:r.rain,temp:r.temp,event:r.event,biome:r.biome}));
   }
-  return {thermalExposure,init,minute,at,regionAt,seasonOf,overlay,growthOf,SEASONS,EVENTS,RAIN};
+  return {thermalExposure,init,minute,at,regionAt,seasonOf,yearPhase,overlay,growthOf,SEASONS,EVENTS,RAIN};
 })();
