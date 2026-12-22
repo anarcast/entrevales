@@ -105,6 +105,9 @@ const Technic = (() => {
       f:([x])=>({...x,Z:.85,salted:1}),name:([x])=>x.name+' '+ADJ('salgad',x.gn),gn:([x])=>x.gn},
     fermentar:{n:2,t:.5,y:.8,amt:[1,1],keep:[1],need:(x,y)=>x.E>0&&x.H>=.4&&!x.brew&&!x.cooked&&y.C>=.8,
       f:([x])=>({E:x.E*.75,H:.9,B:.55,brew:1}),name:([x])=>'bebida de '+x.stem,gn:()=>'fs'},
+    // Destilar (S11, #322): bebida fermentada no vaso ao fogo; rende pouco, é forte e quase não estraga.
+    destilar:{n:2,t:.6,y:.45,amt:[1.6,1],keep:[1],fire:true,heat:.8,need:(x,y)=>x.brew&&!x.spirit&&y.C>=1&&!(y.E>0)&&!y.haft,
+      f:([x])=>({E:x.E*.6,H:.7,B:1,brew:1,spirit:1}),name:([x])=>'aguardente de '+x.stem.replace(/^bebida de /,''),gn:()=>'fs'},
     moer:{n:2,t:.4,y:.95,amt:[1,1],keep:[1],need:(x,y)=>x.E>0&&x.H<.35&&!x.ground&&!x.brew&&y.D>=.9&&!y.C&&!y.haft,
       f:([x])=>({...x,E:x.E*1.25,H:.08,ground:1}),name:([x])=>'farinha de '+x.stem,gn:()=>'fs'},
     enfeitar:{n:2,t:.4,y:1,amt:[1,.4],need:(x,y)=>x.B>=.3&&!x.orn&&!(x.E>0)&&y.F>=.6&&!y.C,
@@ -257,6 +260,7 @@ const Technic = (() => {
     if(p.leather||p.metal)return p.leather?.004:0;
     if(p.E>0){
       if(p.ration)return .005;
+      if(p.spirit)return .01;
       if(p.brew)return .25;
       const rot=clamp((.12+1.3*Math.pow(p.H||0,1.4))*(1-.85*(p.Z||0)),.03,2.2);
       if(preserve&&p.proteinRot&&(p.cooked||p.salted||p.smoked))return min(rot,p.proteinRot/(p.salted||p.smoked?5:3));
@@ -559,7 +563,7 @@ const Technic = (() => {
     const base=(a.curiosity||.6)*c.innovation*(.12+.25*pressure+.22*leisure);
     // Escolhe uma operação e insumos ao acaso entre os que satisfazem as condições.
     // Quem anda de mãos cheias pensa mais vezes em algo para carregar (costurar, armar, forrar).
-    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
+    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated&&!(k==='destilar'&&s.cfg.destilar===0)),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
     let op=s.rng()<.35*min(1,a.fullHands||0)?dops[floor(s.rng()*dops.length)]:ops[floor(s.rng()*ops.length)],O=OPS[op];
     const pick=pred=>{const l=have.filter(k=>{const p=G[k].props;return p&&pred(p)});return l.length?l[floor(s.rng()*l.length)]:null};
     let ins=null;
