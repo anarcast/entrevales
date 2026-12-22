@@ -86,7 +86,37 @@ const Works = (() => {
   const SUBF={w:['plank',1.5],s:['dressed',1.4]};
   const subs=k=>{const f=SUBF[k];return f&&CUR?CUR.econ.KEYS.filter(g=>CUR.econ.GOODS[g]?.props?.[f[0]]).map(g=>[g,f[1]]):[]};
   const amt=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
-  const have=(a,k)=>amt(a,k)+subs(k).reduce((v,[g,f])=>v+f*amt(a,g),0);
+  // Improviso por propriedade (RE-13D, 2º passo): sem o material bruto, serve qualquer bem que atenda à mesma exigência da função
+  // (NEED da classe do material). Rende menos: .7 × a folga do bem diante da do material de costume, porque não é o que se sabe usar.
+  // Fora: metal, minério, comida, roupa, mochila e tintura, que valem mais em outro uso. cfg.obrasFuncao=0 desliga.
+  // A lista acompanha os bens que surgem (s.tech.slot).
+  const CLS={w:'leve',s:'massa',a:'moldavel',j:'fibra'};
+  const fit=(p,need)=>{let f=Infinity;for(const q in need)f=min(f,(p[q]||0)/need[q]);return f};
+  let IMP=null,IMPkey=null;
+  function improv(k){
+    if(!CUR||CUR.cfg.obrasFuncao===0||!CLS[k])return [];
+    const key=(CUR.tech?.slot??0)+'|'+CUR.econ.KEYS.length;
+    if(IMPkey!==key){
+      IMP={};IMPkey=key;
+      const B=(typeof Technic!=='undefined'&&Technic.BASE)||{};
+      for(const [r,c] of Object.entries(CLS)){
+        const need=NEED[c],base=fit(B[r]||{},need),refined=new Set(subs(r).map(([g])=>g));
+        IMP[r]=CUR.econ.KEYS.filter(g=>{
+          if(g===r||refined.has(g)||CLS[g])return false;
+          const p=CUR.econ.GOODS[g]?.props;
+          if(!p||p.metal||p.mt||p.E>0||p.garment||p.pack||p.dye)return false;
+          // Ferramenta, recipiente e o que já se cozeu não voltam a ser matéria: vara de pescar não é madeira, vaso não é barro.
+          const A=CUR.econ.GOODS[g].aff||{};
+          if(p.haft||p.line||p.woven||A.store||A.carry||A.fish||A.net||(c==='moldavel'&&p.fired))return false;
+          // Pele e couro servem de fibra, não de estrutura.
+          if(c!=='fibra'&&(p.warm||p.hide||p.leather))return false;
+          return fit(p,need)>=1;
+        }).map(g=>[g,.7*min(1.5,fit(CUR.econ.GOODS[g].props,need)/base)]);
+      }
+    }
+    return IMP[k]||[];
+  }
+  const have=(a,k)=>amt(a,k)+subs(k).reduce((v,[g,f])=>v+f*amt(a,g),0)+improv(k).reduce((v,[g,f])=>v+f*amt(a,g),0);
   const has=(a,k,n)=>have(a,k)>=n;
   const affordable=(a,cost)=>Object.entries(cost).every(([k,n])=>has(a,k,n));
   const homeWork=(s,a,type)=>s.works.find(w=>w.type===type&&w.home===a.cave);
@@ -514,7 +544,9 @@ const Works = (() => {
       let n=n0;
       // Primeiro o bem refinado (rende mais por unidade), depois o bruto.
       for(const [g,f] of subs(k)){if(n<=1e-9)break;const x=s.econ.use(a,g,n/f);if(x>0){m.input[g]=(m.input[g]||0)+x;n-=x*f;s.wstats.refinado=(s.wstats.refinado||0)+x}}
-      if(n>1e-9){const x=s.econ.use(a,k,n);m.input[k]+=x}
+      if(n>1e-9){const x=s.econ.use(a,k,n);m.input[k]+=x;n-=x}
+      // Faltando o bruto, improvisa com o que atende à mesma função (rende menos).
+      for(const [g,f] of improv(k)){if(n<=1e-9)break;const x=s.econ.use(a,g,n/f);if(x>0){m.input[g]=(m.input[g]||0)+x;n-=x*f;s.wstats.improviso=(s.wstats.improviso||0)+x}}
     }
   }
   function finish(s,a,t){
@@ -666,5 +698,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
+  return {conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,improv,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
 })();
