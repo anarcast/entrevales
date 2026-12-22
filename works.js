@@ -69,6 +69,10 @@ const Works = (() => {
     return 1+.3*clamp((e.mata||0)/25)+.25*clamp(((e.relevo||0)-.55)/.3);
   }
   const hOf=w=>DESIGNS[w.type].h*(w.hm||1);
+  // Posição seca para obra junto ao abrigo: o ponto de sempre (18, 14) e, se molhado, 12 pontos num anel de 18 a 60 px; só vale com margem de 14 px de água (W.bank) dentro do mapa.
+  function placeDry(s,c,off){const W=s.world,ok=(x,y)=>x>30&&y>40&&x<W.w-30&&y<W.h-30&&W.bank(x,y)>=14;
+    const p0={x:c.x+18+off,y:c.y+14};if(ok(p0.x,p0.y))return p0;
+    for(const r of [30,45,60])for(let k=0;k<12;k++){const t=k/12*6.2832,x=c.x+r*Math.cos(t),y=c.y+r*Math.sin(t);if(ok(x,y))return {x,y}}return null}
   function make(s,type,x,y,o={}){
     const w={id:s.workSerial++,uid:'W'+s.workSerial,kind:'work',type,x,y,done:false,prog:{h:0},paid:{},level:0,builders:new Map(),born:s.frame,...o};
     for(const k of Object.keys(DESIGNS[type].cost))w.paid[k]=0;
@@ -436,11 +440,13 @@ const Works = (() => {
     const m=s.acc,W=s.world,D=DESIGNS[t.design||t.work?.type];
     if(t.kind==='construct'){
       if(!affordable(a,D.cost)){a.detail='Faltou material.';return 0}
+      // Margem d'água (Issue #133): obra de casa não se ergue na beira de lago, rio ou mar (W.bank < 14 px); procura chão firme em volta do abrigo e, sem achar, não gasta o material.
+      let spot=null;if(!['carroca','escavacao'].includes(t.design)){const off0=(a.id*37%5-2)*7;spot=s.cfg.margemAgua===0?{x:a.cave.x+18+off0,y:a.cave.y+14}:placeDry(s,a.cave,off0);if(!spot){a.detail='Não havia chão firme perto do abrigo para a obra.';s.tot.obraMolhada=(s.tot.obraMolhada||0)+1;return 0}}
       pay(s,a,D.cost,m);a.exp.b=(a.exp.b||0)+D.h;
       if(t.design==='carroca'){s.econ.produce(s,a,'cr',1);s.emit('build',a.id,a.name+' montou uma carroça com rodas.',1);a.detail='Montou uma carroça.';s.wstats.built++;return 1}
       if(t.design==='escavacao')return dig(s,a,t.site);
       const off=(a.id*37%5-2)*7;
-      const w=make(s,t.design,a.cave.x+18+off,a.cave.y+14,{home:a.cave,owner:a.id,done:true});
+      const w=make(s,t.design,spot.x,spot.y,{home:a.cave,owner:a.id,done:true});
       s.wstats.built++;s.emit('build',a.id,a.name+' construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+' junto ao abrigo.',1,w.x,w.y);
       a.detail='Construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+'.';
       return 1;
