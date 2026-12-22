@@ -1221,6 +1221,9 @@ const Economy = (() => {
     const o={...p,dur:frames(p.t||.3),dest,main:true,q:1};
     if(p.kind==='guard'){o.h=p.h}
     if(['raid','hunt','tame','slaughter','assault'].includes(p.kind)&&['agent','animal'].includes(p.site.kind))o.aim={x:p.site.x,y:p.site.y};
+    // Quem vai cortejar segue a pessoa, que anda, como no saque e na caça; sem isso chegava aonde ela estava e 70% das vezes
+    // ela já tinha ido embora. cfg.courtTrack=0 volta ao antigo.
+    else if(p.kind==='court'&&s.cfg.courtTrack!==0&&p.site?.kind==='agent')o.aim={x:p.site.x,y:p.site.y};
     if(p.kind==='ritual')o.dur=frames(.4)+40;
     return task(s,a,o);
   }
