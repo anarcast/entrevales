@@ -222,12 +222,12 @@ const Estado = (() => {
         const enf0=enforcement(s,st),spread=.8*(1-.5*enf0);
         const wOf=a=>clamp(1-spread*(a.strength/mS-1),.5,1.6);
         const mW=ad.reduce((v,a)=>v+wOf(a),0)/max(1,ad.length)||1;
-        const bur=[],byMuni=new Map();
+        const bur=[],byMuni=new Map(),alcance=typeof Escala!=='undefined'?Escala.info(s,st,subs.length):1;
         for(const a of subs){
           if(!a.adult)continue;
           const f=foodOf(s,a);if(f<=4)continue;
           const w=wOf(a)/mW;
-          const due=eff*w*(f-4)*.5;
+          const due=eff*w*(f-4)*.5*alcance;
           const x=take(s,a,R,due);got+=x;a.taxPaid=(a.taxPaid||0)+x;
           tally(s,'estDiffTax',abs(x*(1-1/w)));
           bur.push([a.strength,x/f]);
