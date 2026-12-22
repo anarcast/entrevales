@@ -273,7 +273,7 @@ const Registro = (() => {
       }
       // 3. Compensar contas cruzadas entre registrados.
       const owed=[];
-      for(const p of ps){if(!p.reg)continue;for(const d of p.unrepaired||[])if(d.amount>EPS)owed.push({p,d,who:d.agentId,to:Social.repOf(s,p,Social.sideOf(p,s.all[d.agentId])==='a'?'b':'a')?.id})}
+      for(const p of ps){if(!p.reg)continue;for(const d of p.unrepaired||[])if(d.amount>EPS){const k=typeof Entes!=='undefined'?Entes.owedKeys(s,p,d):null;owed.push(k?{p,d,...k}:{p,d,who:d.agentId,to:Social.repOf(s,p,Social.sideOf(p,s.all[d.agentId])==='a'?'b':'a')?.id})}} // nó do ente (#147)
       for(const x of owed){
         if(x.d.amount<=EPS)continue;
         // Ciclo de dívidas X→Y→Z→…→X (até 5 saltos, o bilateral é o ciclo de 2): quem deve a quem forma um grafo e o menor
@@ -281,7 +281,7 @@ const Registro = (() => {
         const cyc=findCycle(owed,x,5);
         if(!cyc)continue;
         const net=min(1.5,...cyc.map(o=>o.d.amount));
-        for(const z of cyc){z.d.amount-=net;z.p.misses=max(0,z.p.misses-net);if(z.d.amount<EPS)z.p.unrepaired=z.p.unrepaired.filter(q=>q!==z.d)}
+        for(const z of cyc){z.d.amount-=net;if(z.ent)Entes.netted(s,z,net);z.p.misses=max(0,z.p.misses-net);if(z.d.amount<EPS)z.p.unrepaired=z.p.unrepaired.filter(q=>q!==z.d)}
         h.nets++;work++;tally(s,'regNets');tally(s,'regNetUnits',net);if(cyc.length>2)tally(s,'regNetMulti');
       }
       // 4. Tabela de equivalências (mandateRef): grava, numa tabuleta, o preço médio dos bens trocados no vale.
