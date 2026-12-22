@@ -486,7 +486,7 @@ const Polity = (() => {
       const rule=Social.rule(s,'feast',a);
       // A parte que veio do fundo não rende prestígio próprio (Issue #157): quem sabe disso espera menos do banquete.
       const notOwn=fundShare(s,a,food),rival=typeof Regras!=='undefined'?Regras.rivalry(s,a):0;
-      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+rival+(typeof Destilar!=='undefined'?.2*Destilar.has(s,a):0)-(notOwn>0?(.55*(1-a.status)+rival)*notOwn:0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
+      const v=(.1+.55*(1-a.status)+.35*a.cul[2]+.25*a.cul[3]+(rule?.35:0)+rival+(typeof Elite!=='undefined'?.8*Elite.push(a):0)+(typeof Destilar!=='undefined'?.2*Destilar.has(s,a):0)-(notOwn>0?(.55*(1-a.status)+rival)*notOwn:0))*min(1.5,food/10)-.18*V.f*min(4,food*.4);
       ctx.consider({kind:'feast',site:f,t:.4},v-ctx.work(.4)-ctx.travel(f)*.5);
     }
     for(const fe of P.feasts){
