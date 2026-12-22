@@ -167,6 +167,8 @@ const Technic = (() => {
     forno:{name:'forno',need:p=>p.fired&&p.D>=.75&&!p.C,amt:2,t:1,decay:.006},
     celeiro:{name:'celeiro',need:p=>(p.fired&&p.C>=1)||(p.coated&&p.C>=1.2),amt:2,t:1,decay:.008},
     canal:{name:'canal de irrigação',need:null,amt:0,t:1.4,decay:.01},
+    // Varal de secar (SPEC S5, #316): 3 peças de madeira montadas no abrigo; secar carne e peixe fica ×1.5 mais produtivo ao sol (e pior com chuva). Sem lenha: a operação secar já não tem fogo. cfg.varal=0 desliga o efeito.
+    varal:{name:'varal de secar',need:p=>p.Q>=.8&&p.D>=.4&&!p.haft&&!p.coal&&!p.C&&!(p.E>0),amt:3,t:.6,decay:.02},
     moquem:{name:'moquém',need:p=>p.Q>=.8&&p.D>=.4&&!p.haft&&!p.coal&&!p.C&&!(p.E>0),amt:1.5,t:.7,decay:.015}
   };
   // ---------- Registro ----------
@@ -329,7 +331,7 @@ const Technic = (() => {
     // Material de instalação: vale pelo que a instalação renderia, repartido pela quantidade que ela pede.
     for(const d of a.devKnow||[]){
       const m=DEVICES[d];if(!m?.need)continue;
-      if(s.tech.devices.some(x=>!x.dead&&x.type===d&&x.owner===a.id&&(d==='forno'||d==='celeiro'||d==='moquem')))continue;
+      if(s.tech.devices.some(x=>!x.dead&&x.type===d&&x.owner===a.id&&(d==='forno'||d==='celeiro'||d==='moquem'||d==='varal')))continue;
       let est=.5;
       if(d==='armadilha'){let n=0;for(const x of s.world.animals)if(x.wild&&!x.dead&&x.species!=='lobo'&&abs(x.x-a.cave.x)<420&&dist(x,a.cave)<420)n++;est=min(4,.15*n)*.22*1.4*(V.m??.5)*12*.55}
       else if(d==='covo')est=.3*(V.p??.5)*12*.55*.8;
@@ -652,10 +654,10 @@ const Technic = (() => {
   }
   function placeFor(s,a,type){
     const W=s.world;
-    if(type==='forno'||type==='celeiro'||type==='moquem'||type==='forja'||type==='altoforno'){
+    if(type==='forno'||type==='celeiro'||type==='moquem'||type==='varal'||type==='forja'||type==='altoforno'){
       if(s.tech.devices.some(d=>!d.dead&&d.type===type&&d.home===a.cave))return null;
       if(type==='altoforno'&&!s.tech.devices.some(d=>!d.dead&&d.type==='forja'&&d.home===a.cave))return null;
-      const off={forno:[-22,10],moquem:[2,-16],celeiro:[24,10],forja:[-30,24],altoforno:[32,26]}[type];
+      const off={forno:[-22,10],moquem:[2,-16],varal:[-4,22],celeiro:[24,10],forja:[-30,24],altoforno:[32,26]}[type];
       return {site:a.cave,x:a.cave.x+off[0],y:a.cave.y+off[1],home:a.cave};
     }
     if(type==='covo'||type==='cerco'){
@@ -694,6 +696,7 @@ const Technic = (() => {
       return (a.tech?.size?.6:0)+(ctx.hot?.8:0)+([...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='panificar')?.8:0)+(shared?0:(s.cfg.kilnIdea??1)*(2.1+.9*(a.curiosity||.6)));
     }
     if(type==='moquem')return .3+.5*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
+    if(type==='varal')return s.cfg.varal===0?0:.25+.45*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
     if(type==='celeiro')return .9*min(1,(ctx.food||0)/6)*(1+(a.rotLoss||0));
     if(type==='forja'||type==='altoforno'){
       // Vale para quem tem minério, conhece a fundição ou já quer peças de metal.
@@ -769,7 +772,7 @@ const Technic = (() => {
         const x=E.use(a,k,r.keep.includes(i)?.06*scale:E.unit(k)?Math.ceil(r.amt[i]-1e-9):r.amt[i]*scale);m.input[k]+=x;
         if(r.op==='fundir'&&i===1)m.fuel=(m.fuel||0)+x*(G[k].props?.Q||1);
       }
-      const kiln=(r.fire&&kilnAt(s,t.site)?1.2:1)*((r.op==='defumar'||r.op==='secar')&&s.tech.devices.some(d=>!d.dead&&d.type==='moquem'&&d.home===a.cave)?1.4:1);
+      const kiln=(r.fire&&kilnAt(s,t.site)?1.2:1)*((r.op==='defumar'||r.op==='secar')&&s.tech.devices.some(d=>!d.dead&&d.type==='moquem'&&d.home===a.cave)?1.4:1)*(r.op==='secar'&&s.cfg.varal!==0&&s.tech.devices.some(d=>!d.dead&&d.type==='varal'&&d.home===a.cave)?1.5*(1-.4*Math.max(0,((typeof Climate!=='undefined'&&Climate.at?Climate.at(s,a.cave.x,a.cave.y).rain:.4)-.45)/.55)):1);
       // Um objeto sai inteiro ou não sai; a habilidade dá a chance de dar certo.
       let n=outUnit?min(1,.55+.4*E.sk(a,'k')*kiln):r.y*scale*(.8+.35*E.sk(a,'k'))*kiln;
       n=E.produce(s,a,r.out,n);r.uses++;
