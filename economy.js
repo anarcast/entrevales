@@ -1778,7 +1778,7 @@ const Economy = (() => {
       // Mochila pesada e cansaço deixam o passo mais curto; correr quase dobra a velocidade.
       const pk=PACKS.length?packOf(a):null,packSlow=pk?1-.035*(GOODS[pk].aff.packWt||1):1;
       // Peso (#223.1): carga além do que mãos e mochila levam encurta o passo; quem leva muito fica mais tempo exposto no caminho. cfg.loadSlow=0 desliga.
-      const load=s.cfg.loadSlow===0?1:1/(1+.15*max(0,quantity(a.carry)-1-(pk?GOODS[pk].aff.pack||0:0)));
+      const load=s.cfg.loadSlow===0?1:1/(1+.15*max(0,quantity(a.carry)-1-(pk?GOODS[pk].aff.pack||0:0)-(typeof Barco!=='undefined'?Barco.carga(s,a):0)));
       const tired=(a.stamina<20?.8+.01*a.stamina:1)*load;
       const run=a.running?1.75:1;
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
@@ -1787,7 +1787,7 @@ const Economy = (() => {
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
       // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
       // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.
-      if(s.cfg.loadEnergy!==0){const ex=max(0,quantity(a.carry)-1);if(ex>0){const c=.0004*min(5,ex)*(s.world.road[s.world.cellOf(a.x,a.y)]?.5:1);a.extra+=c;const T=s.tot??={};T.cargaEsforco=(T.cargaEsforco||0)+c}}
+      if(s.cfg.loadEnergy!==0){const ex=max(0,quantity(a.carry)-1-(typeof Barco!=='undefined'?Barco.carga(s,a):0));if(ex>0){const c=.0004*min(5,ex)*(s.world.road[s.world.cellOf(a.x,a.y)]?.5:1);a.extra+=c;const T=s.tot??={};T.cargaEsforco=(T.cargaEsforco||0)+c}}
       if(a.running){a.stamina=max(0,a.stamina-.55);a.extra+=.0042;if(a.stamina<=10)a.running=false}
       else a.stamina=min(100,(a.stamina??100)+.05);
       if((s.frame+a.id)%4===0)s.world.step(a.x,a.y,a.running?6:4);
