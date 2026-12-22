@@ -6,7 +6,10 @@ const Moinho=(()=>{
   const active=s=>s.cfg.taxaMoagem!==0;
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const stats=s=>s.moagem??={contratos:0,registrados:0,usos:0,taxas:0,farinha:0};
-  const usable=(s,w)=>w&&w.done&&!w.dead&&w.type==='moinho'&&s.works.includes(w);
+  // MoinhoTempo carrega depois deste arquivo: só pode ser consultado na hora do uso.
+  const MT=()=>typeof MoinhoTempo!=='undefined'?MoinhoTempo:null; // desgaste, vazão e moleiro (moinhotempo.js)
+  const usable=(s,w)=>w&&w.done&&!w.dead&&w.type==='moinho'&&s.works.includes(w)&&(!MT()||MT().runs(s,w));
+  const TF=(s,w,a)=>MT()?MT().time(s,w,a):.45,YF=(s,w)=>MT()?MT().yields(s,w):1.25;
   // Posse do moinho (SPEC Moinho Parte 4; MO-4, Issue #403, parte). Nenhuma forma é padrão: sai de quem construiu e de onde está a gente.
   // patrao: o construtor de maior peso que emprega 2+ pessoas fica com o direito. comum: se 60% do trabalho é de um grupo e há ao menos tantos do grupo quanto de fora a <260 px,
   // o direito é dos adultos do grupo por perto (usam de graça; de fora pagam). socios: os construtores (como antes). cfg.moinhoPosse=0 devolve o anterior.
@@ -50,7 +53,7 @@ const Moinho=(()=>{
     if(!owner||list.some(x=>x.a===a))return {w,fee:0,owner:owner?.id??null};
     // Boicote: quem tem o dono por trapaceiro ou guarda rancor forte não leva grão ao moinho dele.
     if(fair(s)&&(Social.cheater?.(a,owner.id)||(a.grudge.get(owner.id)||0)>.8))return null;
-    const handTime=r.t,millTime=handTime*.45,bonus=1.25;
+    const handTime=r.t,millTime=handTime*TF(s,w,a),bonus=YF(s,w);
     const gain=ctx.gain(r.out,out*(bonus-1))+ctx.work(handTime)-ctx.work(millTime)-max(0,ctx.travel(w)-.3*ctx.travel(a.cave));
     const fullValue=max(.01,ctx.gain(r.out,out*bonus));
     const ceiling=min(.5,max(0,gain/fullValue));
@@ -69,8 +72,8 @@ const Moinho=(()=>{
       if(!usable(s,w)||dist(a,w)>260)continue;
       const q=quote(s,w,a,ctx,out,r);
       if(!q)continue;
-      const t=r.t*.45;
-      const v=val+ctx.gain(r.out,out*1.25*(1-q.fee))-ctx.gain(r.out,out)+ctx.work(r.t)-ctx.work(t)+.3*ctx.travel(a.cave)-ctx.travel(w);
+      const t=r.t*TF(s,w,a);
+      const v=val+ctx.gain(r.out,out*YF(s,w)*(1-q.fee-(MT()?MT().cut(s,w,a):0)))-ctx.gain(r.out,out)+ctx.work(r.t)-ctx.work(t)+.3*ctx.travel(a.cave)-ctx.travel(w);
       ctx.consider({kind:'process',site:w,recipe:r,fuel:null,batch:1,t,mill:q},v);
     }
   }
@@ -83,11 +86,12 @@ const Moinho=(()=>{
     if(t.mill.fee===0&&owner&&!list.some(x=>x.a===a))return false;
     return true;
   }
-  function yieldMul(s,t){return active(s)&&t.mill?1.25:1}
+  function yieldMul(s,t){return active(s)&&t.mill?YF(s,t.mill.w):1}
   function finish(s,a,t,n){
     if(!active(s)||!t.mill||n<=0)return;
     const {w,fee}=t.mill,st=stats(s);
     st.usos++;st.farinha+=n;
+    MT()?.used(s,w,a,t.recipe.out,n);
     if(fee<=0)return;
     const list=owners(s,w),total=list.reduce((sum,x)=>sum+x.peso,0);
     if(!total)return;
@@ -129,6 +133,6 @@ const Moinho=(()=>{
     }
   }
   function summary(s){return active(s)?{...stats(s)}:{}}
-  return {offer,allowed,yieldMul,finish,summary};
+  return {offer,allowed,yieldMul,finish,summary,owners};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Moinho',ordem:130,mod:Moinho});
