@@ -220,7 +220,7 @@ const Estratos=(()=>{
       if(s.rng()<escape){if(typeof Regras!=='undefined')Regras.noteFlight(s);return release(s,a,forced?'fuga':'rompimento da dependência')}
     }
     if(!forced){
-      let left=min(v.wage,max(0,food(s,b)-subsistence(b))),paid=0;
+      let left=min(v.wage*(typeof Cuidado!=='undefined'?Cuidado.wageMul(s,v):1),max(0,food(s,b)-subsistence(b))),paid=0;
       const prices=s.econ.values(b);
       for(const k of s.econ.FOOD){
         if(left<=eps)break;
@@ -228,7 +228,7 @@ const Estratos=(()=>{
       }
       v.paid+=paid;m.wages=(m.wages||0)+paid;
       if(m.flows)m.flows.wage+=paid;
-      v.arrears=paid<v.wage*.8?v.arrears+1:0;
+      v.arrears=paid<v.wage*.8*(typeof Cuidado!=='undefined'?Cuidado.wageMul(s,v):1)?v.arrears+1:0;
       if(v.arrears>=2)return release(s,a,'falta de pagamento');
       if(!land&&v.rounds>=3){
         const poorDeal=guard?!v.guards:(v.returns<v.cost*.6||v.returns>v.cost*4);
@@ -292,7 +292,7 @@ const Estratos=(()=>{
     // chega com desgaste que ninguém vê; ela quebra antes no uso. Vigiar não adianta: qualidade não se vê de longe.
     // O patrão só percebe aos poucos pelo que perde (b.flawRate), e isso baixa o valor que ele espera de capturar gente.
     if(s.cfg.hiddenFlaw!==0&&s.econ.wearUnit){
-      const coerc=v.kind==='cativeiro'?1:v.kind==='servidão'?.5:v.kind==='trabalho assalariado'?.15:0;
+      const coerc=(v.kind==='cativeiro'?1:v.kind==='servidão'?.5:v.kind==='trabalho assalariado'?.15:0)*(typeof Cuidado!=='undefined'?Cuidado.flawMul(s,v):1);
       const loyal=min(1,a.ties.get(b.id)||0);
       let lost=0,got=0;
       for(const [k,q] of items){
@@ -304,6 +304,7 @@ const Estratos=(()=>{
       }
       v.returns-=lost;
       if(got>eps)b.flawRate=(b.flawRate||0)+.05*(lost/got-(b.flawRate||0));
+      if(typeof Cuidado!=='undefined')Cuidado.note(s,v,lost,got);
     }
     s.acc.serviceOutput=(s.acc.serviceOutput||0)+n;
     if(v.kind==='cativeiro')Social.grudge(a,b.id,.15);
