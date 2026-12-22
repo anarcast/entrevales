@@ -484,6 +484,7 @@ const Regras = (() => {
   // ---------- Dívida, costume e moeda (Graeber, Sahlins, Gudeman) ----------
   // Fluxos entre pessoas (registrados em economy.transfer): quem dá sempre a quem, sem retorno, cria costume.
   function flow(from,to,k,x){
+    if(typeof ContasIdade!=='undefined')ContasIdade.fluxo(from,to,k,x); // contas por idade (#262)
     if(!from?.reg||to?.kids===undefined||from===to)return;
     const o=from.reg.out||(from.reg.out=new Map());o.set(to.id,(o.get(to.id)||0)+x);
     // Duas esferas (Bohannan, S-B4): bem de prestígio indo contra comida entre as mesmas pessoas é uma conversão entre esferas.

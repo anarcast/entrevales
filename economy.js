@@ -1636,6 +1636,7 @@ const Economy = (() => {
     for(const k of KEYS)if(a.production[k]>EPS)m.flows.own+=max(0,a.production[k]-(plan.shared[k]||0));
     // Medidor (Roemer, PLANO_ACORDADO fase 0): o que cada um produz e come, em comida, como média móvel.
     {let pf=0;for(const k of FOOD)pf+=(a.production[k]||0)*(GOODS[k].food||0);a.outE=(a.outE||0)*.95+.05*pf}
+    for(const M of s.mods)M.turno?.(s,a); // produção deste turno, antes de zerar (#262)
     a.production=bag();
     // Alimentação: repõe o esforço e parte da energia perdida. Carne rende mais.
     let need=effortCost(a,(t.t||0)+a.extra,force,a.q)*(a.adult?1:.35+.5*a.dev.body)*(a.pregnant?1.35:1)*(a.lactating>s.frame?((a.alloUntil||0)>s.frame?1.04:1.2):1);
@@ -1709,7 +1710,7 @@ const Economy = (() => {
         a.stock[r]+=held-x;
         dest.stock[r]+=x;n+=x;left-=x*wt;
         if(isFund){m.deposits+=x;if(x>0)Social.put(s,a,p.to,r,x)}
-        else m.flows[p.flow||'gift']+=x;
+        else{m.flows[p.flow||'gift']+=x;if(typeof ContasIdade!=='undefined')ContasIdade.fluxo(a,p.to,r,x)}
       }
       const total=quantity(p.goods);
       const ok=n>=total*.98-EPS;
