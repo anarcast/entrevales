@@ -637,7 +637,8 @@ const Technic = (() => {
       const dbg=s.cfg.dbgInstall?((s.tech.dbg??=[]),r=>s.tech.dbg.push({f:s.frame,who:a.name,type,...r})):null;
       if(m.need){mat=s.econ.KEYS.find(k=>G[k].props&&m.need(G[k].props)&&(a.stock[k]+a.cave.stock[k])>=m.amt);if(!mat){dbg?.({why:'sem material'});continue}}
       const plan=placeFor(s,a,type);if(!plan){dbg?.({why:'sem lugar'});continue}
-      const worth=deviceWorth(s,a,type,plan,ctx);
+      let worth=deviceWorth(s,a,type,plan,ctx);
+      if(worth>0&&typeof Poupanca!=='undefined')worth+=Poupanca.bonus(s,a,type,ctx);
       if(worth<=0){dbg?.({why:'valor<=0',worth});continue}
       const net=worth-ctx.work(m.t)-(mat?m.amt*(ctx.V[mat]??.2)*.6:0)-ctx.travel(plan.site);
       dbg?.({why:'ofertada',worth:+worth.toFixed(2),work:+ctx.work(m.t).toFixed(2),mat:mat?+(m.amt*(ctx.V[mat]??.2)*.6).toFixed(2):0,travel:+ctx.travel(plan.site).toFixed(2),net:+net.toFixed(2)});

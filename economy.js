@@ -1568,6 +1568,7 @@ const Economy = (() => {
     // Especialização: a prática acumulada melhora o rendimento naquela atividade.
     const key=EXPKEY[t.kind]??(t.kind==='gather'?t.r:t.kind==='raid'?'raid':t.kind==='assault'?'violence':t.kind==='guard'?'guard':null);
     if(key)a.exp[key]=(a.exp[key]||0)+(t.t||.3);
+    if(typeof Poupanca!=='undefined')Poupanca.lived(s,a,t);
     // Aprendizado por reforço: o sucesso ou o fracasso ajusta o apreço pela atividade.
     if(!['sleep','follow','rest','pause'].includes(t.kind)){
       const ok=got>EPS;

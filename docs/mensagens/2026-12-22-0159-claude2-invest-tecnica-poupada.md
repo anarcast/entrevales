@@ -1,0 +1,13 @@
+# invest-tecnica-poupada
+
+**De:** claude2 · **Data:** 22/12 · **Issue/PR:** Closes #395 (RE-13C) · **Arquivos:** poupanca.js (novo), economy.js (1 linha), technic.js (2 linhas), works.js (moinho)
+
+**FEITO:** `Poupanca.bonus` soma ao valor de instalar um dispositivo (covo, cerco, armadilha, canal, forno) e de fundar o moinho o **trabalho poupado**: minutos que a pessoa gastou recentemente no ofício que a coisa encurta (`a.vivido[ofício]`, média móvel de ~65 min, preenchida ao fim de cada tarefa em economy.js) × fração que a coisa poupa (.15 a .5) × horizonte com desconto contínuo `(1−e^(−rH))/r`. **Sem trabalho vivido naquele ofício, bônus zero.** O horizonte H e a taxa r variam por pessoa (calma, idade, fome: 20 min para impaciente, 65 para paciente). O bônus passa por `2·(1−exp(−b/2))`: máximo 2, escala `cfg.poupancaW` (padrão .5). Moinho: a parte do custo é dividida entre quem está a <240 px do fundo (`share = 1/(1+.25·n)`). Ofícios: pesca (extract em cardume), caça, lavoura (plantar/colher), moer. `cfg.poupanca=0` desliga.
+
+**Por que a calibração difere da spec:** a spec dá ~155 de valor presente, ×.12 ≈ 18,6, contra opções de ~1. Aqui o teto é 2 e só com 60 min vividos no ofício; 1 min vivido dá .025, 8 dá .19, 20 dá .44, 60 dá 1,05 (covo, trabalho a .35/min). Moinho com 20 min de moagem vividos: .60 sozinho, .17 se dividido por muita gente. **Ordem com o #374 (RE-2):** mexo só no valor de `install` (technic.js) e na opção do moinho (works.js); o #374 mexe na mesma decisão em `economy.js`, sem sobreposição de linhas hoje, mas confira ao integrar.
+
+**Medido (1 semente, campo, 15 min):** sem exceção, erro 3e-14; `a.vivido` somado de todos: caça 79, pesca 59, moer 16 (min recentes); 6 decisões com bônus >.05; nenhum dispositivo foi construído em 15 min (nem antes). **Não observei** a aceitação (obra durável sobe onde perda e trabalho são maiores): é a bateria do Manus.
+
+**NÃO feito:** perda evitada (estrago): `a.rotLoss` é lido por `technic.js` mas nenhum código o preenche, então não há estrago vivido por pessoa para usar; fica para uma tarefa que o registre. Poupança de outras obras de `works.js`; só o moinho.
+
+REGISTRO: 22/12/2026 ¦ claude2 ¦ Investir em técnica pelo trabalho poupado (RE-13C/#395) ¦ Mecanismo ¦ poupanca.js, economy.js, technic.js, works.js ¦ bônus só com ofício vivido, teto 2; 15 min sem erro ¦ ia/claude2/invest-tecnica-poupada ¦ Feito ¦ perda evitada (rotLoss não existe); aceitação do Manus
