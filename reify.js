@@ -92,7 +92,14 @@ const Reify = (() => {
       if (v) { const key = LABOR[v.kind] || ('labor:' + v.kind); bump(a, key, A_OBS * .5); bump(s.all[v.patron], key, A_OBS * .25) }
       // 6. Grupo: fazer parte já é reconhecer o grupo como ente.
       if (a.group >= 0) bump(a, 'group:' + a.group, A_OBS * .2);
+      // A repeated public rite makes an emerging ideology observable as a shared belief.
+      // Personal goals alone remain private; the agent must perform a symbolic act.
+      const goal = a.ideologyGoal?.kind;
+      if (a.group >= 0 && goal && (a.didRitual?.fire || a.didRitual?.shell || a.task?.kind === 'rite' || a.task?.kind === 'ritual')) {
+        bump(a, 'ideol:' + goal, A_OBS * .55);
+      }
     }
+    updateIdeologies(s);
     // 7. Transmissão: de mãe para filho pequeno e, em rodízio, por um laço por minuto. Só sobe (aprende com quem crê mais).
     for (const a of s.agents) {
       if (a.dead) continue;
@@ -117,6 +124,37 @@ const Reify = (() => {
     }
     Object.assign(R, { resumo, chaves, reificadas });
     if (m) m.reified = reificadas;
+  }
+  const IDEOLOGY_GOALS = {
+    share: ['share', 'care', 'contribute'], rite: ['rite', 'ritual', 'protectSacra'],
+    protectSacra: ['protectSacra', 'guard', 'contribute'], publicWork: ['publicWork', 'civicWorks', 'contribute'],
+    exchange: ['exchange', 'market'], survive: ['survive', 'subsistence'], subsistence: ['survive', 'subsistence']
+  };
+  function updateIdeologies(s) {
+    const registry = s.ideologies ??= { entities: {}, heresies: 0 };
+    for (const g of s.groups) {
+      const kinds = new Set(g.members.map(id => s.all[id]).filter(a => a && !a.dead).flatMap(a => Object.keys(a.instBelief || {}).filter(k => k.startsWith('ideol:')).map(k => k.slice(6))));
+      for (const kind of kinds) {
+        const key = g.id + ':' + kind, belief = 'ideol:' + kind, L = level(s, g.id, belief);
+        const entity = registry.entities[key] ??= { id: key, kind: 'ideology', group: g.id, doctrine: kind, stage: 'idea', side: null, goals: [], lastHeresy: -1e9 };
+        entity.supporters = L.n ? g.members.map(id => s.all[id]).filter(a => a && !a.dead && (a.instBelief?.[belief]?.s || 0) >= .4).length : 0;
+        entity.conviction = L.s;
+        entity.stage = L.s >= THETA && entity.supporters >= 3 ? 'reified' : entity.supporters > 0 ? 'symbolic' : 'idea';
+        if (entity.stage === 'reified') {
+          entity.side = { kind: 'ideology', id: key, group: g.id, doctrine: kind };
+          entity.goals = [...(IDEOLOGY_GOALS[kind] || [kind])].map(goal => ({ kind: goal, share: 1 }));
+          const leader = s.all[g.leader], task = leader?.task?.kind;
+          // A leader materially acting against a publicly established doctrine is challenged
+          // only when their own surplus makes the breach plausibly self-serving.
+          const taskByGoal = { share: ['raid', 'hoard', 'refuseAid'], rite: ['raid', 'burnoffer'], protectSacra: ['burn', 'raid'], publicWork: ['raid', 'hoard'], exchange: ['raid'], survive: [], subsistence: [] };
+          const surplus = leader && s.econ.foodOf(leader.stock) + s.econ.foodOf(leader.cave?.stock) > 8;
+          if (leader && surplus && (taskByGoal[kind] || []).includes(task) && s.tick - entity.lastHeresy >= 5) {
+            entity.lastHeresy = s.tick; entity.heresies = (entity.heresies || 0) + 1; registry.heresies++;
+            s.events.push({ tick: s.tick, frame: s.frame, type: 'heresy', agent: leader.id, text: leader.name + ' foi acusado de heresia por agir contra a doutrina de ' + kind + ' em benefício próprio.' });
+          }
+        } else { entity.side = null; entity.goals = []; }
+      }
+    }
   }
   function learn(a, y, w) {
     const By = y?.instBelief; if (!By || w <= 0) return;
