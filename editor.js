@@ -111,6 +111,8 @@ const Editor = (() => {
       for(const profile of next.profiles){
         if(!Number.isFinite(profile.share)||profile.share<0||profile.share>1)throw new Error('A parcela de cada perfil precisa estar entre 0 e 1.')
         for(const key of Object.keys(traits))if(!Number.isFinite(profile[key])||profile[key]<0||profile[key]>1)throw new Error('O traço "'+key+'" do perfil precisa estar entre 0 e 1.')
+        if(profile.boldness!=null&&(!Number.isFinite(profile.boldness)||profile.boldness<0||profile.boldness>1))throw new Error('Ousadia do perfil precisa estar entre 0 e 1.');
+        if(profile.initialFood!=null&&(!Number.isFinite(profile.initialFood)||profile.initialFood<0||profile.initialFood>8))throw new Error('Reserva inicial precisa estar entre 0 e 8.');
       }
       for(const [i,point] of next.spawns.entries()){
         if(!isObject(point))throw new Error('O ponto '+(i+1)+' precisa ser um objeto.')
@@ -209,7 +211,7 @@ const Editor = (() => {
     }
     function page(){
       if(tab===0)return title('Território inicial','Escolha quem habita o vale e quais recursos estarão disponíveis.')+
-        card('Cenário de partida','<select id="epreset"><option value="">Escolher um cenário</option><option value="free">Sem regras iniciais</option><option value="aid">Ajuda mútua</option><option value="share">Contribuição ao fundo e partilha da comida</option><option value="scarce">Alta escassez</option><option value="property">Respeito ao que é reivindicado e repasse de parte do que se extrai</option><option value="market">Honrar marcas de crédito e contar quem trapaceia</option><option value="chief">Entrega de parte da produção ao grupo e defesa mútua</option><option value="clans">Dois clãs de costumes diferentes</option><option value="lineage">Uniões exclusivas, endogamia e cuidado dos filhos</option><option value="drought">Seca e migração</option><option value="commons">Fundo comum e pastagens</option><option value="frontier">Fronteira disputada</option><option value="trade">Rotas de troca</option><option value="war">Trégua após guerra</option><option value="island">Vale isolado</option></select>','Os cenários preparam população, território, recursos, grupos e normas. Você pode ajustar tudo depois.')+
+        card('Cenário de partida','<select id="epreset"><option value="">Escolher um cenário</option><option value="free">Sem regras iniciais</option><option value="aid">Ajuda mútua</option><option value="share">Contribuição ao fundo e partilha da comida</option><option value="scarce">Alta escassez</option><option value="property">Respeito ao que é reivindicado e repasse de parte do que se extrai</option><option value="market">Honrar marcas de crédito e contar quem trapaceia</option><option value="chief">Entrega de parte da produção ao grupo e defesa mútua</option><option value="clans">Dois clãs de costumes diferentes</option><option value="lineage">Uniões exclusivas, endogamia e cuidado dos filhos</option><option value="drought">Seca e migração</option><option value="commons">Fundo comum e pastagens</option><option value="frontier">Fronteira disputada</option><option value="raidprobe">Sondagem de saque e violência</option><option value="trade">Rotas de troca</option><option value="war">Trégua após guerra</option><option value="island">Vale isolado</option></select>','Os cenários preparam população, território, recursos, grupos e normas. Você pode ajustar tudo depois.')+
         '<div class="egrid" style="margin-top:9px">'+num('population','Habitantes',120,2)+num('funds','Clareiras para fundos comuns',10,1)+
         range('scarcityF','Escassez de alimentos','Valores maiores reduzem as árvores frutíferas e toda comida silvestre: raízes, castanhas, cogumelos, mel, ninhos, cardumes e a caça.','pct',.95)+
         range('scarcityW','Escassez de madeira','Valores maiores reduzem o número de árvores de madeira.','pct',.95)+
@@ -252,7 +254,9 @@ const Editor = (() => {
           cfg[key+'s'].map((r,j)=>'<option value="'+j+'" '+(sp[key]===j?'selected':'')+'>'+esc(r.name||title+' '+(j+1))+'</option>').join('')+'</select></label>';
         return title('Perfis de estratégia','Cada parcela é uma porcentagem da população inteira. Os demais habitantes recebem traços variados. Os filhos herdam tendências dos pais com pequenas variações.')+
           cfg.profiles.map((r,i)=>'<div class="erule"><div class="egrid"><label>Nome<input maxlength="40" data-dist="profiles" data-index="'+i+'" data-prop="name" value="'+esc(r.name)+'"></label>'+
-          percentage('profiles',i,'share','População')+Object.entries(traits).map(([k,n])=>percentage('profiles',i,k,n)).join('')+'</div>'+adaptation('profiles',i)+'<button data-drop="profiles" data-i="'+i+'">Remover perfil</button></div>').join('')+
+          percentage('profiles',i,'share','População')+Object.entries(traits).map(([k,n])=>percentage('profiles',i,k,n)).join('')+
+          '<label>Ousadia inicial (%)<input type="number" min="0" max="100" placeholder="Automática" data-dist="profiles" data-index="'+i+'" data-prop="boldness" value="'+(r.boldness==null?'':Math.round(100*r.boldness))+'"></label>'+
+          '<label>Reserva inicial (frutas)<input type="number" min="0" max="8" step="any" placeholder="Automática" data-dist="profiles" data-index="'+i+'" data-prop="initialFood" value="'+(r.initialFood??'')+'"></label>'+'</div>'+adaptation('profiles',i)+'<button data-drop="profiles" data-i="'+i+'">Remover perfil</button></div>').join('')+
           '<button class="secondary" data-do="profile">Adicionar perfil</button>'+
           title('Pontos de partida','Indique a distância em porcentagem a partir da esquerda e do topo do mapa. Cada ponto reserva uma parte da população total. Para misturar perfis no mesmo lugar, repita as coordenadas.')+
           cfg.spawns.map((r,i)=>'<div class="erule"><strong>Ponto '+(i+1)+'</strong><div class="egrid">'+percentage('spawns',i,'x','Da esquerda')+percentage('spawns',i,'y','Do topo')+percentage('spawns',i,'share','População')+select(r,i,'profile','Perfil')+select(r,i,'group','Grupo')+
@@ -298,7 +302,8 @@ const Editor = (() => {
           row.adapt={...row.adapt};
           if(t.value==='')delete row.adapt[t.dataset.adapt];else row.adapt[t.dataset.adapt]=value;
           if(!Object.keys(row.adapt).length)delete row.adapt;
-        }else row[prop]=prop==='name'?t.value:t.tagName==='SELECT'?+t.value:value;
+        }else if(prop==='boldness'||prop==='initialFood'){if(t.value==='')delete row[prop];else if(t.validity.valid)row[prop]=prop==='boldness'?value:t.valueAsNumber}
+        else row[prop]=prop==='name'?t.value:t.tagName==='SELECT'?+t.value:value;
         if(tab===7)el.querySelector('#allocation').textContent=allocationError();
         return;
       }
@@ -354,6 +359,7 @@ const Editor = (() => {
         if(t.value==='free'){cfg.population=48;cfg.funds=6;cfg.contribution=0;cfg.reciprocity=0;cfg.groups=[];cfg.terms=[]}
         if(t.value==='drought'){cfg.population=56;cfg.funds=4;cfg.mapSize=2.8;cfg.scarcityF=.82;cfg.scarcityW=.42;cfg.fertility=.7;cfg.growth=.85;cfg.climate=1.35;cfg.disease=1.15;cfg.pressure=1.35;cfg.groups=[{name:'Gente do Rio',share:.42,culture:[.8,.35,.75,.5,.6,.25],terms:[{action:'aid',resource:'all',frac:.22}]},{name:'Povo da Serra',share:.36,culture:[.35,.7,.45,.65,.4,.55],terms:[{action:'peace',resource:'all',frac:0},{action:'give',resource:'food',frac:.12}]}]}
         if(t.value==='commons'){cfg.population=60;cfg.funds=8;cfg.mapSize=2.5;cfg.scarcityF=.38;cfg.scarcityW=.5;cfg.collective=1.35;cfg.institutions=1.4;cfg.contribution=.18;cfg.reciprocity=.2;cfg.terms=[{when:'low',action:'deposit',resource:'food',fund:0,frac:.16},{when:'always',action:'guard',resource:'all',fund:0,frac:.08},{when:'always',action:'quota',resource:'all',fund:-1,frac:0},{when:'always',action:'build',resource:'all',fund:-1,frac:0}];cfg.groups=[{name:'Moradores do Vale',share:.68,culture:[.72,.4,.72,.55,.62,.35],terms:[{action:'deposit',resource:'food',frac:.12},{action:'build',resource:'all',frac:0}]}]}
+        if(t.value==='raidprobe'){cfg.population=48;cfg.funds=4;cfg.mapSize=1.4;cfg.scarcityF=.78;cfg.scarcityW=.5;cfg.growth=.7;cfg.war=2;cfg.pressure=1.1;cfg.punishment=.9;cfg.raidOpp=1.5;cfg.languages=2;cfg.wild=.65}
         if(t.value==='frontier'){cfg.population=64;cfg.funds=5;cfg.mapSize=3;cfg.scarcityF=.55;cfg.wild=1.3;cfg.docile=.8;cfg.pressure=1.35;cfg.protection=.3;cfg.war=1.35;cfg.groups=[{name:'Povo do Leste',share:.42,culture:[.3,.8,.4,.6,.35,.55],terms:[{action:'defend',resource:'all',frac:0},{action:'peace',resource:'all',frac:0}]},{name:'Povo do Oeste',share:.42,culture:[.65,.35,.7,.4,.65,.3],terms:[{action:'defend',resource:'all',frac:0},{action:'respect',resource:'all',frac:0}]}]}
         if(t.value==='trade'){cfg.population=54;cfg.funds=6;cfg.mapSize=2.8;cfg.scarcityF=.32;cfg.scarcityW=.38;cfg.gossip=1.35;cfg.learning=1.3;cfg.trail=105;cfg.terms=[{when:'always',action:'honor',resource:'all',fund:-1,frac:0},{when:'always',action:'report',resource:'all',fund:-1,frac:0},{when:'always',action:'market',resource:'all',fund:-1,frac:0}];cfg.groups=[{name:'Mercadores do Rio',share:.36,culture:[.55,.45,.6,.55,.55,.8],terms:[{action:'honor',resource:'all',frac:0}]},{name:'Artesãos da Mata',share:.34,culture:[.4,.65,.5,.7,.5,.6],terms:[{action:'secret',resource:'all',frac:0}]},{name:'Agricultores',share:.3,culture:[.7,.4,.65,.35,.7,.35],terms:[{action:'give',resource:'food',frac:.1}]}]}
         if(t.value==='war'){cfg.population=60;cfg.funds=4;cfg.mapSize=2.7;cfg.scarcityF=.62;cfg.pressure=1.4;cfg.war=1.7;cfg.protection=.35;cfg.punishment=1.3;cfg.groups=[{name:'Aliança do Norte',share:.42,culture:[.35,.75,.5,.65,.35,.4],terms:[{action:'defend',resource:'all',frac:0},{action:'avenge',resource:'all',frac:0}]},{name:'Aliança do Sul',share:.42,culture:[.42,.72,.45,.6,.4,.38],terms:[{action:'defend',resource:'all',frac:0},{action:'wergeld',resource:'all',frac:0}]}];cfg.terms=[{when:'always',action:'peace',resource:'all',fund:-1,frac:0},{when:'always',action:'wergeld',resource:'all',fund:-1,frac:0}]}
@@ -416,6 +422,19 @@ const Editor = (() => {
               cfg.terms.push(T('lowfish'),T('replant'),T('fine'),T('nofundraid'),T('report'));
               g(0).terms.push(T('quota'),T('fine'),T('report'));
               cfg.groups.push(G('Pastores das Encostas',.22,[.55,.5,.6,.5,.6,.45],[T('quota'),T('replant'),T('lowfish'),T('guard',{frac:.08,cond:NIGHT})],{claim:.6}))},
+            raidprobe:()=>{
+              cfg.profiles=[
+                {...P('Famílias em escassez',.45,.25,.85,.35,.4,.25,.8),boldness:.94,initialFood:.25},
+                {...P('Famílias com reservas',.4,.6,.15,.8,.55,.6,.65),boldness:.38,initialFood:6},
+                {...P('Intermediários oportunistas',.15,.35,.65,.45,.6,.85,.5),boldness:.72,initialFood:2}
+              ];
+              cfg.groups=[
+                G('Margem seca',.45,[.25,.75,.3,.25,.8,.4],[T('pactRaid'),T('raidOutsiders'),T('peace')],{claim:.8,fraud:.85}),
+                G('Margem fértil',.4,[.75,.25,.75,.7,.25,.6],[T('nosteal'),T('defend',{cond:ATK}),T('report'),T('guard',{frac:.1}),T('wergeld')],{claim:.6,fraud:.15})
+              ];
+              cfg.terms=[T('noassault'),T('report')];
+              cfg.spawns=[{x:.43,y:.46,share:.4,profile:0,group:0},{x:.58,y:.46,share:.35,profile:1,group:1},{x:.52,y:.58,share:.1,profile:2,group:-1}];
+            },
             frontier:()=>{cfg.profiles=[P('Colonos',.35,.5,.2,.6,.5,.5,.8),P('Saqueadores',.2,.1,.8,.2,.3,.3,.7),P('Milícia',.2,.5,.1,.85,.5,.3,.6),P('Comerciantes de fronteira',.15,.4,.3,.5,.7,.9,.6)];
               cfg.terms.push(T('fightOutsiders'),T('noassault'),T('nosteal'),T('defend',{cond:ATK}),T('guard',{frac:.12,cond:NIGHT}));
               g(0).terms.push(T('fightOutsiders'),T('avenge'));g(0).claim=.7;g(1).terms.push(T('nooutgroupraid'),T('wergeld'));

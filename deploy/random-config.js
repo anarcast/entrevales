@@ -72,6 +72,8 @@ function randomConfig(defaults, randomForSeed, ruleNames, seed = randomBytes(12)
   }));
   config.profiles = shares(integer(0, 4), range(.3, 1)).map((share, index) => ({
     name: 'Perfil ' + (index + 1), share, ...values(STRATEGIES),
+    ...(rng() < .5 ? { boldness: range(0, 1) } : {}),
+    ...(rng() < .5 ? { initialFood: range(0, 8) } : {}),
     ...(rng() < .5 ? { adapt: values(ADAPTATIONS) } : {})
   }));
   config.spawns = shares(integer(0, 4), range(.2, .9)).map((share, index) => {
