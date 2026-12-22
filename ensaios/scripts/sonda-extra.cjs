@@ -34,6 +34,9 @@ function criar(Motor) {
   const reg = o => { if (ev.length < LIM) ev.push(o); else cortou = true };
   const food = k => s?.econ?.GOODS?.[k]?.food || 0, comidaDe = o => { let v = 0; for (const k of s.econ.FOOD) v += (o?.[k] || 0) * food(k); return v };
   const id = a => idade[faixa(a.age)] ??= { pessoaMin: 0, producao: 0, consumo: 0, dado: 0, recebido: 0, larDado: 0, larRecebido: 0, doFundo: 0, cuidadoMin: 0 };
+  // Tudo o que a pessoa sabe, com os mesmos nomes de Descoberta.learned: receita, obra:<tipo>, dev:<aparelho>.
+  const sabe = a => [...(a.tech || []), ...[...(a.designs || [])].map(k => 'obra:' + k), ...[...(a.devKnow || [])].map(k => 'dev:' + k)];
+  const vivosAntes = new Set(), mortesEstacao = {};
   const S = {
     ligar(x) { s = x; prep = false; for (const a of s.agents) { casa.set(a.id, a.cave); pos.set(a.id, [a.x, a.y]) } },
     // ---- chamadas de dentro do motor ----
@@ -63,6 +66,8 @@ function criar(Motor) {
         else if (q.d) continue; else if (t.dead) { q.d = true; reg({ t: s.tick, e: 'marca', id: t.id, de: q.h, para: t.issuer, como: 'encerrada', passagens: q.n }) }
         else if (t.holder !== q.h) { q.n++; reg({ t: s.tick, e: 'marca', id: t.id, de: q.h, para: t.holder, como: 'passada', passagens: q.n }); q.h = t.holder } }
       if (s.frame % 30) return;
+      for (const a of s.agents) vivosAntes.add(a);
+      for (const a of vivosAntes) if (a.dead) { const e = mortesEstacao[["primavera","verão","outono","inverno"][Math.floor((a.diedAt / FPM / 36 % 1) * 4)]] ??= {}; e[a.cause] = (e[a.cause] || 0) + 1; vivosAntes.delete(a) }
       for (const a of s.agents) {
         const t = a.task, k = !t ? 'parado' : t.kind === 'process' ? 'process:' + (t.recipe?.op || '?') : t.kind; janela.tempo[k] = (janela.tempo[k] || 0) + .25; id(a).pessoaMin += .25;
         if (!a.adult) { const f = filhos[a.id]; if (f) f.minutos += .25; if (k === 'follow' && t.site?.age != null) id(t.site).cuidadoMin += .25; continue }
@@ -90,7 +95,7 @@ function criar(Motor) {
         if (w.over && !o.fim) { o.fim = true; const B = (s.pol.blood || []).filter(b => (b.group === w.a && b.kgroup === w.b) || (b.group === w.b && b.kgroup === w.a)); reg({ t: s.tick, e: 'guerra', como: 'fim', a: w.a, b: w.b, dur: r2((w.endT ?? s.tick) - w.since), motivo: w.end, mortos: w.loss, saque: w.loot, tam: w.size, cansaco: w.cansaco, desertores: (T.armDeserted || 0) - o.cont.des + (T.mobilDesertor || 0) - o.cont.mob, fome: r2((T.campFome || 0) - o.cont.fome), devido: r2(B.reduce((v, b) => v + b.due, 0)), pago: r2(B.reduce((v, b) => v + b.paid, 0)) }) } }
       for (const w of s.works || []) if (w.done && !prontas.has(w.uid)) { prontas.set(w.uid, s.tick); const gente = [...(w.builders?.keys?.() || [])]; if (s.tick > 0) reg({ t: s.tick, e: 'obra', tipo: w.type, uid: w.uid, inicio: r2(w.born / FPM), fim: s.tick, gente: gente.length, coletiva: gente.length >= 2 }) }
       for (const f of s.world.funds) { const C = s.cons?.F?.[f.id]; if (!f.built || !C) continue; const v = regimeF.get(f.id); if (v !== undefined && v !== C.regime) reg({ t: s.tick, e: 'regime', fundo: f.id, de: v, para: C.regime }); regimeF.set(f.id, C.regime) }
-      const sabem = new Set(); for (const a of s.agents) for (const i of a.tech || []) sabem.add(i); for (const i in tec) if (!sabem.has(i)) tec[i].perdida ??= s.tick;
+      const sabem = new Set(); for (const a of s.agents) for (const i of sabe(a)) sabem.add(i); for (const i in tec) if (!sabem.has(i)) tec[i].perdida ??= s.tick;
     },
     lar() { // transferência dentro de casa: quem comeu mais do que produziu na janela recebeu de quem produziu mais do que comeu
       const g = new Map(); for (const a of new Set([...janela.casaP.keys(), ...janela.casaC.keys()])) { const d = (janela.casaP.get(a) || 0) - (janela.casaC.get(a) || 0); const o = g.get(a.cave) || []; o.push([a, d]); g.set(a.cave, o) }
@@ -120,10 +125,10 @@ function criar(Motor) {
     fim() {
       const h = s.history.slice(-15), soma = k => h.reduce((v, x) => v + (x.flows?.[k] || 0), 0), canais = Object.keys(s.stats?.flows || {}), circ = canais.filter(k => k !== 'own').reduce((v, k) => v + soma(k), 0) || 1, cv = Object.values(h.at(-1)?.prices || {}).map(x => x.cv);
       const conv = cv.length ? Math.max(0, 1 - media(cv)) : 0, painel = Math.min(1, (soma('trade') + 2 * soma('teach')) / circ * 1.5 * (.4 + .6 * conv)); let sis = null; try { sis = Motor.Conselhos.system(s) } catch (e) { sis = { erro: String(e) } }
-      const vol = Object.values(sis?.share || {}).length ? s.cons?.flowTot || {} : {}, tot = Object.values(vol).reduce((v, x) => v + x, 0) || 1; const sabem = {}; for (const a of s.agents) for (const i of a.tech || []) sabem[i] = (sabem[i] || 0) + 1;
+      const vol = Object.values(sis?.share || {}).length ? s.cons?.flowTot || {} : {}, tot = Object.values(vol).reduce((v, x) => v + x, 0) || 1; const sabem = {}; for (const a of s.agents) for (const i of sabe(a)) sabem[i] = (sabem[i] || 0) + 1;
       for (const o of Object.values(idade)) for (const k in o) o[k] = r2(o[k]); for (const o of Object.values(insumos)) { o.min = r2(o.min); for (const c of [o.gasto, o.feito]) for (const k in c) c[k] = +c[k].toFixed(3) } delete precos.f;
       return { mercadoPainel: r2(painel), mercadoCirculacao: sis?.share?.mercado ?? null, mercadoComProducaoPropria: r2((sis?.volumes?.mercado || 0) / tot), canais: nums(vol), sistema: sis?.erro ? sis : { share: sis?.share, volumes: sis?.volumes, geral: sis?.geral, intermediacao: sis?.intermediacao, credito: sis?.credito }, idade, filhos: Object.values(filhos).map(f => ({ ...f, consumo: r2(f.consumo) })), insumos, bens: Object.fromEntries(Object.entries(bens).map(([k, v]) => [k, nums(v)])),
-        precos: Object.fromEntries(Object.entries(precos).map(([k, v]) => [k, { n: v.n, media: r2(v.soma / v.n) }])), moagem: moido, negociacao: neg, fundoMin, tecnicas: Object.fromEntries(Object.entries(tec).map(([i, t]) => [i, { ...t, sabem: sabem[i] || 0 }])), manuais: (s.arch?.houses || []).flatMap(h => (h.manuals || []).map(m => ({ casa: h.id, tec: m.recipe, t: r2(m.born / FPM), destruido: !!m.destroyed }))),
+        precos: Object.fromEntries(Object.entries(precos).map(([k, v]) => [k, { n: v.n, media: r2(v.soma / v.n) }])), moagem: moido, negociacao: neg, mortesEstacao, fundoMin, tecnicas: Object.fromEntries(Object.entries(tec).map(([i, t]) => [i, { ...t, sabem: sabem[i] || 0 }])), manuais: (s.arch?.houses || []).flatMap(h => (h.manuals || []).map(m => ({ casa: h.id, tec: m.recipe, t: r2(m.born / FPM), destruido: !!m.destroyed }))),
         obras: (s.works || []).map(w => ({ tipo: w.type, uid: w.uid, dono: w.owner != null ? 'p' + w.owner : w.group != null ? 'g' + w.group : w.fund != null ? 'f' + w.fund : null, inicio: r2(w.born / FPM), fim: prontas.get(w.uid) ?? null, gente: w.builders?.size || 0 })),
         tradicoes: (s.relig?.list || []).map(t => ({ id: t.id, nome: t.name, n: Array.isArray(t.members) ? t.members.length : t.members?.size ?? t.members ?? t.n ?? t.size ?? null, pais: t.parents?.length || 0, forma: nums(t.centroid) })), estados: (s.est?.states || []).map(z => ({ id: z.id, origem: z.origin, desde: r2(z.born / FPM), morto: !!z.dead, saldo: r2(z.collected - z.paid) })), guerras: (s.pol?.warLog || []) };
     },
