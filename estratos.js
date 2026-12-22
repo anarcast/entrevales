@@ -112,7 +112,7 @@ const Estratos=(()=>{
   const subsistence=a=>1.5*max(1,a.household||1);
   const reach=(s,a,b)=>s.world.reach(a.cave,b.cave);
   const living=(a,b,kind)=>a&&b&&!a.dead&&!b.dead&&a!==b&&
-    (kind==='cativeiro'||kind==='trabalho assalariado'||kind==='servidão'||kind==='aberto'||(a.group>=0&&a.group===b.group));
+    (kind==='cativeiro'||kind==='trabalho assalariado'||kind==='servidão'||kind==='aberto'||(a.group>=0&&a.group===b.group)||(kind==='guarda paga'&&!!a.service?.fora));
   // Contrato de trabalho e arrendamento valem entre quaisquer vizinhos; guarda paga só dentro do grupo.
   // Quantos dependentes alguém consegue empregar: cresce com os meios de produção (ferramentas, instalações, terra).
   // Terra livre de fato: fração dos lotes perto de casa que não têm dono (amostra, guardada por 5 minutos).
@@ -176,7 +176,21 @@ const Estratos=(()=>{
     const adv=power(s,b)/max(.1,power(s,a));
     if(s.rng()<adv/(adv+1+.5*(a.solidarity||0)))enslave(s,a,b,loot>eps?'saque':'ataque');
     else Social.grudge(a,b.id,.5);
-  }  function organize(s,a,b){
+  }  // Guarda pago para um bem (SPEC Vigilância Eixo II, RE-14B, Issue #399, parte). cfg.guardaBem=0 devolve o anterior (só do grupo, salário .35, posto na caverna).
+  // Aceita gente de fora: quem contrata compara a perda que evita (ameaça × o que tem a perder) com o risco de o forasteiro roubar ou fugir
+  // (traço de fraude dele × falta de confiança). O salário é o meio entre o mínimo do guarda (menor com fome) e o teto de quem paga. O posto é o bem de maior valor.
+  function guardTerms(s,a,b,threat,trust){
+    const mesmo=a.group>=0&&a.group===b.group;
+    if(s.cfg.guardaBem===0)return mesmo?{wage:.35,fora:false,post:null}:null;
+    let crop=null,cv=0;
+    for(const o of s.objects.values())if(o.kind==='plot'&&o.crop&&o.crop.planter===b.id&&o.crop.yield>cv&&Math.hypot(o.x-b.cave.x,o.y-b.cave.y)<300){crop=o;cv=o.crop.yield}
+    const val=min(8,food(s,b)+cv+2*(b.capital||0)+(b.land?2:0));
+    if(!mesmo&&threat*val<=.5*(a.strategy?.fraud||0)*(1-trust)*val)return null;
+    const floor=.15+.2*min(1,food(s,a)/subsistence(a)),ceiling=min(.8,.1+.12*threat*val);
+    if(ceiling<floor)return null;
+    return {wage:(floor+ceiling)/2,fora:!mesmo,post:cv>food(s,b)?crop:null};
+  }
+  function organize(s,a,b){
     if(!living(a,b,'aberto')||a.service||b.service||a.freeUntil>s.frame||a.clients||a.cave===b.cave)return;
     if(reach(s,a,b)>440||b.clients>=capOf(b))return;
     const surplus=food(s,b)-subsistence(b);
@@ -190,8 +204,10 @@ const Estratos=(()=>{
     const military=power(s,a)>power(s,b)*.85&&threat>.25&&b.retainers<2;
     // Regime de trabalho: o detentor compara coagir e contratar (regras.js); terra livre e tarefas variadas encarecem a coerção.
     const LP=typeof Regras!=='undefined'?Regras.labor(s,b,a):null,cF=LP?LP.coerceF:1,kF=LP?LP.contractF:1;
-    if(military&&a.group>=0&&a.group===b.group&&trust>.35&&s.rng()<min(.5,.18*threat+.12*need)){
-      bind(s,a,b,'guarda paga',0,.35);b.retainers++;
+    const g=guardTerms(s,a,b,threat,trust);
+    if(military&&g&&trust>.35&&s.rng()<min(.5,.18*threat+.12*need)){
+      bind(s,a,b,'guarda paga',0,g.wage);b.retainers++;
+      a.service.fora=g.fora;a.service.post=g.post;if(g.fora)(s.tot??={}).guardaFora=(s.tot.guardaFora||0)+1;
     }else if(weak&&b.land>0&&dependence>.45&&Social.hasRule(s,'respect',a)&&
       s.rng()<.28*dependence*(Social.hasRule(s,'rent',a)?1.5:1)*cF*(1-.85*openLand(s,a))){
       // Domar: com terra livre por perto, ninguém aceita de bom grado depender de um senhor.
@@ -208,6 +224,11 @@ const Estratos=(()=>{
     const forced=v.kind==='cativeiro',land=v.kind==='servidão',guard=v.kind==='guarda paga';
     if(land&&!b.land&&!v.debt)return release(s,a,'perda da terra');
     if(!forced&&!guard&&!land&&!b.capital)return release(s,a,'perda dos meios de produção');
+    // O guarda de fora pode roubar e fugir.
+    if(v.fora&&s.rng()<.02*(a.strategy?.fraud||0)*max(0,1-Social.rel(a,b.id))){
+      let loot=0;for(const k of s.econ.FOOD){if(loot>=2)break;loot+=s.econ.give(b,a,k,min(2-loot,b.stock[k]||0))}
+      Social.observe(s,b,a.id,false,1.5);Social.grudge(b,a.id,.8);(s.tot??={}).guardaFurto=(s.tot.guardaFurto||0)+1;return release(s,a,'furto e fuga')
+    }
     if(forced||land){
       let allies=0;
       for(const [id,w] of a.ties){
@@ -253,7 +274,7 @@ const Estratos=(()=>{
     if(!v||!living(a,b,v.kind))return;
     const pledge={service:v,done:false};
     if(v.kind==='guarda paga'){
-      if(v.paid>0&&s.rng()<.4)plan.guards.push({obj:b.cave,frac:.25,pledge,against:'outsiders'});
+      if(v.paid>0&&s.rng()<.4)plan.guards.push({obj:v.post&&!v.post.dead&&v.post.crop?v.post:b.cave,frac:.25,pledge,against:'outsiders'});
       return;
     }
     if(v.kind==='trabalho assalariado'&&(!v.paid||v.arrears||v.withholdUntil>s.frame))return;
