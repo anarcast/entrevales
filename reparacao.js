@@ -36,14 +36,15 @@ const Reparacao = (() => {
     const talk=typeof Lang!=='undefined'&&Lang.intel?clamp(Lang.intel(v,a)):1;
     // A chance de receber aprende com o que se viu: dívidas de dano quitadas e caloteadas até aqui (começa em 1/2).
     const t=s.tot||{},seen=((t.danoPago||0)+1)/((t.danoPago||0)+(t.danoCalote||0)+2);
-    const pay=talk*clamp(food(s,a)/(d+.5))*seen*(Social.rule(s,'wergeld',v)?1.3:1);
+    // R1-9 (#514): quem não tem bem para quitar de uma vez paga em parcelas (e em trabalho): o piso de .45 vale a chance de receber aos poucos. cfg.reparacaoParcela=0 desliga.
+    const pay=talk*(s.cfg.reparacaoParcela===0?clamp(food(s,a)/(d+.5)):max(.45,clamp(food(s,a)/(d+.5))))*seen*(Social.rule(s,'wergeld',v)?1.3:1);
     const size=groupSize(s,v.group);
     const fine=!!(Social.rule(s,'fine',v)||Social.rule(s,'fine',a));
     const V={
       reparacao:d*pay,
       revide:kin.length?.5*d*clamp((kinPow+.5*power(s,v))/off,0,2)-.35*clamp(off/max(.5,kinPow),0,2):-1,
       boicote:size>2?.4*d*clamp(size/8)*(Social.rule(s,'boycott',v)?1.5:.7):-1,
-      sancao:fine?.6*d+.15*min(3,a.offenses||0):-1
+      sancao:fine?.6*d+.15*min(3,a.offenses||0):(s.cfg.reparacaoParcela===0?-1:.28*d+.2*min(3,a.offenses||0)+(size>2?.1:0))
     };
     return {V,d,kin};
   }
@@ -67,12 +68,20 @@ const Reparacao = (() => {
       Social.grudge(v,a.id,.3);
     }else if(via==='boicote'){
       for(const b of s.agents)if(b!==a&&b!==v&&!b.dead&&b.adult&&b.group===v.group&&v.group>=0&&hypot(b.x-v.x,b.y-v.y)<300)Social.observe(s,b,a.id,false,.5);
+    }else if(!(Social.rule(s,'fine',v)||Social.rule(s,'fine',a))&&s.cfg.reparacaoParcela!==0){
+      // Sanção inicial sem regra prévia (R1-9): repreensão do grupo e perda de prestígio do ofensor. A escalada fica para a Reforma 2 (R2-4).
+      for(const b of s.agents)if(b!==a&&b!==v&&!b.dead&&b.adult&&(b.group===v.group&&v.group>=0||b.group===a.group&&a.group>=0)&&hypot(b.x-v.x,b.y-v.y)<300)Social.observe(s,b,a.id,false,.7);
+      a.status=max(0,(a.status||0)*.93);tally(s,'sancaoRepreensao');
     }else if(typeof Polity!=='undefined')Polity.offense(s,a,v,obj||v,{reparacao:kind});
   }
   // Por minuto: conta os calotes (bloodMinute marca b.defaulted), para a chance de receber aprender.
   function minute(s){
     if(s.cfg.reparacao===0)return;
-    for(const b of s.pol?.blood||[])if(b.dano&&b.defaulted&&!b.contado){b.contado=true;tally(s,'danoCalote')}
+    for(const b of s.pol?.blood||[]){
+      if(b.dano&&b.defaulted&&!b.contado){b.contado=true;tally(s,'danoCalote')}
+      // Parcelas (R1-9): quem já pagou parte e está para vencer ganha mais 12 min, uma vez. cfg.reparacaoParcela=0 desliga.
+      if(s.cfg.reparacaoParcela!==0&&b.dano&&!b.done&&!b.defaulted&&!b.prorrogada&&b.paid>0&&b.until-s.frame<2*FPM){b.prorrogada=true;b.until+=12*FPM;tally(s,'danoParcela')}
+    }
   }
   // O que o devedor perde se der calote: o calote vira rancor e rixa da parentela (bloodMinute), pesada pela força dela
   // diante da dele. Entra no valor de pagar (polity.js, compensate) só para dívidas de dano.
