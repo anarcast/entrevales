@@ -1268,9 +1268,28 @@ const Social = (() => {
   function resOf(o){return o.kind==='well'?'all':o.kind==='tree'?(o.type==='fruit'?'f':'w'):o.kind==='rock'?'s':o.kind==='animal'?'m':'g'}
   function C(verb,frac,extra={}){return {verb,frac,res:'all',...extra}}
   const spec=(p,q)=>{let best='f',bv=-1;for(const k of ['f','w','s','g','m']){const v=(p.rate[k]||0)-(q.rate[k]||0)*.8;if(v>bv){bv=v;best=k}}return best};
+  // Filtro de contexto dos pactos (SPEC Reforma Estrutural 5.1, Issue #377). Os pactos simples aid e share só entram na lista quando há motivo: escassez
+  // (comida do próprio e da caverna abaixo de 2, ou o outro tem sobrando um bem que este não tem), emergência (ferido ou exausto) ou parentesco.
+  // Além disso, pacto trivial (aid, share, peace, inform) repetido entre os mesmos dois perde utilidade (−.03 por repetição, produto de Nash ÷ (1+.8n));
+  // a memória some pela metade a cada 10 min e não vale em emergência. O trabalho assalariado segue em estratos.js. cfg.pactoContexto=0 devolve o anterior.
+  const TRIVIAL=new Set(['aid','share','peace','inform']);
+  const emergencia=x=>(x.hp??100)<60||x.energy<30;
+  function motivo(s,a,b){
+    const food=x=>s.econ.foodOf(x.stock)+s.econ.foodOf(x.cave.stock);
+    if(food(a)<2||food(b)<2||emergencia(a)||emergencia(b)||Life.kin(a,b))return true;
+    const tem=(x,k)=>(x.stock[k]||0)+(x.cave.stock[k]||0),ra=spec(a,b),rb=spec(b,a);
+    return (tem(a,ra)>3&&tem(b,ra)<1)||(tem(b,rb)>3&&tem(a,rb)<1);
+  }
+  const pairKey=(a,b,k)=>(a.id<b.id?a.id+':'+b.id:b.id+':'+a.id)+':'+k;
+  function repeticao(s,a,b,kind){
+    if(s.cfg.pactoContexto===0||!TRIVIAL.has(kind)||emergencia(a)||emergencia(b))return 0;
+    const h=s.trivialHist?.get(pairKey(a,b,kind));return h?h.n*Math.pow(.5,(s.frame-h.f)/(10*FPM)):0;
+  }
   function designs(s,a,b){
     const out=[],fund=a.fund!=null?s.world.funds[a.fund]:null;
-    out.push({kind:'aid',grid:true,make:(x,y)=>({ta:[C('aid',x,{res:'food'})],tb:[C('aid',y,{res:'food'})]})});
+    const ctx=s.cfg.pactoContexto===0||motivo(s,a,b);
+    if(!ctx){const t=s.tot??={};t.pactoSemMotivo=(t.pactoSemMotivo||0)+1}
+    if(ctx)out.push({kind:'aid',grid:true,make:(x,y)=>({ta:[C('aid',x,{res:'food'})],tb:[C('aid',y,{res:'food'})]})});
     const ra=spec(a,b),rb=spec(b,a);
     // Combina necessidades locais em ofertas novas, sujeitas à mesma negociação.
     const hungry=x=>s.econ.foodOf(x.stock)+s.econ.foodOf(x.cave.stock)<2;
@@ -1281,7 +1300,7 @@ const Social = (() => {
       out.push({kind:'paz e socorro',make:()=>({ta:[C('peace',0),C('aid',.1)],tb:[C('peace',0),C('aid',.1)]})});
     if(ra!==rb&&familiarity(a,b,s.frame)>.4)
       out.push({kind:'partilha e paz',make:()=>({ta:[C('give',.15,{res:ra}),C('peace',0)],tb:[C('give',.15,{res:rb}),C('peace',0)]})});
-    out.push({kind:'share',grid:true,make:(x,y)=>({ta:[C('give',x,{res:ra})],tb:[C('give',y,{res:rb})]})});
+    if(ctx)out.push({kind:'share',grid:true,make:(x,y)=>({ta:[C('give',x,{res:ra})],tb:[C('give',y,{res:rb})]})});
     for(const [pact,kind] of [['seekAid','aid'],['seekPeace','peace'],['seekGuard','guard'],['seekOutgroup','outgroup'],['seekBoycott','boycott']]){
       const clause={verb:'do',act:'formPact',tgt:{type:'pactkind',kind},cond:{type:'always'}};
       out.push({kind:pact,make:()=>({ta:[{...clause,tgt:{...clause.tgt}}],tb:[{...clause,tgt:{...clause.tgt}}]})});
@@ -1410,18 +1429,19 @@ const Social = (() => {
       const tx=R?R.txCost(s,a,b,d.kind):null;
       // Desempenho (mesmo resultado): afinidade, pressão meta, preferência de conduta e parceria não dependem das frações
       // da grade; são calculadas uma vez por desenho (a diretiva só se alguma combinação for viável).
+      const rep=repeticao(s,a,b,d.kind);
       const affA=R?.16*R.affinity(s,a,d.kind)+R.metaPressure(s,a,d.kind):0,affB=R?.16*R.affinity(s,b,d.kind)+R.metaPressure(s,b,d.kind):0;
       let dirMemo=null;
       for(const x of grid)for(const y of grid){
         const terms=d.make(x||.2,y||.2);
-        const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA,ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB;
+        const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA-.03*rep,ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB-.03*rep;
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
         if(ua<=0||ub<=0)continue;
         const directive=dirMemo??=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
         // Barganha de Nash com ponto de desacordo: vence o desenho que mais soma acima do que cada um teria sem o pacto.
         const sa=th?R.surplus(ua,th.da):ua,sb=th?R.surplus(ub,th.db):ub;
         const learned=x=>x.designResults?.get(d.kind)??.5;
-        const np=sa*sb*Math.exp(clamp(directive+learned(a)+learned(b)-1,-2,2))/(1+.6*(same[d.kind]||0));
+        const np=sa*sb*Math.exp(clamp(directive+learned(a)+learned(b)-1,-2,2))/(1+.6*(same[d.kind]||0))/(1+.8*rep);
         if(!best||np>best.np)best={d,terms,ua,ub,np,tx};
       }
       if(s.probePact)s.probePact(d.kind,!!best,bu,bv);
@@ -1466,6 +1486,7 @@ const Social = (() => {
       }
       return null;
     }
+    if(TRIVIAL.has(pick.d.kind)&&s.cfg.pactoContexto!==0){const H=s.trivialHist??=new Map(),k=pairKey(a,b,pick.d.kind),h=H.get(k);H.set(k,{n:(h?h.n*Math.pow(.5,(s.frame-h.f)/(10*FPM)):0)+1,f:s.frame})}
     const union=pick.d.kind==='union'||pick.d.kind==='pledge'||pick.d.kind==='custody';
     const label=a.name+' '+ta.map(c=>describe(s,c,a)).join(' e ')+' · '+b.name+' '+tb.map(c=>describe(s,c,b)).join(' e ');
     if(R&&pick.tx){R.paid(s,a,b,pick.tx);s.reg.powerGap+=abs(th.oa-th.ob);s.reg.threatN++}
