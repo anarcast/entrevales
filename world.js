@@ -219,7 +219,7 @@ function make(cfg){
   const CROSS=crossings();
   function reach(a,b,boat=false){
     const d=hypot(a.x-b.x,a.y-b.y);
-    if(landOf(a.x,a.y)!==landOf(b.x,b.y))return boat?d*1.35+60:d*8;
+    if(landOf(a.x,a.y)!==landOf(b.x,b.y))return boat?(boat===2?d*.95+60:d*1.35+60):d*8;
     if(side(a.x,a.y)===side(b.x,b.y))return d;
     let best=1e9;for(const c of CROSS){if(c.closed)continue;const v=hypot(a.x-c.x,a.y-c.y)+hypot(c.x-b.x,c.y-b.y)+(c.slow-1)*70;if(v<best)best=v}
     return min(best,d*6);

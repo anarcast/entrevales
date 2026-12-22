@@ -207,6 +207,8 @@ const Oficios = (() => {
     const isl = s.world.islands?.length ? .35 : 0, cross = clamp(a.crossNeed || 0);
     V.cn = max(V.cn || 0, (.08 + isl * (.4 + .6 * (a.curiosity || .6) / 1.5) + .5 * cross + (a.fished ? .2 : 0)) * exp(-stock(a, 'cn') * 2));
     // Pele crua e couro: matéria de roupas e couraças.
+    // Barco à vela (#134): só quem já tem canoa o quer, para viagens longas ao mar; vale mais quanto mais ilhas e travessias.
+    V.vl = max(V.vl || 0, stock(a, 'cn') + (a.cave?.stock.cn || 0) >= 1 ? (.04 + isl * .6 + .4 * cross) * exp(-stock(a, 'vl') * 2) : 0);
     V.pe = max(V.pe || 0, .08 * exp(-stock(a, 'pe') / 3));
     V.cc = max(V.cc || 0, (.1 + .4 * max(V.ac || 0, .3)) * exp(-stock(a, 'cc') / 3));
     if(s.cfg.thermalStress!==0&&a.thermalStress>0){
