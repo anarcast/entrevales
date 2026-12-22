@@ -90,10 +90,12 @@ const Estado = (() => {
   function detect(s,m){
     const e=E(s);
     if(alive(s).length>=4)return;
+    // R2-10 (#535): cada pretendente acumula um índice contínuo por origem; cfg.estadoIndice=0 volta aos limiares simultâneos.
+    const old=s.cfg.estadoIndice===0;if(!old)detectIndex(s,m);
     // Bandido estacionário.
     const cut=s.frame-15*FPM,byWho=new Map();
     for(const r of e.raids)if(r.f>=cut){const k=r.by;let o=byWho.get(k);if(!o){o={n:0,v:new Set(),x:0,y:0};byWho.set(k,o)}o.n++;o.v.add(r.v);o.x+=r.x;o.y+=r.y}
-    for(const [id,o] of byWho){
+    for(const [id,o] of old?byWho:[]){
       const b=s.all[id];if(!b||b.dead||o.n<5||o.v.size<3||stateOf(s,b))continue;
       const region={x:o.x/o.n,y:o.y/o.n,r:380};
       const groups=b.group>=0?[b.group]:[];
@@ -101,7 +103,7 @@ const Estado = (() => {
       if(st)break;
     }
     // Contrato social: violência interna alta e maioria que apoia.
-    for(const c of s.agents){
+    for(const c of old?s.agents:[]){
       if(!c.adult||c.dead||stateOf(s,c)||s.rng()>.04)continue;
       const cl=s.agents.filter(a=>!a.dead&&a.adult&&dist(a.cave,c.cave)<420&&!stateOf(s,a));
       if(cl.length<8)continue;
@@ -115,7 +117,7 @@ const Estado = (() => {
       if(st)break;
     }
     // Escribas: administrador com muitos pactos registrados.
-    for(const h of (s.arch?.houses||[])){
+    for(const h of old?(s.arch?.houses||[]):[]){
       if(h.dead||h.tablets<10)continue;
       const k=h.keeper!=null?s.all[h.keeper]:null;if(!k||k.dead||stateOf(s,k))continue;
       const st=found(s,'escribas',k,[],{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id});
@@ -149,13 +151,79 @@ const Estado = (() => {
           score.set(j,(score.get(j)||0)+w);let gs=groupsOf.get(j);if(!gs){gs=new Set();groupsOf.set(j,gs)}gs.add(a.group);
         }
       }
-      for(const [j,sc] of score){
+      for(const [j,sc] of old?score:[]){
         const gs=groupsOf.get(j);if(!gs||gs.size<3||sc<6)continue;
         const b=s.all[j];if(!b||b.dead||stateOf(s,b))continue;
         const st=found(s,'individuo',b,[...gs],{x:b.cave.x,y:b.cave.y,r:650},.1,.6);
         if(st)break;
       }
     }
+  }
+  // ---------- Origens por índice contínuo (R2-10, #535) ----------
+  // Cada pretendente (uma pessoa por origem) acumula um índice entre 0 e 1 do que já fez por quem o cerca ou do que já pesa sobre eles:
+  //   bandido    vítimas diferentes que ele saqueou e o número de saques;
+  //   contrato   violência sentida na vizinhança e a parte que aprova um governante;
+  //   escribas   pactos que só a casa de tabuletas dele registra;
+  //   indivíduo  deferência recebida de fora do próprio grupo e quantos grupos deferem.
+  // A chance de tentar a primeira cobrança cresce com o índice. A cobrança é obedecida com probabilidade crescente no índice; o Estado só é
+  // declarado depois de duas cobranças seguidas obedecidas. Cobrança recusada faz o pretendente perder uma. Índice abaixo de .12 apaga o pretendente.
+  function aspire(s,key,origin,ruler,idx,build){
+    const e=E(s),A=e.asp??=new Map();let p=A.get(key);
+    if(idx<.12){A.delete(key);return}
+    if(!p){p={origin,ruler:ruler.id,idx,rep:0,tries:0};A.set(key,p)}
+    p.idx=idx;p.ruler=ruler.id;
+    if(s.rng()>idx*.55)return;
+    p.tries++;tally(s,'estCobranca');tally(s,'estCobranca_'+origin);
+    const obey=.2+.65*idx*(1-.4*clamp(s.all[ruler.id]?.victimized||0,0,1));
+    if(s.rng()<obey){p.rep++;tally(s,'estCobrancaObedecida');tally(s,'estCobrancaObedecida_'+origin)}else p.rep=max(0,p.rep-1);
+    if(p.rep>=2){A.delete(key);build()}
+  }
+  function detectIndex(s,m){
+    const e=E(s),seen=new Set();
+    // Bandido estacionário.
+    const cut=s.frame-15*FPM,byWho=new Map();
+    for(const r of e.raids)if(r.f>=cut){let o=byWho.get(r.by);if(!o){o={n:0,v:new Set(),x:0,y:0};byWho.set(r.by,o)}o.n++;o.v.add(r.v);o.x+=r.x;o.y+=r.y}
+    for(const [id,o] of byWho){
+      const b=s.all[id];if(!b||b.dead||stateOf(s,b)||o.n<2||o.v.size<2)continue;
+      const idx=clamp(.5*o.n/5+.5*o.v.size/3),key='bandido:'+id;seen.add(key);
+      aspire(s,key,'bandido',b,idx,()=>{if(alive(s).length<4&&!b.dead)found(s,'bandido',b,[],{x:o.x/o.n,y:o.y/o.n,r:380},.15+.1*s.rng(),.35,{bandGroup:b.group})});
+    }
+    // Contrato social: violência interna e quem aprova, medidos na vizinhança de um candidato a juiz comum (amostra de poucos por chamada).
+    const cand=s.agents.filter(a=>a.adult&&!a.dead&&!stateOf(s,a));
+    for(let i=0;i<4&&cand.length;i++){
+      const c=cand[floor(s.rng()*cand.length)];
+      const cl=s.agents.filter(a=>!a.dead&&a.adult&&dist(a.cave,c.cave)<420&&!stateOf(s,a));
+      if(cl.length<6)continue;
+      const viol=cl.reduce((v,a)=>v+min(2,a.victimized||0)+.5*min(2,a.threat||0),0)/cl.length;
+      let yes=0;for(const a of cl){const u=.4*min(2,a.victimized||0)+.45*(a.cul[4]??.5)+.3*(1-a.boldness)+.25*(a.strategy?.loyal??.5)-.35*(a.strategy?.claim??.5)-.3+(typeof Patrulha!=='undefined'?Patrulha.voteTerm(s,a,.13):0);if(u>0)yes++}
+      const idx=clamp(viol/.45)*clamp((yes/cl.length-.3)/.3);if(idx<.12)continue;
+      const ruler=pickRuler(s,cl);if(!ruler)continue;
+      const key='contrato:'+ruler.id;seen.add(key);
+      aspire(s,key,'contrato',ruler,idx,()=>{if(alive(s).length<4&&!ruler.dead&&!stateOf(s,ruler))found(s,'contrato',ruler,[...new Set(cl.map(a=>a.group).filter(g=>g>=0))],{x:c.cave.x,y:c.cave.y,r:420},.1+.06*s.rng(),.8)});
+    }
+    // Escribas: pactos que só a casa de tabuletas prova.
+    for(const h of (s.arch?.houses||[])){
+      if(h.dead||h.tablets<3)continue;
+      const k=h.keeper!=null?s.all[h.keeper]:null;if(!k||k.dead||stateOf(s,k))continue;
+      const idx=clamp(h.tablets/12),key='escribas:'+h.id;seen.add(key);
+      aspire(s,key,'escribas',k,idx,()=>{if(alive(s).length<4&&!k.dead&&!h.dead)found(s,'escribas',k,[],{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id})});
+    }
+    // Indivíduo: deferência de fora do próprio grupo.
+    const score=new Map(),groupsOf=new Map();
+    for(const a of s.agents){
+      if(a.dead||!a.defer||a.group<0)continue;
+      for(const d of ['guerra','juizo','partilha'])for(const [j,w] of a.defer[d]){
+        if(w<.3)continue;const b=s.all[j];if(!b||b.dead||b.group===a.group)continue;
+        score.set(j,(score.get(j)||0)+w);let gs=groupsOf.get(j);if(!gs){gs=new Set();groupsOf.set(j,gs)}gs.add(a.group);
+      }
+    }
+    for(const [j,sc] of score){
+      const gs=groupsOf.get(j),b=s.all[j];if(!gs||gs.size<2||!b||b.dead||stateOf(s,b))continue;
+      const idx=clamp(.5*gs.size/3+.5*sc/6),key='individuo:'+j;seen.add(key);
+      aspire(s,key,'individuo',b,idx,()=>{if(alive(s).length<4&&!b.dead&&!stateOf(s,b))found(s,'individuo',b,[...gs],{x:b.cave.x,y:b.cave.y,r:650},.1,.6)});
+    }
+    // Pretendente que sumiu das medidas perde o índice.
+    for(const k of [...(e.asp?.keys()||[])])if(!seen.has(k))e.asp.delete(k);
   }
   function pickRuler(s,list){
     let best=null,bv=-1;
