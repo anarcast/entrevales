@@ -346,6 +346,7 @@ const Economy = (() => {
     const W=s.world,rng=s.rng;
     for(const n of W.animals){
       if(n.dead)continue;
+      if(n.hibernating)continue;
       if(n.cool>0)n.cool--;
       if(n.rideAt!=null&&s.frame-n.rideAt<8)continue;
       let speed=n.speed;
@@ -988,7 +989,7 @@ const Economy = (() => {
     if(a.adult&&(a.cave.owner!==a||a.cave.camp)){
       const homeless=a.cave.camp;
       let cv=null,cd=homeless?1100:650;
-      for(const x of W.caves)if(x.abandoned){const d=dist(a,x);if(d<cd){cd=d;cv=x}}
+      for(const x of W.caves)if(x.abandoned&&x.status!=='hibernating'){const d=dist(a,x);if(d<cd){cd=d;cv=x}}
       if(cv){
         // Casa própria vale mais quanto mais gente se aperta no abrigo de agora, quanto mais filhos pequenos se tem,
         // quanto mais se brigou com o dono e quanto mais coisa ficou guardada na casa vazia.
