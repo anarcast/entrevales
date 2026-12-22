@@ -90,7 +90,11 @@ const Agro = (() => {
           // Trabalho: escala na monocultura, mais trabalho na mistura; arado e enxada aliviam.
           const t=min(1.2,(.3+(P.mix?.17:.13)*n)*(plow?.6:1)*(hoe?.85:1));
           const seedCost=Object.entries(need).reduce((v,[k,x])=>v+x*(ctx.V[k]||.3),0);
-          const v=.6*log1p(exp0)*2*(typeof Lavoura!=='undefined'?Lavoura.plantFactor(s,a,cells):1)-ctx.work(t)-seedCost*.6-ctx.travel(c)+(a.claims.has(c.uid)?.1:0);
+          // Valor da roça na escala das outras tarefas (R1-4, #509): o teto de .6*log1p(x)*2 (~1,95) ficava abaixo da média (~3) e quase ninguém plantava.
+          // Agora o valor é max(1,2·log1p(x), .8·x), com a saciedade aplicada ao estoque futuro (comida já guardada) e não à safra inteira. cfg.roca=0 volta à fórmula antiga.
+          let base0=.6*log1p(exp0)*2;
+          if(s.cfg.roca!==0){const fs=Economy.FOOD.reduce((q,k)=>q+(a.stock[k]||0)+(a.cave?.stock?.[k]||0),0);base0=(s.cfg.rocaK??.75)*max(1.2*log1p(exp0),.8*exp0)/(1+fs/(s.cfg.rocaSac??14))}
+          const v=base0*(typeof Lavoura!=='undefined'?Lavoura.plantFactor(s,a,cells):1)-ctx.work(t)-seedCost*.6-ctx.travel(c)+(a.claims.has(c.uid)?.1:0);
           if(!(c.noPlantUntil>s.frame))ctx.consider({kind:'plant',site:c,cells,crops,mix:P.mix,t,r:crops[0]},v);
         }
       }
