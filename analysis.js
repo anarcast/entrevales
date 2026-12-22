@@ -783,6 +783,48 @@ const Analysis = (() => {
       <section class="an-block an-gap"><h3>Entes por categoria</h3>${kindRows.join('')||help('Sem categorias reconhecidas ainda.')}<div class="an-break"></div><h3>Doutrinas coletivas</h3>${doctrineTable}</section>
       <section class="an-block an-gap"><h3>Reconhecimento compartilhado por grupo</h3>${groups.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Grupo</th><th>Entes reificados</th><th style="text-align:left">Mais reconhecidos</th></tr></thead><tbody>${groups.map(g=>`<tr><td style="text-align:left">${safe(g.name)}</td><td>${g.n}</td><td style="text-align:left">${g.top.map(x=>safe(x.label)+' ('+pct(x.value)+')').join('<br>')||'–'}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há grupos com membros vivos.')}</section>`;
   }
+  // Matriz ADICO (SPEC §30.2, Issue #54): cada norma conhecida (Conduct.NORMS e normas emergentes com cláusula) em colunas A-D-I-C-O,
+  // com esfera temática, status (ativa, sem adeptos, só espelho) e cumprimento × violação lidos de r.due e r.support das regras vivas
+  // (Social.tally já os mantém). Filtros por esfera e status; sem número novo no jogo, só leitura.
+  let adicoF={esfera:'todas',status:'todos'};
+  function adicoSphere(c){
+    const a=c.act,S=(...l)=>l.includes(a);
+    if(S('assault','execute','raid','muster','march','capture'))return 'Violência e guerra';
+    if(S('burn','buildfire','feedfire','relight','extinguish','setpot','stove'))return 'Fogo';
+    if(S('gather','mine','plant','harvest','hunt','slaughter','extract','collect','install','tame','fertilize','compost','digore','smelt'))return 'Subsistência e recursos';
+    if(S('clear','plantTree','digwell','tendwell','digditch','cleanditch'))return 'Ambiente e água';
+    if(S('build','pave','fence','fenceland','construct','contribute','repair','buildsmithy','tendsmithy','claimland','landrule','commonize','placebox'))return 'Obras e terra';
+    if(S('fund','redistribute','foundfund','feast','attend','repay','ritual','market','formPact','guard','treat'))return 'Cooperação e fundos';
+    return 'Outras';
+  }
+  function adicoRows(s){
+    const rows=[],seen=new Set(),A=Conduct.ACTS||{};
+    const live=new Map();for(const r of s.rules||[]){const k=r.kind;if(!live.has(k))live.set(k,[]);live.get(k).push(r)}
+    const mk=(id,n,rs)=>{
+      const c=n.c,due=rs.reduce((x,r)=>x+(r.due||0),0),sup=due>0?rs.reduce((x,r)=>x+(r.support||0)*(r.due||0),0)/due:null;
+      const mirror=Conduct.MIRROR?.[id]||Object.keys(Conduct.MIRROR||{}).find(k=>Conduct.MIRROR[k]===id)||null;
+      const oe=c.orElse==null?'—':typeof c.orElse==='object'?('nível '+(c.orElse.tier??'?')+(c.orElse.fine?', multa '+c.orElse.fine:'')):String(c.orElse);
+      rows.push({id,label:n.label,d:c.verb==='not'?'Proibição':'Obrigação',i:A[c.act]||c.act,c:c.cond?.items?.length&&typeof Cond!=='undefined'?Cond.text(c.cond):(c.cond?.type&&c.cond.type!=='always'?c.cond.type:'sempre'),o:oe,esfera:adicoSphere(c),n:rs.length,due,sup,mirror,
+        status:rs.length?(due>0?'ativa':'adotada, sem aplicações'):(mirror&&live.has(mirror)?'só o espelho':'sem adeptos')});
+    };
+    for(const [id,n] of Object.entries(Conduct.NORMS||{})){seen.add(id);mk(id,n,live.get(id)||[])}
+    for(const r of s.rules||[]){if(r.clause&&!seen.has(r.kind+'#'+r.label)){seen.add(r.kind+'#'+r.label);mk(r.kind||'emergente',{label:r.label||'Norma emergente',c:r.clause},[r])}}
+    return rows;
+  }
+  function adicoTab(area,s){
+    if(typeof Conduct==='undefined'){area.innerHTML='<p>Módulo conduct.js ausente.</p>';return}
+    const all=adicoRows(s),esf=['todas',...new Set(all.map(r=>r.esfera))].sort((a,b)=>a==='todas'?-1:b==='todas'?1:a.localeCompare(b));
+    const sts=['todos','ativa','adotada, sem aplicações','só o espelho','sem adeptos'];
+    const rows=all.filter(r=>(adicoF.esfera==='todas'||r.esfera===adicoF.esfera)&&(adicoF.status==='todos'||r.status===adicoF.status));
+    const opt=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+    const pc=x=>x==null?'—':Math.round(100*x)+'%';
+    const tot=rows.reduce((o,r)=>(o.due+=r.due,o.ok+=r.sup!=null?r.sup*r.due:0,o),{due:0,ok:0});
+    area.innerHTML='<h3>Matriz ADICO</h3><p>Atributo (quem), Deôntico (obrigação ou proibição), aIm (ação), Condição e Or else (sanção). Cumprimento vem das aplicações registradas das regras vivas; as violações são as aplicações sem cumprimento.</p>'
+      +`<p>Esfera <select data-f="esfera">${opt(esf,adicoF.esfera)}</select> Status <select data-f="status">${opt(sts,adicoF.status)}</select> · ${rows.length} de ${all.length} normas · cumprimento geral ${pc(tot.due?tot.ok/tot.due:null)} em ${Math.round(tot.due)} aplicações</p>`
+      +'<table><tr><th>Norma</th><th>Esfera</th><th>D</th><th>I (ação)</th><th>C (condição)</th><th>O (sanção)</th><th>Status</th><th>Regras</th><th>Cumpr.</th><th>Viol.</th><th>Espelho</th></tr>'
+      +rows.map(r=>`<tr><td title="${r.id}">${r.label}</td><td>${r.esfera}</td><td>${r.d}</td><td>${r.i}</td><td>${r.c}</td><td>${r.o}</td><td>${r.status}</td><td>${r.n}</td><td>${pc(r.sup)}</td><td>${r.sup==null?'—':Math.round(r.due*(1-r.sup))}</td><td>${r.mirror||'—'}</td></tr>`).join('')+'</table>';
+    area.querySelectorAll('select[data-f]').forEach(el=>el.onchange=()=>{adicoF[el.dataset.f]=el.value;adicoTab(area,s)});
+  }
   function phenomena(s){
     const live=s.agents.filter(a=>!a.dead),goalName={survive:'sobreviver',subsistence:'subsistir',share:'partilhar',rite:'fazer ritos',protectSacra:'proteger o sagrado',publicWork:'fazer obras públicas',exchange:'trocar'};
     const goals={};for(const a of live){const g=a.ideologyGoal;if(g&&g.until>s.frame)goals[g.kind]=(goals[g.kind]||0)+1}
@@ -834,7 +876,7 @@ const Analysis = (() => {
   function open(s,previous=null){
     const box=openModal('Análise',`<style>${style}</style><div id="analysis">
       <div class="an-bar">
-        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação','Entes reificados','Fenômenos recentes'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
+        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação','Entes reificados','Fenômenos recentes','Matriz ADICO'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
         <span class="an-period">${clock(s.frame??s.tick*120)}</span>
         <button type="button" class="an-csv" title="Baixar indicadores por minuto${previous?' das duas simulações':''}" data-csv>
         <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M8 1v9M4.5 6.5 8 10l3.5-3.5M2 10v4h12v-4"/></svg> CSV</button>
@@ -873,6 +915,7 @@ const Analysis = (() => {
       }
       if(tab===13){area.innerHTML=reified(s);return}
       if(tab===14){area.innerHTML=phenomena(s);return}
+      if(tab===15){adicoTab(area,s);return}
       if(tab>=5){area.innerHTML=[ecology,polity,languages,material,s=>typeof Regras!=='undefined'?Regras.panel(s,{row,help,pct,n,safe}):''][tab-5](s);return}
       const index=indices[tab],[title,explanation,series,limit]=indicators[index];
       const items=indicators.map(([name],i)=>[i,name]).filter(([i])=>tab?i>=5:i<5);
