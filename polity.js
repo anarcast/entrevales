@@ -106,6 +106,7 @@ const Polity = (() => {
   // Apuração conforme o modo do grupo naquele domínio.
   function tally(s,g,domain,yes,n,ballots){
     const gov=g?.gov?.[domain],mode=gov?.mode||'assembleia';
+    if(typeof DividaVoto!=='undefined')yes=DividaVoto.sway(s,g,yes,ballots);
     let ok;
     if(mode==='chefe'){const h=gov.holders[0];ok=ballots?.has(h)?ballots.get(h)&&yes>=n*.2:yes>=n*.5}
     else if(mode==='conselho'){const hs=gov.holders.filter(h=>ballots?.has(h));const y=hs.filter(h=>ballots.get(h)).length;ok=hs.length?y*2>hs.length&&yes>=n*.25:yes>=n*.5}
