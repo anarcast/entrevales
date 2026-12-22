@@ -29,7 +29,25 @@ const Sombra = (() => {
     if (s.cfg.sombra === 0) return d.stock < d.max * .45;
     const x = seen(s, a, d); return x != null && x < d.allee * 3.2;
   }
+  // Armadilha de peixe (covo, cerco) deixa de trabalhar sozinha sem limite (#600): o dono pesa a comida de hoje contra o cardume de amanhã pela
+  // mesma conta da sombra (fração percebida, desconto menor com fome). Levanta quando o valor cai abaixo de .3 e volta a abrir acima de .55.
+  // Nada de piso automático: com dono ausente, morto ou que nunca viu o cardume, a armadilha segue aberta, e esgotar a lagoa continua possível.
+  // cfg.sombraArmadilha=0 (ou cfg.sombra=0) devolve o funcionamento sem pausa.
+  function armadilhaAberta(s, d) {
+    if (s.cfg.sombra === 0 || s.cfg.sombraArmadilha === 0) return true;
+    const dep = d.dep, o = s.all[d.owner];
+    if (!dep || !dep.allee || dep.res !== 'p' || !o || o.dead) return true;
+    const x = seen(s, o, dep); if (x == null) return true;
+    const f = raw(x, dep.allee), hunger = Math.max(0, Math.min(1, (40 - (o.energy ?? 100)) / 40));
+    const v = Math.max(.03, f + (1 - f) * .8 * hunger), t = T(s);
+    if (d.levantada) {
+      if (v >= .55) { d.levantada = false; t.armadilhaAberta = (t.armadilhaAberta || 0) + 1; return true }
+      t.armadilhaMinLevantada = (t.armadilhaMinLevantada || 0) + 1; return false;
+    }
+    if (v < .3) { d.levantada = true; t.armadilhaLevantada = (t.armadilhaLevantada || 0) + 1; return false }
+    return true;
+  }
   const summary = s => ({ descontos: (s.tot || {}).sombraDesconto || 0 });
-  return { factor, low, seen, summary };
+  return { factor, low, seen, armadilhaAberta, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Sombra', ordem: 100, mod: Sombra });
