@@ -904,7 +904,13 @@ const Economy = (() => {
     for(const r of Object.keys(targets)){
       const {site,q,res,distance}=targets[r];
       const victim=site.kind==='agent'?site:site.kind==='cave'&&!site.abandoned?site.owner:null;
-      const regret=Social.raidCost(s,a,victim,site);
+      const regret0=Social.raidCost(s,a,victim,site);
+      // Fome extrema (RE-9A, Issue #381): quem está morrendo de fome sente menos o freio de tomar COMIDA alheia.
+      // fome=clamp((35−energia)/35); o custo do ataque vezes 1−.85·fome², com piso .05 (nunca sobe um custo menor).
+      // Só para comida (madeira e pedra não matam a fome) e uma vez só: o ganho já cresce com a fome (11·fome⁶ no valor da comida).
+      // raidCost segue igual para agressão e furto (conduct.js). cfg.famineRaid=0 volta exatamente ao antigo.
+      const starve=(s.cfg.famineRaid??1)>0&&FOOD.includes(r)?clamp((35-a.energy)/35):0;
+      const regret=starve>0&&regret0>0?max(min(regret0,.05),regret0*(1-.85*starve*starve)):regret0;
       for(const t of times){
         const k=tierMult(spear),weight=power(a,t,k);
         const chance=success(q*raidPower(a,t,k),res);
