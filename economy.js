@@ -438,7 +438,8 @@ const Economy = (() => {
           ux=tx*.85+ox/ol*.15;uy=ty*.85+oy/ol*.15;n.bumped=s.frame;
         }
         const nx=n.x+ux*st,ny=n.y+uy*st;
-        if(W.bank(nx,ny)<8&&!W.onBridge(nx,ny,4)){n.tx=n.x+(rng()-.5)*80;n.ty=n.y+(rng()-.5)*80}
+        // O caribu atravessa rio a nado (migração, S2).
+        if(n.species!=='caribu'&&W.bank(nx,ny)<8&&!W.onBridge(nx,ny,4)){n.tx=n.x+(rng()-.5)*80;n.ty=n.y+(rng()-.5)*80}
         else if(!W.blockAt(nx,ny,null,-1)||W.blockAt(n.x,n.y,null,-1)||Math.hypot(nx-n.tx,ny-n.ty)<6){n.x=nx;n.y=ny;n.dir=dx<0?-1:1}
         else{n.tx=n.x+(rng()-.5)*60;n.ty=n.y+(rng()-.5)*60}
         n.running=speed>n.speed*1.3;
