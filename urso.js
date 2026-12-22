@@ -32,7 +32,13 @@ const Urso = (() => {
       }
       if (season !== 3) continue;
       let best = null, bd = 650;
-      for (const c of W.caves) { if (!free(c)) continue; const d = hyp(n.x - c.x, n.y - c.y); if (d < bd) { bd = d; best = c } }
+      for (const c of W.caves) {
+        if (!free(c)) continue; const d = hyp(n.x - c.x, n.y - c.y); if (d >= bd) continue;
+        // Portão reforçado e armadilhas na entrada (works.js, SPEC §24.6): o urso desiste da caverna com chance igual a 1,5 vezes a defesa de entrada; cada recusa gasta meia carga das armadilhas.
+        const ed = s.cfg.portao === 0 || !s.entryDef ? 0 : s.entryDef(c);
+        if (ed > 0 && s.rng() < Math.min(.9, 1.5 * ed)) { tally(s, 'ursoBarrado'); for (const w of s.works) if (w.done && w.charges !== 0 && w.type === 'armadilha' && hyp(w.x - c.x, w.y - c.y) < 45) w.charges = Math.max(0, (w.charges ?? 4) - .5); continue }
+        bd = d; best = c;
+      }
       if (!best) continue;
       n.hibernating = true; n.hcave = best; n.x = best.x; n.y = best.y; best.status = 'hibernating';
       let lost = 0;
