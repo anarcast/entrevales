@@ -44,6 +44,8 @@ const Conduct = (() => {
     ritual:new Set(['rite','plaza']),
     extract:new Set(['digore','mine'])
   };
+  // Ações que passam bens a outro (entrega a pessoa, fundo ou obra): uma só entrega não paga duas cláusulas por inteiro (#155).
+  const TRANSFER=new Set(['contribute','repay','feast','redistribute','compensate','deposit','give','deliver']);
   // A cláusula de uma norma: do catálogo, ou composta (a norma carrega a própria cláusula, com condições e especialidade).
   const normOf=r=>r.clause?{label:r.label,c:r.clause}:NORMS[r.kind];
   // Complexidade semantica da clausula, avaliada antes de criar um compromisso.
@@ -457,6 +459,16 @@ const Conduct = (() => {
       if(got>0&&t.why==='grudge'&&typeof Moral!=='undefined')Moral.sanction(s,a,v,'private');
       if(v&&v.group>=0&&v.group===a.group)for(const b of s.agents)if(b!==a&&b.group===a.group&&dist(b,a)<200)Social.record(s,b,t.kind==='raid'?'nosteal':'noassault');
     }
+    // Uma entrega, um desconto (Issue #155, COORDENACAO_SOCIAL agenda #2): se a mesma transferência cumpre cláusulas de mais de um pacto
+    // (a colheita prometida a um vizinho e a cota ao fundo, por exemplo), a quantidade física conta uma vez só e se divide entre elas.
+    // Cada uma recebe 1/n do crédito. Uma cláusula de entrega única só se dá por cumprida quando as partes somam 1.
+    // Cláusula com c.joint (os termos aceitam a mesma entrega para as duas) conta por inteiro. cfg.clausulaUnica=0 volta a contar cheio para todas.
+    let share=1;
+    if(got>0&&TRANSFER.has(t.kind)&&s.cfg.clausulaUnica!==0){
+      let n=0;
+      for(const it of list)if(it.ctx.pact&&it.c.verb==='do'&&!it.c.done&&!it.c.joint&&actMatches(it.c,t.kind)&&matchTarget(s,a,it.c,t.site,it.ctx)&&condActive(s,a,it.c,it.ctx))n++;
+      if(n>1){share=1/n;const T=s.tot??={};T.clausulaDividida=(T.clausulaDividida||0)+1}
+    }
     for(const it of list){
       const c=it.c;if(!actMatches(c,t.kind)||!matchTarget(s,a,c,t.site,it.ctx))continue;
       if(c.verb==='not'){
@@ -478,9 +490,10 @@ const Conduct = (() => {
         orElse(s,a,c,it.ctx.pact,it.partner);
       }else if(got>0&&condActive(s,a,c,it.ctx)){
         if(it.ctx.pact){
-          const p=it.ctx.pact;p.last[it.ctx.side]=s.frame;Social.settleClause(p,it.ctx.side,c,typeof FogoGuerra!=='undefined'?FogoGuerra.responsible(s,p,it.ctx.side,c,a):a.id,true,c.once?1:.5);
-          if(it.partner){Social.observe(s,it.partner,a.id,true,.9);Social.tie(a,it.partner,.2)}
-          if(c.once){c.done=true;p.until=min(p.until,s.frame/FPM+1)}
+          const k=c.joint?1:share;
+          const p=it.ctx.pact;p.last[it.ctx.side]=s.frame;Social.settleClause(p,it.ctx.side,c,typeof FogoGuerra!=='undefined'?FogoGuerra.responsible(s,p,it.ctx.side,c,a):a.id,true,(c.once?1:.5)*k);
+          if(it.partner){Social.observe(s,it.partner,a.id,true,.9*k);Social.tie(a,it.partner,.2*k)}
+          if(c.once){if(k<1)c.part=(c.part||0)+k;if(k>=1||c.part>=1-1e-9){c.done=true;p.until=min(p.until,s.frame/FPM+1)}}
         }else if(it.ctx.rule)Social.tally(s,a,true,it.ctx.rule);
         if(c.act==='assault'&&c.tgt.type==='attacker')Social.record(s,a,c.tgt.of==='kin'?'avenge':'defend');
         if(c.act==='plantTree')a.cutDebt=max(0,(a.cutDebt||0)-1);
