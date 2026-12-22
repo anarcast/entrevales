@@ -1016,7 +1016,7 @@ const Social = (() => {
   function kidsUnder(s,a,age){let n=0;for(const id of a.kids){const k=s.all[id];if(k&&!k.dead&&k.age<age)n++}return n}
   function mateUtility(s,x,y){
     const c=s.cfg,e=Life.estrangement(x,y);
-    let u=x.libido*(.3+.16*min(2,x.ties.get(y.id)||0))+.06*y.status+.04*(y.sat/50);
+    let u=x.libido*(typeof Reproducao!=='undefined'?Reproducao.libido(s,x):1)*(.3+.16*min(2,x.ties.get(y.id)||0))+.06*y.status+.04*(y.sat/50);
     u+=.1*(kidsUnder(s,x,8)<2?1:.3);
     u-=.9*e;
     if(cheater(x,y.id))u-=.3;
@@ -1346,7 +1346,7 @@ const Social = (() => {
       }
     }
     // Uniões: as mesmas cláusulas para qualquer um dos dois lados; o que é aceito depende de quem ganha o quê.
-    if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null){
+    if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null&&(typeof Reproducao==='undefined'||Reproducao.unionAllowed(s,a,b))){
       out.push({kind:'union',make:()=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('exclusive',0,{to:a.id})]})});
       out.push({kind:'union',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id}),C('care',x)],tb:[C('exclusive',0,{to:a.id}),C('care',y)]})});
       out.push({kind:'pledge',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('care',y)]})});
@@ -2770,5 +2770,5 @@ const Social = (() => {
   return {brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
-    exclusivePartner,mateUtility,mating,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};
+    exclusivePartner,mateUtility,mating,needOf,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};
 })();

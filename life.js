@@ -142,7 +142,7 @@ const Life = (() => {
     // A fertilidade cai com a desnutrição já bem antes da fome (energia média dos últimos minutos, não só a de agora).
     f.eAvg=f.eAvg==null?f.energy:f.eAvg;
     const nut=clamp((f.eAvg-38)/45,.1,1.1)**1.1;
-    const p=.6*s.cfg.fecundity*nut*clamp(1-(pop/CAP)**3)*(f.age>36?.6:1);
+    const p=.6*s.cfg.fecundity*nut*clamp(1-(pop/CAP)**3)*(f.age>36?.6:1)*(typeof Reproducao!=='undefined'?Reproducao.conception(s,f,mm):1);
     if(s.rng()>=p)return false;
     f.pregnant={father:mm.id,until:s.frame+GESTATION,start:s.frame};
     return true;

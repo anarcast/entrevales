@@ -1017,7 +1017,7 @@ const Economy = (() => {
       let kids=0;for(const id of a.kids){const k=s.all[id];if(k&&!k.dead&&!k.adult)kids++}
       const readiness=clamp((a.energy-38)/35)*clamp((foodOf(a.stock)+foodOf(a.cave.stock)+.8)/3);
       const plan=Life.reproductivePlan(s,a);
-      let desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan);
+      let desire=(a.libido||0)*(1+max(0,2-kids))*(.12+.88*readiness)*(1+1.35*plan)*(typeof Reproducao!=='undefined'?Reproducao.libido(s,a):1);
       if(seek&&desire>.025){
         let near=0;for(const y of s.agents)if(y.adult&&!y.dead&&y.sex!==a.sex&&abs(y.cave.x-a.cave.x)<200&&abs(y.cave.y-a.cave.y)<200&&Life.fertile(s,y)&&!Life.kin(a,y)&&++near>=3)break;
         desire*=2-near/3;
