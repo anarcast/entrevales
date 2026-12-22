@@ -740,6 +740,70 @@ const Analysis = (() => {
     const series=STATE_SERIES(s)[mf.metric];
     plot(root,series[2],history(s),[],series[3]);
   }
+  // Convicções observadas por pessoa: mostra quais instituições passaram a existir
+  // para os agentes e em que grupos a realidade delas é compartilhada.
+  function reified(s){
+    if(typeof Reify==='undefined'||!s.reify)return help('A leitura de reificação fica disponível depois do primeiro minuto completo.');
+    const living=s.agents.filter(a=>!a.dead),theta=Reify.THETA||.55,beliefs=new Map();
+    for(const a of living)for(const [key,b] of Object.entries(a.instBelief||{})){
+      if(!b||!Number.isFinite(b.s))continue;
+      const x=beliefs.get(key)||{key,n:0,sum:0,trust:0,believers:0,old:0};
+      x.n++;x.sum+=b.s;x.trust+=b.trust||0;x.old+=b.old||0;if(b.s>=theta)x.believers++;
+      beliefs.set(key,x);
+    }
+    const entityName=key=>{
+      const [kind,id]=key.split(':');
+      if(kind==='pact')return 'Pacto de '+Social.kindName(id);
+      if(kind==='fund')return 'Fundo '+(Number(id)+1);
+      if(kind==='group')return s.groups.find(g=>g.id===+id)?.name||'Grupo '+(+id+1);
+      if(kind==='state'){const st=(s.states||[]).find(x=>String(x.id)===id);return st?'Estado '+(st.name||('#'+id)):'Estado '+id}
+      if(kind==='house'){const h=(s.arch?.houses||[]).find(x=>String(x.id)===id);return h?'Casa de registro '+(h.name||('#'+id)):'Casa de registro '+id}
+      if(kind==='deity')return s.relig?.deities?.find(d=>String(d.id)===id)?.name||'Entidade religiosa '+id;
+      if(kind==='moral')return (s.moral?.tree||[]).find(x=>String(x.id)===id)?.name||'Tronco moral '+id;
+      if(kind==='labor')return ({wage:'trabalho assalariado',captive:'trabalho cativo',guard:'guarda paga'})[id]||'Trabalho: '+id;
+      if(kind==='credit')return 'Crédito '+(id==='fiat'?'fiduciário':id);
+      return kind+': '+id;
+    };
+    const rows=[...beliefs.values()].map(x=>({ ...x,mean:x.sum/x.n,trust:x.trust/x.n,label:entityName(x.key)}))
+      .sort((a,b)=>b.believers-a.believers||b.mean-a.mean||a.label.localeCompare(b.label,'pt-BR'));
+    const groups=(s.groups||[]).filter(g=>g.members?.length).map(g=>{
+      const people=g.members.map(id=>s.all[id]).filter(a=>a&&!a.dead);
+      const levels=rows.map(x=>({label:x.label,value:Reify.level(s,people,x.key).s})).sort((a,b)=>b.value-a.value);
+      return {name:g.name,n:levels.filter(x=>x.value>=theta).length,top:levels.filter(x=>x.value>=theta).slice(0,2)};
+    });
+    const table=rows.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Ente reconhecido</th><th>Convicção média</th><th>Pessoas acima de ${pct(theta)}</th><th>Confiança</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="text-align:left"><b>${safe(x.label)}</b><br><small>${safe(x.key)}</small></td><td>${pct(x.mean)}</td><td>${x.believers}/${living.length}</td><td>${pct(x.trust)}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há crenças institucionais registradas. Pactos, grupos, fundos, Estados, trabalho, crédito, casas, entidades religiosas e troncos morais podem ser reconhecidos com o uso e a transmissão entre pessoas.');
+    return `<div class="an-inset"><div>Entes observados<b>${rows.length}</b></div><div>Crentes fortes<b>${s.reify.reificadas||0}</b></div><div>Chaves de crença<b>${s.reify.chaves||0}</b></div><div>Limiar de reificação<b>${pct(theta)}</b></div></div>
+      <section class="an-block an-gap"><h3>Entes e crenças</h3>${help('Cada linha é uma instituição ou entidade que pelo menos alguém reconhece. Convicção média inclui também os agentes sem crença; “crentes fortes” exige '+pct(theta)+'. Confiança mede se a crença ainda é considerada confiável.')}${table}</section>
+      <section class="an-block an-gap"><h3>Reconhecimento compartilhado por grupo</h3>${groups.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Grupo</th><th>Entes reificados</th><th style="text-align:left">Mais reconhecidos</th></tr></thead><tbody>${groups.map(g=>`<tr><td style="text-align:left">${safe(g.name)}</td><td>${g.n}</td><td style="text-align:left">${g.top.map(x=>safe(x.label)+' ('+pct(x.value)+')').join('<br>')||'–'}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há grupos com membros vivos.')}</section>`;
+  }
+  function phenomena(s){
+    const live=s.agents.filter(a=>!a.dead),goalName={survive:'sobreviver',subsistence:'subsistir',share:'partilhar',rite:'fazer ritos',protectSacra:'proteger o sagrado',publicWork:'fazer obras públicas',exchange:'trocar'};
+    const goals={};for(const a of live){const g=a.ideologyGoal;if(g&&g.until>s.frame)goals[g.kind]=(goals[g.kind]||0)+1}
+    const goalRows=Object.entries(goals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(safe(goalName[k]||k),v+' pessoas'));
+    const groupGoals=(s.groups||[]).filter(g=>g.goals?.length).map(g=>row(safe(g.name),g.goals.map(x=>safe(goalName[x.kind]||x.kind)+' '+pct(x.share||0)).join(', ')));
+    const stateGoals=(s.states||[]).filter(st=>!st.dead&&!st.fallen&&st.goals?.length).map(st=>row(safe(st.name||'Estado '+st.id),st.goals.map(x=>safe(goalName[x.kind]||x.kind)+' '+pct(x.share||0)).join(', ')));
+    const R=s.relig||{},M=s.moral||{},K=s.knowledge||{},H=s.history||[];
+    const deityRows=(R.deities||[]).map(d=>{const believers=live.filter(a=>(a.beliefs?.[d.id]||0)>.1).length;return row(safe(d.name),believers+' crentes · '+n(d.rites||0)+' ritos')});
+    const traditionRows=(R.list||[]).slice(0,12).map(t=>row(safe(t.name),n(t.n||0)+' pessoas'+(t.parents?.length?' · herda de '+t.parents.map(id=>safe(R.tree?.find(x=>x.id===id)?.name||('tradição '+(id+1)))).join(', '):'')));
+    const activeRecords=(K.records||[]).filter(r=>!r.destroyed&&(r.until==null||r.until>s.frame));
+    const kinds={map:'mapas',manual:'receitas e manuais',tally:'tabuletas de contagem',ledger:'livros de fundos',census:'censos'};
+    const recordKinds={};for(const r of activeRecords)recordKinds[r.kind]=(recordKinds[r.kind]||0)+1;
+    const recordRows=Object.entries(recordKinds).map(([k,v])=>row(safe(kinds[k]||k),v));
+    const fires=(s.fires||[]).filter(t=>t.burning>0&&!t.removed),hearths=(s.hearths||[]).filter(h=>!h.dead),lit=hearths.filter(h=>h.lit).length;
+    const ignition=Object.entries(s.tot||{}).filter(([k])=>k.startsWith('ignite_')).map(([k,v])=>row(safe(k.replace(/^ignite_/,'').replace(/_/g,' ')),n(v)));
+    const skill=live.filter(a=>Number.isFinite(a.fireSkill));
+    const fireSkill=skill.length?skill.reduce((v,a)=>v+a.fireSkill,0)/skill.length:0;
+    const eventName={birth:'nascimento',death:'morte',grow:'crescimento',fire:'fogo',rule:'norma',group:'grupo',vote:'voto',ritual:'rito',betray:'ruptura',pact:'pacto',state:'Estado'};
+    const events=(s.events||[]).slice(-14).reverse().map(e=>`<div class="an-description">${e.frame!=null?minute(e.frame/120):'Agora'} · <b>${safe(eventName[e.type]||e.type||'evento')}</b> ${safe(e.text||'')}</div>`);
+    const sums=k=>H.reduce((v,x)=>v+(x[k]||0),0);
+    return `<div class="an-columns an-gap">
+      <section class="an-block"><h3>Objetivos emergentes</h3>${goalRows.join('')||help('Nenhum objetivo ideológico ativo.')}${groupGoals.length?'<div class="an-break"></div><b>Consenso de grupo</b>'+groupGoals.join(''):''}${stateGoals.length?'<div class="an-break"></div><b>Objetivos de Estado</b>'+stateGoals.join(''):''}${help('Objetivos individuais mudam com necessidades, valores, escrita e instituições reconhecidas; os de grupo aparecem quando há apoio compartilhado.')}</section>
+      <section class="an-block"><h3>Religiões, moral e entidades</h3>${row('Tradições ativas',(R.list||[]).length)}${row('Tradições surgidas',(R.tree||[]).length)}${row('Entidades religiosas',(R.deities||[]).length)}${row('Ritos',R.stats?.rites||0)}${row('Cismas / misturas',(R.stats?.splits||0)+' / '+(R.stats?.mixed||0))}${row('Heresias / saídas / motins',(R.stats?.heresias||0)+' / '+(R.stats?.saidas||0)+' / '+(R.stats?.motins||0))}${row('Troncos morais reificados',M.list?.length||0)}${row('Sanções privadas / públicas / judiciais',(M.stats?.private||0)+' / '+(M.stats?.public||0)+' / '+(M.stats?.court||0))}${deityRows.join('')}${traditionRows.join('')||help('Ainda não surgiu tradição religiosa.')}</section>
+      <section class="an-block"><h3>Conhecimento registrado</h3>${row('Registros ativos',activeRecords.length)}${row('Aprendizagens em andamento',(K.apprentices||[]).filter(x=>!x.done&&x.until>s.frame).length)}${row('Mapas lidos / manuais estudados',(K.stats?.reads||0)+' / '+(K.stats?.manualReads||0))}${row('Perdas de registros',K.stats?.losses||0)}${recordRows.join('')||help('Ainda não há registros escritos ou portáteis.')}${help('Os registros aparecem quando escrita, mapas e manuais são criados; o conhecimento também circula por aprendizagem.')}</section>
+      <section class="an-block"><h3>Fogo e técnicas de ignição</h3>${row('Fogueiras vivas / acesas',hearths.length+' / '+lit)}${row('Incêndios ativos / árvores queimadas',fires.length+' / '+n(sums('treesBurned')))}${row('Fagulhas espontâneas',s.tot?.fireSpark||0)}${row('Fogueiras construídas / reacendidas',(s.tot?.fireBuilt||0)+' / '+(s.tot?.fireRelit||0))}${row('Deveres de fogo ativos',(s.fireDuties||[]).filter(d=>d.active).length)}${row('Habilidade média de ignição',skill.length?pct(fireSkill):'–')}${row('Controle de fogo aprendido',live.filter(a=>a.fireControl).length+' pessoas')}${ignition.join('')||help('Ainda não há tentativas de ignição registradas.')}${help('Os métodos e resultados contam ignições por brasa, pederneira e fricção; fogo controlado, fagulhas e deveres de vigia aparecem separadamente.')}</section>
+      <section class="an-block" style="grid-column:1/-1"><h3>Acontecimentos recentes</h3>${events.join('')||help('Ainda não há acontecimentos registrados.')}</section>
+      </div>`;
+  }
 
   function download(s,previous) {
     const lines=['simulacao;semente;agentes;minuto;frutas;madeira;ferramentas;producao_frutas;producao_madeira;producao_ferramentas;consumo_frutas;necessidade_frutas;perdas_frutas;saldo_frutas;madeira_transformada;desgaste_ferramentas;energia_media;horas_brutas;horas_usadas;horas_guarda;excedente_potencial_h;coleta_em_grupo;pactos;obrigacoes;cumpridas;taxa_cumprimento;gini;retencao;entregas;retiradas_autorizadas;apropriacao;depositos;tentativas_conflito;erro_balanco;regras;regras_emergentes;jogos;equilibrios_mistos;comida;pedra;producao_graos;producao_carne;producao_pedra;troca;credito;renda;tributo;trocas;marcas_emitidas;marcas_honradas;calotes;marcas_em_circulacao;reivindicados;propriedades;violacoes;grupos;gini_status;plantacoes;lotes_cercados;cabras_domesticadas;jogos_sequenciais;cv_precos;'+parameters.slice(1).map(([key])=>'cfg_'+key).join(';')+';cfg_terms'];
@@ -763,7 +827,7 @@ const Analysis = (() => {
   function open(s,previous=null){
     const box=openModal('Análise',`<style>${style}</style><div id="analysis">
       <div class="an-bar">
-        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
+        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação','Entes reificados','Fenômenos recentes'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
         <span class="an-period">${clock(s.frame??s.tick*120)}</span>
         <button type="button" class="an-csv" title="Baixar indicadores por minuto${previous?' das duas simulações':''}" data-csv>
         <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M8 1v9M4.5 6.5 8 10l3.5-3.5M2 10v4h12v-4"/></svg> CSV</button>
@@ -800,6 +864,8 @@ const Analysis = (() => {
           +'<p>Só trocas diretas de bens (barter). Margem de preço entre estranhos e conhecidos não foi medida.</p>';
         return;
       }
+      if(tab===13){area.innerHTML=reified(s);return}
+      if(tab===14){area.innerHTML=phenomena(s);return}
       if(tab>=5){area.innerHTML=[ecology,polity,languages,material,s=>typeof Regras!=='undefined'?Regras.panel(s,{row,help,pct,n,safe}):''][tab-5](s);return}
       const index=indices[tab],[title,explanation,series,limit]=indicators[index];
       const items=indicators.map(([name],i)=>[i,name]).filter(([i])=>tab?i>=5:i<5);
