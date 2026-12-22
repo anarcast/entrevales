@@ -226,6 +226,7 @@ const Lands = (() => {
         if(t.grp&&!g)return 0;
         const x=Math.round(t.site.x),y=Math.round(t.site.y);
         if(s.world.bank(x,y)<4)return 0;
+        if(typeof Sacra!=='undefined'&&Sacra.blocked(s,x,y,t.r)){tally(s,'sacraCercoBarrado');return 0}
         if(s.lands.some(l=>!l.dead&&dist(l,{x,y})<l.r*.5&&(t.grp?l.group===g.id:l.owner===a.id)))return 0;
         const N=nseg(t.r),id=s.landSerial++;
         // A abertura fica voltada para o abrigo de quem cerca (o caminho de casa).

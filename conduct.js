@@ -410,6 +410,7 @@ const Conduct = (() => {
   function sacraKey(obj){
     if(!obj)return null;
     if(obj.kind==='fund')return 'fund:'+obj.id;
+    if(obj.kind==='well'&&obj.uid)return 'well:'+obj.uid;
     if(obj.kind==='tablets')return 'house:'+obj.id;
     if(obj.kind==='temple')return 'temple:'+(obj.id??obj.uid??'0');
     if((obj.kind==='work'||obj.type==='praca')&&obj.done&&obj.collective!==false)return 'work:'+obj.id;
