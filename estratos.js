@@ -190,6 +190,34 @@ const Estratos=(()=>{
     if(ceiling<floor)return null;
     return {wage:(floor+ceiling)/2,fora:!mesmo,post:cv>food(s,b)?crop:null};
   }
+  // Canal de trabalho por um só cálculo (R2-8, #533): quem tem terra, comida ou força compara, pelo mesmo rendimento por unidade do que o outro
+  // produz (regras.js labor): (a) deixar trabalhar só (0), (b) repartir (parte do que o outro rende, sem pagar nem coagir), (c) pagar salário,
+  // (d) arrendar a terra, (e) coagir. A saída do outro (terra livre por perto, parentes, outro grupo) é o ponto de ameaça: quem sai bem não aceita
+  // pagar renda nem ficar sob coerção. Coerção exige captura (vantagem de força) ou dívida, tem custo de guarda e abre fuga (labor().escape).
+  // Devolve {kind,share,wage,v} ou null. cfg.canalTrabalho=0 volta às condições anteriores (propriedade reconhecida, regras, confiança).
+  function canal(s,a,b,dependence){
+    const LP=typeof Regras!=='undefined'?Regras.labor(s,b,a):null;if(!LP)return null;
+    const prod=LP.prod,out=openLand(s,a);
+    let kin=0;for(const [id,w] of a.ties||[]){const x=s.all[id];if(x&&!x.dead&&x!==b&&w>.4&&!x.service)kin++}
+    const exit=clamp(.6*out+.08*min(4,kin)+(a.group>=0&&a.group!==b.group?.1:0));
+    const reserve=typeof Regras!=='undefined'?Regras.reserveArmy(s,b):0;
+    const O=[];
+    // (b) repartir: o outro fica com a maior parte; sem custo de guarda, rende pouco e quase não depende da saída.
+    O.push({kind:'trabalho assalariado',share:.2,wage:.5*prod,v:.1*prod*(1-.5*exit),via:'repartir'});
+    // (c) pagar: salário sobe com a saída e cai com o exército de reserva.
+    const wage=prod*(.14+.36*out)*(1-.5*reserve);
+    O.push({kind:'trabalho assalariado',share:.38,wage:.32*(1-.5*reserve),v:max(0,prod*.55-wage-.04)*.95,via:'pagar'});
+    // (d) arrendar: só com terra própria; a renda tem teto na saída do outro.
+    if(b.land>0)O.push({kind:'servidão',share:.28,wage:.16,v:max(0,.3*prod*(1-exit)-.02),via:'arrendar'});
+    // (e) coagir: exige vantagem de força (captura) ou dívida; custa guarda e perde o trabalhador se ele foge.
+    const debt=a.debtTo?.get(b.id)||0,adv=power(s,b)/max(.1,power(s,a));
+    if((adv>=1.1||debt>=.5)&&LP.coerce>0)O.push({kind:'cativeiro',share:.65,wage:0,v:LP.coerce*(1-.5*exit)*(adv>=1.1?1:.6),via:'coagir'});
+    let best=null;for(const o of O)if(o.v>0&&(!best||o.v>best.v))best=o;
+    if(!best||best.v/prod<.1)return null;
+    // O outro só aceita com necessidade acima da saída que tem (ponto de ameaça); coagido, a necessidade não conta.
+    if(best.via!=='coagir'&&dependence+.3<exit)return null;
+    return best;
+  }
   function organize(s,a,b){
     if(!living(a,b,'aberto')||a.service||b.service||a.freeUntil>s.frame||a.clients||a.cave===b.cave)return;
     if(reach(s,a,b)>440||b.clients>=capOf(b))return;
@@ -205,9 +233,15 @@ const Estratos=(()=>{
     // Regime de trabalho: o detentor compara coagir e contratar (regras.js); terra livre e tarefas variadas encarecem a coerção.
     const LP=typeof Regras!=='undefined'?Regras.labor(s,b,a):null,cF=LP?LP.coerceF:1,kF=LP?LP.contractF:1;
     const g=guardTerms(s,a,b,threat,trust);
+    const novo=s.cfg.canalTrabalho!==0,ch=novo&&!(military&&g&&trust>.35)?canal(s,a,b,dependence):null;
     if(military&&g&&trust>.35&&s.rng()<min(.5,.18*threat+.12*need)){
       bind(s,a,b,'guarda paga',0,g.wage);b.retainers++;
       a.service.fora=g.fora;a.service.post=g.post;if(g.fora)(s.tot??={}).guardaFora=(s.tot.guardaFora||0)+1;
+    }else if(novo){
+      if(!ch||!(s.rng()<min(.6,.1+.5*ch.v)))return;
+      const tl=s.tot??={};tl['canal_'+ch.via]=(tl['canal_'+ch.via]||0)+1;
+      if(ch.kind==='cativeiro')enslave(s,a,b,'coerção por '+(power(s,b)/max(.1,power(s,a))>=1.1?'força':'dívida'));
+      else bind(s,a,b,ch.kind,ch.share,ch.wage);
     }else if(weak&&b.land>0&&dependence>.45&&Social.hasRule(s,'respect',a)&&
       s.rng()<.28*dependence*(Social.hasRule(s,'rent',a)?1.5:1)*cF*(1-.85*openLand(s,a))){
       // Domar: com terra livre por perto, ninguém aceita de bom grado depender de um senhor.
@@ -478,7 +512,8 @@ const Estratos=(()=>{
       if(b.invest>.05){m.reinvestors=(m.reinvestors||0)+1;if(!b.investedOnce){b.investedOnce=true;event(s,b,b.name+' passou a reinvestir o lucro em meios de produção.')}}
     }
     // Quem não tem grupo também procura (ou é procurado por) quem tem terra ou ferramentas por perto.
-    const owners=adults.filter(b=>!b.service&&(b.land||b.capital)&&b.clients<capOf(b));
+    const rico=b=>s.cfg.canalTrabalho!==0&&food(s,b)-subsistence(b)>=3;
+    const owners=adults.filter(b=>!b.service&&(b.land||b.capital||rico(b))&&b.clients<capOf(b));
     for(const a of adults){
       if(a.group>=0||a.service||a.clients||a.freeUntil>s.frame)continue;
       let best=null,score=0;
@@ -493,7 +528,7 @@ const Estratos=(()=>{
     for(const g of s.groups){
       const members=g.members.map(id=>s.all[id]).filter(a=>a?.adult&&!a.dead);
       if(members.length<2)continue;
-      const patrons=members.filter(a=>!a.service&&(a.land||a.capital||a.threat||a.danger));
+      const patrons=members.filter(a=>!a.service&&(a.land||a.capital||a.threat||a.danger||rico(a)));
       for(const a of members){
         if(a.service||a.clients)continue;
         let best=null,score=0;

@@ -59,6 +59,8 @@ const C = {
     faz: "ideias();const G=grupos(2);for(const g of G)fundo(g,{f:8});for(const a of ad()){a.designs.add('cais');dar(a,{f:4,w:7,s:4,co:3,sm:3,cn:1,j:3})}for(const p of s.world.bridges)p.integrity=.3;" },
   bicho: { min: 12, cfg: { disutility: .25 }, cobre: 'cavalo, cão, rebanho, pasto, onça, isca, corda, pastorear (T-2, #521)',
     faz: "for(const a of ad())dar(a,{f:4,j:3,m:3,rs:1,w:2,c:2});const G=grupos(2);for(const g of G)fundo(g,{f:8,m:6});ad().slice(0,8).forEach((a,i)=>{const d={uid:'D'+(s.tech.devSerial++),id:s.tech.devSerial,kind:'device',type:'canal',x:Math.round(a.cave.x+20+i*3),y:Math.round(a.cave.y+20),owner:a.id,mat:null,eff:.8,integrity:.12,stock:0,born:s.frame,home:null,dep:null,cell:null,claims:new Map(),guards:new Set(),crew:0};s.tech.devices.push(d);s.register(d)});" },
+  trabalho: { min: 15, cobre: 'canal de trabalho (R2-8, #533): um em cada seis adultos com 30 de comida e ferramentas; densidade e produtividade variam por cfg (population, prodS, prodG)',
+    faz: "const L=ad();L.filter((_,i)=>i%6===0).forEach(a=>dar(a,{f:30,w:4,a:2}));" },
   cidade: { min: 12, cobre: 'zona, lotação, mofo, incêndio, aluguel: adultos juntos num raio de 90 px, cfg.urbanReal ligado (T-2, #521)',
     faz: "s.cfg.urbanReal=1;ideias();const L=ad(),cx=L.reduce((v,a)=>v+a.x,0)/L.length,cy=L.reduce((v,a)=>v+a.y,0)/L.length;L.forEach((a,i)=>{const r=20+(i%5)*14,t=i*2.4;a.x=cx+r*Math.cos(t);a.y=cy+r*Math.sin(t)});const G=grupos(2);for(const g of G)fundo(g,{f:12,g:8});for(const f of s.world.funds)f.wall=1;for(const a of L)dar(a,{f:4,w:6,s:6,a:3,y:2});" },
   // ---- cenas da bateria única (#543); a montagem de cada uma está na seção 4 de docs/planos/PLANO_BATERIA_UNICA.md ----
