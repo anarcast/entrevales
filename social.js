@@ -1127,6 +1127,8 @@ const Social = (() => {
     a.claims.clear();
     Technic.forget(s,a);
     for(const d of s.tech.devices)if(d.owner===a.id)d.owner=heir?heir.id:-1;
+    // Herança da moradia (SPEC §25.1): obras de casa (palhoça, taipa, sobrado, monumento) do morto passam ao herdeiro; a obra continua na caverna, o herdeiro só ganha o título.
+    for(const w of s.works||[])if(w.owner===a.id&&w.home&&typeof Works!=='undefined'&&Works.DESIGNS[w.type]?.capBonus){w.owner=heir?heir.id:-1;if(heir)s.tot.casaHerdada=(s.tot.casaHerdada||0)+1}
     if(typeof Polity!=='undefined')Polity.death(s,a,cause,killer,heir);
     if(killer&&!killer.dead){
       for(const b of s.agents){

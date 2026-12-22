@@ -87,6 +87,10 @@ const Works = (() => {
   }
   function minute(s,m){
     const rng=s.rng,inn=s.cfg.innovation??1,W=s.world;
+    // Proteção climática da moradia (SPEC §25.1, Issue #173): quem está a <70 px da própria caverna ganha, além da roupa, proteção das casas prontas ali (palhoça .10, taipa .25, sobrado .40 de frio; chuva 60% disso; calor 40%). Composição 1−Π(1−p). cfg.casaClima=0 desliga.
+    if(!s._protCasa&&s.protect&&s.cfg.casaClima!==0){s._protCasa=true;const base=s.protect;const B={palhoca:.1,taipa:.25,sobrado:.4};
+      s.protect=(a,c)=>{const P=base(a,c);if(!P||!a.cave||dist(a,a.cave)>70)return P;let keep=1;for(const w of s.works)if(w.done&&B[w.type]&&dist(w,a.cave)<70)keep*=1-B[w.type];const ph=1-keep;if(ph<=0)return P;
+        return {cold:clamp(1-(1-P.cold)*(1-ph),0,.95),heat:clamp(P.heat+.4*ph,-.6,.9),wet:clamp(1-(1-P.wet)*(1-.6*ph),0,.9)}}}
     if(s.frame%(1440*FPM)<FPM)for(const w of s.works)if(DESIGNS[w.type]?.trap&&w.done)w.charges=max(0,(w.charges??4)-.2);
     s.recentDeaths=.7*(s.recentDeaths||0)+(s.acc.deaths||0);
     // Superlotação (SPEC §25.1): acima de 1 de lotação, cansaço (1/(1+.35·(L-1)) de rendimento), contágio de gripe (+.25·(L-1)) e rancor por espaço.
