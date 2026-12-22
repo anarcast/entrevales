@@ -3,7 +3,7 @@
    minutos recentes, memória ~65 min), vezes a fração que a coisa poupa, vezes o horizonte (varia com a calma, a idade e a fome), com desconto contínuo.
    Sem trabalho vivido nesse ofício, nenhum bônus: nada de poupança escrita de antemão. O bônus é limitado por 2·(1−exp(−b/2)) para não dominar as outras opções
    (a spec original dá ~18 por moinho contra opções de ~1; ver mensagem). cfg.poupanca=0 desliga; cfg.poupancaW (padrão .5) escala.
-   OFÍCIOS: pesca (extract em cardume), cacar, lavoura (plantar/colher), moer (tinker moer). Perda evitada (estrago) NÃO entra: a.rotLoss nunca é preenchido no motor. */
+   OFÍCIOS: pesca (extract em cardume), cacar, lavoura (plantar/colher), moer (process com receita moer). Perda evitada (estrago) NÃO entra: a.rotLoss nunca é preenchido no motor. */
 const Poupanca = (() => {
   'use strict';
   const POUPA = { covo: ['pesca', .35], cerco: ['pesca', .4], armadilha: ['cacar', .4], canal: ['lavoura', .3], moinho: ['moer', .5], forno: ['moer', .15] };
@@ -12,7 +12,7 @@ const Poupanca = (() => {
     if (t.kind === 'extract') return t.r === 'p' ? 'pesca' : null;
     if (t.kind === 'hunt') return 'cacar';
     if (t.kind === 'plant' || t.kind === 'harvest') return 'lavoura';
-    if (t.kind === 'tinker' && t.op === 'moer') return 'moer';
+    if (t.kind === 'process' && t.recipe?.op === 'moer') return 'moer';
     return null;
   }
   function lived(s, a, t) {
