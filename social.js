@@ -135,18 +135,20 @@ const Social = (() => {
   // Lados de um pacto: uma pessoa ou um grupo inteiro.
   function sideOf(p,a){
     if(p.misunderstood)return p.believer===a.id?(p.believer===p.a?'a':'b'):null;
+    if((p.ea||p.eb)&&typeof Entes!=='undefined'){const e=Entes.sideOf(p,a);if(e!==undefined)return e} // lado ente (#146)
     if(p.ga!=null?a.group===p.ga:p.a===a.id)return 'a';
     if(p.gb!=null?a.group===p.gb:p.b===a.id)return 'b';
     return null;
   }
-  function onSide(p,side,a){return side==='a'?(p.ga!=null?a.group===p.ga:p.a===a.id):(p.gb!=null?a.group===p.gb:p.b===a.id)}
+  function onSide(p,side,a){if((p.ea||p.eb)&&typeof Entes!=='undefined'){const e=Entes.onSide(p,side,a);if(e!==undefined)return e}return side==='a'?(p.ga!=null?a.group===p.ga:p.a===a.id):(p.gb!=null?a.group===p.gb:p.b===a.id)}
   function repOf(s,p,side){
+    if((p.ea||p.eb)&&typeof Entes!=='undefined'){const e=Entes.repOf(s,p,side);if(e!==undefined)return e} // lado ente (#146)
     const gid=side==='a'?p.ga:p.gb,id=side==='a'?p.a:p.b;
     if(gid!=null){const g=G(s,gid);if(g){const l=s.all[g.leader];if(l&&!l.dead)return l}}
     return s.all[id];
   }
-  function sideName(s,p,side){const gid=side==='a'?p.ga:p.gb;return gid!=null?groupName(s,gid):s.all[side==='a'?p.a:p.b].name}
-  function sideSize(s,p,side){const gid=side==='a'?p.ga:p.gb;if(gid==null)return 1;const g=G(s,gid);return g?g.members.length:1}
+  function sideName(s,p,side){if((p.ea||p.eb)&&typeof Entes!=='undefined'){const e=Entes.sideName(s,p,side);if(e!==undefined)return e}const gid=side==='a'?p.ga:p.gb;return gid!=null?groupName(s,gid):s.all[side==='a'?p.a:p.b].name}
+  function sideSize(s,p,side){if((p.ea||p.eb)&&typeof Entes!=='undefined'){const e=Entes.sideSize(s,p,side);if(e!==undefined)return e}const gid=side==='a'?p.ga:p.gb;if(gid==null)return 1;const g=G(s,gid);return g?g.members.length:1}
   const isIndividual=p=>p.ga==null&&p.gb==null;
 
   // ---------- Reivindicações ----------
