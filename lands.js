@@ -80,6 +80,7 @@ const Lands = (() => {
       const rows=[];let wood=0;
       for(const b of s.agents){
         if(!b.adult||b.dead||!b.cave||dist(b,l)>l.r+300||!(l.commons||insider(s,l,b)))continue;
+        if(l.novo&&FundoGrupo.served(s,b))continue; // R1-3: já tem fundo perto de casa
         const st=b.cave.stock,f=(st.f||0)+(st.g||0)+(st.m||0)+(st.p||0);
         const own=(b.stock.f||0)+(b.stock.g||0)+(b.stock.m||0)+(b.stock.p||0);
         rows.push({id:b.id,f,x:f+own,k:s.econ.KEEP[b.cave.level||0]*(b.cave.store?.rot??1),danger:b.danger||0,lvl:b.cave.level||0,
@@ -94,7 +95,7 @@ const Lands = (() => {
     if(top<=cur)top=min(6,cur+1);
     const kin=a.solidarity*(s.cfg.collective??1);
     const gain=L=>{
-      const keep=s.cfg.granaryAdvantage===0?KEEP[L]:Economy.storageKeep(s,f||{kind:'fund',built:true,x:l.x,y:l.y},L);
+      const keep=s.cfg.granaryAdvantage===0?KEEP[L]:Economy.storageKeep(s,f||{kind:'fund',built:true,x:l.x,y:l.y,novo:l.novo?l:null},L);
       let g=0;for(const r of rows)g+=(r.id===a.id?1:clamp(kin))*r.f*max(0,r.k-keep);return g;
     };
     const horizon=25+max(0,(s.frame-l.born)/FPM);
@@ -182,7 +183,7 @@ const Lands = (() => {
           let v=rate*horizon*stake*(1-P)/max(1,left)-ctx.work(.45)-.5*ctx.travel(l)-(h<1?.45*(V.w||.3):.6*(V.s||.3));
           // Terra que pode virar fundo: a cerca também é o primeiro passo dele; o ganho do fundo se reparte entre degraus e depósitos.
           if(s.cfg.fenceFund!==false&&!s.cfg.fundOff&&(l.group!=null||l.commons||l.recog<.4)&&(l.fund!=null||!s.world.funds.some(g=>g.built&&dist(g,l)<240))){
-            const fv=fundValue(s,a,l,V);v+=fv.net/max(1,left+fv.boxes);
+            if(FundoGrupo.on(s))v+=FundoGrupo.fenceValue(s,a,l,V,fs,()=>fundValue(s,a,l,V));else{const fv=fundValue(s,a,l,V);v+=fv.net/max(1,left+fv.boxes)}
           }
           ctx.consider({kind:'fenceland',site:l,seg:idx,t:.45},v);
         }
@@ -194,7 +195,7 @@ const Lands = (() => {
       }
       // 3b. Depósito de madeira: um cercado fechado com um depósito vira fundo comum; mais depósitos, mais capacidade.
       // cfg.fundOff (controle de experimento, padrão desligado): ninguém instala depósito, logo nenhum fundo nasce.
-      if(s.cfg.fenceFund!==false&&!s.cfg.fundOff&&fs.frac>=.6&&(l.group!=null||l.commons||l.recog<.4)&&(l.group!=null||l.r<=240)&&dist(a,l)<520){
+      if(s.cfg.fenceFund!==false&&!s.cfg.fundOff&&(fs.frac>=.6||l.aberto)&&(l.group!=null||l.commons||l.recog<.4)&&(l.group!=null||l.r<=240)&&dist(a,l)<520){
         const W=s.world,f=l.fund!=null?W.funds[l.fund]:null,lvl=f?f.level+1:0;
         const wood=a.stock.w+a.cave.stock.w;
         if(lvl<7&&wood>=2+.5*lvl&&(f||!W.funds.some(g=>g.built&&dist(g,l)<240))){
@@ -264,7 +265,8 @@ const Lands = (() => {
         return 1;
       }
       case 'placebox':{
-        const l=t.site;if(!l||l.dead)return 0;
+        let l=t.site;if(!l||l.dead)return 0;
+        if(t.novo){if(a.stock.w+a.cave.stock.w<2||!(l=FundoGrupo.mark(s,a,l)))return 0}
         const W=s.world;let f=l.fund!=null?W.funds[l.fund]:null;
         const need=2+.5*(f?f.level+1:0);
         if(a.stock.w+a.cave.stock.w<need||(f&&f.level>=6))return 0;
@@ -276,7 +278,7 @@ const Lands = (() => {
           l.fund=f.id;tally(s,'landFund');
           Social.founded(s,f);
           for(const b of s.agents)b.buildAt=0;
-          s.emit('build',a.id,a.name+' instalou o primeiro depósito de madeira num cercado: nasceu o fundo comum '+(f.id+1)+(l.group!=null?' de '+(G(s,l.group)?.name||'um grupo'):'')+'.',1,l.x,l.y);
+          s.emit('build',a.id,a.name+' instalou o primeiro depósito de madeira '+(l.aberto?'no meio dos abrigos':'num cercado')+': nasceu o fundo comum '+(f.id+1)+(l.group!=null?' de '+(G(s,l.group)?.name||'um grupo'):'')+'.',1,l.x,l.y);
           a.detail='Instalou o primeiro depósito do fundo comum.';
         }else{
           s.acc.input.w+=E.use(a,'w',need);
@@ -296,7 +298,7 @@ const Lands = (() => {
           if(a.stock[key]+a.cave.stock[key]<q)break;
           s.acc.input[key]+=E.use(a,key,q);
           l.fence.h[i]=h+1;l.fence.next=(i+1)%l.fence.h.length;wall=h>=1;
-          tally(s,h<1?'landFence':'landWall');done++;
+          tally(s,h<1?'landFence':'landWall');if(l.aberto)tally(s,'fundoCerca');done++;
         }
         if(!done)return 0;
         const h=wall?1:0,fs=fenceStat(l);
@@ -314,7 +316,7 @@ const Lands = (() => {
       case 'claimland':return ['Marcando uma terra '+SIZES[t.idx].k,'fence'];
       case 'landrule':return ['Impondo '+RULES[t.rule]+' na terra','fence'];
       case 'commonize':return ['Abrindo o cercado a todos','fence'];
-      case 'placebox':return ['Instalando um depósito de madeira no cercado','build'];
+      case 'placebox':return ['Instalando um depósito de madeira '+(t.novo||t.site?.aberto?'para o fundo do grupo':'no cercado'),'build'];
       case 'fenceland':return ['Erguendo '+(t.site.fence.h[t.seg]<1?'cerca':'muro')+' na terra','fence'];
     }
     return ['Cuidando da terra','fence'];
@@ -439,5 +441,5 @@ const Lands = (() => {
       cercadas:L.filter(l=>l.fenced).length,comRegra:L.filter(l=>Object.keys(l.rules).length).length,
       tamanhos:SIZES.map((z,i)=>z.k+':'+(t['landSize'+i]||0)).join(' '),invasoes:t.landTrespass||0,recuos:t.landDeter||0,taxas:+(t.landFeeUnits||0).toFixed(1)};
   }
-  return {waterAllowed,waterPreferred,waterDisputes,gapAt,KINDS,SIZES,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,openPoint,nseg,live};
+  return {waterAllowed,waterPreferred,waterDisputes,gapAt,KINDS,SIZES,fundValue,wetSeg,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,openPoint,nseg,live};
 })();

@@ -2,6 +2,7 @@
    Uso (bash): node ensaios/scripts/censo-mecanicas.cjs rio 30 saida.json completo '{}' "$(node ensaios/scripts/trocas-reforma1.cjs completo)"
    Conjuntos: duracao fundo tudo quantal vida sofundo completo restante.
    ATENÇÃO: depois do PR #540 não usar os que incluem `duracao` (todos menos sofundo e restante): corrigiriam a mesma causa duas vezes.
+   O fundo do grupo (R1-3) já está no motor (fundogrupo.js): não usar mais `sofundo`, `completo` nem `restante` sem {"fundoGrupo":0}.
    Quando a correção entrar no código, a âncora some e o censo avisa. */
 'use strict';
 const dur=[["if(ua*(d.dur||1)<=baseA||ub*(d.dur||1)<=baseB)continue;","if(ua*(d.dur||8)<=baseA||ub*(d.dur||8)<=baseB)continue;"],["if(ua<=baseA||ub<=baseB)continue;","if(ua*20<=baseA||ub*20<=baseB)continue;"]];
