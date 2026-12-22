@@ -232,7 +232,7 @@ const Social = (() => {
     if(!obj)return out;
     const guards=new Set(obj.guards||[]);
     if(obj.kind==='tree'||obj.kind==='rock'||obj.kind==='deposit'){for(const g of s.world.cellAt(obj.x,obj.y).guards)guards.add(g)}
-    for(const g of guards)if(!g.dead&&blocks(s,g,a,obj,mode))out.resist+=g.strength*(1+.35*(s.econ.toolTier(g,'spear'))+.16*(1-Math.exp(-(g.exp?.guard||0)/6)))*(g.task?.h?min(1.2,.5+g.task.h):1);
+    for(const g of guards)if(!g.dead&&blocks(s,g,a,obj,mode))out.resist+=g.strength*(1+.35*(s.econ.toolTier(g,'spear'))+.16*(1-Math.exp(-(g.exp?.guard||0)/6)))*(g.task?.h?min(1.2,.5+g.task.h):1)*(typeof Vigia!=='undefined'?Vigia.alert(s,g,obj):1);
     // Um pacto dá ao vigia uma área de resposta. Ele pode trabalhar por perto e intervir
     // quando percebe uma tentativa, sem ficar preso ao objeto durante todo o turno.
     if(mode!=='raid'&&obj.uid!=null)for(const g of s.agents){
@@ -240,6 +240,7 @@ const Social = (() => {
       const pledged=myClauses(s,g,'protect').some(([,c])=>c.obj===obj.uid);
       if(pledged)out.resist+=.72*g.strength*(1+.35*s.econ.toolTier(g,'spear')+.16*(1-Math.exp(-(g.exp?.guard||0)/6)));
     }
+    if(mode!=='raid'&&typeof Vigia!=='undefined')out.resist+=Vigia.extra(s,a,obj,g=>blocks(s,g,a,obj,mode));
     if(obj.kind==='plot'&&obj.fence>0&&out.resist>0)out.resist+=.3*obj.fence;
     // Obrigações de abstenção (de pessoas ou de grupos inteiros, como territórios).
     for(const [p,c,partner] of myClauses(s,a,'abstain'))if(covers(s,c,obj))out.cost+=.45+.6*s.cfg.pressure*(.3+rel(a,partner))+.15*(p.misses?0:1);
@@ -282,7 +283,7 @@ const Social = (() => {
     if(typeof Regras!=='undefined')Regras.shame(s,a,obj);
     obj.breached=(obj.breached||0)+1;
     if(typeof Polity!=='undefined')Polity.offense(s,a,victim,obj,info);
-    const seen=dist(victim,obj)<220||obj.guards.size>0||s.rng()<.45;
+    const seen=dist(victim,obj)<220||(typeof Vigia!=='undefined'?Vigia.seen(s,obj):obj.guards.size>0)||s.rng()<.45;
     if(seen){observe(s,victim,a.id,false,1);grudge(victim,a.id,1)}
     witnesses(s,a,obj,cheater(victim,a.id),.5);
     for(const [p,c,,side] of abst){

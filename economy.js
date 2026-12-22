@@ -447,7 +447,7 @@ const Economy = (() => {
       // Javalis reviram plantações sem cerca.
       if(SPEC(n).crops&&s.frame%15===n.id%15){
         const c=W.cellAt(n.x,n.y);
-        if(c.crop&&c.fence<1&&rng()<.35){
+        if(c.crop&&c.fence<1&&rng()<.35&&!(typeof Vigia!=='undefined'&&Vigia.repels(s,n,c))){
           c.crop.growth-=.35;
           if(typeof Causal!=='undefined')Causal.harm(s,'solo',null,s.all[c.crop.planter],c.x,c.y);
           if(c.crop.growth<0){
@@ -502,6 +502,7 @@ const Economy = (() => {
     wolf.cool=260;
     const a=s.rng()*6.28;wolf.tx=wolf.x+Math.cos(a)*160;wolf.ty=wolf.y+Math.sin(a)*160;wolf.prey=null;
     if(prey.kind==='animal'){
+      if(prey.tamer!=null&&typeof Vigia!=='undefined'&&Vigia.repels(s,wolf,prey))return;
       prey.dead=true;prey.cause='predação';wolf.food=Math.min(1,(wolf.food??.5)+.6);
       s.emit('attack',null,Nature.animalName(wolf).replace(/^u/,'U')+' abateu '+Nature.animalName(prey)+(prey.tamer!=null&&s.all[prey.tamer]?' de '+s.all[prey.tamer].name:'')+'.',0,prey.x,prey.y);
       return;
@@ -1228,7 +1229,7 @@ const Economy = (() => {
     if(p.kind==='rest')return task(s,a,{kind:'rest',site:p.site,t:0,dur:28+floor(s.rng()*20),dest,main:true});
     if(p.kind==='pause')return task(s,a,{kind:'pause',site:null,t:0,dur:40+floor(s.rng()*50*(1-(a.stamina??100)/100)+20),main:true});
     const o={...p,dur:frames(p.t||.3),dest,main:true,q:1};
-    if(p.kind==='guard'){o.h=p.h}
+    if(p.kind==='guard'){o.h=p.h;if(p.watch)Vigia.start(s,o)}
     if(['raid','hunt','tame','slaughter','assault'].includes(p.kind)&&['agent','animal'].includes(p.site.kind))o.aim={x:p.site.x,y:p.site.y};
     // Quem vai cortejar segue a pessoa, que anda, como no saque e na caça; sem isso chegava aonde ela estava e 70% das vezes
     // ela já tinha ido embora. cfg.courtTrack=0 volta ao antigo.
