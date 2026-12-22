@@ -73,9 +73,21 @@ const Regras = (() => {
     const groupBack=a.group>=0&&a.group!==b.group?.12:0;
     return .42*suff+.28*min(1,alt/3)+.18*clamp(a.strength/2)+groupBack+.12*clamp(a.energy/100);
   }
+  // Ameaça de incêndio no ponto de desacordo (SPEC §27.4, Issue #62): quem porta fogo (tocha ou domínio do fogo) e pouco zela dele (a.fireCare<.6) ameaça o que pode queimar de quem está a <500 px: a palhoça seca e o abrigo cheio. O desacordo de quem é ameaçado cai de (1 − .5·ameaça), o que aumenta o poder de barganha de quem ameaça (produto de Nash). O zelo (a.fireCare, sobe ao apagar fogo e abrir aceiro) tira a pessoa do jogo. cfg.arsonNash=0 desliga.
+  function arsonThreat(s,by,v){
+    if(s.cfg.arsonNash===0||!by||!v||by===v||by.dead||v.dead||!v.cave)return 0;
+    if((by.fireCare??.3)>=.6||Math.hypot(by.x-v.x,by.y-v.y)>500)return 0;
+    if(!(s.econ.toolTier(by,'torch')>0||by.fireControl))return 0;
+    const dry=s.dryAt?clamp(s.dryAt(v.cave)/1.2):.5;
+    const wood=Math.min(1,s.works.filter(w=>w.done&&w.type==='palhoca'&&w.home===v.cave).length)*.5;
+    const fill=clamp(s.econ.quantity(v.cave.stock)/20)*.5;
+    return clamp((wood+fill)*(.4+.6*dry)*(.4+.6*(by.boldness??.5))*(1-(by.fireCare??.3)));
+  }
   function disagree(s,a,b){
     const oa=outside(s,a,b),ob=outside(s,b,a),K=.32*(s.cfg.leverage??1);
-    return {da:K*oa,db:K*ob,oa,ob};
+    const ta=arsonThreat(s,b,a),tb=arsonThreat(s,a,b);
+    if(ta>0||tb>0){const T=s.tot??={};T.arsonLeverage=(T.arsonLeverage||0)+1}
+    return {da:K*oa*(1-.5*ta),db:K*ob*(1-.5*tb),oa,ob,ta,tb};
   }
   // Meta-regras (SPEC #223.5): pactos de governança que valem pouco ou negativo para quem assina, mas que a vizinhança já cumpre.
   // A pressão é o quanto dos laços fortes de a já está em pactos desse tipo (a saída vira ficar de fora). cfg.meta=0 desliga.

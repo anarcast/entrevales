@@ -984,7 +984,7 @@ const Social = (() => {
     if(typeof Piro!=='undefined')Piro.harm(s,by,victim,obj);
   }
   function extinguished(s,a,fire){
-    a.given+=.4;
+    a.given+=.4;a.fireCare=Math.min(1,(a.fireCare??.3)+.04);
     for(const b of s.agents){
       if(b===a||dist(b,fire)>180)continue;
       if(b.task?.kind==='extinguish')tie(a,b,.15);
