@@ -9,7 +9,7 @@ const TROCAS = [
   ['got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;', 'globalThis.__S.furto(s,a,obj,t.r,loot);got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;'],
   ['Moagem.yieldMul(s,a,r):1));r.uses++;', 'Moagem.yieldMul(s,a,r):1));globalThis.__S.oper(s,a,t,r,n,scale);r.uses++;'],
   ['function propose(s,a,b,had=null,only=null){', 'function propose(s,a,b,had=null,only=null){globalThis.__S.negocia(s,a,b);'],
-  ["else m.flows[p.flow||'gift']+=x;", "else{m.flows[p.flow||'gift']+=x;globalThis.__S.deu(a,p.to,r,x)}"],
+  ["else{m.flows[p.flow||'gift']+=x;", "else{m.flows[p.flow||'gift']+=x;globalThis.__S.deu(a,p.to,r,x);"],
   ["if(received>EPS)addDefer(b,a,'partilha',.35*credit*received/.8);", "if(received>EPS){globalThis.__S.partilhou(a,b,received,mine);addDefer(b,a,'partilha',.35*credit*received/.8)}"]
 ];
 const DIR = '(typeof Conduct!==\'undefined\'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0)';
