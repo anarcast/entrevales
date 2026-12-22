@@ -1816,6 +1816,7 @@ const Economy = (() => {
       Social.minute(s,m);
       if(typeof Polity!=='undefined')Polity.minute(s,m);
       measure(s,m);
+      if(typeof Conselhos!=='undefined')Conselhos.observe(s,m);
       s.history.push(m);s.stats=m;s.labMinute?.(m);
       Social.report(s);
       for(const a of s.agents)a.threat*=.65;
