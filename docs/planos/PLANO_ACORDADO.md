@@ -76,5 +76,14 @@
 - Móveis e adornos (`art.js`, `sat`).
 - Cais e transporte fluvial de carga.
 
+## Fase 3: sobrevivência com aprendizado endógeno (21/12/2026)
+Especificação: `docs/planos/SPEC_SOBREVIVENCIA_EPISTEMICA.md`, com as Issues #311 a #331.
+- Bichos e recursos novos: abelhas com cera e apiário, caribu de inverno, cão guardião, bicho-da-seda.
+- Obras: pote evaporativo, varal de secar, taxa do moinho, torre de vigia, silo. A torre substitui o item da 2C.
+- Operações: calafetar, selar, ração curada com sal, destilar.
+- Riscos: pavor no escuro, mofo e roedor no celeiro, geada severa.
+- **Ninguém nasce sabendo:** cada técnica nova surge por faísca ou experiência e se espalha por observação, ensino (× `Lang.intel`) ou manual (`registro.js`). Ela se perde se o último que sabe morre sem aprendiz nem registro. O núcleo comum é o S0 (#311, Codex), que vem primeiro.
+- As baterias são do Manus (#328, #330, #331).
+
 ## Ordem
-Fase 0 e plano mínimo, de 1 a 5, em paralelo por dono. Depois 2A, 2B, 2C e 2D, cada passo medido com o critério de aceitação.
+Fase 0 e plano mínimo, de 1 a 5, em paralelo por dono. Depois 2A, 2B, 2C e 2D, cada passo medido com o critério de aceitação. Depois a Fase 3, com o S0 (#311) primeiro.
