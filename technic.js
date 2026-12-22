@@ -985,7 +985,7 @@ const Technic = (() => {
         const lost=d.stock*.05;d.stock-=lost;m.spoiledBag.m+=lost;m.produced.m+=0;
       }else if(d.type==='covo'||d.type==='cerco'){
         const dep=d.dep,rate=d.type==='cerco'?1.1:.45,cap=d.type==='cerco'?10:6;
-        if(dep&&d.stock<cap){const x=min(dep.stock*(d.type==='cerco'?.16:.08),rate*d.eff*Math.pow(clamp(dep.stock/dep.max,.02,1),.5),cap-d.stock);dep.stock-=x;d.stock+=x;d.trapped=(d.trapped||0)+x;m.produced.p+=x;m.automated=(m.automated||0)+x}
+        if(dep&&d.stock<cap&&(typeof Sombra==='undefined'||Sombra.armadilhaAberta(s,d))){const x=min(dep.stock*(d.type==='cerco'?.16:.08),rate*d.eff*Math.pow(clamp(dep.stock/dep.max,.02,1),.5),cap-d.stock);dep.stock-=x;d.stock+=x;d.trapped=(d.trapped||0)+x;m.produced.p+=x;m.automated=(m.automated||0)+x}
         const lost=d.stock*.04;d.stock-=lost;m.spoiledBag.p+=lost;
       }
     }
