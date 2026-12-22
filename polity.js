@@ -672,7 +672,7 @@ const Polity = (() => {
   function encounter(s,a,b){
     if(typeof Knowledge!=='undefined'&&!Knowledge.canTeach(s,a,b))return false;
     // Ideias de instalações também circulam nas conversas.
-    for(const [t,l] of [[a,b],[b,a]])for(const d of t.devKnow||[])if(!l.devKnow?.has(d)&&s.rng()<.08*(typeof Lang!=='undefined'?Lang.intel(t,l):1)){(l.devKnow??=new Set()).add(d);s.tech.stats.diffused++}
+    for(const [t,l] of [[a,b],[b,a]])for(const d of t.devKnow||[])if(!l.devKnow?.has(d)&&s.rng()<.08*(typeof Lang!=='undefined'?Lang.intel(t,l):1)){(l.devKnow??=new Set()).add(d);if(typeof Descoberta!=='undefined')Descoberta.learned(s,l,'dev:'+d,'ensino',t);s.tech.stats.diffused++}
     if(s.rng()>(Social.rule(s,'teach',a)||Social.rule(s,'teach',b)?.3:.18))return false;
     for(const [t,l] of [[a,b],[b,a]]){
       if(!t.tech?.size||!l.adult)continue;
