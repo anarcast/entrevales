@@ -661,6 +661,7 @@ const Economy = (() => {
     const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0};
     // Aprendizado: cada um ajusta o valor das atividades pelo sucesso que teve nelas.
     let requested=null;
+    if(typeof Oportunidade!=='undefined')Oportunidade.begin(s,a);
     // Medo da emboscada (SPEC #223/#225 §19.4): em guerra do próprio grupo, trabalho solitário longe do abrigo perde valor.
     // Risco_isolado = dist_abrigo/400 × (1 − aliados perto/3) × 0.35. cfg.warFear=0 desliga.
     let warRisk=null;
@@ -693,6 +694,7 @@ const Economy = (() => {
       if(a.army!=null&&typeof Exercito!=='undefined')value+=Exercito.adjust(s,a,o);
       // Programa genético e aprendido (genome.js): empurrões por tipo de ação enquanto uma regra está ativa.
       if(a.drive){const d=a.drive[o.kind+':'+(o.r||o.site?.res)]||a.drive[o.kind];if(d){value+=d.v;o.gene=d.rule}}
+      if(typeof Oportunidade!=='undefined')Oportunidade.option(s,a,o,value);
       if(s.probe)s.probe(a,o.kind,value);
       s.labOption?.(a,o,value);
       if(s.labRequests?.get(a.id)===o.kind&&(!requested||value>requested.value))requested={...o,value};

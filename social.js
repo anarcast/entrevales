@@ -1437,6 +1437,7 @@ const Social = (() => {
   }
   const FRACS=[.1,.2,.3,.4,.5];
   function propose(s,a,b,had=null){
+    const baseA=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,a):0,baseB=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,b):0;
     const Va=s.econ.values(a),Vb=s.econ.values(b);
     let options=[];
     // Retorno decrescente: o segundo ou terceiro pacto do mesmo tipo (com outras pessoas) vale menos que o primeiro de um tipo novo.
@@ -1463,7 +1464,7 @@ const Social = (() => {
         const terms=d.make(x||.2,y||.2);
         const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA-.03*rep+ganhoCausal(s,a,terms.ta.concat(terms.tb)),ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB-.03*rep+ganhoCausal(s,b,terms.ta.concat(terms.tb));
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
-        if(ua<=0||ub<=0)continue;
+        if(ua<=baseA||ub<=baseB)continue;
         const directive=dirMemo??=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
         // Barganha de Nash com ponto de desacordo: vence o desenho que mais soma acima do que cada um teria sem o pacto.
         const sa=th?R.surplus(ua,th.da):ua,sb=th?R.surplus(ub,th.db):ub;
@@ -1627,6 +1628,7 @@ const Social = (() => {
     s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:a.name+' e outros que mais contribuem em '+g.name+' levaram uma proposta à pauta sem o porta-voz.'});
     return true;
   }  function proposeGroup(s,a,b){
+    const baseA=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,a):0,baseB=typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,b):0;
     const A=a.group>=0&&G(s,a.group)&&(G(s,a.group).leader===a.id||petition(s,a,G(s,a.group)))?G(s,a.group):null;
     const B=b.group>=0&&G(s,b.group)?.leader===b.id?G(s,b.group):null;
     if(!A&&!B)return null;
@@ -1652,7 +1654,7 @@ const Social = (() => {
         const t=d.make(x||.2,y||.2);
         const ua=memberUtility(s,a,proto,'a',t.ta,t.tb,b),ub=memberUtility(s,b,proto,'b',t.ta,t.tb,a);
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
-        if(ua<=0||ub<=0)continue;
+        if(ua<=baseA||ub<=baseB)continue;
         if(!best||ua*ub>best.np)best={d,t,ua,ub,np:ua*ub};
       }
       if(s.probePact)s.probePact('g:'+d.kind,!!best,bu,bv);
@@ -1763,6 +1765,8 @@ const Social = (() => {
     for(const [person,V,use] of [[a,Va,useA],[b,Vb,useB]])for(const k of goods)
       if(V[k]>use[k])V[k]=use[k]+(V[k]-use[k])*(.5+(person.strategy?.trade??.5));
     let best=null;
+    const opportunity=typeof Oportunidade!=='undefined'?Oportunidade:null;
+    const baseA=opportunity?.threshold(s,a)??0,baseB=opportunity?.threshold(s,b)??0;
     const tokenValue=(holder,list)=>list.reduce((v,t)=>v+t.value*rel(holder,t.issuer),0);
     const honorA=hasRule(s,'honor',a);
     // Trocar sem se entender é possível por gestos, mas rende menos.
@@ -1802,7 +1806,8 @@ const Social = (() => {
               ub=getB-q2*Vb.f*.55*(1+.6*(1-b.social.betray));
             }
             ua*=talk;ub*=talk;
-            if(ua<=.02||ub<=.02)continue;
+            if(opportunity){ua=opportunity.trade(s,ua);ub=opportunity.trade(s,ub)}
+            if(ua<=max(.02,baseA)||ub<=max(.02,baseB))continue;
             const np=ua*ub;
             if(!best||np>best.np)best={r1,q1,pay,q2,ua,ub,np,price};
           }
@@ -1821,6 +1826,7 @@ const Social = (() => {
       Estratos.movement(s,b,a,pay.r,back,Va[pay.r]>useA[pay.r]&&
         (gainLin(useA[pay.r],back)-gainLin(Va[r1],got))*talk<=.02);
       s.acc.flows.trade+=got+back;s.acc.swaps++;
+      {const T=s.tot??={},k=min(best.ua,best.ub)<.25?'opportunitySmall':'opportunityUseful';T[k+'N']=(T[k+'N']||0)+1;T[k+'V']=(T[k+'V']||0)+got+back}
       // Circulação (SPEC §30.4, #53): troca dentro do grupo × entre grupos, e entre conhecidos × estranhos (só leitura; alimenta a aba Circulação).
       {const T=s.tot??={},v=got+back,known=familiarity(a,b,s.frame)>.42,gk=a.group<0||b.group<0?'Sem':a.group===b.group?'Intra':'Inter';
        T['circ'+gk+'N']=(T['circ'+gk+'N']||0)+1;T['circ'+gk+'V']=(T['circ'+gk+'V']||0)+v;

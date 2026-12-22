@@ -303,7 +303,11 @@ const Conduct = (() => {
       if(c.actorRole&&!Social.role(a,c.actorRole))continue;
       if(!matchTarget(s,a,c,o.site,it.ctx))continue;
       // Proibição e obrigação valem só quando a condição vale (inclusive as de especialidade e as combinadas).
-      if(c.verb==='not'){if(condActive(s,a,c,it.ctx))d-=(it.stake+.22*s.cfg.punishment)*(1.1-.5*a.social.betray)}
+      if(c.verb==='not'){if(condActive(s,a,c,it.ctx)){
+        const observed=it.ctx.rule&&s.cfg.opportunityCost!==0&&typeof Oportunidade!=='undefined';
+        d-=(it.stake+(observed?0:.22*s.cfg.punishment))*(1.1-.5*a.social.betray);
+        if(observed&&!excused(s,a,c))d-=Oportunidade.penalty(s,a,it.ctx.rule);
+      }}
       else if(condActive(s,a,c,it.ctx))d+=it.stake*(1.25-.5*a.social.betray);
     }
     return d;
@@ -458,7 +462,9 @@ const Conduct = (() => {
           if(it.partner){Social.observe(s,it.partner,a.id,false,1.2);Social.grudge(it.partner,a.id,.6)}
           if(p.misses<=1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' quebrou o compromisso de não '+ACTS[c.act]+' '+describeTarget(s,c.tgt,a)+'.'});
         }else if(it.ctx.rule){Social.tally(s,a,false,it.ctx.rule)}
+        const tributeBefore=s.acc.flows.tribute||0;
         if(typeof Polity!=='undefined')Polity.offense(s,a,victim,t.site||a,{conduct:true});
+        if(it.ctx.rule&&typeof Oportunidade!=='undefined')Oportunidade.observe(s,a,it.ctx.rule,t.site||a,(s.acc.flows.tribute||0)-tributeBefore);
         witness(s,a,victim,'breach',t.site,ACTS[c.act]);
         orElse(s,a,c,it.ctx.pact,it.partner);
       }else if(got>0&&condActive(s,a,c,it.ctx)){
