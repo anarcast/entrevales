@@ -269,6 +269,7 @@ const Life = (() => {
     if(tree.burning>0||tree.regrow>0||tree.removed)return false;
     if(gen===0&&by!=null&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,s.all[by],tree))return false;
     if(controlled&&!canControlledBurn(s,s.all[by],tree))return false;
+    if(tree.kind!=='warFire')delete tree.warFireData;
     tree.burning=60+floor(s.rng()*70);tree.fireGen=gen;tree.firedBy=by;tree.controlledBurn=controlled?s.world.cellAt(tree.x,tree.y).uid:null;
     s.fires.push(tree);
     if(s.cfg.knowledgeZero===1&&s.cfg.epistemology!==0&&by==null){s.fireStart??=s.frame;tree.fireEpisode=s.fireStart}
@@ -286,15 +287,21 @@ const Life = (() => {
     const W=s.world;
     for(const t of s.fires.slice()){
       t.burning-=3;
+      if(t.kind==='warFire'&&t.burning<=0&&typeof FogoGuerra!=='undefined'){FogoGuerra.finishFocus(s,t);continue}
       if(t.stock>0)t.stock=max(0,t.stock-.02*t.max);
       if(t.fireGen<8)for(const u of W.trees){
         if(u===t||u.burning>0||u.regrow>0||u.removed||abs(u.x-t.x)>46||abs(u.y-t.y)>46)continue;
         const d=dist(u,t);if(d>46)continue;
         const controlled=s.cfg.fireTactics!==0&&t.controlledBurn!=null;
         if(controlled&&(W.cellAt(u.x,u.y).uid!==t.controlledBurn||!canControlledBurn(s,s.all[t.firedBy],u)))continue;
-        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62)*(typeof Fogo!=='undefined'?Fogo.spreadMul(s,t,u):1))ignite(s,u,t.fireGen+1,t.firedBy,controlled);
+        if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62)*(typeof Fogo!=='undefined'?Fogo.spreadMul(s,t,u):1)*(typeof FogoGuerra!=='undefined'?FogoGuerra.spreadMul(s,t):1)){if(ignite(s,u,t.fireGen+1,t.firedBy,controlled)&&typeof FogoGuerra!=='undefined')FogoGuerra.inherit(t,u)}
       }
-      for(const a of s.agents.slice())if(abs(a.x-t.x)<24&&dist(a,t)<24)hurt(s,a,1.4,'fogo');
+      if(typeof FogoGuerra!=='undefined')FogoGuerra.tickFire(s,t);
+      for(const a of s.agents.slice())if(abs(a.x-t.x)<24&&dist(a,t)<24){
+        const by=t.warFireData&&s.cfg.warFireReform!==0?s.all[t.firedBy]:null;
+        if(by&&by!==a&&typeof Combate!=='undefined')Combate.noteHit(s,a,by);
+        hurt(s,a,1.4,'fogo',by&&by!==a?by:null);
+      }
       for(const n of W.animals)if(!n.dead&&dist(n,t)<70){const g=Math.atan2(n.y-t.y,n.x-t.x);n.tx=n.x+Math.cos(g)*140;n.ty=n.y+Math.sin(g)*140}
       if(t.burning<=0){
         if(typeof Registro!=='undefined')Registro.damageManuals?.(s,t);

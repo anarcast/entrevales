@@ -342,6 +342,7 @@ function render(now,alpha){
       drawAgent(o,it.x,it.y,now);
     }
   }
+  for(const t of sim.fires)if(t.kind==='warFire'&&inView(t.x,t.y))Props.flames(ctx,t.x,t.y,now);
   falling=falling.filter(f=>now-f.start<1500);
   // Ícones flutuantes de ações.
   for(const f of floaters){

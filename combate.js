@@ -19,7 +19,7 @@ const Combate = (() => {
     if (!on(s)) return;
     const threats = s.combatThreats = new Map();
     for (const a of s.agents) {
-      if (isAttack(a.task)) mark(threats, a.task.site, a);
+      if (isAttack(a.task)||a.task?.kind==='burn'&&a.task.warArson&&a.task.site?.kind==='agent') mark(threats, a.task.site, a);
       else if (a.combat?.mode === 'fight') mark(threats, a.combat.opponent, a);
       if (a.recentCombatThreat?.until > s.frame) mark(threats, a, a.recentCombatThreat.attacker);
     }

@@ -981,17 +981,21 @@ const Social = (() => {
   }
   function arson(s,a,tree,motive){
     const safe=s.cfg.fireTactics!==0&&motive==='clear'&&tree.controlledBurn!=null;
-    const prohibited=rule(s,'nofire',a)||myClauses(s,a,'noburn').some(([,c])=>covers(s,c,tree));
+    const oldProhibited=rule(s,'nofire',a)||myClauses(s,a,'noburn').some(([,c])=>covers(s,c,tree));
+    const reform=typeof FogoGuerra!=='undefined'&&s.cfg.warFireReform!==0;
+    const adicoProhibited=reform&&FogoGuerra.prohibited(s,a,tree),prohibited=oldProhibited||adicoProhibited;
+    const legit=reform&&motive==='attack'&&!prohibited&&FogoGuerra.legitimate(s,a,tree);
     if(!safe||prohibited)for(const b of s.agents){
       if(b===a||dist(b,tree)>220)continue;
-      observe(s,b,a.id,false,motive==='attack'?1:.5);record(s,b,'nofire');
+      if(legit&&a.group>=0&&b.group===a.group)observe(s,b,a.id,true,.4);
+      else{observe(s,b,a.id,false,motive==='attack'?1:.5);record(s,b,'nofire')}
     }
-    const o=owner(s,tree);if(o&&(!safe||o.id!==a.id)){const v=s.all[o.id];grudge(v,a.id,1.5);observe(s,v,a.id,false,1)}
+    const o=owner(s,tree),v=o?s.all[o.id]:reform?FogoGuerra.victim(s,tree):null;if(v&&(!safe||v.id!==a.id)){grudge(v,a.id,1.5);observe(s,v,a.id,false,1)}
     for(const [p,c] of myClauses(s,a,'noburn'))if(covers(s,c,tree)){
       settleClause(p,sideOf(p,a),c,a.id,false,1);
       if(p.misses===1)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' ateou fogo onde '+sideName(s,p,sideOf(p,a))+' prometera não queimar.'});
     }
-    if(typeof Incendio!=='undefined')Incendio.trial(s,a,tree,{safe,prohibited,victim:o&&o.id!==a.id?s.all[o.id]:null});
+    if(typeof Incendio!=='undefined'&&!legit&&!adicoProhibited)Incendio.trial(s,a,tree,{safe,prohibited,victim:v&&v.id!==a.id?v:null});
     const r=rule(s,'nofire',a);if(r)tally(s,a,false,r);
   }
   function fireHarm(s,by,victim,obj){
@@ -1583,6 +1587,7 @@ const Social = (() => {
     }
     if(A&&!B&&fa)out.push({kind:'admission',grid:true,make:(x,y)=>({ta:[C('grant',0,{obj:fa.uid}),C('peace',0)],tb:[C('adopt',0,{group:A.id}),C('deposit',y,{fund:fa.id})]})});
     if(typeof Claims!=='undefined')out.push(...Claims.groupDesigns(s,A,B,a,b));
+    if(typeof FogoGuerra!=='undefined')out.push(...FogoGuerra.designs(s,a,b));
     return s.cfg.langAdicoGate===0?out:out.filter(d=>Conduct.canEncode(s,a,b,d.make(.2,.2)));
   }
   // Utilidade de um membro do lado `side` num pacto de grupo: arca com as cláusulas do seu lado
@@ -1597,8 +1602,9 @@ const Social = (() => {
   const mandate={peace:'guerra',protect:'guerra',boycott:'guerra',give:'partilha',
     share:'partilha',deposit:'partilha',aid:'partilha',care:'partilha',build:'partilha',
     grant:'juizo',abstain:'juizo',noburn:'juizo',adopt:'juizo',ritual:'rito'};
+  const pactDomain=(s,c)=>s.cfg.warFireReform!==0&&c.act==='burn'?(c.verb==='do'?'guerra':'juizo'):s.cfg.warFireReform!==0&&c.act==='formPact'&&typeof FogoGuerra!=='undefined'&&FogoGuerra.isFirePact(c.tgt?.kind)?(c.tgt.kind==='fireTruce'?'juizo':'guerra'):mandate[c.verb]||'fala';
   function ratify(s,g,terms,ballots){
-    const domains=[...new Set(terms.map(c=>mandate[c.verb]||'fala'))];
+    const domains=[...new Set(terms.map(c=>pactDomain(s,c)))];
     if(!domains.length)domains.push('fala');
     const n=ballots.size,yes=[...ballots.values()].filter(Boolean).length;
     const results=domains.map(domain=>{
@@ -1622,7 +1628,7 @@ const Social = (() => {
     // Voto separado (COORD. agenda #5, Issue #158): em pacote com mais de um domínio (passagem, proteção, pagamento...), cada domínio é votado só pelas cláusulas dele (R.sep). R.ok segue sendo o do pacote.
     if(s.cfg.votoSeparado===0||R.domains.length<2)return R;
     R.sep=R.domains.map(d=>{
-      const tA=ta.filter(c=>(mandate[c.verb]||'fala')===d),tB=tb.filter(c=>(mandate[c.verb]||'fala')===d),bd=new Map();
+      const tA=ta.filter(c=>pactDomain(s,c)===d),tB=tb.filter(c=>pactDomain(s,c)===d),bd=new Map();
       for(const id of g.members){
         const x=s.all[id];if(!x||x.dead||!Life.canPact(x))continue;
         if(!Conduct.canEncode(s,x,leader||other,{ta:tA,tb:tB})){bd.set(x.id,false);continue}
@@ -1672,6 +1678,7 @@ const Social = (() => {
     const options=[];
     const groupBlood=A&&B&&typeof Polity!=='undefined'&&Polity.truceDebts?.(s,A,B).length;
     for(const d of groupDesigns(s,A,B,a,b)){
+      const fireWeight=s.cfg.warFireReform!==0&&typeof FogoGuerra!=='undefined'&&FogoGuerra.isFirePact(d.kind)&&typeof Regras!=='undefined'?Regras.kindWeight(s,a,b,d.kind,false):1;
       if(groupBlood){const terms=d.make(.2,.2);if([...terms.ta,...terms.tb].some(c=>c.verb==='peace'))continue}
       const grid=d.grid?[.1,.2,.3,.4]:[0];
       let best=null,bu=-1e9,bv=-1e9;
@@ -1680,7 +1687,7 @@ const Social = (() => {
         const ua=memberUtility(s,a,proto,'a',t.ta,t.tb,b),ub=memberUtility(s,b,proto,'b',t.ta,t.tb,a);
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
         if(ua<=baseA||ub<=baseB)continue;
-        if(!best||ua*ub>best.np)best={d,t,ua,ub,np:ua*ub};
+        const np=ua*ub*fireWeight;if(!best||np>best.np)best={d,t,ua,ub,np};
       }
       if(s.probePact)s.probePact('g:'+d.kind,!!best,bu,bv);
       if(best)options.push(best);
@@ -1710,7 +1717,7 @@ const Social = (() => {
       const T=s.tot??={};
       if(vs.every(v=>v.sep)){
         const okD=new Set(vs[0].sep.map(x=>x.domain).filter(d=>vs.every(v=>v.sep.find(x=>x.domain===d)?.ok)));
-        const dom=x=>mandate[x.verb]||'fala',ta2=c.t.ta.filter(x=>okD.has(dom(x))),tb2=c.t.tb.filter(x=>okD.has(dom(x)));
+        const ta2=c.t.ta.filter(x=>okD.has(pactDomain(s,x))),tb2=c.t.tb.filter(x=>okD.has(pactDomain(s,x)));
         if(okD.size&&okD.size<vs[0].sep.length&&ta2.length&&tb2.length){
           const ua=memberUtility(s,a,proto,'a',ta2,tb2,b),ub=memberUtility(s,b,proto,'b',ta2,tb2,a);
           if(ua>0&&ub>0){
@@ -1733,7 +1740,7 @@ const Social = (() => {
     s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:'Acordo de '+kindName(p.kind)+' ('+vt+') · '+p.label});
     return p;
   }
-  const kindName=k=>({brigade:'brigada de incêndio',fuel:'contrato de lenha',peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
+  const kindName=k=>({arsonRaid:'ataque incendiario conjunto',arsonFund:'incendiar fundos inimigos',arsonClaim:'incendiar recursos reivindicados',arsonUse:'incendiar recursos usados pelo inimigo',arsonCheater:'incendiar bens de trapaceiros',fireTruce:'tregua de incendios',seekArsonRaid:'buscar pactos incendiarios',seekArsonFund:'buscar pactos contra fundos inimigos',seekArsonClaim:'buscar pactos contra bens reivindicados',seekArsonUse:'buscar pactos contra bens usados pelo inimigo',seekArsonCheater:'buscar pactos contra bens de trapaceiros',seekFireTruce:'buscar treguas de incendio',brigade:'brigada de incêndio',fuel:'contrato de lenha',peace:'paz',tribute:'tributo',nofire:'não queimar',exchange:'troca',territory:'território',alliance:'aliança',vassal:'proteção',admission:'adesão',surrender:'rendição',truce:'trégua',nosteal:'não roubar',defense:'defesa mútua',guardian:'proteção armada',hit:'encomenda de agressão',revenge:'vingança conjunta',execution:'execução de infratores',sanctionRaid:'saque de infratores',fundpeace:'paz no fundo',replant:'replantio',fishtruce:'trégua de pesca',expedition:'expedição contra grupo',outgroup:'agressão e saque contra quem é de fora',boycott:'boicote a quem é de fora',seekAid:'compromisso de buscar pactos de ajuda',seekPeace:'compromisso de buscar pactos de paz',seekGuard:'compromisso de buscar pactos de proteção',seekOutgroup:'compromisso de buscar pactos contra outsiders',seekBoycott:'compromisso de buscar pactos de boicote'})[k]||k;
   // Pacto entre grupos que resulta de uma guerra ou de uma submissão: os dois lados já aceitaram.
   function imposePact(s,A,B,ta,tb,kind,len=25){
     const a=s.all[A.leader],b=s.all[B.leader];if(!a||!b||a.dead||b.dead)return null;
@@ -1755,6 +1762,7 @@ const Social = (() => {
     return p;
   }
   function startPact(s,p,a,b){
+    if(typeof FogoGuerra!=='undefined')FogoGuerra.formed(s,p,a,b);
     for(const [side,list] of [['a',p.ta],['b',p.tb]])for(const c of list){
       if(c.verb==='adopt'){const x=repOf(s,p,side);if(x)x.adopt.add(c.group)}
       if(c.verb==='lend'&&side==='a'){const x=s.econ.use(a,c.res,1);if(x>0)b.borrowed.push({key:c.res,from:a.id,until:s.frame+6*FPM,n:x})}

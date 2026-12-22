@@ -49,7 +49,7 @@ const Conduct = (() => {
   // Complexidade semantica da clausula, avaliada antes de criar um compromisso.
   function languageLevel(c){
     if(c.proof==='tablet_record'||c.proof==='inventory_audit'||c.writing_system)return 5;
-    if(c.mandateRef||c.excuse||typeof c.orElse==='object'||c.sig||c.actorRole||['formPact','claimgroup','archive'].includes(c.act)||c.tgt?.type==='rulebreaker')return 4;
+    if(c.mandateRef||c.excuse||typeof c.orElse==='object'||c.sig||c.actorRole||['formPact','claimgroup','archive'].includes(c.act)||['rulebreaker','cheaterClaim','foreignClaim','foreignUse','groupAssets'].includes(c.tgt?.type))return 4;
     if(c.cond?.items?.length>1||c.cond?.items?.some(x=>x.items?.length))return 4;
     if(c.cond?.items?.length||(c.cond?.type&&c.cond.type!=='always'))return 3;
     if(c.verb==='peace')return 1;
@@ -264,6 +264,7 @@ const Conduct = (() => {
       case 'low':return site?.kind==='deposit'&&(!t.res||site.res===t.res)&&site.stock<site.max*.35;
     }
     // Alvos de reivindicação por grupo (claims.js).
+    if(typeof FogoGuerra!=='undefined'){const r=FogoGuerra.target(s,a,t,site);if(r!==undefined)return r}
     if(typeof Claims!=='undefined'){const r=Claims.target(s,a,t,site);if(r!==undefined)return r}
     if(typeof Lands!=='undefined'){const r=Lands.target(s,a,t,site);if(r!==undefined)return r}
     return false;
@@ -473,7 +474,7 @@ const Conduct = (() => {
         orElse(s,a,c,it.ctx.pact,it.partner);
       }else if(got>0&&condActive(s,a,c,it.ctx)){
         if(it.ctx.pact){
-          const p=it.ctx.pact;p.last[it.ctx.side]=s.frame;Social.settleClause(p,it.ctx.side,c,a.id,true,c.once?1:.5);
+          const p=it.ctx.pact;p.last[it.ctx.side]=s.frame;Social.settleClause(p,it.ctx.side,c,typeof FogoGuerra!=='undefined'?FogoGuerra.responsible(s,p,it.ctx.side,c,a):a.id,true,c.once?1:.5);
           if(it.partner){Social.observe(s,it.partner,a.id,true,.9);Social.tie(a,it.partner,.2)}
           if(c.once){c.done=true;p.until=min(p.until,s.frame/FPM+1)}
         }else if(it.ctx.rule)Social.tally(s,a,true,it.ctx.rule);
@@ -482,6 +483,7 @@ const Conduct = (() => {
       }
     }
     if(t.kind==='plantTree')Social.record(s,a,'replant');
+    if(got>0&&t.kind==='burn'&&t.motive==='attack'&&!t.warArson&&s.cfg.warFireReform!==0&&typeof FogoGuerra!=='undefined')FogoGuerra.observe(s,a,t);
     // Fazer o que a proibição espelhada proíbe, e ser visto fazendo, é como esse costume nasce: só se difunde se muitos o repetem.
     if(got>0||t.kind==='assault')for(const k of PRACTICE){
       const n=NORMS[k].c;
@@ -499,6 +501,7 @@ const Conduct = (() => {
           // Cláusula composta cumprida na prática vira candidata a norma: quem a vê repetida adota o costume (diversidade de regras).
           if(c.sig&&s.rng()<.4&&!c.done&&p.misses<=1&&condActive(s,who,c,{pact:p,side}))Regras.composedUse(s,who,c);
           if(c.verb!=='do'||c.done)continue;
+          if(c.act==='burn'&&typeof FogoGuerra!=='undefined'&&FogoGuerra.isFirePact(p.kind)&&!FogoGuerra.opportunity(s,who,c)){if(c.since)c.since[side]=null;continue}
           // Buscar pactos é esforço, não ato isolado: só falha quem passa muito tempo sem tentar nenhum (janela longa).
           if(c.act==='formPact'&&s.frame-p.last[side]<30*FPM&&s.frame-(p.frame||0)<30*FPM)continue;
           const ctx={pact:p,side},on=condActive(s,who,c,ctx);
@@ -563,12 +566,14 @@ const Conduct = (() => {
     // Expedição contra um grupo com que os dois têm rixa.
     const enemy=s.groups.find(g=>g.id!==a.group&&g.id!==b.group&&(s.feuds.get(Social.key2(a.group,g.id))||0)>1&&(b.group===a.group||(s.feuds.get(Social.key2(b.group,g.id))||0)>1));
     if(enemy)out.push({kind:'expedition',make:()=>({ta:[D('do','raid',{type:'group',id:enemy.id},{type:'always'},{window:8,once:true})],tb:[D('do','raid',{type:'group',id:enemy.id},{type:'always'},{window:8,once:true})]})});
+    if(typeof FogoGuerra!=='undefined')out.push(...FogoGuerra.designs(s,a,b));
     return out;
   }
   // [custo para quem se obriga, benefício para o outro] por minuto.
   function value(s,actor,partner,c,Va,Vp){
     const wealth=x=>s.econ.quantity(x.stock)+s.econ.quantity(x.cave.stock);
     const fight=x=>x.strength*(1+.35*s.econ.toolTier(x,'spear'));
+    if(typeof FogoGuerra!=='undefined'){const v=FogoGuerra.value(s,actor,partner,c);if(v)return v}
     if(typeof Claims!=='undefined'){const v=Claims.value(s,actor,partner,c,Va,Vp);if(v)return v}
     if(c.verb==='not'){
       if(c.act==='raid'||c.act==='assault'){
@@ -644,6 +649,7 @@ const Conduct = (() => {
       case 'attacker':return 'quem atacar '+(t.of==='kin'?'um parente':t.of==='group'?'alguém do grupo':typeof t.of==='number'?nm(t.of):'o outro');
       case 'low':return 'cardumes quase esgotados';
     }
+    if(typeof FogoGuerra!=='undefined'){const name=FogoGuerra.describeTarget(s,t);if(name)return name}
     if(typeof Claims!=='undefined')return Claims.describeTarget(s,t)||'';
     return '';
   }
@@ -661,5 +667,5 @@ const Conduct = (() => {
     return null;
   }
   const opposite=k=>MIRROR[k]||Object.keys(MIRROR).find(n=>MIRROR[n]===k)||null;
-  return {languageLevel,pactLanguageLevel,canEncode,normLanguageLevel,sacraViolation,sacraKey,ACTS,NORMS,MIRROR,opposite,normOf,items,adjust,options,finish,after,minute,designs,value,pactPreference,describe,describeTarget,witness,share,attacked,label};
+  return {languageLevel,pactLanguageLevel,canEncode,normLanguageLevel,sacraViolation,sacraKey,ACTS,NORMS,MIRROR,opposite,normOf,items,adjust,options,finish,after,minute,designs,value,pactPreference,describe,describeTarget,witness,share,attacked,label,matchTarget,condActive};
 })();
