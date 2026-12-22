@@ -50,8 +50,8 @@ const Lang = (() => {
     a.langSkill=clamp(skill+.025*it*tie*(a.adult?1:2)*(model>skill?2:1),1,cap);
   }
   const SYL=['ta','mu','ri','ka','lo','ne','si','po','ra','ul','em','ko','ba','di','ya','we','an','ti','ga','ho','ze','qu','ma','ir'];
-  let taken=new Set();
-  function nameOf(v,serial){
+  function nameOf(s,v,serial){
+    const taken=s.lang.taken;
     // Nomes únicos: se o nome já existiu na árvore, troca uma sílaba.
     for(let t=0;t<24;t++){
       let n='';for(let i=0;i<3;i++){const k=floor(clamp(v[i*2])*7.99)+((serial+i+(i===2?t:0))%3)*8+(i===2?t:0);n+=SYL[k%SYL.length]}
@@ -68,7 +68,7 @@ const Lang = (() => {
     const branches=Array.from({length:max(1,Math.ceil(L/2))},()=>proto.map(x=>clamp(x+(rng()-.5)*.55)));
     const centers=[];
     for(let i=0;i<L;i++){const b=branches[i%branches.length];centers.push(b.map(x=>clamp(x+(rng()-.5)*.34)))}
-    s.lang={list:[],serial:0,tree:[],next:0,gray:0,innov:new Map()};taken=new Set();
+    s.lang={list:[],serial:0,tree:[],next:0,gray:0,innov:new Map(),taken:new Set()};
     // Línguas iniciais: grupos iniciais recebem uma língua cada; o resto, a língua da região onde mora.
     const seeds=centers.map((c,i)=>{const pool=s.agents;const x=pool[floor(i*pool.length/L+rng()*pool.length/L*.5)%pool.length];return x?.cave||{x:0,y:0}});
     for(const a of s.agents){
@@ -79,7 +79,7 @@ const Lang = (() => {
       a.known=[];a.langApt=a.langApt??(.3+1.4*rng());
       a.langSkill=clamp(s.cfg.langStartLevel??3,1,4);
     }
-    for(let i=0;i<L;i++){const id=s.lang.serial++;/* ids 0..L-1 coincidem com os índices */s.lang.list.push({id,name:nameOf(centers[i],id),centroid:centers[i],parents:[],born:0,died:null,n:0,initial:true})}
+    for(let i=0;i<L;i++){const id=s.lang.serial++;/* ids 0..L-1 coincidem com os índices */s.lang.list.push({id,name:nameOf(s,centers[i],id),centroid:centers[i],parents:[],born:0,died:null,n:0,initial:true})}
     s.lang.tree=s.lang.list.map(x=>({...x}));
     cluster(s,{});
   }
@@ -168,16 +168,16 @@ const Lang = (() => {
         L={...prev.find(p=>p.id===main[0])};claimed.set(main[0],true);
         if(second&&second[1]>=g.length*.3&&prev.some(p=>p.id===second[0])){
           // Fusão: uma língua nova com dois pais.
-          const id=s.lang.serial++;L={id,name:nameOf(c,id),centroid:c,parents:[main[0],second[0]],born:s.tick,died:null,n:0,mixed:true};
+          const id=s.lang.serial++;L={id,name:nameOf(s,c,id),centroid:c,parents:[main[0],second[0]],born:s.tick,died:null,n:0,mixed:true};
           s.lang.tree.push({...L});
           s.events.push({tick:s.tick,frame:s.frame,type:'group',agent:null,text:'Da mistura de '+nm(s,main[0])+' e '+nm(s,second[0])+' surgiu uma nova língua: '+L.name+'.'});
         }
       }else if(main){
-        const id=s.lang.serial++;L={id,name:nameOf(c,id),centroid:c,parents:[main[0]],born:s.tick,died:null,n:0};
+        const id=s.lang.serial++;L={id,name:nameOf(s,c,id),centroid:c,parents:[main[0]],born:s.tick,died:null,n:0};
         s.lang.tree.push({...L});
         s.events.push({tick:s.tick,frame:s.frame,type:'group',agent:null,text:'O '+nm(s,main[0])+' se dividiu: '+g.length+' pessoas passaram a falar '+L.name+'.'});
       }else{
-        const id=s.lang.serial++;L={id,name:nameOf(c,id),centroid:c,parents:[],born:s.tick,died:null,n:0};s.lang.tree.push({...L});
+        const id=s.lang.serial++;L={id,name:nameOf(s,c,id),centroid:c,parents:[],born:s.tick,died:null,n:0};s.lang.tree.push({...L});
       }
       L.centroid=c;L.n=g.length;
       for(const a of g)a.langId=L.id;

@@ -130,6 +130,7 @@ const Social = (() => {
     return !r.cond||typeof Cond==='undefined'||!s0||Cond.test(s0,a,r.cond);
   };
   let s0w=null,s0=null;
+  function use(s){s0=s;s0w=s.world}
   // Num pacto mal-entendido só o lado de quem acredita nele se obriga e julga.
   function binds(p,side){return !p.misunderstood||(side==='a'?p.a:p.b)===p.believer}
   // Lados de um pacto: uma pessoa ou um grupo inteiro.
@@ -2854,7 +2855,7 @@ const Social = (() => {
     }
     return n;
   }
-  return {ask,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
+  return {use,ask,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,needOf,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};

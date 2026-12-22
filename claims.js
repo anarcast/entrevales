@@ -58,7 +58,8 @@ const Claims = (() => {
     return g.banner;
   }
   // ---------- Consulta: de que grupo é este objeto? ----------
-  let cache=new Map(),cacheFrame=-1;
+  const CACHE=new WeakMap(); // por partida
+  const cacheOf=s=>{let c=CACHE.get(s);if(!c)CACHE.set(s,c={m:new Map(),f:-1});return c};
   function flagsNear(s,o,R=180){
     const out=[];for(const f of s.flags||[])if(!f.dead&&abs(f.x-o.x)<R&&abs(f.y-o.y)<R){const d=dist(f,o);if(d<f.radius)out.push([f,d])}
     return out;
@@ -74,7 +75,7 @@ const Claims = (() => {
   }
   function gowner(s,o){
     if(!o||!CLAIMABLE.has(o.kind))return null;
-    if(s.frame-cacheFrame>=20||s.frame<cacheFrame){cache.clear();cacheFrame=s.frame}
+    const C=cacheOf(s),cache=C.m;if(s.frame-C.f>=20||s.frame<C.f){cache.clear();C.f=s.frame}
     if(cache.has(o.uid))return cache.get(o.uid);
     let best=null,bv=0,second=0;
     for(const [g,v] of gclaimsOf(s,o)){if(v>bv){second=bv;bv=v;best=g}else if(v>second)second=v}
@@ -83,7 +84,7 @@ const Claims = (() => {
   }
   function gclaim(s,o,g,x){
     if(!o||g==null||g<0)return;
-    o.gclaims??=new Map();o.gclaims.set(g,(o.gclaims.get(g)||0)+x);cache.delete(o.uid);
+    o.gclaims??=new Map();o.gclaims.set(g,(o.gclaims.get(g)||0)+x);cacheOf(s).m.delete(o.uid);
   }
   const G=(s,id)=>s.groups.find(g=>g.id===id)||null;
   const resOf=o=>o.kind==='tree'?(o.type==='fruit'?'f':'w'):o.kind==='rock'?'s':o.kind==='deposit'?o.res:o.kind==='animal'?'m':'g';

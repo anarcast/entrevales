@@ -216,5 +216,5 @@ const Reify = (() => {
   function gate(s, scope, key) { return s.cfg.reifyGate === 0 || has(s, scope, key, THETA) }
   // Chaves de uma pessoa ordenadas pela força, para inspeção.
   function of(a) { return Object.entries(a?.instBelief || {}).sort((x, y) => y[1].s - x[1].s).map(([k, b]) => k + ' ' + b.s.toFixed(2)) }
-  return { init, minute, has, gate, level, of, bump, bumpCRED, shock, THETA, THETA_INFORMAL, THETA_COLETIVO, THETA_PLENO };
+  return { init, use: s => { S = s }, minute, has, gate, level, of, bump, bumpCRED, shock, THETA, THETA_INFORMAL, THETA_COLETIVO, THETA_PLENO };
 })();

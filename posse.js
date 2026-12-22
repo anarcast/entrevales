@@ -7,9 +7,8 @@ const PosseCaverna = (() => {
   'use strict';
   const {min,max,hypot}=Math;
   const clamp=(x,l=0,h=1)=>min(h,max(l,x));
-  let wrapped=null;
   function wrap(s){
-    if(wrapped===s||!s.wallAt)return;wrapped=s;
+    if(s.posseWrap||!s.wallAt)return;s.posseWrap=true;
     const base=s.wallAt;
     s.wallAt=site=>base(site)+(s.cfg.posseCaverna===0||site?.kind!=='cave'?0:.15*(site.recog||0));
   }

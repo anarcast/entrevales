@@ -101,6 +101,6 @@ const Entes = (() => {
     if(typeof o.who==='string'){const L=(s.entesPat??={})[o.who]??={deve:0,compensado:0};L.compensado+=net;L.deve=Math.max(0,L.deve-net)}
     const t=s.tot??={};t.regNetEntes=(t.regNetEntes||0)+net;
   }
-  return {init,find,head,member,holds,onSide,sideOf,repOf,sideName,sideSize,owedKeys,netted};
+  return {init,use:init,find,head,member,holds,onSide,sideOf,repOf,sideName,sideSize,owedKeys,netted};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Entes',ordem:0,mod:Entes});

@@ -198,10 +198,10 @@ const Genome = (() => {
     if(reg===12)return T[9]/tot;if(reg===13)return T[10]/tot;if(reg===10||reg===11)return 1;if(reg===0)return 1;
     return T[11]/tot;
   }
-  let cacheFrame=-1;const cache=new Map();
+  let cacheFrame=-1,cacheS=null;const cache=new Map();
   function listOf(s,a,cls){
     const C=CLASSES[cls];
-    if(C[1].length<2){if(s.frame!==cacheFrame){cache.clear();cacheFrame=s.frame}if(!cache.has(cls))cache.set(cls,C[1](s));return cache.get(cls)}
+    if(C[1].length<2){if(s!==cacheS||s.frame!==cacheFrame){cache.clear();cacheS=s;cacheFrame=s.frame}if(!cache.has(cls))cache.set(cls,C[1](s));return cache.get(cls)}
     // Dentro de uma passada de every10 o mundo nÃ£o muda entre as regras: listas por pessoa (e a do grupo) sÃ£o guardadas.
     if(passCache){const key=cls===28?'g'+cls+':'+a.group:cls+':'+a.id;let v=passCache.get(key);if(!v){v=C[1](s,a);passCache.set(key,v)}return v}
     return C[1](s,a);
