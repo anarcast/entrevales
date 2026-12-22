@@ -241,7 +241,7 @@ const Polity = (() => {
   }
   function truceDebts(s,A,B){
     if(s.cfg.truceBloodLock===0||!A||!B)return [];
-    return (s.pol?.blood||[]).filter(d=>!d.done&&d.paid<d.due-.05&&((d.group===A.id&&d.kgroup===B.id)||(d.group===B.id&&d.kgroup===A.id)));
+    return (s.pol?.blood||[]).filter(d=>!d.done&&!d.dano&&d.paid<d.due-.05&&((d.group===A.id&&d.kgroup===B.id)||(d.group===B.id&&d.kgroup===A.id)));
   }
   // A familia aceita adiar o pagamento se o custo da guerra supera a perda esperada da espera.
   function moratoriumTerms(s,A,B,w){
@@ -530,7 +530,7 @@ const Polity = (() => {
       const rule=Social.rule(s,'wergeld',a);
       const have=food+a.stock.c+a.cave.stock.c;if(have<1)continue;
       const v=.2+.45*log1p(b.kin.length)*s.cfg.pressure+.25*grudge+(rule?.45:0)+.2*(a.group>=0&&a.group===s.all[b.victim]?.group?1:0)-.25*V.f*min(2,b.due-b.paid,have);
-      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave)+(typeof Moral!=='undefined'?Moral.compensationBias(s,a):0));
+      ctx.consider({kind:'compensate',site:kid.cave,blood:b,to:kid,t:.25},v-ctx.work(.25)-ctx.travel(kid.cave)+(typeof Moral!=='undefined'?Moral.compensationBias(s,a):0)+(b.dano&&typeof Reparacao!=='undefined'?Reparacao.defaultCost(s,a,b):0));
     }
     // Ir ao mercado com sobras.
     if(P.markets.length&&!night&&s.frame-(a.atMarket??-1e9)>=2*FPM){
@@ -640,13 +640,13 @@ const Polity = (() => {
         b.paid+=x;m.flows.compensation+=x;
         if(x>0&&typeof Moral!=='undefined')Moral.sanction(s,a,t.to,'compensation');
         if(b.paid>=b.due-.05){
-          b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;
+          b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;if(b.dano){s.tot??={};s.tot.danoPago=(s.tot.danoPago||0)+1}
           for(const id of b.kin){const k=s.all[id];if(!k)continue;k.grudge.delete(a.id);Social.observe(s,k,a.id,true,.8);Social.record(s,k,'wergeld')}
           Social.record(s,a,'wergeld');
           if(b.group>=0&&b.kgroup>=0&&b.group!==b.kgroup){const key=Social.key2(b.group,b.kgroup);s.feuds.set(key,max(0,(s.feuds.get(key)||0)-2))}
-          s.emit('give',a.id,b.fire?a.name+' indenizou '+s.all[b.victim].name+' pelo fogo que causou.':a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
+          s.emit('give',a.id,b.dano?a.name+' reparou '+s.all[b.victim].name+' pelo dano; a rixa acabou.':b.fire?a.name+' indenizou '+s.all[b.victim].name+' pelo fogo que causou.':a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
         }
-        a.detail='Entregou '+fmt(x)+' como compensação pela morte de '+s.all[b.victim].name+'.';
+        a.detail='Entregou '+fmt(x)+(b.dano?' como reparação a ':' como compensação pela morte de ')+s.all[b.victim].name+'.';
         return x;
       }
       case 'market':{a.detail='Esteve no lugar de trocas.';a.atMarket=s.frame;return 1}
