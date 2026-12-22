@@ -97,6 +97,7 @@ const Polity = (() => {
         else if(c>.22&&ranked.length>=3&&acc>.3){mode='conselho';holders=ranked.slice(0,3).map(x=>x[0])}
         else mode=share>.62?'consenso':'assembleia';
         g.gov[d]={mode,holders,c,strength};
+        if(typeof Faccoes!=='undefined')Faccoes.council(s,g,d,g.gov[d],ranked);
       }
       // Quem fala pelo grupo nos acordos: quem recebe deferência nesse domínio; sem isso, quem tem mais prestígio.
       const fala=g.gov.fala;
@@ -827,6 +828,7 @@ const Polity = (() => {
       for(const x of L){if(x.cul[3]<.62)continue;for(const d of DOMAINS){const top=[...x.defer[d].entries()].sort((p,q)=>q[1]-p[1])[0];if(top&&top[1]>1.2)x.defer[d].set(top[0],top[1]*.85)}}
     }
     govern(s);
+    if(typeof Faccoes!=='undefined')Faccoes.posts(s);
     Estratos.minute(s,m);
     for(const fe of P.feasts)if(!fe.done&&(s.frame>fe.until||fe.served>=fe.pot-.05)){fe.done=true;const h=s.all[fe.host];if(h&&fe.guests.size>=3&&s.rng()<.5)s.events.push({tick:s.tick,frame:s.frame,type:'ritual',agent:h.id,text:fe.guests.size+' pessoas comeram no banquete de '+h.name+'.'})}
     P.feasts=P.feasts.filter(f=>!f.done||s.frame-f.until<FPM);

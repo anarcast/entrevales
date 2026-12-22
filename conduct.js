@@ -242,6 +242,7 @@ const Conduct = (() => {
   function matchTarget(s,a,c,site,ctx){
     const t=c.tgt||{type:'any'};
     if(t.type==='any')return true;
+    if(t.type==='doctrine')return typeof Faccoes!=='undefined'&&Faccoes.affiliation(a)===t.id;
     const oid=ownerId(s,site),ow=oid!=null?s.all[oid]:null;
     switch(t.type){
       case 'agent':return oid===t.id;
@@ -291,6 +292,7 @@ const Conduct = (() => {
     }
     for(const r of s.rules){
       const n=normOf(r);if(!n||!Social.applies(r,a))continue;
+      if(typeof Faccoes!=='undefined'&&Faccoes.overruled(s,a,r))continue;
       // Pressão social mais o peso interno da norma (culpa, vergonha), que existe mesmo sem ninguém olhando.
       out.push({c:r.cond?{...n.c,cond:r.cond}:n.c,ctx:{rule:r},stake:(s.cfg.pressure*(.25+.6*(r.opinion??.55))+(typeof Regras!=='undefined'?Regras.guilt(s,a,r):0))*(typeof Regras!=='undefined'?Regras.conditional(s,a):1)});
     }
@@ -637,6 +639,7 @@ const Conduct = (() => {
     switch(t?.type){
       case 'agent':return nm(t.id)+' nem o que é seu';
       case 'group':return 'gente de '+Social.groupName(s,t.id);
+      case 'doctrine':return 'da doutrina '+t.id;
       case 'obj':{const o=s.objects.get(t.uid);return o?.kind==='fund'?'o fundo '+(o.id+1):o?.kind==='deposit'?'no '+Nature.DEPOSITS[o.res].name+' combinado':'o lugar combinado'}
       case 'area':return 'perto do lugar combinado';
       case 'kind':return t.kind==='fund'?'fundos comuns':t.kind;
