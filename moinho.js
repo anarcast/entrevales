@@ -7,7 +7,33 @@ const Moinho=(()=>{
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const stats=s=>s.moagem??={contratos:0,registrados:0,usos:0,taxas:0,farinha:0};
   const usable=(s,w)=>w&&w.done&&!w.dead&&w.type==='moinho'&&s.works.includes(w);
+  // Posse do moinho (SPEC Moinho Parte 4; MO-4, Issue #403, parte). Nenhuma forma é padrão: sai de quem construiu e de onde está a gente.
+  // patrao: o construtor de maior peso que emprega 2+ pessoas fica com o direito. comum: se 60% do trabalho é de um grupo e há ao menos tantos do grupo quanto de fora a <260 px,
+  // o direito é dos adultos do grupo por perto (usam de graça; de fora pagam). socios: os construtores (como antes). cfg.moinhoPosse=0 devolve o anterior.
+  const fair=s=>s.cfg.moinhoPosse!==0;
+  function form(s,w,builders){
+    const top=[...builders].sort((a,b)=>b.peso-a.peso||a.a.id-b.a.id)[0];
+    if(top&&s.agents.filter(x=>!x.dead&&x.service?.patron===top.a.id).length>=2)return {kind:'patrao',id:top.a.id};
+    const by=new Map();let total=0;for(const x of builders){total+=x.peso;if(x.a.group>=0)by.set(x.a.group,(by.get(x.a.group)||0)+x.peso)}
+    const [g,pg]=[...by].sort((a,b)=>b[1]-a[1])[0]||[];
+    if(g!=null&&pg>=.6*total){
+      let inG=0,out=0;for(const x of s.agents)if(!x.dead&&x.adult&&dist(x,w)<260){if(x.group===g)inG++;else out++}
+      if(inG>=out&&inG>=3)return {kind:'comum',id:g};
+    }
+    return {kind:'socios'};
+  }
   function owners(s,w){
+    const base=builderList(s,w);
+    if(!fair(s)||!base.length)return base;
+    let f=w.posse;
+    const vale=f&&(f.kind==='socios'||(f.kind==='patrao'&&s.all[f.id]&&!s.all[f.id].dead)||(f.kind==='comum'&&s.agents.some(a=>!a.dead&&a.group===f.id)));
+    if(!vale){f=w.posse=form(s,w,base);const t=s.tot??={};t['moinhoPosse_'+f.kind]=(t['moinhoPosse_'+f.kind]||0)+1;
+      s.emit?.('rule',base[0].a.id,'O direito sobre o moinho ficou como '+(f.kind==='patrao'?'do patrão':f.kind==='comum'?'bem comum do grupo':'dos construtores')+'.',0,w.x,w.y)}
+    if(f.kind==='patrao')return [{a:s.all[f.id],peso:1}];
+    if(f.kind==='comum'){const m=s.agents.filter(a=>!a.dead&&a.adult&&a.group===f.id&&dist(a,w)<600).map(a=>({a,peso:1}));return m.length?m:base}
+    return base;
+  }
+  function builderList(s,w){
     const builders=[...(w.builders||new Map())].map(([id,peso])=>({a:s.all[id],peso})).filter(x=>x.a&&!x.a.dead&&x.peso>0);
     if(!builders.length&&w.owner!=null&&s.all[w.owner]&&!s.all[w.owner].dead)builders.push({a:s.all[w.owner],peso:1});
     return builders;
@@ -22,6 +48,8 @@ const Moinho=(()=>{
   function quote(s,w,a,ctx,out,r){
     const list=owners(s,w),owner=representative(list);
     if(!owner||list.some(x=>x.a===a))return {w,fee:0,owner:owner?.id??null};
+    // Boicote: quem tem o dono por trapaceiro ou guarda rancor forte não leva grão ao moinho dele.
+    if(fair(s)&&(Social.cheater?.(a,owner.id)||(a.grudge.get(owner.id)||0)>.8))return null;
     const handTime=r.t,millTime=handTime*.45,bonus=1.25;
     const gain=ctx.gain(r.out,out*(bonus-1))+ctx.work(handTime)-ctx.work(millTime)-max(0,ctx.travel(w)-.3*ctx.travel(a.cave));
     const fullValue=max(.01,ctx.gain(r.out,out*bonus));
@@ -67,6 +95,12 @@ const Moinho=(()=>{
     for(const x of list)if(x.a!==a)paid+=s.econ.give(a,x.a,t.recipe.out,n*fee*x.peso/total);
     if(paid<=0)return;
     st.taxas+=paid;
+    // Roubo no peso: o dono desonesto tira um pouco a mais; quem percebe marca a reputação dele (a fofoca espalha).
+    const thief=representative(list);
+    if(fair(s)&&thief&&thief!==a&&s.rng()<.3*(thief.strategy?.fraud||0)){
+      const extra=s.econ.give(a,thief,t.recipe.out,n*.05);
+      if(extra>0){const tt=s.tot??={};tt.moinhoRoubo=(tt.moinhoRoubo||0)+1;if(s.rng()<.4){Social.observe(s,a,thief.id,false,1);Social.grudge(a,thief.id,.25);tt.moinhoRouboVisto=(tt.moinhoRouboVisto||0)+1}}
+    }
     let c=existing(s,w,a);
     if(!c){
       c={rate:fee,buyer:a.id,rounds:0,paid:0,until:s.frame+20*FPM,reg:null};
