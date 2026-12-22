@@ -33,7 +33,8 @@ const Nature = (() => {
     co: { name: 'coqueiral', biomes: null, island: true, n: 5, max: 6, regen: .06, living: true },
     // Recursos exclusivos de ilhas (SPEC §14.2, #135): sal marinho (conserva melhor que a salina) e especiarias (só crescem na costa insular). Só nascem em ilha (island:true).
     sm: { name: 'salinas marinhas', biomes: null, island: true, n: 2.5, max: 5, regen: .04, living: false },
-    pu: { name: 'caramujos de púrpura', biomes: null, island: true, n: 2, max: 3, regen: .05, living: true },
+    fl: { name: 'flores silvestres', biomes: ['campo', 'varzea', 'savana', 'floresta', 'serra', 'selva'], n: 12, max: 3, regen: .09, living: true },
+  pu: { name: 'caramujos de púrpura', biomes: null, island: true, n: 2, max: 3, regen: .05, living: true },
     es: { name: 'especiarias das ilhas', biomes: null, island: true, n: 2.5, max: 3, regen: .05, living: true },
     // Carvão das queimadas: só aparece onde uma árvore ardeu (oficios.js), nunca no início.
     cv: { name: 'monte de carvão', biomes: null, n: 0, max: 2, regen: 0, living: false, none: true },

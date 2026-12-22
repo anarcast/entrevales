@@ -37,7 +37,7 @@ const Technic = (() => {
     al:{F:.95,H:.1,warm:.35,gn:'ms',stem:'algodão'}, la:{F:.85,H:.15,warm:.7,gn:'fs',stem:'lã'}, pe:{F:.5,D:.3,H:.6,hide:1,warm:.5,gn:'fs',stem:'pele crua'},
     cc:{F:.7,D:.55,H:.1,leather:1,warm:.55,wet:.6,gn:'ms',stem:'couro curtido'},
     tu:{dye:'vermelho',B:.5,H:.4,gn:'ms',stem:'urucum'}, ta:{dye:'azul',B:.5,H:.4,gn:'ms',stem:'anil'}, tj:{dye:'amarelo',B:.5,H:.4,gn:'fs',stem:'açafroa'},
-    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},rs:{B:.1,Z:.3,D:.2,resin:1,gn:'fs',stem:'resina'},ce:{B:.2,Z:.7,D:.15,wax:1,gn:'fs',stem:'cera'},pp:{B:.15,Z:.5,gn:'fs',stem:'própolis'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
+    co:{E:1.2,H:.5,D:.3,gn:'mp',stem:'cocos'},sm:{Z:1.3,D:.2,gn:'ms',stem:'sal marinho'},fl:{B:.5,H:.5,dye:'rosa',gn:'fp',stem:'flores'},rs:{B:.1,Z:.3,D:.2,resin:1,gn:'fs',stem:'resina'},ce:{B:.2,Z:.7,D:.15,wax:1,gn:'fs',stem:'cera'},pp:{B:.15,Z:.5,gn:'fs',stem:'própolis'},pu:{dye:'púrpura',B:.6,H:.3,gn:'fs',stem:'púrpura'},es:{F:.55,B:.25,H:.3,Z:.15,gn:'fp',stem:'especiarias'},
     l:{Z:1,D:.2,gn:'ms',stem:'sal'},
     r:{E:.9,H:.6,gn:'fp',stem:'raízes'}, u:{E:.6,H:.9,gn:'mp',stem:'cogumelos'}, n:{E:1.5,H:.1,D:.4,gn:'fp',stem:'castanhas'},
     q:{F:.35,B:.2,H:.3,Z:.1,gn:'mp',stem:'temperos'}, z:{F:.4,H:.5,B:.1,gn:'fp',stem:'ervas'}, y:{E:1.1,H:.12,gn:'ms',stem:'feijão'},
@@ -392,7 +392,7 @@ const Technic = (() => {
     return best?{k:best,amt:(kiln?.18:.32)/max(.8,G[best].props.Q)*1.6}:null;
   }
   // ---------- Opções de atividade ----------
-  const RATE={a:1.5,j:1.7,p:2.3,o:1.2,l:1.1,g:1.3,r:1.4,u:1.1,n:1.2,q:.8,z:.9,y:1.2,t:1.3,i:.7,e:.8,fe:1.1,ag:.7,au:.5,cm:1.4,cv:1.6,al:1.2,tu:1,ta:1,tj:1,co:1.1,sm:1.2,es:.7,pu:.6};
+  const RATE={a:1.5,j:1.7,p:2.3,o:1.2,l:1.1,g:1.3,r:1.4,u:1.1,n:1.2,q:.8,z:.9,y:1.2,t:1.3,i:.7,e:.8,fe:1.1,ag:.7,au:.5,cm:1.4,cv:1.6,al:1.2,tu:1,ta:1,tj:1,co:1.1,sm:1.2,es:.7,pu:.6,fl:1.3};
   // Minérios: só com picareta.
   const ORES=new Set(['o','fe','ag','au']);
   function G0(s,k){return s.econ.GOODS[k]?.props}

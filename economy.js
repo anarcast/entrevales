@@ -29,7 +29,7 @@ const Economy = (() => {
     bc:{name:'cobre',rot:0},bf:{name:'ferro',rot:0},bp:{name:'prata',rot:0,symbolic:true},bo:{name:'ouro',rot:0,symbolic:true},
     // Fibras, peles e tinturas: matéria das roupas.
     al:{name:'algodão',rot:.01},la:{name:'lã',rot:.01},pe:{name:'pele crua',rot:.12},cc:{name:'couro curtido',rot:.004},
-    tu:{name:'urucum',rot:.05},ta:{name:'anil',rot:.05},tj:{name:'açafroa',rot:.05},co:{name:'cocos',food:1.2,rot:.06},sm:{name:'sal marinho',rot:.01},rs:{name:'resina',rot:.002},ce:{name:'cera',rot:.002},pp:{name:'própolis',rot:.004},pu:{name:'púrpura',rot:.02},es:{name:'especiarias',rot:.04},
+    tu:{name:'urucum',rot:.05},ta:{name:'anil',rot:.05},tj:{name:'açafroa',rot:.05},co:{name:'cocos',food:1.2,rot:.06},sm:{name:'sal marinho',rot:.01},fl:{name:'flores',rot:.12},rs:{name:'resina',rot:.002},ce:{name:'cera',rot:.002},pp:{name:'própolis',rot:.004},pu:{name:'púrpura',rot:.02},es:{name:'especiarias',rot:.04},
     // Peças feitas na forja e pelo carpinteiro.
     kf:{name:'machado de ferro',tool:'axe',tier:3,forge:true},pf:{name:'picareta de ferro',tool:'pick',tier:3,forge:true},
     hf:{name:'enxada de ferro',tool:'hoe',tier:3,forge:true},lf:{name:'lança de ferro',tool:'spear',tier:3,forge:true},

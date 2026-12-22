@@ -26,7 +26,7 @@ const Health = (() => {
   };
   const KEYS=Object.keys(DIS);
   // Ingredientes que podem servir de remédio e modos de preparo.
-  const HERBS=['z','i','l','q','u','v','t','n','f','j'];
+  const HERBS=['z','i','l','q','u','v','t','n','f','j','fl'];
   const METHODS={
     cru:{name:'mastigado cru',need:null,ext:1,conc:1,t:.25},
     cataplasma:{name:'em cataplasma',need:null,ext:1.2,conc:1,t:.3,topical:true},
