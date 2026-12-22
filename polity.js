@@ -278,13 +278,20 @@ const Polity = (() => {
       const A=G(s,w.a),B=G(s,w.b);
       if(!A||!B){w.over=true;w.end='dissolução';continue}
       const dur=time(s)-w.since;
-      if(dur<3)continue;
+      // RE-9B (Issue #382): com cfg.warVote ligado (padrão), a guerra dura ao menos 10 min antes do primeiro voto, e o voto pesa
+      // custos reais de quem vota (fome, ferimento) e o tempo desde o último combate ou saque, em vez de um termo que cai só com
+      // a duração e de um −.2 fixo. A trava da dívida de sangue (truceBloodLock) segue valendo na trégua. cfg.warVote=0: antigo.
+      const wv=s.cfg.warVote!==0;
+      if(wv){const act=w.loss.a+w.loss.b+w.raids.a+w.raids.b;if(act!==w.act){w.act=act;w.actT=time(s)}}
+      if(dur<(wv?10:3))continue;
+      const idle=wv?time(s)-(w.actT??w.since):0;
       // Cada lado avalia continuar: perdas, duração e cansaço pesam contra; rancor e saque, a favor.
       const judge=(g,side)=>{
         const mine=w.loss[side],theirs=w.loss[side==='a'?'b':'a'],loot=w.loot[side];
         let yes=0,n=0;const ballots=new Map();
         for(const id of g.members){const x=s.all[id];if(!x||!x.adult)continue;n++;
-          const u=.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot-.5*mine+.2*theirs-.08*dur+.3*x.boldness-.2+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0);
+          const u=wv?.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot-.5*mine+.2*theirs+.3*x.boldness-.8*clamp((45-x.energy)/45)-.4*clamp(1-x.hp/100)-.06*idle+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0)
+            :.4*(s.feuds.get(Social.key2(w.a,w.b))||0)/3+.15*loot-.5*mine+.2*theirs-.08*dur+.3*x.boldness-.2+(typeof Exercito!=='undefined'?Exercito.resolve(s,g.id):0);
           ballots.set(x.id,u>0);if(u>0)yes++}
         return tally(s,g,'guerra',yes,n,ballots);
       };
