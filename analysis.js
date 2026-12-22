@@ -763,7 +763,7 @@ const Analysis = (() => {
   function open(s,previous=null){
     const box=openModal('Análise',`<style>${style}</style><div id="analysis">
       <div class="an-bar">
-        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
+        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
         <span class="an-period">${clock(s.frame??s.tick*120)}</span>
         <button type="button" class="an-csv" title="Baixar indicadores por minuto${previous?' das duas simulações':''}" data-csv>
         <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M8 1v9M4.5 6.5 8 10l3.5-3.5M2 10v4h12v-4"/></svg> CSV</button>
@@ -791,6 +791,15 @@ const Analysis = (() => {
       }
       if(tab===10){area.innerHTML=statesTab(s);drawStates(area,s);return}
       if(tab===11){area.innerHTML=typeof Monitor!=='undefined'?Monitor.panel(s,{row,help,pct,n,safe}):help('Módulo monitor.js ausente.');return}
+      if(tab===12){
+        // Circulação e trocas (SPEC §30.4, #53): rosca de integração econômica (dentro × entre grupos) e conhecidos × estranhos, a partir de s.tot.circ*.
+        const T=s.tot||{},pc=(x,y)=>x+y>0?Math.round(100*x/(x+y))+'%':'—',f=x=>(x||0).toFixed(1).replace('.',',');
+        const rows=[['Dentro do grupo',T.circIntraN,T.circIntraV],['Entre grupos',T.circInterN,T.circInterV],['Sem grupo (um dos dois)',T.circSemN,T.circSemV],['Entre conhecidos',T.circConhN,T.circConhV],['Entre estranhos',T.circEstrN,T.circEstrV]];
+        area.innerHTML='<h3>Circulação e trocas</h3><table><tr><th>Trocas</th><th>Número</th><th>Volume</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+(r[1]||0)+'</td><td>'+f(r[2])+'</td></tr>').join('')+'</table>'
+          +'<p>Integração entre grupos: '+pc(T.circInterV,T.circIntraV)+' do volume. Estranhos: '+pc(T.circEstrV,T.circConhV)+' do volume.</p>'
+          +'<p>Só trocas diretas de bens (barter). Margem de preço entre estranhos e conhecidos não foi medida.</p>';
+        return;
+      }
       if(tab>=5){area.innerHTML=[ecology,polity,languages,material,s=>typeof Regras!=='undefined'?Regras.panel(s,{row,help,pct,n,safe}):''][tab-5](s);return}
       const index=indices[tab],[title,explanation,series,limit]=indicators[index];
       const items=indicators.map(([name],i)=>[i,name]).filter(([i])=>tab?i>=5:i<5);
