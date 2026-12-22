@@ -103,7 +103,7 @@ const Relig=(()=>{
     for(const a of ps){
       approach(a.religVec,t.religVec,AXES,.09);
       const old=t.attendance.get(a.id);t.attendance.set(a.id,{last:s.frame,n:(old?.n||0)+1});
-      if(deity&&believers.includes(a)){a.beliefs[deity.id]=clamp((a.beliefs[deity.id]||0)+.12);Reify.bump(a,'deity:'+deity.id,.08)}
+      if(deity&&believers.includes(a)){a.beliefs[deity.id]=clamp((a.beliefs[deity.id]||0)+.12);s.cfg.reifyReform===0?Reify.bump(a,'deity:'+deity.id,.08):Reify.bumpCRED(a,'deity:'+deity.id)}
     }
     if(deity)deity.rites++;R.stats.rites++;
     organize(s,t,true);

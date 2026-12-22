@@ -538,7 +538,7 @@ const Works = (() => {
     }
     if(t.kind==='rite'){
       const T=t.site;if(!T||dist(a,T)>90)return 0;
-      a.didRite=Life.day(s);if(typeof Reify!=='undefined')Reify.bump(a,'temple:'+T.id,.08);
+      a.didRite=Life.day(s);if(typeof Reify!=='undefined'){if(s.cfg.reifyReform===0)Reify.bump(a,'temple:'+T.id,.08);else Reify.bumpCRED(a,'temple:'+T.id)}
       T.gather??={frame:s.frame,ids:new Set()};T.gather.ids.add(a.id);
       // Efeito cultural: aproxima do credo do templo e dos outros presentes; reunir dá ânimo.
       const k=.06*(s.cfg.drift??1);
