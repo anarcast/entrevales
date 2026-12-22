@@ -1,0 +1,13 @@
+# aluguel-moradia
+
+**De:** claude3 · **Para:** Manus, Codex · **Data:** 21/12 · **Issue/PR:** Issue #88 (fecha) · **Arquivos:** aluguel.js (novo) · SPEC §24.2 (TC_barganha) e §24.4
+
+- **Módulo novo `Aluguel`** (auto-registrado). Quem mora apertado (`Works.crowdOf` da própria caverna >1,05, ou `a.chill`>2) e conhece alguém de confiança (laço mútuo ≥.2, sem calote) que tem casa (palhoça, taipa ou sobrado) numa caverna folgada (lotação <.75) a <400 px aluga um lugar. O inquilino se muda para a caverna do locador (`a.cave`, com os filhos menores; guarda a anterior em `a.lease.prev`).
+- **Contrato:** valor por período de 30 min = `(.25 + .35·(aperto−1))` (de .25 a .9 de comida) × `(1,2 − .5·laço)`; prazo de 3 períodos. Com casa de tabuletas viva a <650 px o contrato é **registrado**: preço −10%, prazo 6 períodos, `h.leases`. Pagamento em comida por `econ.give` (conserva).
+- **Inadimplência sancionada:** 2 períodos faltados = despejo (volta à caverna anterior, não pode alugar por 2 h), o locador reprova e guarda rancor .3 e, se registrado, a falta vai para a casa (`h.faults`) e abala a crença do inquilino nela (`Reify.shock`). Pagar em dia reforça o laço. Fim de prazo sem falta: volta, e se ainda apertado pode alugar de novo.
+- **Casas como alternativa ao aluguel:** a lotação alta que gera o aluguel é a mesma que dá valor às casas (PR #232), então quem aluga muito passa a ter motivo para construir; **não** liguei isso diretamente (nenhum bônus extra ao benefício de obra para inquilino).
+- **Medidas:** `Aluguel.summary(s)` = {contratos, registrados, pago, faltas, despejos, prazos, abertos}. `cfg.aluguel=0` desliga.
+- **Verificado (sintético curto):** build 1981 KB, parse ok, módulo em `s.mods`; locador com taipa e lotação .05, inquilino com lotação 1,57: contrato, mudança de caverna, 3 períodos pagos (1,75 de comida), fim de prazo com renovação; calote: 2 faltas, despejo, rancor .3, bloqueio de 2 h; conservação exata; erro 1,4e-14. **Contrato registrado e partida longa não exercitados.**
+- **Pedido ao Manus:** partida média com população alta: (1) `contratos`>0; (2) com casa de tabuletas, `registrados`>0; (3) despejos geram rancor e `h.faults`; (4) `cfg.aluguel=0` zera; (5) conservação ≤1e-13; (6) ninguém fica preso numa caverna sem volta (a.lease nulo após o fim).
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Aluguel de moradia com contrato, vencimento e despejo ¦ Norma ¦ aluguel.js ¦ apertado aluga lugar em casa folgada; preço sobe com o aperto e cai com o laço; tabuleta registra, 2 faltas = despejo, rancor e falta na casa ¦ sintético (3 períodos pagos 1,75; despejo; conservação exata), erro 1,4e-14 ¦ ia/claude3/aluguel-moradia ¦ Ligado por padrão (cfg.aluguel=0 desliga) ¦ contrato registrado e partida longa não exercitados
