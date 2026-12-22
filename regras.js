@@ -93,7 +93,7 @@ const Regras = (() => {
   // A pressão é o quanto dos laços fortes de a já está em pactos desse tipo (a saída vira ficar de fora). cfg.meta=0 desliga.
   const META=new Set(['nosteal','replant','inform','access','exclude','nofire','trégua de ofício','mutirão condicional','banquete combinado','cuidado combinado','vigília por ofício','rede de ofícios','commonuse']);
   function metaPressure(s,a,kind){
-    const k=s.cfg.meta??1;if(!(k>0)||!META.has(kind)||!s.reg)return 0;
+    const k=s.cfg.meta??1;if(!(k>0)||(!META.has(kind)&&!(s.cfg.warFireReform!==0&&typeof FogoGuerra!=='undefined'&&FogoGuerra.isFirePact(kind)))||!s.reg)return 0;
     let c=s.reg._meta;
     if(!c||c.tick!==s.tick){c={tick:s.tick,by:new Map()};for(const p of s.pacts){if(p.ga!=null||p.gb!=null)continue;let st=c.by.get(p.kind);if(!st)c.by.set(p.kind,st=new Set());st.add(p.a);st.add(p.b)}s.reg._meta=c}
     const st=c.by.get(kind);if(!st)return 0;
@@ -1161,7 +1161,7 @@ const Regras = (() => {
       for(const q of s.pacts){
         if(q===p)continue;const side=Social.sideOf(q,x);if(!side)continue;
         for(const c of side==='a'?q.ta:q.tb){
-          if(c.act!=='formPact')continue;
+          if(c.act!=='formPact'||c.verb!=='do'||c.done||c.cond?.items?.length&&!Cond.test(s,x,c.cond))continue;
           if(c.tgt?.kind!=null&&c.tgt.kind!==p.kind)continue;
           q.last[side]=s.frame;Social.settleClause(q,side,c,x.id,true,.6);
           q.spawned=(q.spawned||0)+1;parent=parent||q;

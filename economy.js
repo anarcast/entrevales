@@ -1007,7 +1007,7 @@ const Economy = (() => {
       if(fire)for(const b of s.agents)if(b!==a&&abs(b.cave.x-fire.x)<260&&dist(b.cave,fire)<260)others+=(Life.kin(a,b)||(a.group>=0&&b.group===a.group)?.5:.2)*(.5+a.solidarity);
       if(fire&&fd<420&&!a.pregnant)consider({kind:'extinguish',site:fire,t:.4},(mine?1.3:.2)+min(1.2,others)+.7*min(1,Social.brigade(s,a,fire))-work(.4)-travel(fire));
     }
-    if(fighter&&s.fires.length<3){
+    if(fighter&&s.fires.length<(typeof FogoGuerra!=='undefined'?FogoGuerra.limit(s,a):3)){
       // Sem tocha, leva-se uma brasa do fogo de casa: custa a ida até o abrigo e o risco de ela apagar no caminho.
       const tg=Social.arsonTarget(s,a);
       if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive,enemy:tg.enemy},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree,tg.motive)-(torch?0:.12+.6*travel(a.cave)));
@@ -1253,7 +1253,7 @@ const Economy = (() => {
     if(p.kind==='pause')return task(s,a,{kind:'pause',site:null,t:0,dur:40+floor(s.rng()*50*(1-(a.stamina??100)/100)+20),main:true});
     const o={...p,dur:frames(p.t||.3),dest,main:true,q:1};
     if(p.kind==='guard'){o.h=p.h;if(p.watch)Vigia.start(s,o)}
-    if(['raid','hunt','tame','slaughter','assault'].includes(p.kind)&&['agent','animal'].includes(p.site.kind))o.aim={x:p.site.x,y:p.site.y};
+    if((['raid','hunt','tame','slaughter','assault'].includes(p.kind)||p.kind==='burn'&&p.warArson)&&['agent','animal'].includes(p.site.kind))o.aim={x:p.site.x,y:p.site.y};
     // Quem vai cortejar segue a pessoa, que anda, como no saque e na caça; sem isso chegava aonde ela estava e 70% das vezes
     // ela já tinha ido embora. cfg.courtTrack=0 volta ao antigo.
     else if((p.kind==='cuidar'||p.kind==='court'&&s.cfg.courtTrack!==0)&&p.site?.kind==='agent')o.aim={x:p.site.x,y:p.site.y};
@@ -1539,6 +1539,8 @@ const Economy = (() => {
     }else if(t.kind==='extinguish'){
       const n=Life.extinguish(s,a,obj);
       if(n){Social.extinguished(s,a,obj);if(Social.brigade(s,a,obj)>0){const T=s.tot??={};T.brigadeActs=(T.brigadeActs||0)+1}a.detail='Ajudou a conter o fogo.';got=1}else a.detail='O fogo já tinha passado.';
+    }else if(t.kind==='burn'&&t.warArson&&typeof FogoGuerra!=='undefined'){
+      got=FogoGuerra.finish(s,a,t,m);if(got>0&&toolTier(a,'torch'))wearTool(s,a,'torch',.35);
     }else if(t.kind==='burn'){
       const controlled=s.cfg.fireTactics!==0&&t.motive==='clear';
       if(!obj.burning&&!obj.regrow&&Life.ignite(s,obj,0,a.id,controlled)){

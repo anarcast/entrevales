@@ -119,15 +119,15 @@ const FogoGuerra = (() => {
   function fuelOf(s,a){
     let key=null,accel=0;
     for(const k of s.econ.KEYS)if((a.stock[k]||0)>=.1){
-      const v=Technic.accelOf(s.econ.GOODS[k]?.props);
+      const p=s.econ.GOODS[k]?.props,v=Math.max(Technic.accelOf(p),k==='rs'||p?.resin?.65:0);
       if(v>accel){key=k;accel=v}
     }
     return { key,accel,wood:(a.stock.w||0)+(a.stock.v||0),torch:s.econ.toolTier(a,'torch') };
   }
   function canStart(s,a,o,fuel){
-    if(!combustible(s,o)||active(s,o)||dist(a,o)>540)return false;
+    if(!o||dist(a,o)>540||!combustible(s,o)||active(s,o))return false;
     if(!Knowledge.canIgnite(s,a,o))return false;
-    if(o.kind==='agent'&&!fuel.torch&&!fuel.key&&fuel.wood<.15)return false;
+    if(o.kind!=='tree'&&!fuel.torch&&!fuel.key&&fuel.wood<.15&&!(a.emberUntil>s.frame))return false;
     return true;
   }
   function opportunity(s,a,c){
@@ -225,12 +225,12 @@ const FogoGuerra = (() => {
     const o=t.fireTarget,period=s.frame-(t.lastFireDamage??t.fireBorn??s.frame);
     if(o&&period>=15){
       t.lastFireDamage=s.frame;
-      if(o.kind==='fund'||o.kind==='cave'){if(hurtStock(s,t,o,level)>0)harm(s,t,o)}
+      if((o.kind==='fund'||o.kind==='cave')&&s.cfg.burnInjury!==0){if(hurtStock(s,t,o,level)>0)harm(s,t,o)}
       else if(o.kind==='plot'&&o.crop&&s.cfg.burnInjury!==0){harm(s,t,o);Queimadura.burnCrop(s,s.all[t.firedBy],o)}
       else if(o.kind==='deposit'&&o.stock>0){o.stock=Math.max(0,o.stock-.07*level*o.max);harm(s,t,o)}
     }
     if(t.fireGen>=7||level<2)return;
-    for(const u of candidates(s,false)){
+    for(const u of [...s.world.cells.filter(c=>c.crop),...s.world.deposits,...s.world.funds,...s.world.caves]){
       if(u.kind==='tree'||u===o||dist(t,u)>46||!combustible(s,u)||active(s,u)||s.world.bank(u.x,u.y)<6)continue;
       const mul=typeof Fogo!=='undefined'?Fogo.spreadMul(s,t,u):1;
       if(s.rng()<.010*level*(s.dryAt?.(u)||1)*s.cfg.fireSpread*mul*spreadMul(s,t)*(1-dist(t,u)/62)){
@@ -282,7 +282,7 @@ const FogoGuerra = (() => {
     return out;
   }
   function value(s,a,b,c){
-    if(!on(s)||c.act!=='burn'||!['warEnemy','enemyFund','cheaterClaim','foreignClaim','foreignUse','groupAssets'].includes(c.tgt.type))return null;
+    if(!on(s)||c.act!=='burn'||!['warEnemy','enemyFund','cheaterClaim','foreignClaim','foreignUse','groupAssets','agent'].includes(c.tgt.type))return null;
     const scale=Math.max(escalation(s,a),escalation(s,b));
     if(c.verb==='not')return [.05+.16*scale*a.boldness,.25+.75*scale+.1*Math.min(2,b.fireSeen||0)];
     const fuel=fuelOf(s,a),benefit=.35+1.4*scale+.25*Math.min(2,b.grudge?.size||0);
@@ -312,7 +312,7 @@ const FogoGuerra = (() => {
       }
     }
   }
-  return {register,options,minute,finish,tickFire,finishFocus,spreadMul,inherit,target,describeTarget,escalation,limit,designs,value,formed,isFirePact,opportunity,prohibited,legitimate,owner};
+  return {register,options,minute,finish,tickFire,finishFocus,spreadMul,inherit,target,describeTarget,escalation,limit,designs,value,formed,isFirePact,opportunity,prohibited,legitimate,owner,observe};
 })();
 FogoGuerra.register();
 (globalThis.EntrevalesMods??=[]).push({nome:'FogoGuerra',ordem:145,mod:FogoGuerra});
