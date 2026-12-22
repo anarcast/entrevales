@@ -811,7 +811,7 @@ const Economy = (() => {
       if(free>1&&!spare)consider({kind:'hunt',site:n,r:'m',t:.6,q},chance*gain('m',min(free,n.meat/q))-work(.6,.4,q)-risk-travel(n)-(hspear?0:.25));
       // Domesticar: vale pela carne futura e pelo que o animal dá vivo (leite, ovos, tração).
       // O cavalo não precisa de cercado: vive solto junto ao abrigo de quem o domou (cria só nasce em cercado).
-      const tpen=pen||(SP.ride?a.cave:null);
+      const tpen=pen||(SP.ride?a.cave:null)||(typeof Domar!=='undefined'?Domar.stakeOption(s,a):null);
       if(SP.tame&&tpen&&seed>=.6){
         const d=SP.difficulty||1,alive=(SP.milk?.5*V.m:0)+(SP.eggs?.45*V.m:0)+(SP.draft?.35*(V.w+V.s):0)+(SP.ride?.9*(V.m+.6*V.f)+.4*(a.strategy?.explore??.5):0);
         // Um par no cercado se reproduz: o segundo bicho da mesma espécie vale pela cria futura.
@@ -1364,7 +1364,8 @@ const Economy = (() => {
         // A isca é fruta ou, na falta dela, grão (o planejamento já conta os dois).
         const bait=stock(a,'f')>=.5?'f':stock(a,'g')>=.5?'g':'f';
         const fruit=use(a,bait,.5);m.input[bait]+=fruit;
-        if(fruit>.2&&s.rng()<min(.9,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1))){
+        if(fruit>.2&&s.rng()<min(.95,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1)+(typeof Domar!=='undefined'?Domar.tamedChance(n):0))){
+          if(t.pen.pending){const st=typeof Domar!=='undefined'?Domar.makeStake(s,a,t.pen):null;if(!st){a.detail='Faltou corda para prender o animal.';return 0}t.pen=st}
           n.wild=false;n.pen=t.pen;n.tamer=a.id;n.prey=null;
           Social.claim(s,a,n,2.2);Social.claim(s,a,t.pen,.6);
           m.tamed++;(s.tot??={}).tame=(s.tot.tame||0)+1;
