@@ -114,7 +114,7 @@ const Regras = (() => {
     const k=s.cfg.tcost??1;if(!k)return {a:0,b:0,total:0};
     const est=Life.estrangement(a,b),intel=Lang.intel(a,b),d=min(1,dist(a,b)/900);
     const negotiate=.015+.05*est*(1-.65*intel)+.02*d;
-    const measure=(MEASURE[kind]??.035)*(1+4*measureOf(s,a,b));
+    const measure=(MEASURE[kind]??.035)*(1+4*measureOf(s,a,b))*(typeof Marca!=='undefined'?1-Marca.ease(s,a,b):1);
     const mon=(MONIT[kind]??.5);
     const monitor=.03*(1-.7*mon);
     const R=s.reg||init(s)||s.reg;
@@ -123,7 +123,9 @@ const Regras = (() => {
     // 'pact:tipo'), negociar, vigiar e fazer cumprir custa menos, até a metade. Medir continua custando o mesmo.
     // cfg.habitLoop=0 desliga.
     const hab=s.cfg.habitLoop===0||typeof Reify==='undefined'?0:.5*((a.instBelief?.['pact:'+kind]?.s||0)+(b.instBelief?.['pact:'+kind]?.s||0))/2;
-    const total=k*((negotiate+monitor+enforce)*(1-hab)+measure);
+    // Tabuleta por perto (escritura.js): vigiar, fazer cumprir e medir custam menos.
+    const esc=typeof Escritura==='undefined'?0:Escritura.cover(s,a,b);
+    const total=esc>0?k*((negotiate+(monitor+enforce)*(1-.6*esc))*(1-hab)+measure*(1-.4*esc)):k*((negotiate+monitor+enforce)*(1-hab)+measure);
     // O proponente arca com mais da negociação; quem vê menos arca com mais da medição.
     return {a:total*.58,b:total*.42,total,negotiate,measure,monitor,enforce};
   }

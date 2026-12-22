@@ -1123,6 +1123,7 @@ const Social = (() => {
 
   // ---------- Mortes ----------
   function death(s,a,cause,killer){
+    const regs=s.arch?.houses.length?s.pacts.filter(p=>p.reg&&(p.a===a.id||p.b===a.id)):null;
     for(let i=s.pacts.length-1;i>=0;i--){
       const p=s.pacts[i];
       if((p.ga==null&&p.a===a.id)||(p.gb==null&&p.b===a.id)){endPact(s,p);s.pacts.splice(i,1)}
@@ -1138,6 +1139,7 @@ const Social = (() => {
       if(heir&&v>0){o.claims.set(heir.id,(o.claims.get(heir.id)||0)+v*.8);heir.claims.add(uid)}
     }
     Estratos.inherit(s,a,heir);
+    if(typeof Escritura!=='undefined'&&(regs||s.escDividas?.length))Escritura.death(s,a,heir,regs||[]);
     a.claims.clear();
     Technic.forget(s,a);
     for(const d of s.tech.devices)if(d.owner===a.id)d.owner=heir?heir.id:-1;
@@ -1245,7 +1247,7 @@ const Social = (() => {
   // propose() calcula uma vez por par e reaproveita em toda a grade de frações (desempenho; mesmo resultado).
   function pactRel(s,me,peer){
     // Quem mal se entende confia menos no que foi combinado.
-    const estrangement=Life.estrangement(me,peer),intel=Lang.intel(me,peer),familiar=familiarity(me,peer,s.frame);
+    const estrangement=Life.estrangement(me,peer),intel=Lang.intel(me,peer),fam0=familiarity(me,peer,s.frame),esc=s.arch?.houses.length&&typeof Escritura!=='undefined'?Escritura.cover(s,me,peer):0,familiar=esc>0?max(fam0,.7*esc):fam0;
     const R=typeof Regras!=='undefined'?Regras:null;
     let trust=rel(me,peer.id)*(1-.65*estrangement)*(.05+.95*intel)*(.35+.65*familiar)*(R?R.faith(s,me):1);
     const bond=.05+.08*min(2,me.ties.get(peer.id)||0);
@@ -1793,27 +1795,30 @@ const Social = (() => {
     const talk=.62+.38*Lang.intel(a,b);
     // Bens unitários (ferramentas, cestos, mochilas) só trocam de mão em unidades inteiras.
     const U=k=>s.econ.unit(k);
+    const mk=typeof Marca!=='undefined'&&s.cfg.marca!==0;
     for(const r1 of goods){
       if(avail(a,r1)<(U(r1)?1:.25))continue;
       if(Va[r1]>=Vb[r1]*.9)continue;
+      if(mk&&Marca.hold(s,a,r1))continue;
+      const seenA=mk?1-Marca.expect(s,b,a,r1):1;
       for(const f1 of [.2,.4]){
         let q1=avail(a,r1)*f1;
         if(U(r1)){q1=f1<.3?1:Math.floor(avail(a,r1)*f1);if(q1<(f1<.3?1:2)||q1>avail(a,r1))continue}
         if(q1<.15)continue;
         const pays=[];
-        for(const r2 of goods){if(r2!==r1&&avail(b,r2)>=(U(r2)?1:.25)&&Vb[r2]<Va[r2]*.95)pays.push({kind:'good',r:r2,max:U(r2)?avail(b,r2):avail(b,r2)*.5})}
+        for(const r2 of goods){if(r2!==r1&&avail(b,r2)>=(U(r2)?1:.25)&&Vb[r2]<Va[r2]*.95&&!(mk&&Marca.hold(s,b,r2)))pays.push({kind:'good',seen:mk?1-Marca.expect(s,a,b,r2):1,r:r2,max:U(r2)?avail(b,r2):avail(b,r2)*.5})}
         const held=b.tokens.filter(t=>t.issuer!==a.id);
         if(held.length)pays.push({kind:'tokens',list:held});
         if(b.stock.s+b.cave.stock.s+b.stock.w+b.cave.stock.w>=.06&&!cheater(a,b.id)&&familiarity(a,b,s.frame)>.42&&Lang.intel(a,b)>.35&&Life.estrangement(a,b)<.78&&s.tokens.filter(t=>!t.dead&&t.issuer===b.id).length<6)pays.push({kind:'credit'});
         for(const pay of pays){
           for(const price of [.4,.6,.8,1,1.3,1.7,2.2,3]){
             let ua,ub,q2;
-            const giveA=gainLin(Va[r1],q1),getB=gainLin(Vb[r1],q1);
+            const giveA=gainLin(Va[r1],q1),getB=gainLin(Vb[r1],q1)*seenA;
             if(pay.kind==='good'){
               q2=q1*price*Va[r1]/max(.01,Va[pay.r]);
               if(U(pay.r))q2=Math.round(q2);
               if(q2>pay.max||q2<(U(pay.r)?1:.15))continue;
-              ua=gainLin(Va[pay.r],q2)-giveA;ub=getB-gainLin(Vb[pay.r],q2);
+              ua=gainLin(Va[pay.r],q2)*pay.seen-giveA;ub=getB-gainLin(Vb[pay.r],q2);
             }else if(pay.kind==='tokens'){
               const tv=tokenValue(a,pay.list);
               const ratio=min(1,q1*price/max(.01,pay.list.reduce((v,t)=>v+t.value,0)));
@@ -1837,9 +1842,11 @@ const Social = (() => {
     if(!best)return false;
     const {r1,q1,pay,q2}=best;
     const got=s.econ.use(a,r1,q1);b.stock[r1]+=got;
+    if(mk)Marca.sold(s,a,b,r1,got);
     let text;
     if(pay.kind==='good'){
       const back=s.econ.use(b,pay.r,q2);a.stock[pay.r]+=back;
+      if(mk)Marca.sold(s,b,a,pay.r,back);
       // A troca só depende da revenda se o valor de uso isolado não bastava.
       Estratos.movement(s,a,b,r1,got,Vb[r1]>useB[r1]&&
         (gainLin(useB[r1],got)-gainLin(Vb[pay.r],back))*talk<=.02);

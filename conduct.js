@@ -444,6 +444,7 @@ const Conduct = (() => {
       const v=t.site.kind==='agent'?t.site:t.site.kind==='cave'?t.site.owner:null;
       if(t.kind==='raid'){witness(s,a,v,t.site.kind==='fund'?'fundraid':'raid',t.site);if(v&&!v.dead&&dist(v,t.site)<80)attacked(s,a,v,t.site);if(got>0&&!a.dead)caught(s,a,v,t.site,t.loot||{[t.r||'f']:got})}
       if(t.site.kind==='fund')for(const b of s.agents)if(b!==a&&b.fund===t.site.id&&dist(b,t.site)<250)Social.record(s,b,'nofundraid');
+      if(t.site.kind==='fund'&&typeof Federacao!=='undefined')Federacao.raided(s,a,t.site,t.r||'f',got);
       if(got>0)sacraViolation(s,a,t.site);
       if(got>0&&t.why==='grudge'&&typeof Moral!=='undefined')Moral.sanction(s,a,v,'private');
       if(v&&v.group>=0&&v.group===a.group)for(const b of s.agents)if(b!==a&&b.group===a.group&&dist(b,a)<200)Social.record(s,b,t.kind==='raid'?'nosteal':'noassault');

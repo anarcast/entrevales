@@ -281,7 +281,7 @@ const Economy = (() => {
     s.natureLabor=0;
     s.econ={values:a=>values(s,a),use,draw,bag,foodOf,quantity,load,KEYS,FOOD,TOOLS,GOODS,HAND,hand,give:transfer,toolTier,sk,FUND_BUILD,SHELTER_UP,KEEP,
       contest,produce:(s2,a,r,n)=>produce(s2,a,r,n),define:(k,g)=>define(s,k,g),BASEGOODS,believed,learnPlot:learn,stock,
-      unit,whole,move,wearUnit:(a,k,x)=>wearUnit(s,a,k,x),wornOf,mkTask:(a,o)=>task(s,a,o)};
+      unit,whole,move,wearUnit:(a,k,x)=>wearUnit(s,a,k,x),wornOf,passWear,mkTask:(a,o)=>task(s,a,o)};
     Technic.init(s);
     Social.init(s);
     Lang.init(s);
@@ -554,6 +554,11 @@ const Economy = (() => {
     return broke;
   }
   function wornOf(b,k){return WEAR.get(b)?.[k]||0}
+  // Numa troca (marca.js): o desgaste dos estoques de quem deu que ficaram sem nenhuma peça vai para o estoque de quem recebeu.
+  function passWear(from,to,k){
+    let w=0;for(const b of [from.stock,from.cave.stock]){const f=WEAR.get(b);if(b[k]<1&&f?.[k]>0){w+=f[k];f[k]=0}}
+    w=min(w,.95);if(w>0){const t=wearOf(to.stock);t[k]=(t[k]||0)+w}return w;
+  }
   function toolTier(a,kind){
     let t=0;
     for(const k of TOOLS)if(stock(a,k)>=.999)t=max(t,tierOf(k,kind));
@@ -660,7 +665,7 @@ const Economy = (() => {
     const boat=typeof Barco!=='undefined'?Barco.level(s,a)||false:(s.cfg.barcoVela!==0&&(a.stock.vl||0)+(a.cave.stock.vl||0)>=1)?2:(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
     // Exploradores pesam menos a distância e se sentem atraídos por onde nunca estiveram.
     const ex=a.strategy?.explore??.5,exK=(s.cfg.exploreDrive??1)*(ex-.5);
-    const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
+    const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(boat&&typeof Works!=='undefined'&&W.landOf(a.x,a.y)!==W.landOf(site.x,site.y)?Works.caisFator(s,a,site):1)*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
     const times=[.36*left,.68*left,left];
     const night=Life.isNight(s),torch=toolTier(a,'torch')>0,fighter=Life.canFight(a)&&!a.pregnant;
     const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0};
@@ -1628,6 +1633,7 @@ const Economy = (() => {
     let need=effortCost(a,(t.t||0)+a.extra,force,a.q)*(a.adult?1:.35+.5*a.dev.body)*(a.pregnant?1.35:1)*(a.lactating>s.frame?((a.alloUntil||0)>s.frame?1.04:1.2):1);
     // rho: parcela da capacidade gasta para repor o próprio esforço (0,62 é o padrão). Mais alto, trabalhar consome mais.
     need*=(s.cfg.rho??.62)/.62;
+    if(a.army!=null&&typeof Campanha!=='undefined')need*=Campanha.effort(s,a,t);
     a.extra=0;a.demand=need;
     let want=need+(100-a.energy)/71,ate=0;
     if(typeof Technic!=='undefined'&&s.cfg.cookPlan!==0&&s.cfg.cookMeal!==0)Technic.mealCook(s,a,want);
