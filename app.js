@@ -838,7 +838,7 @@ function describe(o){
   if(o.kind==='animal'){
     const SP=Nature.SPECIES[o.species]||{},nm=SP.name||o.species,name=nm[0].toUpperCase()+nm.slice(1);
     const traits=[SP.predator?'Predador: ataca pessoas e animais pequenos. Tochas, muros e companhia afastam.':'',SP.venom?'Venenosa: pica quem passa muito perto.':'',SP.crops?'Revira plantações sem cerca.':'',SP.risk>.4&&!SP.predator?'Revida quando caçado.':'',SP.tame?(o.wild?'Pode ser levado a um cercado.':'Vive num cercado e se reproduz.'):'',SP.milk?'Domesticado, dá leite.':'',SP.eggs?'Domesticada, dá ovos.':'',SP.draft?'Domesticado, puxa arado.':''].filter(Boolean).join(' ');
-    return {head:`<h3>${mark(SP.tame?'tame':SP.predator?'attack':'hunt')} ${esc(name)}${o.wild?'':' (domesticado)'}</h3>`,
+    return {head:`<h3>${mark(SP.tame?'tame':SP.predator?'attack':'hunt')} ${esc(name)}${o.cao?' (cão da casa)':o.wild?'':' (domesticado)'}</h3>`,
       body:`${line('Vida',fmt(o.hp,1))}${line('Carne',fmt(o.meat,1))}${line('Alimentado',pc(Math.max(0,o.food??0)))}${line('Idade',fmt(o.age||0,0)+' min · geração '+(o.gen||0))}
       ${o.genes?line('Temperamento',(o.genes.bold>.62?'ousado':o.genes.bold<.38?'arisco':'cauteloso')+' · '+(o.genes.herd>.6?'vive em bando':o.genes.herd<.4?'solitário':'às vezes em bando')+' · '+(o.genes.speed>.6?'rápido':o.genes.speed<.4?'lento':'passo médio')):''}
       <p class="subtle">${traits} Come ${({pasto:'capim e brotos',onivoro:'pasto, frutas caídas e o que achar',carne:'o que caça'})[Nature.DIET?.[o.species]]||'o que acha'}. Herda o temperamento dos pais.</p>
