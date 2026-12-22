@@ -21,7 +21,8 @@ const Ferraria = (() => {
   const sameGroup=(s,a,b)=>a.group>=0&&b&&a.group===b.group;
   // Acesso: 2 = dono ou grupo, 1 = estranho que paga taxa, 0 = fechada para ele.
   function access(s,a,m){
-    if(m.owner===a.id)return 2;
+    if(m.owner===a.id||m.builder===a.id)return 2;
+    if(m.fundingFund!=null&&a.fund===m.fundingFund)return 2;
     const o=s.all?.[m.owner];
     if(sameGroup(s,a,o))return 2;
     return m.open?1:0;
@@ -54,6 +55,31 @@ const Ferraria = (() => {
     }
     return null;
   }
+  // Financiamento com os estoques reais e direito de uso do financiador.
+  function funding(s,a,requested){
+    const cost=(stock,reserve=0)=>stock('s')>=1&&stock('w')>=4+reserve?{w:4,s:1}:stock('w')>=7+reserve?{w:7,s:0}:null;
+    const self=cost(k=>have(a,k));
+    if((!requested||requested.kind==='self')&&self)return {kind:'self',cost:self};
+    if(requested?.kind==='self'||s.cfg.smithyFunding===0)return null;
+    const patron=a.service&&s.all[a.service.patron];
+    if(patron&&!patron.dead&&patron.adult&&patron!==a&&dist(patron.cave,a.cave)<460&&
+       s.econ.foodOf(patron.stock)+s.econ.foodOf(patron.cave.stock)>=1.5*max(1,patron.household||1)&&
+       (!requested||requested.kind==='patron'&&requested.id===patron.id)){
+      const c=cost(k=>have(patron,k),2);
+      const wants=s.econ.values(patron);
+      const benefit=max(wants.kf||0,wants.pf||0,wants.hf||0,wants.lf||0,wants.am||0)+
+        min(1,have(patron,'fe')+have(patron,'o')+have(patron,'bf'))*.4;
+      if(c&&benefit>.4)return {kind:'patron',id:patron.id,cost:c};
+    }
+    const f=a.fund!=null?s.world.funds[a.fund]:null;
+    if(f?.built&&a.group>=0&&f.group===a.group&&dist(a.cave,f)<460&&
+       (!requested||requested.kind==='fund'&&requested.id===f.id)&&
+       Reify.has(s,a.group,'fund:'+f.id,Reify.THETA_COLETIVO)){
+      const c=cost(k=>f.stock[k]||0,2);
+      if(c)return {kind:'fund',id:f.id,cost:c};
+    }
+    return null;
+  }
   function options(s,a,ctx){
     if(s.cfg.ferraria===0||!a.adult||a.pregnant)return;
     if(s.frame<(a.ferAt||0))return;
@@ -65,12 +91,13 @@ const Ferraria = (() => {
     const want=max(V.kf||0,V.pf||0,V.lf||0,V.hf||0,V.am||0);
     const m=near(s,a);
     // 1. Construir: ninguém por perto com uma oficina e eu tenho motivo (minério, saber fundir, desejo de peças).
-    if(!m&&!smithies(s).some(x=>dist(x,a.cave)<460&&access(s,a,x)>0)&&have(a,'w')>=(have(a,'s')>=1?4:7)){
+    const finance=!m&&!smithies(s).some(x=>dist(x,a.cave)<460&&access(s,a,x)>0)?funding(s,a):null;
+    if(finance){
       const plan=sitePlan(s,a);
       if(plan){
         const drive=.3*min(3,ore)+(knows?.7:0)+.8*want+.3*min(1,bars)+(plan.dep?.7*(.4+(a.strategy?.invent??.5)):0);
         const v=.2+drive+.25*(a.strategy?.invent??.5)+.2*(a.solidarity??.5)-ctx.work(1.2)-.4*ctx.travel({x:plan.x,y:plan.y})-.3*(V.s||.3)-(s.cfg.idleW??.35)*idle(s);
-        if(drive>.4)ctx.consider({kind:'buildsmithy',site:{x:plan.x,y:plan.y,kind:'spot',uid:'spotF'},t:1.2},v);
+        if(drive>.4)ctx.consider({kind:'buildsmithy',site:{x:plan.x,y:plan.y,kind:'spot',uid:'spotF'},t:1.2,...(finance.kind==='self'?{}:{finance})},v);
       }
     }
     // 1b. Buscar minério na jazida mais próxima, para quem tem uma oficina ao alcance e combustível para fundir.
@@ -116,22 +143,31 @@ const Ferraria = (() => {
   }
   const owner=(s,m)=>s.all?.[m.owner];
   function pay(s,a,m,k,q){
-    const o=owner(s,m);
-    if(!o||o===a||q<=1e-9)return 0;
-    const x=s.econ.give(a,o.cave,k,q);
+    const o=owner(s,m),fund=m.fundingFund!=null?s.world.funds[m.fundingFund]:null;
+    if(q<=1e-9||!fund&&(!o||o===a))return 0;
+    const x=s.econ.give(a,fund||o.cave,k,q);
     if(x>1e-9){tally(s,'ferTaxa',x);m.fees=(m.fees||0)+x;}
     return x;
   }
   function finish(s,a,t){
     const E=s.econ,m=t.site;
     if(t.kind==='buildsmithy'){
-      const stone=have(a,'s')>=1;if(have(a,'w')<(stone?4:7))return 0;
+      const finance=funding(s,a,t.finance||{kind:'self'});
+      if(!finance)return 0;
       if(smithies(s).some(x=>dist(x,t.site)<160))return 0;
       if(typeof Estado!=='undefined'&&Estado.permit&&!Estado.permit(s,a,t.site,'smithy'))return 0;
-      if(stone){s.acc.input.w+=E.use(a,'w',4);s.acc.input.s+=E.use(a,'s',1)}else s.acc.input.w+=E.use(a,'w',7);
-      const o={id:F(s).serial++,uid:'F'+F(s).serial,kind:'smithy',x:round(t.site.x),y:round(t.site.y),owner:a.id,group:a.group,built:true,integrity:1,born:s.frame,open:(a.solidarity??.5)>.3,
+      const payer=finance.kind==='patron'?s.all[finance.id]:a;
+      const fund=finance.kind==='fund'?s.world.funds[finance.id]:null;
+      for(const [k,q] of Object.entries(finance.cost))if(q>0)
+        s.acc.input[k]+=fund?E.draw(fund.stock,k,q):E.use(payer,k,q);
+      const o={id:F(s).serial++,uid:'F'+F(s).serial,kind:'smithy',x:round(t.site.x),y:round(t.site.y),owner:payer.id,group:a.group,built:true,integrity:1,born:s.frame,open:(a.solidarity??.5)>.3,
         users:new Map([[a.id,s.frame]]),fees:0,smelted:0,forged:0,dead:false,claims:new Map(),guards:new Set(),crew:0};
-      s.register(o);F(s).list.push(o);Social.claim?.(s,a,o,1);
+      if(finance.kind!=='self'){
+        o.builder=a.id;
+        if(fund)o.fundingFund=fund.id;
+        tally(s,fund?'ferFundedCommon':'ferFundedPatron');
+      }
+      s.register(o);F(s).list.push(o);Social.claim?.(s,payer,o,1);
       tally(s,'ferBuilt');
       s.emit('build',a.id,a.name+' construiu uma oficina de ferreiro.',1,o.x,o.y);
       a.detail='Construiu uma oficina de ferreiro.';return 1;
@@ -194,7 +230,7 @@ const Ferraria = (() => {
   function summary(s){
     const t=s.tot||{};
     return {oficinas:smithies(s).length,construidas:t.ferBuilt||0,perdidas:t.ferLost||0,barras:+(t.ferSmelt||0).toFixed(1),pecas:t.ferForged||0,
-      taxas:+(t.ferTaxa||0).toFixed(2),reparos:t.ferTend||0,
+      taxas:+(t.ferTaxa||0).toFixed(2),reparos:t.ferTend||0,financiadasPatrao:t.ferFundedPatron||0,financiadasFundo:t.ferFundedCommon||0,
       usuariosDistintos:new Set(smithies(s).flatMap(m=>[...m.users.keys()])).size};
   }
   return {KINDS,init,options,finish,label,minute,summary,smithies,forgeAt,near,access};
