@@ -114,7 +114,7 @@ const Regras = (() => {
     const k=s.cfg.tcost??1;if(!k)return {a:0,b:0,total:0};
     const est=Life.estrangement(a,b),intel=Lang.intel(a,b),d=min(1,dist(a,b)/900);
     const negotiate=.015+.05*est*(1-.65*intel)+.02*d;
-    const measure=(MEASURE[kind]??.035)*(1+4*measureOf(s,a,b));
+    const measure=(MEASURE[kind]??.035)*(1+4*measureOf(s,a,b))*(typeof Marca!=='undefined'?1-Marca.ease(s,a,b):1);
     const mon=(MONIT[kind]??.5);
     const monitor=.03*(1-.7*mon);
     const R=s.reg||init(s)||s.reg;
