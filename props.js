@@ -373,7 +373,7 @@ const Props = (() => {
   }
   // Instalações: armadilha, jiqui, cerco de pesca, forno, celeiro, canal, moquém.
   function device(ctx, d) {
-    const c = canvas('dev-' + d.type + (d.stock > .2 ? 1 : 0), 20, 18, g => {
+    const c = canvas('dev-' + d.type + (d.stock > .2 || d.agua > 0 ? 1 : 0), 20, 18, g => {
       g.fillStyle = '#12302a30'; g.fillRect(2, 14, 16, 3);
       const o = '#2a1d18', w = '#8b5a34', l = '#c8955c';
       if (d.type === 'armadilha') { g.fillStyle = o; g.fillRect(4, 8, 12, 6); g.fillStyle = w; g.fillRect(5, 9, 10, 4); g.fillStyle = l; g.fillRect(4, 6, 1, 3); g.fillRect(15, 6, 1, 3); g.fillRect(4, 6, 12, 1); }
@@ -382,6 +382,7 @@ const Props = (() => {
       else if (d.type === 'celeiro') { g.fillStyle = o; g.fillRect(4, 3, 12, 11); g.fillStyle = '#c9a25a'; g.fillRect(5, 4, 10, 9); g.fillStyle = '#7a5a30'; g.fillRect(3, 2, 14, 2); }
       else if (d.type === 'forja') { g.fillStyle = '#4a2c22'; g.fillRect(2, 7, 12, 8); g.fillStyle = '#9a5a3c'; g.fillRect(3, 6, 10, 7); g.fillStyle = '#241414'; g.fillRect(5, 9, 5, 3); g.fillStyle = '#ff8a2a'; g.fillRect(6, 10, 3, 2); g.fillStyle = '#5a6068'; g.fillRect(14, 10, 5, 2); g.fillRect(16, 12, 1, 3); }
       else if (d.type === 'altoforno') { g.fillStyle = '#4a2c22'; g.fillRect(5, 1, 10, 14); g.fillStyle = '#a8653f'; g.fillRect(6, 1, 8, 13); g.fillStyle = '#7a4630'; for (let j = 0; j < 4; j++) g.fillRect(6, 3 + j * 3, 8, 1); g.fillStyle = '#241414'; g.fillRect(8, 10, 4, 4); g.fillStyle = '#ffb04a'; g.fillRect(9, 11, 2, 3); g.fillStyle = '#cfcfcf88'; g.fillRect(9, 0, 2, 1); }
+      else if (d.type === 'pote') { g.fillStyle = '#8a4a2e'; g.fillRect(4, 6, 12, 8); g.fillStyle = '#c0703f'; g.fillRect(5, 5, 10, 8); g.fillStyle = d.agua > 0 ? '#5f7f86' : '#d9b877'; g.fillRect(6, 5, 8, 2); g.fillStyle = '#5c2f20'; g.fillRect(8, 4, 4, 2); }
       else if (d.type === 'moquem') { g.fillStyle = o; g.fillRect(3, 4, 1, 10); g.fillRect(16, 4, 1, 10); g.fillStyle = l; g.fillRect(3, 6, 14, 1); g.fillRect(3, 9, 14, 1); g.fillStyle = '#b23a2a'; g.fillRect(6, 7, 3, 2); g.fillRect(11, 7, 3, 2); g.fillStyle = '#ffb04a'; g.fillRect(8, 12, 4, 2); }
       else { g.fillStyle = '#3d8fb0'; g.fillRect(2, 10, 16, 3); g.fillStyle = w; g.fillRect(2, 9, 16, 1); g.fillRect(2, 13, 16, 1); }
       if (d.stock > .2 && d.type !== 'canal') { g.fillStyle = '#fff3b0'; g.fillRect(15, 2, 3, 3); }
