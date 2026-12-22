@@ -1486,6 +1486,9 @@ const Social = (() => {
     out.push({kind:'tribute',grid:true,make:(x,y)=>({ta:[C('peace',0)],tb:[C('give',y*.4,{res:'food'})]})});
     out.push({kind:'nofire',make:()=>({ta:[C('noburn',0,{obj:cb.uid,area:3})],tb:[C('noburn',0,{obj:ca.uid,area:3})]})});
     out.push({kind:'exchange',grid:true,make:(x,y)=>({ta:[C('give',x*.4,{res:ra})],tb:[C('give',y*.4,{res:rb})]})});
+    // Amizade comercial entre grupos (SPEC §21.3, #97): paz e troca no mesmo pacto. A grade de frações já deixa um lado dar mais que o outro: o saldo
+    // em aberto não é erro, é o que obriga a se reencontrar; faltar à troca quebra a paz do mesmo pacto (a falta pesa nas duas cláusulas). cfg.tradeFriendship=0 desliga.
+    if(s.cfg.tradeFriendship!==0&&ra!==rb)out.push({kind:'amizade comercial',grid:true,make:(x,y)=>({ta:[C('peace',0),C('give',x*.3,{res:ra})],tb:[C('peace',0),C('give',y*.3,{res:rb})]})});
     if(A&&B){
       out.push({kind:'territory',make:()=>({ta:[C('abstain',0,{obj:cb.uid,area:2})],tb:[C('abstain',0,{obj:ca.uid,area:2})]})});
       // Espelho da paz entre grupos: cada lado se obriga a agredir gente do outro (guerra combinada).
