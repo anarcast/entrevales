@@ -120,7 +120,8 @@ const Estado = (() => {
     for(const h of old?(s.arch?.houses||[]):[]){
       if(h.dead||h.tablets<10)continue;
       const k=h.keeper!=null?s.all[h.keeper]:null;if(!k||k.dead||stateOf(s,k))continue;
-      const st=found(s,'escribas',k,[],{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id});
+      const sb=escribaSubs(s,h);if(!sb.ok)continue;
+      const st=found(s,'escribas',k,s.cfg.escribasSubditos===0?[]:sb.groups,{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id});
       if(st)break;
     }
     // Coalizão: três grupos vizinhos ligados por pactos.
@@ -206,7 +207,8 @@ const Estado = (() => {
       if(h.dead||h.tablets<3)continue;
       const k=h.keeper!=null?s.all[h.keeper]:null;if(!k||k.dead||stateOf(s,k))continue;
       const idx=clamp(h.tablets/12),key='escribas:'+h.id;seen.add(key);
-      aspire(s,key,'escribas',k,idx,()=>{if(alive(s).length<4&&!k.dead&&!h.dead)found(s,'escribas',k,[],{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id})});
+      const sb=escribaSubs(s,h);if(!sb.ok)continue;
+      aspire(s,key,'escribas',k,idx,()=>{if(alive(s).length<4&&!k.dead&&!h.dead)found(s,'escribas',k,s.cfg.escribasSubditos===0?[]:sb.groups,{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id})});
     }
     // Indivíduo: deferência de fora do próprio grupo.
     const score=new Map(),groupsOf=new Map();
@@ -224,6 +226,17 @@ const Estado = (() => {
     }
     // Pretendente que sumiu das medidas perde o índice.
     for(const k of [...(e.asp?.keys()||[])])if(!seen.has(k))e.asp.delete(k);
+  }
+  // Súditos de um Estado de escribas (#597): as partes dos pactos registrados naquela casa. Os grupos delas viram os grupos do Estado; quem não
+  // tem grupo e mora na região (raio 520) conta como súdito por vizinhança. Sem ninguém assim, o administrador continua só administrador.
+  // cfg.escribasSubditos=0 volta a fundar com lista vazia.
+  function escribaSubs(s,h){
+    const groups=new Set();let solo=0;
+    for(const p of s.pacts||[])if(p.reg?.by===h.id)for(const side of ['a','b']){
+      const x=Social.repOf(s,p,side);if(!x||x.dead)continue;
+      if(x.group>=0)groups.add(x.group);else if(dist(x.cave,h)<520)solo++;
+    }
+    return {groups:[...groups],ok:s.cfg.escribasSubditos===0||groups.size>0||solo>=2};
   }
   function pickRuler(s,list){
     let best=null,bv=-1;
