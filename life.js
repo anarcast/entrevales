@@ -98,7 +98,7 @@ const Life = (() => {
   const canFight=a=>a.adult||a.dev.body>=.6;
   // Envelhecimento gradual: a idade reduz produtividade e capacidade antes do risco de morte.
   const senescence=a=>clamp(((a?.age||0)-35)/35);
-  const workMult=a=>(a.adult?1:clamp(a.dev.work))*(1-.45*senescence(a))*(a.pregnant?.45:1)*(a.lactating>0?.8:1)*(a.sickMult??1);
+  const workMult=a=>(a.adult?1:clamp(a.dev.work))*(1-.45*senescence(a))*(a.pregnant?.45:1)*(a.lactating>0?.8:1)*(a.sickMult??1)*(typeof PCD!=='undefined'?PCD.work(a):1);
   function familyCarePotential(s,a){
     let support=0;
     for(const id of a.kids||[]){
@@ -117,7 +117,7 @@ const Life = (() => {
     }
     return clamp(support/2);
   }
-  function careNeed(s,a){return senescence(a)*(1-careSupport(s,a))}
+  function careNeed(s,a){return max(senescence(a),s.cfg.sequelas!==0?(a.pcd||0):0)*(1-careSupport(s,a))}
   function reproductivePlan(s,a){
     if(!fertile(s,a))return 0;
     const end=a.sex==='f'?45:62,remaining=end-a.age;
@@ -257,7 +257,7 @@ const Life = (() => {
     // Armadura protege de golpes (conflito, caça, feras), não de fome, fogo ou doença.
     if(s.armorOf&&(cause==='conflito'||cause==='caça'||cause==='lobo'||String(cause).startsWith('fera')))dmg*=1-.6*s.armorOf(a);
     a.hp-=dmg;
-    if(a.hp<=0)die(s,a,cause,killer);
+    if(a.hp<=0)die(s,a,cause,killer);else if(typeof PCD!=='undefined')PCD.hurt(s,a,dmg,cause);
   }
 
   // ---------- Fogo ----------

@@ -564,7 +564,7 @@ const Economy = (() => {
   // Habilidade efetiva: aptidão inata, prática acumulada (especialização), maturidade, gravidez e ânimo.
   function sk(a,k){
     const practice=1+.8*(a.cfgSpec??1)*(1-exp(-(a.exp[k]||0)/7));
-    return (a.skill[k]??1)*practice*Life.workMult(a)*(.94+.12*(a.sat??50)/100);
+    return (a.skill[k]??1)*practice*Life.workMult(a)*(.94+.12*(a.sat??50)/100)*(typeof PCD!=='undefined'?PCD.skill(a,k):1);
   }
   const EXPKEY={clear:'b',gather:null,mine:'s',plant:'g',harvest:'g',hunt:'h',tame:'h',slaughter:'h',craft:'k',build:'b',fence:'b',upgrade:'b',process:'k',tinker:'k',install:'b',repair:'b'};
   const TECHKINDS=new Set(['extract','process','tinker','install','collect','repair','plantTree']);
@@ -1618,8 +1618,8 @@ const Economy = (() => {
     a.energy=clamp(a.energy+34*(ate-need),0,100);
     const ageVigor=1-.35*Life.senescence(a);
     const body=(a.adult?1:.25+.75*a.dev.body)*(a.pregnant?.6:1)*(.5+.5*a.hp/100)*ageVigor;
-    a.strength=(.36+.0065*a.energy+.43*log1p(ate)+.17*log1p(toolTier(a,'spear')))*body;
-    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1)*(.85+.15*ageVigor);
+    a.strength=(.36+.0065*a.energy+.43*log1p(ate)+.17*log1p(toolTier(a,'spear')))*body*(typeof PCD!=='undefined'?PCD.power(a):1);
+    a.capacity=(.42+.012*a.energy)*(a.adult?1:.4+.6*a.dev.work)*(a.pregnant?.55:1)*(.92+.16*a.sat/100)*(.82+.18*(a.stamina??100)/100)*(a.traits?.vigor??1)*(.85+.15*ageVigor)*(typeof PCD!=='undefined'?PCD.capacity(a):1);
     if(ate>EPS)s.emit('eat',a.id,'',ate);
     if(t.kind==='rest')a.detail=ate>0?'Consumiu '+fmt(ate)+' de comida.':'Sem comida disponível.';
     for(const g of plan.guards){
@@ -1728,7 +1728,7 @@ const Economy = (() => {
       const run=a.running?1.75:1;
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
       const tr0=t.travelled;
-      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride;
+      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(typeof PCD!=='undefined'?PCD.walk(a):1);
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
       // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
       // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.
