@@ -18,6 +18,8 @@ const FogoGuerra = (() => {
     return best;
   }
   function limit(s,a){return 3+(on(s)?Math.round(7*escalation(s,a)):0)}
+  function feud(s,a,gid){return a.group>=0&&gid!==a.group?(s.feuds?.get(Social.key2(a.group,gid))||0):0}
+  function rivalry(s,a){return Math.min(6,Math.max(0,...s.groups.map(g=>feud(s,a,g.id))))}
   function owner(s,o){
     if(!o)return null;
     if(o.kind==='agent')return o;
@@ -54,6 +56,12 @@ const FogoGuerra = (() => {
     return ids;
   }
   function assetGroups(s,o){return new Set([...claimGroups(s,o),...useGroups(s,o)])}
+  function victim(s,o){
+    const own=owner(s,o);if(own)return own;
+    const groups=assetGroups(s,o);
+    const group=s.groups.find(g=>groups.has(g.id));
+    return group?s.all[group.leader]:null;
+  }
   function target(s,a,t,o){
     if(!['warEnemy','enemyFund','cheaterClaim','foreignClaim','foreignUse','groupAssets'].includes(t?.type))return undefined;
     if(!on(s)||!o)return false;
@@ -79,27 +87,33 @@ const FogoGuerra = (() => {
   const always=()=>({type:'always'});
   const war=()=>({join:'all',items:[{f:'guerra',cmp:'==',v:1}]});
   const escalated=()=>({join:'all',items:[{f:'guerraEscalada',cmp:'>=',v:.45}]});
+  const hostile=()=>({join:'any',items:[{f:'guerra',cmp:'==',v:1},{f:'rivalidadeGrupal',cmp:'>=',v:1}]});
+  const retaliation=()=>({join:'any',items:[{f:'guerraEscalada',cmp:'>=',v:.45},{f:'ataque',cmp:'==',v:1}]});
   const catalog=[
     ['burnEnemy','noBurnEnemy','warEnemy','inimigos e seus bens',war],
     ['burnEnemyFund','noBurnEnemyFund','enemyFund','fundos inimigos',escalated],
     ['burnCheaterClaim','noBurnCheaterClaim','cheaterClaim','recursos reivindicados por trapaceiros',always],
     ['burnForeignClaim','noBurnForeignClaim','foreignClaim','recursos reivindicados por outro grupo',always],
-    ['burnForeignUse','noBurnForeignUse','foreignUse','recursos usados por outro grupo',escalated]
+    ['burnForeignUse','noBurnForeignUse','foreignUse','recursos usados por outro grupo',retaliation]
   ];
   const clause=(verb,type,cond,id,extra={})=>({verb,act:'burn',tgt:{type,...(id==null?{}:{id})},cond,window:8,frac:0,res:'all',...extra});
   const metaClause=(kind,cond)=>({verb:'do',act:'formPact',tgt:{type:'pactkind',kind},cond,window:10,frac:0,res:'all'});
-  const firePacts=new Set(['arsonRaid','arsonFund','arsonClaim','arsonUse','arsonCheater','fireTruce','seekArsonRaid','seekFireTruce']);
+  const metaKinds={arsonRaid:['seekArsonRaid','pactArsonRaid',war],arsonFund:['seekArsonFund','pactArsonFund',escalated],
+    arsonClaim:['seekArsonClaim','pactArsonClaim',hostile],arsonUse:['seekArsonUse','pactArsonUse',retaliation],
+    arsonCheater:['seekArsonCheater','pactArsonCheater',always],fireTruce:['seekFireTruce','pactFireTruce',always]};
+  const firePacts=new Set([...Object.keys(metaKinds),...Object.values(metaKinds).map(x=>x[0])]);
   const isFirePact=kind=>firePacts.has(kind);
   function register(){
     Cond.FACTS.guerraEscalada={label:'Intensidade da guerra do meu grupo',type:'num',max:1,get:(s,a)=>escalation(s,a)};
+    Cond.FACTS.rivalidadeGrupal={label:'Rivalidade do meu grupo',type:'num',max:6,get:(s,a)=>rivalry(s,a)};
     const add=(kind,label,c)=>{Conduct.NORMS[kind]={label,c};Social.RULES[kind]={label:()=>label}};
     for(const [doKey,notKey,type,label,cond] of catalog){
       add(doKey,'Incendiar '+label,clause('do',type,cond()));
       add(notKey,'Não incendiar '+label,clause('not',type,cond(),null,{proof:'pericia',orElse:{tier:2,fine:.3}}));
       Conduct.MIRROR[notKey]=doKey;
     }
-    add('pactArsonRaid','Buscar pactos de ataque incendiário contra inimigos',metaClause('arsonRaid',war()));
-    add('pactFireTruce','Buscar pactos de trégua de incêndio',metaClause('fireTruce',always()));
+    const labels={arsonRaid:'ataque incendiario contra inimigos',arsonFund:'incendiar fundos inimigos',arsonClaim:'incendiar recursos reivindicados',arsonUse:'incendiar recursos usados pelo inimigo',arsonCheater:'incendiar bens de trapaceiros',fireTruce:'tregua de incendio'};
+    for(const [kind,[,norm,cond]] of Object.entries(metaKinds))add(norm,'Buscar pactos de '+labels[kind],metaClause(kind,cond()));
   }
   function combustible(s,o){
     if(!o||o.dead||o.removed)return false;
@@ -113,13 +127,13 @@ const FogoGuerra = (() => {
   }
   function candidates(s,people=true){
     const W=s.world;
-    return [...W.trees,...W.cells.filter(c=>c.crop),...W.deposits,...W.funds,...W.caves,...(people?s.agents:[])];
+    return [...W.trees,...W.cells.filter(c=>c.crop),...W.deposits,...W.funds,...W.caves,...(W.camps||[]),...(people?s.agents:[])];
   }
   function active(s,o){return s.fires.some(t=>t===o||t.fireTarget===o)}
   function fuelOf(s,a){
     let key=null,accel=0;
     for(const k of s.econ.KEYS)if((a.stock[k]||0)>=.1){
-      const p=s.econ.GOODS[k]?.props,v=Math.max(Technic.accelOf(p),k==='rs'||p?.resin?.65:0);
+      const p=s.econ.GOODS[k]?.props,v=Math.max(Technic.accelOf(p),(k==='rs'||p?.resin)? .65:0);
       if(v>accel){key=k;accel=v}
     }
     return { key,accel,wood:(a.stock.w||0)+(a.stock.v||0),torch:s.econ.toolTier(a,'torch') };
@@ -127,7 +141,10 @@ const FogoGuerra = (() => {
   function canStart(s,a,o,fuel){
     if(!o||dist(a,o)>540||!combustible(s,o)||active(s,o))return false;
     if(!Knowledge.canIgnite(s,a,o))return false;
-    if(o.kind!=='tree'&&!fuel.torch&&!fuel.key&&fuel.wood<.15&&!(a.emberUntil>s.frame))return false;
+    if(o.kind!=='tree'&&!fuel.torch&&!fuel.key&&fuel.wood<.15&&!(a.emberUntil>s.frame)){
+      const lit=[...s.fires,...(s.hearths||[]).filter(h=>h.lit&&!h.dead)];
+      if(!lit.some(h=>dist(a,h)<100&&dist(o,h)<100))return false;
+    }
     return true;
   }
   function opportunity(s,a,c){
@@ -144,19 +161,22 @@ const FogoGuerra = (() => {
   function options(s,a,ctx){
     if(!on(s)||!Life.canFight(a)||a.pregnant||s.fires.length>=limit(s,a))return;
     const duties=(a.conduct||[]).filter(it=>it.c.verb==='do'&&it.c.act==='burn'&&(!it.c.actorRole||Social.role(a,it.c.actorRole))&&Conduct.condActive(s,a,it.c,it.ctx));
-    const scale=escalation(s,a),grudge=a.grudge?.size||0;
-    if(!duties.length&&!scale&&!grudge)return;
-    const fuel=fuelOf(s,a),best=new Map();
+    const scale=escalation(s,a),grudge=[...(a.grudge?.values()||[])].some(w=>w>=1.2);
+    const rival=rivalry(s,a);
+    if(!duties.length&&!scale&&!grudge&&rival<1.5)return;
+    const fuel=fuelOf(s,a),best=new Map(),foes=new Set(wars(s,a).map(w=>w.a===a.group?w.b:w.a));
+    const allies=s.agents.filter(b=>b!==a&&(Life.kin(a,b)||a.group>=0&&b.group===a.group));
     for(const o of candidates(s)){
       if(o===a||!canStart(s,a,o,fuel))continue;
-      const groups=assetGroups(s,o),foe=[...groups].some(id=>enemy(s,a,id));
+      const groups=assetGroups(s,o),foe=[...groups].some(id=>foes.has(id));
       const v=owner(s,o),resent=v?Math.min(3,a.grudge.get(v.id)||0):0;
+      const feudValue=Math.min(3,Math.max(0,...[...groups].map(id=>feud(s,a,id))));
       const matching=duties.filter(it=>Conduct.matchTarget(s,a,it.c,o,it.ctx));
-      if(!foe&&resent<1.2&&!matching.length)continue;
-      const risk=s.agents.filter(b=>b!==a&&dist(b,o)<75&&(Life.kin(a,b)||a.group>=0&&b.group===a.group)).length;
+      if(!foe&&resent<1.2&&feudValue<1.5&&!matching.length)continue;
+      const risk=allies.filter(b=>dist(b,o)<75).length;
       const cost=.13*(fuel.torch?0:1)+.12*(fuel.wood>.1?(ctx.V.w||.4):0)+.1*(fuel.key?(ctx.V[fuel.key]||.4):0);
-      const value=.16+.2*worth(s,o)+.3*a.boldness+(foe?.7+1.65*scale:0)+.22*resent
-        -.35*Math.min(5,risk)-ctx.work(.3)-ctx.travel(o)-Social.arsonCost(s,a,o,'attack')-cost;
+      const value=.16+.2*worth(s,o)+.3*a.boldness+(foe?.7+1.65*scale:.22*feudValue)+.22*resent
+        -.35*Math.min(5,risk)-(groups.has(a.group)? .6:0)-ctx.work(.3)-ctx.travel(o)-Social.arsonCost(s,a,o,'attack')-cost;
       const candidate={o,value};
       for(const key of [o.kind,...matching.map(it=>it.c)]){
         if(!best.has(key)||best.get(key).value<value)best.set(key,candidate);
@@ -188,10 +208,11 @@ const FogoGuerra = (() => {
     }
     if(accel&&fuel.key){const n=s.econ.draw(a.stock,fuel.key,.1);m.input[fuel.key]+=n;data.accel=n>=.099?accel:0}
     fire.burning+=Math.round(40*data.fuel+35*data.accel);
-    m.arson++;count(s,'warFireAttacks');
+    m.arson++;count(s,'warFireAttacks');if(scale>0)count(s,'warBurns');
     const groups=assetGroups(s,o);
     for(const w of wars(s,a))if(groups.has(w.a===a.group?w.b:w.a))w.fireAttacks=(w.fireAttacks||0)+1;
     Social.arson(s,a,o,'attack');
+    if(o.kind==='agent'&&typeof Combate!=='undefined')Combate.noteHit(s,o,a);
     if(typeof Fogueiras!=='undefined'&&owner(s,o)?.group===a.group&&a.group>=0)Fogueiras.arson(s,a,owner(s,o),o);
     observe(s,a,t);
     s.emit('burn',a.id,a.name+' incendiou um alvo do conflito.',1,o.x,o.y);
@@ -201,7 +222,7 @@ const FogoGuerra = (() => {
   function inherit(parent,child){if(parent.warFireData)child.warFireData={...parent.warFireData,fuel:parent.warFireData.fuel*.65,accel:parent.warFireData.accel*.55}}
   function spreadMul(s,t){return on(s)&&t.warFireData?1+.9*t.warFireData.fuel+.9*t.warFireData.accel:1}
   function hurtStock(s,t,o,level){
-    const frac=clamp(.025*level+.03*t.warFireData.accel,.01,.2);
+    const frac=level===4&&t.warFireData.accel>=.5?.28:clamp(.025*level+.03*t.warFireData.accel,.01,.2);
     t.unitHeat??={};let lost=0;
     for(const k of s.econ.KEYS){
       const g=s.econ.GOODS[k],stock=o.stock[k]||0;if(!stock||g.inactive)continue;
@@ -211,12 +232,12 @@ const FogoGuerra = (() => {
       if(s.econ.unit(k)){t.unitHeat[k]=(t.unitHeat[k]||0)+q;q=Math.floor(t.unitHeat[k]);t.unitHeat[k]-=q}
       const n=s.econ.draw(o.stock,k,q);s.acc.lost[k]+=n;lost+=n;
     }
-    if(lost>0){s.acc.burned+=lost;count(s,'warFireStockLost',lost)}
+    if(lost>0){s.acc.burned+=lost;count(s,'warFireStockLost',lost);count(s,'granaryBurnedAmt',lost);if(!t.stockBurned){t.stockBurned=true;count(s,'granaryBurned')}}
     return lost;
   }
   function harm(s,t,o){
     if(t.harmReported)return;
-    const who=owner(s,o);if(who&&who.id!==t.firedBy)s.onFireHarm?.(t.firedBy,who,o);
+    const who=victim(s,o);if(who&&who.id!==t.firedBy)s.onFireHarm?.(t.firedBy,who,o);
     t.harmReported=true;
   }
   function tickFire(s,t){
@@ -226,11 +247,11 @@ const FogoGuerra = (() => {
     if(o&&period>=15){
       t.lastFireDamage=s.frame;
       if((o.kind==='fund'||o.kind==='cave')&&s.cfg.burnInjury!==0){if(hurtStock(s,t,o,level)>0)harm(s,t,o)}
-      else if(o.kind==='plot'&&o.crop&&s.cfg.burnInjury!==0){harm(s,t,o);Queimadura.burnCrop(s,s.all[t.firedBy],o)}
-      else if(o.kind==='deposit'&&o.stock>0){o.stock=Math.max(0,o.stock-.07*level*o.max);harm(s,t,o)}
+      else if(o.kind==='plot'&&o.crop&&s.cfg.burnInjury!==0){const who=victim(s,o);harm(s,t,o);Queimadura.burnCrop(s,s.all[t.firedBy],o);if(typeof Causal!=='undefined')Causal.harm(s,'lavoura',s.all[t.firedBy]||null,who,o.x,o.y)}
+      else if(o.kind==='deposit'&&o.stock>0){const n=Math.min(o.stock,.07*level*o.max);o.stock-=n;count(s,'warFireResourceLost',n);harm(s,t,o)}
     }
     if(t.fireGen>=7||level<2)return;
-    for(const u of [...s.world.cells.filter(c=>c.crop),...s.world.deposits,...s.world.funds,...s.world.caves]){
+    for(const u of [...s.world.cells.filter(c=>c.crop),...s.world.deposits,...s.world.funds,...s.world.caves,...(s.world.camps||[])]){
       if(u.kind==='tree'||u===o||dist(t,u)>46||!combustible(s,u)||active(s,u)||s.world.bank(u.x,u.y)<6)continue;
       const mul=typeof Fogo!=='undefined'?Fogo.spreadMul(s,t,u):1;
       if(s.rng()<.010*level*(s.dryAt?.(u)||1)*s.cfg.fireSpread*mul*spreadMul(s,t)*(1-dist(t,u)/62)){
@@ -249,7 +270,7 @@ const FogoGuerra = (() => {
     return (a.conduct||Conduct.items(s,a)).some(it=>it.c.verb==='not'&&it.c.act==='burn'&&
       (!it.c.actorRole||Social.role(a,it.c.actorRole))&&Conduct.condActive(s,a,it.c,it.ctx)&&Conduct.matchTarget(s,a,it.c,o,it.ctx));
   }
-  function legitimate(s,a,o){return on(s)&&target(s,a,{type:'warEnemy'},o)&&!prohibited(s,a,o)}
+  function legitimate(s,a,o){return on(s)&&target(s,a,{type:'warEnemy'},o)&&!assetGroups(s,o).has(a.group)&&!prohibited(s,a,o)}
   function observe(s,a,t){
     for(const [doKey,notKey,type,,cond] of catalog){
       if(!target(s,a,{type},t.site)||!Conduct.condActive(s,a,{cond:cond()},{}))continue;
@@ -263,13 +284,17 @@ const FogoGuerra = (() => {
   function designs(s,a,b){
     if(!on(s)||s.cfg.firePacts===0)return [];
     const out=[],shared=wars(s,a).map(w=>w.a===a.group?w.b:w.a).find(g=>enemy(s,b,g));
-    const bilateral=(kind,type,cond,id)=>out.push({kind,make:()=>({ta:[clause('do',type,cond(),id)],tb:[clause('do',type,cond(),id)]})});
+    const meta=kind=>{const [name,,cond]=metaKinds[kind];out.push({kind:name,make:()=>({ta:[metaClause(kind,cond())],tb:[metaClause(kind,cond())]})})};
+    const bilateral=(kind,type,cond,id)=>{out.push({kind,make:()=>({ta:[clause('do',type,cond(),id)],tb:[clause('do',type,cond(),id)]})});meta(kind)};
     if(shared!=null){
       bilateral('arsonRaid','warEnemy',war,shared);
       if(s.world.funds.some(f=>f.built&&f.group===shared))bilateral('arsonFund','enemyFund',escalated,shared);
-      bilateral('arsonClaim','foreignClaim',war,shared);
-      if(Math.min(escalation(s,a),escalation(s,b))>=.45)bilateral('arsonUse','foreignUse',escalated,shared);
-      out.push({kind:'seekArsonRaid',make:()=>({ta:[metaClause('arsonRaid',war())],tb:[metaClause('arsonRaid',war())]})});
+    }
+    const disputed=shared??s.groups.find(g=>feud(s,a,g.id)>=1.5&&feud(s,b,g.id)>=1.5)?.id;
+    if(disputed!=null){
+      const members=s.agents.filter(x=>x.group===disputed);
+      if(members.some(x=>x.claims?.size)||s.flags?.some(f=>!f.dead&&f.group===disputed))bilateral('arsonClaim','foreignClaim',hostile,disputed);
+      if(Cond.test(s,a,retaliation())&&Cond.test(s,b,retaliation())&&members.some(x=>x.usage?.size))bilateral('arsonUse','foreignUse',retaliation,disputed);
     }
     const bad=s.agents.find(x=>x!==a&&x!==b&&!x.dead&&x.claims.size&&Social.cheater(a,x.id)&&Social.cheater(b,x.id));
     if(bad)bilateral('arsonCheater','cheaterClaim',always,bad.id);
@@ -277,7 +302,7 @@ const FogoGuerra = (() => {
       const protect=x=>x.group>=0?{type:'groupAssets',id:x.group}:{type:'agent',id:x.id};
       const c=x=>({...clause('not','groupAssets',always(),null,{proof:'pericia',orElse:{tier:2,fine:.3}}),tgt:protect(x)});
       out.push({kind:'fireTruce',make:()=>({ta:[c(b)],tb:[c(a)]})});
-      out.push({kind:'seekFireTruce',make:()=>({ta:[metaClause('fireTruce',always())],tb:[metaClause('fireTruce',always())]})});
+      meta('fireTruce');
     }
     return out;
   }
@@ -285,15 +310,12 @@ const FogoGuerra = (() => {
     if(!on(s)||c.act!=='burn'||!['warEnemy','enemyFund','cheaterClaim','foreignClaim','foreignUse','groupAssets','agent'].includes(c.tgt.type))return null;
     const scale=Math.max(escalation(s,a),escalation(s,b));
     if(c.verb==='not')return [.05+.16*scale*a.boldness,.25+.75*scale+.1*Math.min(2,b.fireSeen||0)];
-    const fuel=fuelOf(s,a),benefit=.35+1.4*scale+.25*Math.min(2,b.grudge?.size||0);
+    const fuel=fuelOf(s,a),benefit=.35+1.4*scale+.12*rivalry(s,a)+.25*Math.min(2,b.grudge?.size||0);
     return [.20+.1*(fuel.torch?0:1)+.15*(1-clamp(a.boldness/1.5)),benefit];
   }
   function formed(s,p,a,b){
     if(!on(s)||!isFirePact(p.kind))return;
-    if(p.kind==='arsonRaid'||p.kind==='fireTruce'){
-      const key=p.kind==='arsonRaid'?'pactArsonRaid':'pactFireTruce';
-      Social.record(s,a,key);Social.record(s,b,key);
-    }
+    const meta=metaKinds[p.kind];if(meta){Social.record(s,a,meta[1]);Social.record(s,b,meta[1])}
     if(!Social.isIndividual(p))Regras.noteFormed(s,p,a,b);
   }
   function minute(s){
@@ -303,16 +325,22 @@ const FogoGuerra = (() => {
       for(const c of side==='a'?p.ta:p.tb){
         if(c.verb!=='do'||c.done||!['burn','formPact'].includes(c.act))continue;
         c.groupDue??={};
-        const ready=Conduct.condActive(s,a,c,{pact:p,side})&&(c.act!=='burn'||opportunity(s,a,c));
+        const workers=s.agents.filter(x=>x.adult&&!x.dead&&Social.sideOf(p,x)===side);
+        const ready=workers.some(x=>Conduct.condActive(s,x,c,{pact:p,side})&&(c.act!=='burn'||opportunity(s,x,c)));
         if(!ready){c.groupDue[side]=null;continue}
         c.groupDue[side]??=s.frame;
         if(s.frame-c.groupDue[side]>(c.window||8)*FPM&&s.frame-p.last[side]>(c.window||8)*FPM){
-          Social.settleClause(p,side,c,a.id,false,.34);c.groupDue[side]=s.frame;count(s,'warFireGroupMisses');
+          Social.settleClause(p,side,c,responsible(s,p,side,c,a),false,.34);c.groupDue[side]=s.frame;count(s,'warFireGroupMisses');
+          const partner=Social.repOf(s,p,side==='a'?'b':'a');if(partner&&!partner.dead){Social.observe(s,partner,a.id,false,.7);Social.grudge(partner,a.id,.3)}
         }
       }
     }
   }
-  return {register,options,minute,finish,tickFire,finishFocus,spreadMul,inherit,target,describeTarget,escalation,limit,designs,value,formed,isFirePact,opportunity,prohibited,legitimate,owner,observe};
+  function responsible(s,p,side,c,a){
+    if(!on(s)||Social.isIndividual(p)||!isFirePact(p.kind)||c.act!=='burn')return a.id;
+    return p.unrepaired?.find(d=>d.side===side&&d.clause===c)?.agentId??Social.repOf(s,p,side)?.id??a.id;
+  }
+  return {register,options,minute,finish,tickFire,finishFocus,spreadMul,inherit,target,describeTarget,escalation,limit,designs,value,formed,isFirePact,opportunity,prohibited,legitimate,owner,victim,observe,responsible};
 })();
 FogoGuerra.register();
 (globalThis.EntrevalesMods??=[]).push({nome:'FogoGuerra',ordem:145,mod:FogoGuerra});

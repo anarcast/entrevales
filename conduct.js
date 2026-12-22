@@ -474,7 +474,7 @@ const Conduct = (() => {
         orElse(s,a,c,it.ctx.pact,it.partner);
       }else if(got>0&&condActive(s,a,c,it.ctx)){
         if(it.ctx.pact){
-          const p=it.ctx.pact;p.last[it.ctx.side]=s.frame;Social.settleClause(p,it.ctx.side,c,a.id,true,c.once?1:.5);
+          const p=it.ctx.pact;p.last[it.ctx.side]=s.frame;Social.settleClause(p,it.ctx.side,c,typeof FogoGuerra!=='undefined'?FogoGuerra.responsible(s,p,it.ctx.side,c,a):a.id,true,c.once?1:.5);
           if(it.partner){Social.observe(s,it.partner,a.id,true,.9);Social.tie(a,it.partner,.2)}
           if(c.once){c.done=true;p.until=min(p.until,s.frame/FPM+1)}
         }else if(it.ctx.rule)Social.tally(s,a,true,it.ctx.rule);

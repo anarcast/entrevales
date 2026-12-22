@@ -1010,7 +1010,7 @@ const Economy = (() => {
     if(fighter&&s.fires.length<(typeof FogoGuerra!=='undefined'?FogoGuerra.limit(s,a):3)){
       // Sem tocha, leva-se uma brasa do fogo de casa: custa a ida até o abrigo e o risco de ela apagar no caminho.
       const tg=Social.arsonTarget(s,a);
-      if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive,enemy:tg.enemy},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree,tg.motive)-(torch?0:.12+.6*travel(a.cave)));
+      if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive,enemy:tg.enemy,warArson:tg.motive==='attack'&&s.cfg.warFireReform!==0&&typeof FogoGuerra!=='undefined'},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree,tg.motive)-(torch?0:.12+.6*travel(a.cave)));
     }
     // Quem ainda mora no abrigo dos pais pode ocupar um abrigo abandonado.
     if(a.adult&&(a.cave.owner!==a||a.cave.camp)){
