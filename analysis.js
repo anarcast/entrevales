@@ -766,6 +766,12 @@ const Analysis = (() => {
     };
     const rows=[...beliefs.values()].map(x=>({ ...x,mean:x.sum/x.n,trust:x.trust/x.n,label:entityName(x.key)}))
       .sort((a,b)=>b.believers-a.believers||b.mean-a.mean||a.label.localeCompare(b.label,'pt-BR'));
+    const byKind=new Map();for(const x of rows){const kind=x.key.split(':')[0];const v=byKind.get(kind)||{kind,entities:0,strong:0};v.entities++;v.strong+=x.believers;byKind.set(kind,v)}
+    const kindNames={pact:'pactos',fund:'fundos',group:'grupos',state:'Estados',house:'casas de registro',deity:'entidades religiosas',moral:'troncos morais',labor:'formas de trabalho',credit:'cr\u00e9dito',ideol:'doutrinas'};
+    const kindRows=[...byKind.values()].sort((a,b)=>b.entities-a.entities).map(x=>row(safe(kindNames[x.kind]||x.kind),x.entities+' entes \u00b7 '+x.strong+' reconhecimentos fortes'));
+    const doctrines=Object.values(s.ideologies?.entities||{}).map(e=>({name:e.doctrine||e.kind||e.id,stage:e.stage||'idea',supporters:e.supporters||0,conviction:e.conviction||0,side:e.side?.kind||'\u2014',heresies:e.heresies||0}));
+    const stageName={idea:'ideia',symbolic:'simb\u00f3lica',reified:'reificada'};
+    const doctrineTable=doctrines.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Doutrina</th><th>Est\u00e1gio</th><th>Apoiadores</th><th>Convic\u00e7\u00e3o</th><th>Heresias</th></tr></thead><tbody>${doctrines.map(x=>`<tr><td style="text-align:left">${safe(x.name)}</td><td>${safe(stageName[x.stage]||x.stage)}</td><td>${x.supporters}</td><td>${pct(x.conviction)}</td><td>${x.heresies}</td></tr>`).join('')}</tbody></table></div>`:help('Nenhuma doutrina coletiva registrada ainda.');
     const groups=(s.groups||[]).filter(g=>g.members?.length).map(g=>{
       const people=g.members.map(id=>s.all[id]).filter(a=>a&&!a.dead);
       const levels=rows.map(x=>({label:x.label,value:Reify.level(s,people,x.key).s})).sort((a,b)=>b.value-a.value);
@@ -774,6 +780,7 @@ const Analysis = (() => {
     const table=rows.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Ente reconhecido</th><th>Convicção média</th><th>Pessoas acima de ${pct(theta)}</th><th>Confiança</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="text-align:left"><b>${safe(x.label)}</b><br><small>${safe(x.key)}</small></td><td>${pct(x.mean)}</td><td>${x.believers}/${living.length}</td><td>${pct(x.trust)}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há crenças institucionais registradas. Pactos, grupos, fundos, Estados, trabalho, crédito, casas, entidades religiosas e troncos morais podem ser reconhecidos com o uso e a transmissão entre pessoas.');
     return `<div class="an-inset"><div>Entes observados<b>${rows.length}</b></div><div>Crentes fortes<b>${s.reify.reificadas||0}</b></div><div>Chaves de crença<b>${s.reify.chaves||0}</b></div><div>Limiar de reificação<b>${pct(theta)}</b></div></div>
       <section class="an-block an-gap"><h3>Entes e crenças</h3>${help('Cada linha é uma instituição ou entidade que pelo menos alguém reconhece. Convicção média inclui também os agentes sem crença; “crentes fortes” exige '+pct(theta)+'. Confiança mede se a crença ainda é considerada confiável.')}${table}</section>
+      <section class="an-block an-gap"><h3>Entes por categoria</h3>${kindRows.join('')||help('Sem categorias reconhecidas ainda.')}<div class="an-break"></div><h3>Doutrinas coletivas</h3>${doctrineTable}</section>
       <section class="an-block an-gap"><h3>Reconhecimento compartilhado por grupo</h3>${groups.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Grupo</th><th>Entes reificados</th><th style="text-align:left">Mais reconhecidos</th></tr></thead><tbody>${groups.map(g=>`<tr><td style="text-align:left">${safe(g.name)}</td><td>${g.n}</td><td style="text-align:left">${g.top.map(x=>safe(x.label)+' ('+pct(x.value)+')').join('<br>')||'–'}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há grupos com membros vivos.')}</section>`;
   }
   function phenomena(s){
