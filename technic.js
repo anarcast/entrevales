@@ -740,7 +740,7 @@ const Technic = (() => {
     if(t.kind==='extract'){
       const d=t.site;
       if(!E.contest(s,a,t))return 0;
-      const n=min(d.stock,max(0,E.hand(a)-E.load(a.stock)),yieldOf(s,a,d,t.t,a.q||1));
+      const n=min(d.stock,max(0,E.hand(a)-E.load(a.stock)),yieldOf(s,a,d,t.t,a.q||1)*(typeof Flores!=='undefined'?Flores.melMult(s,d):1));
       d.stock-=n;E.produce(s,a,t.r,n);
       if(t.r==='p')a.fished=1;
       // Colmeias: as abelhas picam, a menos que haja fumaça (tocha).
