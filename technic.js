@@ -219,7 +219,7 @@ const Technic = (() => {
   }
   function activate(s,k,props){
     const G=s.econ.GOODS,A=afford(props);
-    const g={name:props.name,derived:true,props,aff:A,rot:rotOf(props,s.cfg.preservationChain!==0),symbolic:!!A.orn&&!A.food};
+    const g={name:props.name,derived:true,props,aff:A,rot:rotOf(props,s.cfg.preservationChain!==0)*(props.ground&&s.cfg.moerFarinha!==0?1.6:1),symbolic:!!A.orn&&!A.food};
     if(A.food)g.food=A.food;
     const tools={};for(const kind of ['axe','pick','hoe','spear','torch'])if(A[kind])tools[kind]=A[kind];
     if(Object.keys(tools).length)g.tools=tools;
@@ -540,7 +540,7 @@ const Technic = (() => {
       const own=G[r.out].aff?.pack?.35:1;
       const cost=own*batch*r.ins.reduce((v,k,i)=>v+(r.keep.includes(i)?.08:r.amt[i]*(ctx.V[k]??.1)*.6),0)+(fuel?.k?fuel.amt*(ctx.V[fuel.k]??.1)*.6:0);
       const out=batch*r.y*(.8+.35*s.econ.sk(a,'k'));
-      const val=ctx.gain(r.out,out)+bake-cost-ctx.work(r.t*(1+.3*(batch-1)))-(r.fire?.6*ctx.travel(src?src.site:site):.3*ctx.travel(a.cave));
+      const val=ctx.gain(r.out,out)+bake-cost-ctx.work(r.t*(1+.3*(batch-1)))-(typeof Moagem!=='undefined'?Moagem.cost(s,a,r,ctx):0)-(r.fire?.6*ctx.travel(src?src.site:site):.3*ctx.travel(a.cave));
       ctx.consider({kind:'process',site:r.fire?(src?src.site:site):a.cave,recipe:r,fuel,batch,t:r.t*(1+.3*(batch-1))},val);
       if(typeof Moinho!=='undefined')Moinho.offer(s,a,ctx,r,out,val);
     }
@@ -788,7 +788,8 @@ const Technic = (() => {
       const kiln=(r.fire&&kilnAt(s,t.site)?1.2:1)*((r.op==='defumar'||r.op==='secar')&&s.tech.devices.some(d=>!d.dead&&d.type==='moquem'&&d.home===a.cave)?1.4:1)*(r.op==='secar'&&s.cfg.varal!==0&&s.tech.devices.some(d=>!d.dead&&d.type==='varal'&&d.home===a.cave)?1.5*(1-.4*Math.max(0,((typeof Climate!=='undefined'&&Climate.at?Climate.at(s,a.cave.x,a.cave.y).rain:.4)-.45)/.55)):1);
       // Um objeto sai inteiro ou não sai; a habilidade dá a chance de dar certo.
       let n=outUnit?min(1,.55+.4*E.sk(a,'k')*kiln):r.y*scale*(.8+.35*E.sk(a,'k'))*kiln;
-      n=E.produce(s,a,r.out,n*(typeof Moinho!=='undefined'?Moinho.yieldMul(s,t):1));r.uses++;
+      n=E.produce(s,a,r.out,n*(typeof Moinho!=='undefined'?Moinho.yieldMul(s,t):1)*(typeof Moagem!=='undefined'&&!t.mill?Moagem.yieldMul(s,a,r):1));r.uses++;
+      if(typeof Moagem!=='undefined'&&!t.mill)Moagem.finish(s,a,r,n);
       if(typeof Moinho!=='undefined')Moinho.finish(s,a,t,n);
       if(typeof Seda!=='undefined')Seda.produced(s,r,n);
       a.exp.k=(a.exp.k||0)+.2;
