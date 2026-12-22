@@ -34,7 +34,7 @@ const Economy = (() => {
     kf:{name:'machado de ferro',tool:'axe',tier:3,forge:true},pf:{name:'picareta de ferro',tool:'pick',tier:3,forge:true},
     hf:{name:'enxada de ferro',tool:'hoe',tier:3,forge:true},lf:{name:'lança de ferro',tool:'spear',tier:3,forge:true},
     ac:{name:'couraça de couro',rot:.004,unit:true,armor:.22},am:{name:'armadura de ferro',rot:0,unit:true,armor:.45,forge:true},
-    gr:{name:'grelha de ferro',rot:0,unit:true,forge:true},cn:{name:'canoa',rot:.003,unit:true,boat:1,needTool:'axe'}
+    gr:{name:'grelha de ferro',rot:0,unit:true,forge:true},cn:{name:'canoa',rot:.003,unit:true,boat:1,needTool:'axe'},vl:{name:'barco à vela',rot:.002,unit:true,boat:2,needTool:'axe'}
   };
   // Espaços para bens que ainda não existem: a técnica os preenche quando alguém descobre uma combinação.
   const SLOT_N=30,INACTIVE={name:'—',inactive:true,rot:0};
@@ -64,7 +64,7 @@ const Economy = (() => {
   function define(s,k,g){(s.slots??={})[k]=g;GOODS[k]=g;relist()}
   relist();
   const RECIPES={kw:{w:.6},ks:{w:.35,s:.5},pw:{w:.7},ps:{w:.35,s:.6},hw:{w:.6},hs:{w:.35,s:.5},lw:{w:.5},ls:{w:.3,s:.4},tc:{w:.4},ar:{w:.6},dd:{w:.4},
-    kf:{w:.3,bf:.5},pf:{w:.3,bf:.6},hf:{w:.3,bf:.5},lf:{w:.3,bf:.4},ac:{cc:1.4},am:{bf:1.4,cc:.5},gr:{bf:.8},cn:{w:4}};
+    kf:{w:.3,bf:.5},pf:{w:.3,bf:.6},hf:{w:.3,bf:.5},lf:{w:.3,bf:.4},ac:{cc:1.4},am:{bf:1.4,cc:.5},gr:{bf:.8},cn:{w:4},vl:{w:8,j:3}};
   // Esconderijos e fundos podem crescer muito, mas cada nível custa mais.
   const CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
   const CAVE_UP=[null,{w:3},{w:4,s:3},{w:6,s:6},{w:9,s:10},{w:13,s:15},{w:18,s:22}], FUND_UP=[null,{w:4},{w:6,s:4},{w:9,s:8},{w:14,s:13},{w:20,s:20},{w:28,s:30}];
@@ -647,7 +647,8 @@ const Economy = (() => {
     // Custo de ir: pela distância de viagem real (o rio só se atravessa em pontes e vaus).
     const unreach=site=>{const f=a.unreach?.get(site.uid);return f!=null&&s.frame-f<6*FPM?4:0};
     // Com canoa, o mar e o rio viram caminho (mais lento que a terra, mas abre as ilhas).
-    const boat=(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
+    // Barco à vela (SPEC §11.4, #134): atravessa a água mais depressa que a canoa (boat=2 em world.reach). cfg.barcoVela=0 desliga.
+    const boat=(s.cfg.barcoVela!==0&&(a.stock.vl||0)+(a.cave.stock.vl||0)>=1)?2:(a.stock.cn||0)+(a.cave.stock.cn||0)>=1;
     // Exploradores pesam menos a distância e se sentem atraídos por onde nunca estiveram.
     const ex=a.strategy?.explore??.5,exK=(s.cfg.exploreDrive??1)*(ex-.5);
     const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
@@ -1092,7 +1093,7 @@ const Economy = (() => {
   function walkOpts(s,a,t,fresh){
     const att=a.traits?.attention??.6,wan=a.traits?.wander??.5;
     const site=t.site;
-    const boat=(a.stock.cn||0)+(a.cave?.stock.cn||0)>=1;
+    const boat=(a.stock.cn||0)+(a.cave?.stock.cn||0)+(s.cfg.barcoVela!==0?(a.stock.vl||0)+(a.cave?.stock.vl||0):0)>=1;
     // À noite sem tocha a pessoa enxerga pouco: tropeça mais e serpenteia (a tocha ajuda só um pouco).
     const dark=Life.isNight(s)?(toolTier(a,'torch')?.35:1):0;
     return {boat,avoid:true,miss:fresh?0:clamp(.04+.3*(1-att)+.25*dark,0,.6),wobble:.35+.9*wan+1.2*dark,seed:a.id*7.31+(s.frame>>7)*.37,
