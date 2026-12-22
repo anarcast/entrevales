@@ -1333,8 +1333,8 @@ const Economy = (() => {
       else{
         m.hunts++;(s.tot??={}).hunts=(s.tot.hunts||0)+1;
         const spear=huntTier(a);
-        const hunters=s.agents.filter(b=>b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work');
-        const q=max(1,hunters.length);
+        const hunters=s.agents.filter(b=>b!==a&&!b.dead&&b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work'&&dist(b,n)<=60);
+        const q=1+hunters.length;
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
         force=t.t;
         if(s.rng()<success(p,n.tough)){
@@ -1431,7 +1431,7 @@ const Economy = (() => {
       const spear=tierMult(toolTier(a,'spear'));
       const q=1+crewOf(s,obj,'raid');
       const pw=raidPower(a,t.t,spear)*sqrt(q)*(a.army!=null&&typeof Exercito!=='undefined'?Exercito.power(s,a):1);
-      const escaped=obj.kind==='agent'&&dist(a,obj)>85;
+      const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>85);
       const chance=escaped?0:success(pw,resistance(s,obj,a));
       const loot=s.rng()<chance?draw(obj.stock,t.r,min(free(),raidPower(a,t.t,spear)*3.15)):0;
       got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;
@@ -1439,7 +1439,7 @@ const Economy = (() => {
       const victim=obj.kind==='cave'&&!obj.abandoned?obj.owner:obj.kind==='agent'?obj:null;
       if(victim)victim.threat+=obj.kind==='cave'?1:.6;
       // Luta corporal: quem defende pode ferir quem ataca, e vice-versa.
-      const present=victim&&!victim.dead&&dist(victim,obj.kind==='cave'?obj:victim)<75&&Life.canFight(victim);
+      const present=!escaped&&victim&&!victim.dead&&dist(victim,obj.kind==='cave'?obj:victim)<75&&Life.canFight(victim);
       if(present&&!loot)Life.hurt(s,a,(6+16*s.rng())*victim.strength*(1+.4*toolTier(victim,'spear')),'conflito',victim);
       else if(present&&loot){
         // Primeiro golpe (SPEC §19.1, #111): quem saqueia com arma um alvo ISOLADO (sem colega de grupo a <160 px, nem parente em casa) acerta antes de a vítima reagir:
@@ -1773,10 +1773,11 @@ const Economy = (() => {
     }
     a.running=false;
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
+    if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);
     if(a.stamina==null)a.stamina=100;
     if(t.kind==='pause'||t.kind==='rest')a.stamina=min(100,a.stamina+.45);
     else if(t.kind==='sleep')a.stamina=min(100,a.stamina+.9);
-    else if(HEAVY.has(t.kind))a.stamina=max(0,a.stamina-.06);
+    else if(HEAVY.has(t.kind))a.stamina=max(0,a.stamina-.06*(typeof AtaqueRapido!=='undefined'?AtaqueRapido.staminaFactor(t):1));
     else a.stamina=min(100,a.stamina+.04);
     if(!t.started){t.started=true;begin(s,a,t)}
     a.walking=false;t.elapsed++;
