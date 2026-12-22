@@ -80,7 +80,7 @@ const Bateria = (() => {
           const medir=new Function('return ('+J.medir+')')();
           const preparar=J.preparar?new Function('return ('+J.preparar+')')():null;
           const cfg=Object.assign(Economy.defaults(),J.cfg,{seed:J.semente});
-          const W=World.make(cfg);cfg.population=Math.min(cfg.population,W.caves.length);
+          const W=World.make(cfg);cfg.population=Math.min(cfg.population,W.lugares);
           const s=Economy.create(cfg,W,World.random(J.semente+'sim'));
           const ctx={};
           // Dotação em t0 (aquecimento sintético): cada adulto recebe estes bens, para pular a espera por acumular (ex.: barro, pedra, comida).

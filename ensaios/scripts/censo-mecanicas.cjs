@@ -44,7 +44,7 @@ const CHOQUES = {
 const fn = t => typeof t === 'function' ? t : new Function('return (' + (CHOQUES[t] ? 'null' : t) + ')')();
 const t0 = Date.now();
 const cfg = Object.assign(Economy.defaults(), over, { seed: semente });
-const W = World.make(cfg); cfg.population = Math.min(cfg.population, W.caves.length);
+const W = World.make(cfg); cfg.population = Math.min(cfg.population, W.lugares);
 const s = Economy.create(cfg, W, World.random(semente + 'sim')), ctx = {};
 if (op.dotar) for (const a of s.agents) if (a.adult) for (const k in op.dotar) { a.stock[k] = (a.stock[k] || 0) + op.dotar[k]; s.acc.produced[k] += op.dotar[k] }
 if (op.preparar) fn(op.preparar)(s, ctx);

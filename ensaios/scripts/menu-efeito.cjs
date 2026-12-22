@@ -27,7 +27,7 @@ const casos = Object.entries(T).flatMap(([k, v]) => (Array.isArray(v) ? v : [v])
 const MIN = 8;
 function rodar(over) {
   const { Economy, World } = novo(), cfg = Object.assign(Economy.defaults(), over, { seed: semente }), W = World.make(cfg);
-  cfg.population = Math.min(cfg.population, W.caves.length);
+  cfg.population = Math.min(cfg.population, W.lugares);
   const s = Economy.create(cfg, W, World.random(semente + 'sim')), marca = [];
   const h = () => { let x = 0; for (const a of s.agents) x += a.x * 3 + a.y * 7 + a.energy * 11 + Object.values(a.stock).reduce((p, q) => p + (q || 0), 0) * 13; return +x.toFixed(6) };
   marca.push(h());
