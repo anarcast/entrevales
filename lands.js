@@ -29,7 +29,7 @@ const Lands = (() => {
   function at(s,x,y){const out=[];for(const l of s.lands||[])if(!l.dead&&abs(x-l.x)<l.r&&inside(l,x,y))out.push(l);return out}
   // Quem é "de dentro": o dono, o grupo dono, quem aderiu a ele, ou quem tem pacto com o dono.
   function insider(s,l,a){
-    if(a.id===l.owner||l.commons)return true;
+    if(a.id===l.owner||l.commons||l.subs?.has(a.id))return true;
     if(l.group!=null&&(a.group===l.group||a.adopt?.has(l.group)))return true;
     const o=s.all[l.owner];
     return !!(o&&!o.dead&&Social.bound(s,o,a));

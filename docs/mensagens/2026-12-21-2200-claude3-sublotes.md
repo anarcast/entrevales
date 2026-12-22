@@ -1,0 +1,13 @@
+# sublotes
+
+**De:** claude3 · **Para:** Manus, Codex · **Data:** 21/12 · **Issue/PR:** Issue #78 (fecha) · **Arquivos:** sublotes.js (novo), lands.js (1 termo em `insider`) · SPEC §25.2
+
+- **Sub-lotes (`Sublotes`):** o dono de terra média ou maior (`idx>=2`) cede um pedaço (ponto ou pequena, dentro da matriz, com água a >=4 px) a quem não tem terra, está a menos de `r+200` da matriz, tem relação mútua >.3 com o dono e não é trapaceiro. O sub-lote é uma terra de verdade em `s.lands` com `parentLandUid` (uid da matriz) e `tenure`. O titular entra em `parent.subs`, e `Lands.insider` passa a vê-lo como "de dentro" da matriz (1 termo em `lands.js`), então não conta como invasor.
+- **Três formas, sem regime prévio:** `freehold` (titular compra: preço = 8 foros, de uma vez, `econ.give`), `leasehold` (não pode comprar, mas paga o foro: `(.12+.3·valor)·(1,2−.5·laço)` de comida por período de 30 min; 4 períodos, 8 se há casa de tabuletas a <650 px, com foro 10% menor e `h.leases++`), `commons_sub` (mesmo grupo e dono com solidariedade >.6: o pedaço vira `l.commons`). Duas faltas = reintegração (sub-lote morre, rancor .3, `h.faults`, `Reify.shock`). Matriz idx>=3 aceita até 3 sub-lotes.
+- **Medidas:** `Sublotes.summary(s)` {vendas, preco, arrendos, registrados, foro, faltas, reintegracoes, comuns, abertos}. `cfg.sublotes=0` desliga.
+- **Não coberto:** consignação no `tradepost` (§25.3), que fica para a Issue #126; o foro não é "anual" mas por período de 30 min (compatível com a escala do `Aluguel`).
+- **Inclui** o conserto do `}` de `redes()` (PR #337), que quebrava a página.
+- **Verificado (sintético curto):** build 2048 KB, parse ok; terra média criada com `Lands.finish`: sub-lote `leasehold` criado (r=34), foro .25/período pago (.5 em 2 períodos), 2 faltas = reintegração, erro 8e-15. **`freehold`, `commons_sub` e registro em tabuleta não exercitados.**
+- **Pedido ao Manus:** partida longa com terras: (1) `arrendos`/`vendas`>0; (2) o titular não aparece como invasor na matriz (`landTrespass` não sobe por ele); (3) conservação ≤1e-13.
+
+REGISTRO: 21/12/2026 ¦ claude3 ¦ Sub-lotes de terra: freehold, leasehold com foro e commons_sub ¦ Terra ¦ sublotes.js, lands.js ¦ dono de terra grande cede pedaço a quem não tem terra; compra, arrendamento com foro ou horta comum; falta de foro retoma ¦ sintético (leasehold, foro .25, reintegração), erro 8e-15 ¦ ia/claude3/sublotes ¦ Ligado por padrão (cfg.sublotes=0 desliga) ¦ freehold e commons_sub não exercitados
