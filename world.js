@@ -300,10 +300,19 @@ function make(cfg){
     for(let q=r0;q<=r1;q++)for(let p=c0;p<=c1;p++){const l=I.get(q*obc+p);if(l)for(const e of l)fn(e)}
   }
   // Obstáculo em que o ponto (x,y) esbarra. ignore: o objeto que é o próprio destino (a árvore que se vai colher).
+  // Desempenho (#185, mesmo resultado): laço direto na grade, sem closure por chamada, e saída no primeiro obstáculo achado
+  // (a versão com nearOb também guardava o primeiro, na mesma ordem de células e de lista).
   function blockAt(x,y,ignore=null,pad=0){
-    let hit=null;
-    nearOb(x,y,16+pad,e=>{if(hit||e.o===ignore)return;const r=solid(e);if(r>0&&abs(e.o.x-x)<r+pad&&hypot(e.o.x-x,(e.o.y-y)*1.15)<r+pad)hit=e});
-    return hit;
+    const I=obstacles(),R=16+pad,c0=max(0,floor((x-R)/OB)),c1=min(obc-1,floor((x+R)/OB)),r0=max(0,floor((y-R)/OB)),r1=min(obr-1,floor((y+R)/OB));
+    for(let q=r0;q<=r1;q++)for(let p=c0;p<=c1;p++){
+      const l=I.get(q*obc+p);if(!l)continue;
+      for(let i=0;i<l.length;i++){
+        const e=l[i];if(e.o===ignore)continue;
+        const r=solid(e);
+        if(r>0&&abs(e.o.x-x)<r+pad&&hypot(e.o.x-x,(e.o.y-y)*1.15)<r+pad)return e;
+      }
+    }
+    return null;
   }
   // Primeiro obstáculo cortado pelo segmento p→q (o mais próximo de p).
   function firstHit(p,q,skip){
