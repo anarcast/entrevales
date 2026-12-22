@@ -1968,6 +1968,7 @@ const Social = (() => {
     // Cultura circula em cada encontro, e mais entre quem se parece.
     Life.influence(s,a,b);Life.influence(s,b,a);
     if(!Life.canPact(a)||!Life.canPact(b))return;
+    if(typeof Reparacao!=='undefined'&&(Reparacao.meet(s,a,b)||Reparacao.meet(s,b,a)))return;
     const boycotted=(x,y)=>{
       if(x.reprisals?.get(y.id)?.boycott>s.frame)return true;
       const pact= myClauses(s,x,'boycott').some(([,c])=>c.who===y.id||c.who==='outsiders'&&y.group!==x.group);

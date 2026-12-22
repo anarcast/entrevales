@@ -256,6 +256,19 @@ const Polity = (() => {
     }
     return debts.length?{bloodMoratorium:debts.map(d=>d.id)}:{};
   }
+  // Lança o que o devedor entregou por uma dívida de sangue ou de dano e a encerra quando está quitada.
+  function payBlood(s,a,to,b,x){
+    const m=s.acc,P=s.pol;
+    b.paid+=x;m.flows.compensation+=x;
+    if(x>0&&typeof Moral!=='undefined')Moral.sanction(s,a,to,'compensation');
+    if(b.paid>=b.due-.05){
+      b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;if(b.dano){s.tot??={};s.tot.danoPago=(s.tot.danoPago||0)+1}
+      for(const id of b.kin){const k=s.all[id];if(!k)continue;k.grudge.delete(a.id);Social.observe(s,k,a.id,true,.8);Social.record(s,k,'wergeld')}
+      Social.record(s,a,'wergeld');
+      if(b.group>=0&&b.kgroup>=0&&b.group!==b.kgroup){const key=Social.key2(b.group,b.kgroup);s.feuds.set(key,max(0,(s.feuds.get(key)||0)-2))}
+      s.emit('give',a.id,b.dano?a.name+' reparou '+s.all[b.victim].name+' pelo dano; a rixa acabou.':b.fire?a.name+' indenizou '+s.all[b.victim].name+' pelo fogo que causou.':a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
+    }
+  }
   function bloodMinute(s){
     for(const b of s.pol.blood){
       if(b.done)continue;
@@ -641,15 +654,7 @@ const Polity = (() => {
       case 'compensate':{
         const b=t.blood;if(b.done||t.to.dead||t.to===a)return 0;
         const x=payAny(s,a,t.to,min(b.due-b.paid,2));
-        b.paid+=x;m.flows.compensation+=x;
-        if(x>0&&typeof Moral!=='undefined')Moral.sanction(s,a,t.to,'compensation');
-        if(b.paid>=b.due-.05){
-          b.done=true;P.wergeld++;m.wergeld=(m.wergeld||0)+1;if(b.dano){s.tot??={};s.tot.danoPago=(s.tot.danoPago||0)+1}
-          for(const id of b.kin){const k=s.all[id];if(!k)continue;k.grudge.delete(a.id);Social.observe(s,k,a.id,true,.8);Social.record(s,k,'wergeld')}
-          Social.record(s,a,'wergeld');
-          if(b.group>=0&&b.kgroup>=0&&b.group!==b.kgroup){const key=Social.key2(b.group,b.kgroup);s.feuds.set(key,max(0,(s.feuds.get(key)||0)-2))}
-          s.emit('give',a.id,b.dano?a.name+' reparou '+s.all[b.victim].name+' pelo dano; a rixa acabou.':b.fire?a.name+' indenizou '+s.all[b.victim].name+' pelo fogo que causou.':a.name+' pagou à família de '+s.all[b.victim].name+' pelo sangue derramado; a vingança foi suspensa.',x);
-        }
+        payBlood(s,a,t.to,b,x);
         a.detail='Entregou '+fmt(x)+(b.dano?' como reparação a ':' como compensação pela morte de ')+s.all[b.victim].name+'.';
         return x;
       }
@@ -844,6 +849,6 @@ const Polity = (() => {
     m.localRules=s.rules.filter(r=>r.site!=null).length;
     m.gov={};for(const g of s.groups)for(const d of DOMAINS){const x=g.gov?.[d]?.mode;if(x)m.gov[x]=(m.gov[x]||0)+1}
   }
-  return {init,minute,options,finish,label,KINDS,offense,death,raided,raidPenalty,traded,moneyValues,encounter,secretFrom,learned,tally,
+  return {init,minute,options,finish,payBlood,label,KINDS,offense,death,raided,raidPenalty,traded,moneyValues,encounter,secretFrom,learned,tally,
     truceDebts,fields,siteRule,near,addDefer,DOMAINS,DOMAIN_TEXT,MODE_TEXT,LOCAL_TEXT,hierarchy,warOf};
 })();

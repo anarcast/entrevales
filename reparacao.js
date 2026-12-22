@@ -12,6 +12,7 @@
    Além disso, a parentela grande do alvo pesa no risco de atacá-lo (raidCost): parentes adultos vivos que não estão por perto, já que
    os de perto entram em dissuasao.js.
    cfg.reparacao=0 volta exatamente ao antigo (sem sorteio aqui). Medidas: s.tot.via_reparacao, via_revide, via_boicote, via_sancao,
+   Quem deve também pode pagar ao cruzar com o credor, sem a viagem (meet; cfg.reparacaoEncontro=0 desliga). Medida: s.tot.danoEncontro.
    s.tot.danoPago e s.tot.danoCalote (dívidas de dano quitadas e caloteadas; a chance de receber aprende com elas). */
 const Reparacao = (() => {
   'use strict';
@@ -80,12 +81,30 @@ const Reparacao = (() => {
     let kp=0,n=0;for(const id of b.kin){const k=s.all[id];if(k&&!k.dead&&k.adult){kp+=power(s,k);n++}}
     return .3+.5*clamp(kp/max(.5,power(s,a)),0,2)+.15*log1p(n);
   }
+  // Encontro com o credor (a vítima ou parente dela, na lista da dívida). Pagar em casa exigia uma viagem própria, que perdia para
+  // qualquer outra tarefa: em 25 min de rio, 14 dívidas e nenhuma saída para pagar. Aqui não há viagem, só o bem entregue e o tempo de
+  // parar. A conta é a mesma da tarefa 'compensate' (polity.js): o que quitar vale, na proporção paga, contra a comida que sai.
+  // Entrega só o que leva consigo, e guarda para si o que a fome pede.
+  function meet(s,a,c){
+    if(s.cfg.reparacao===0||s.cfg.reparacaoEncontro===0)return false;
+    const d=s.pol?.blood?.find(d=>d.dano&&!d.done&&d.killer===a.id&&d.kin.includes(c.id));if(!d)return false;
+    const need=d.due-d.paid,x=min(need,2,s.econ.foodOf(a.stock)-1.5*clamp((70-a.energy)/50));if(!(x>=.1))return false;
+    let g=0;for(const id of d.kin)g+=s.all[id]?.grudge.get(a.id)||0;
+    const quit=.2+.45*log1p(d.kin.length)*s.cfg.pressure+.25*g+(Social.rule(s,'wergeld',a)?.45:0)+.2*(a.group>=0&&a.group===s.all[d.victim]?.group?1:0)
+      +(typeof Moral!=='undefined'?Moral.compensationBias(s,a):0)+defaultCost(s,a,d);
+    if(quit*x/need<=.25*s.econ.values(a).f*x+(typeof Oportunidade!=='undefined'?Oportunidade.threshold(s,a):0))return false;
+    let left=x;for(const k of s.econ.FOOD){if(left<=1e-9)break;const q=s.econ.draw(a.stock,k,left);c.stock[k]+=q;left-=q}
+    const paid=x-left;if(paid<=1e-9)return false;
+    tally(s,'danoEncontro');Polity.payBlood(s,a,c,d,paid);
+    const w=Math.round(30*(s.cfg.busyBargain??1));a.wait=max(a.wait||0,w);c.wait=max(c.wait||0,w);
+    return true;
+  }
   // Parentela ausente do alvo: quem tem muitos parentes vivos espera revide de mais gente.
   function clanRisk(s,a,v){
     if(s.cfg.reparacao===0||!v||v.dead)return 0;
     let n=0;for(const b of s.agents)if(b!==v&&b!==a&&!b.dead&&b.adult&&Life.kin(b,v)&&hypot(b.x-v.x,b.y-v.y)>=70)n++;
     return .12*log1p(n);
   }
-  return {minute,offense,clanRisk,defaultCost,routes,damage};
+  return {minute,meet,offense,clanRisk,defaultCost,routes,damage};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Reparacao',ordem:100,mod:Reparacao});

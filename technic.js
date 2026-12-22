@@ -980,7 +980,7 @@ const Technic = (() => {
       if(d.type==='armadilha'){
         let prey=null,pd=230;
         for(const n of W.animals)if(n.wild&&!n.dead&&n.species!=='lobo'){const dd=dist(n,d);if(dd<pd){pd=dd;prey=n}}
-        if(prey&&d.stock<4&&s.rng()<.22*d.eff){prey.dead=true;const x=min(prey.meat*.7,4-d.stock);d.stock+=x;m.produced.m+=x;d.trapped=(d.trapped||0)+x;m.automated=(m.automated||0)+x}
+        if(prey&&d.stock<4&&s.rng()<.22*d.eff){prey.dead=true;prey.cause='armadilha';const x=min(prey.meat*.7,4-d.stock);d.stock+=x;m.produced.m+=x;d.trapped=(d.trapped||0)+x;m.automated=(m.automated||0)+x}
         // Carne parada na armadilha estraga.
         const lost=d.stock*.05;d.stock-=lost;m.spoiledBag.m+=lost;m.produced.m+=0;
       }else if(d.type==='covo'||d.type==='cerco'){
