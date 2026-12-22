@@ -593,7 +593,7 @@ const Economy = (() => {
     const use={axe:1.15,pick:.55+.5*(a.nearRocks?1:0),hoe:.5+.45*(a.planted?1:0),spear:.45+.6*min(1,a.threat+(a.danger||0))};
     {const hq=min(1,.55*(a.nut?clamp((.7-a.nut.prot)/.7):0)+.35*min(1,a.threat+(a.danger||0))+.25*(a.strategy?.explore??.5));const he=min(1,(a.exp?.h||0)/4);use.bow=.95+1.1*hq+.55*he;use.dart=.7+.8*hq+.4*he}
     // A tocha vale por permitir trabalhar à noite, afastar predadores e abrir roça com fogo.
-    use.torch=.3+.55*min(1,(a.danger||0)+(Life.isNight(s)||Life.isDusk(s)?.5:0))+.25*(a.kids.length?1:0)+.25*(a.planted?1:0);
+    use.torch=.3+.55*min(1,(a.danger||0)+(Life.isNight(s)||Life.isDusk(s)?.5:0))+.25*(a.kids.length?1:0)+.25*(a.planted?1:0)+(typeof Pavor!=='undefined'?Pavor.need(s,a):0);
     for(const k of TOOLS){
       const g=GOODS[k];if(!g.tool)continue;
       const have=toolTier(a,g.tool);
@@ -684,6 +684,7 @@ const Economy = (() => {
       // Cozinhar junto ao fogo é coisa da noite: a própria chama ilumina (cuisine 'cook', receitas de fogo do technic).
       const byFire=s.cfg.cookPlan!==0&&s.cfg.cookNight!==0&&(o.kind==='cook'||o.kind==='process'&&o.recipe?.fire&&o.recipe.op!=='carbonizar'&&o.recipe.op!=='fundir');
       if(night&&!NIGHTOK[o.kind]&&!byFire)value=value*(torch?.7:.3)-(torch?.04:.15);
+      if(a.medoEscuro)value-=Pavor.late(s,a,o);
       value+=clamp((a.learn[o.kind]||0)*.3,-.2,.2)*c.learning;
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
@@ -1215,6 +1216,7 @@ const Economy = (() => {
   }
   function choose(s,a){
     if(!Life.canWork(a))return childTask(s,a);
+    if(a.correUntil>s.frame)return task(s,a,Pavor.flee(s,a));
     if(Life.isNight(s)){
       const w=Social.nightWatch(s,a);
       if(w)return task(s,a,{kind:'guard',site:w,h:.6,t:.6,dur:frames(.6)+60,dest:spot(s,a,w),main:true,claim:false,night:true});
