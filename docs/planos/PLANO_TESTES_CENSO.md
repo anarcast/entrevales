@@ -80,18 +80,17 @@ Critério de variedade: cada mecânica natural deve surgir em ao menos 1 de 12 p
 
 | Issues abertas | passa a ser medido por |
 |---|---|
-| #386, #143, #184 | `letras`, `oficina`, `troca` |
-| #387, #330 | camada 1 após R1-4; `roca` e `bicho` |
-| #388, #116, #51 | `fome` e `guerra` |
+| #184 | `letras`, `oficina`, `troca` |
+| #330 | camada 1 após R1-4; `roca` e `bicho` |
+| #116, #51 | `fome` e `guerra` |
 | #396, #50 | `vila` e `letras` |
 | #405, #89, #331 | `cidade`, `bicho` |
 | #406 | `roca` com moinho em t0 |
 | #57, #107, #140, #156 | `vila`, `troca`, `poder`, depois L1 |
-| #164, #273 | L3 |
 | #169, #79, #96, #128 | `cidade`, depois L1 |
-| #186 | L1 |
 
-As Issues continuam abertas; quem as pega usa o cenário indicado em vez de uma bateria nova.
+Já fechadas em 22/12 com dados existentes: #143, #163, #164, #186, #273, #386, #387 e #388; o que sobrou delas está na #502, #522 e #523.
+As da tabela continuam abertas; quem as pega usa o cenário indicado em vez de uma bateria nova.
 
 ## 7. Regras de leitura
 

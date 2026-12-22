@@ -1,6 +1,8 @@
 /* Protótipos da Reforma 1: trocas de texto aplicadas só em memória pelo censo. Provam a causa; NÃO são a correção final.
    Uso (bash): node ensaios/scripts/censo-mecanicas.cjs rio 30 saida.json completo '{}' "$(node ensaios/scripts/trocas-reforma1.cjs completo)"
-   Conjuntos: duracao fundo tudo quantal vida sofundo completo. Quando a correção entrar no código, a âncora some e o censo avisa. */
+   Conjuntos: duracao fundo tudo quantal vida sofundo completo restante.
+   ATENÇÃO: depois do PR #540 não usar os que incluem `duracao` (todos menos sofundo e restante): corrigiriam a mesma causa duas vezes.
+   Quando a correção entrar no código, a âncora some e o censo avisa. */
 'use strict';
 const dur=[["if(ua*(d.dur||1)<=baseA||ub*(d.dur||1)<=baseB)continue;","if(ua*(d.dur||8)<=baseA||ub*(d.dur||8)<=baseB)continue;"],["if(ua<=baseA||ub<=baseB)continue;","if(ua*20<=baseA||ub*20<=baseB)continue;"]];
 const cerca=[["v+=fv.net/max(1,left+fv.boxes);","v+=fv.net/max(1,ceil(max(0,.6-fs.frac)*fs.n/3)+fv.boxes);"]];
@@ -26,5 +28,6 @@ o.trocas.push(["        if(a.stock.w+a.cave.stock.w<need||(f&&f.level>=6))return
 return o.trocas})();
 const V={duracao:dur,fundo:[...dur,...cerca],tudo:[...dur,...cerca,...fala,...uniao],quantal:[...dur,...cerca,...fala,...uniao,...quantal],vida:[...dur,...cerca,...fala,...uniao,...quantal,...roca,...vida],sofundo:grupo};
 V.completo=[...V.vida,...grupo];
+V.restante=V.completo.filter(t=>!dur.includes(t));
 if(!V[process.argv[2]]){console.error('Conjuntos: '+Object.keys(V).join(' '));process.exit(1)}
 process.stdout.write(JSON.stringify({trocas:V[process.argv[2]]}));

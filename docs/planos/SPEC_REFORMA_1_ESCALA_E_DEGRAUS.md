@@ -18,6 +18,7 @@ baterias mostraram que ela não resolveu ou piorou.
 - **Causa.** `oportunidade.js: threshold` devolve o valor de uma tarefa inteira; `social.js` compara com utilidade **por minuto**. Só `sustento` declara `dur`.
 - **Mudar.** Em `propose`: `ua*dur > corte`, com `dur` vindo da duração esperada do pacto (até `p.until`, limitada pelo horizonte da pessoa). Em `proposeGroup`: somar o ganho dos membros no mesmo prazo. Trocar o corte seco por chance que cresce com a folga.
 - **Aceite.** Base de 30 min, 4 sementes: média de pactos assinados ≥ 55 (hoje 22); pactos sem ganho ≤ 10% dos assinados.
+- **Situação (22/12).** A unidade foi corrigida no PR #540 pelo outro lado: o corte agora é o que se deixa de ganhar nos 30 quadros da negociação. Censo no `main` com #540 e #541, mesmas 4 sementes: 44 pactos assinados em média (47/43/54/32) e 0 uniões. Não multiplicar também o ganho pela duração: seria corrigir a mesma causa duas vezes. Com as demais trocas da Reforma 1 em memória (`trocas-reforma1.cjs restante`), a média vai a 54,5 (55/66/49/48), com 5 a 7 fundos por partida. Por isso: medir de novo depois de R1-3, R1-4 e R1-6 antes de mexer outra vez no corte.
 
 ### R1-2 · `valor.js`: valor de projeto — Codex
 - **Causa.** Cada módulo inventou a sua conta para obras: cerca divide por degraus inexistentes, `construct` usa `2.2*B`, plantio usa logaritmo da safra inteira.
