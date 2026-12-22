@@ -72,7 +72,7 @@ const Economy = (() => {
   function storageKeep(s,site,level=site.level){
     const keep=KEEP[level||0]*(site.store?.rot??1);
     if(s.cfg.granaryAdvantage===0||site.kind!=='fund'||!site.built)return keep;
-    const paved=s.world.road?.[s.world.cellOf(site.x,site.y)]===2;
+    const paved=s.world.road?.[s.world.cellOf(site.x,site.y)]>=2;
     return keep*(site.shelter>0||paved?.3:.5);
   }
   // Construção de um fundo comum e do abrigo coletivo junto a ele: materiais e horas de trabalho.

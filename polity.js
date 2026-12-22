@@ -617,7 +617,7 @@ const Polity = (() => {
       case 'market':{a.detail='Esteve no lugar de trocas.';a.atMarket=s.frame;return 1}
       case 'pave':{
         const W=s.world,c=t.site.cell;
-        if(W.road[c]===2){a.detail='O caminho já estava calçado.';return 0}
+        if(W.road[c]>=2){a.detail='O caminho já estava calçado.';return 0}
         const st=s.econ.use(a,'s',.6);m.input.s+=st;
         if(st<.3){a.detail='Faltou pedra para calçar o caminho.';return 0}
         W.buildRoad(c);P.paved++;m.paved=(m.paved||0)+1;Social.record(s,a,'build');

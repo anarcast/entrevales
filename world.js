@@ -210,7 +210,8 @@ function make(cfg){
   }
   let flooded=false;
   for(let k=0;k<N;k++)setCell(k);
-  const ROADSPEED=[1,1.05,1.3];
+  // 0 terreno, 1 trilha (uso), 2 calçada (pedra, polity.js), 3 pavimentada (pedra e argila, vias.js; SPEC §25.4: 2,20/1,75 da calçada).
+  const ROADSPEED=[1,1.05,1.3,1.63];
   const cellOf=(x,y)=>min(gr-1,max(0,floor(y/GS)))*gc+min(gc-1,max(0,floor(x/GS)));
   const speedAt=(x,y)=>{const c=cellOf(x,y);return ROADSPEED[road[c]]*slow[c]};
   const dry=(x,y)=>bank(x,y)>2||onBridge(x,y,2)||onFord(x,y);
@@ -429,7 +430,7 @@ function make(cfg){
     let changed=0,trails=0,built=0;
     for(let c=0;c<N;c++){
       traffic[c]*=.93;
-      if(road[c]===2){built++;wear[c]=max(0,wear[c]-.002);continue}
+      if(road[c]>=2){built++;wear[c]=max(0,wear[c]-.002);continue}
       if(road[c]===0&&traffic[c]>threshold&&pass[c]){road[c]=1;changed++}
       else if(road[c]===1&&traffic[c]<threshold*.3){road[c]=0;changed++}
       if(road[c]===1)trails++;
@@ -437,7 +438,7 @@ function make(cfg){
     if(changed){version++;cache.clear()}
     return {trails,built,changed};
   }
-  function build(c){if(road[c]===2||!pass[c])return false;road[c]=2;version++;cache.clear();return true}
+  function build(c,lvl=2){if(road[c]>=lvl||!pass[c])return false;road[c]=lvl;version++;cache.clear();return true}
   // Uma ponte construída pelos moradores: as células sobre a água passam a ser transitáveis.
   function addBridge(y){
     const p=bridge(y);
