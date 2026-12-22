@@ -388,22 +388,26 @@ const Conselhos = (() => {
     }
   }
 
+  // Leitura de um minuto completo, depois da produção, trocas e obrigações.
+  function observe(s, m) {
+    if (off(s) || !s.cons || s.cons.observedTick === m.tick) return;
+    s.cons.observedTick = m.tick;
+    s.cons.minutes = (s.cons.minutes || 0) + 1;
+    if (m.money) s.cons.moneyMin = (s.cons.moneyMin || 0) + 1;
+    s.cons.reinvMin = (s.cons.reinvMin || 0) + (m.reinvestors || 0);
+    s.cons.swaps = (s.cons.swaps || 0) + (m.swaps || 0);
+    s.cons.indirect = (s.cons.indirect || 0) + (m.indirect || 0);
+    // Cada passagem registra a quantidade de uma ponta do escambo.
+    for (const x of s.pol?.circulation || []) if (x.at > (s.cons.circAt ?? -1)) s.cons.indVol = (s.cons.indVol || 0) + (x.n || 0);
+    s.cons.circAt = s.frame;
+    for (const k in m.flows) if (Number.isFinite(m.flows[k])) s.cons.flowTot[k] = (s.cons.flowTot[k] || 0) + m.flows[k];
+    for (const k of ['credIssueV', 'credTokenV', 'credRedeemV', 'credIssuedNominal']) s.cons[k] = (s.cons[k] || 0) + (m[k] || 0);
+    for (const k in m.roles || {}) s.cons.rolesMin[k] = (s.cons.rolesMin[k] || 0) + m.roles[k];
+  }
+
   function minute(s, m) {
     if (off(s) || !s.cons) return;
     const St = s.cons.stats;
-    // Observação apenas: acumula os fluxos e papéis do minuto anterior para o medidor de sistema.
-    const pf = s.stats?.flows;
-    s.cons.minutes = (s.cons.minutes || 0) + 1; if (s.stats?.money) s.cons.moneyMin = (s.cons.moneyMin || 0) + 1;
-    s.cons.reinvMin = (s.cons.reinvMin || 0) + (s.stats?.reinvestors || 0);
-    s.cons.swaps = (s.cons.swaps || 0) + (s.stats?.swaps || 0); s.cons.indirect = (s.cons.indirect || 0) + (s.stats?.indirect || 0);
-    // Revenda em volume (Estratos registra cada passagem com a quantidade), não em contagem (#109).
-    for (const x of s.pol?.circulation || []) if (x.at > (s.cons.circAt ?? -1)) s.cons.indVol = (s.cons.indVol || 0) + (x.n || 0);
-    s.cons.circAt = s.frame;
-    if (pf) for (const k in pf) if (Number.isFinite(pf[k])) s.cons.flowTot[k] = (s.cons.flowTot[k] || 0) + pf[k];
-    // Crédito por tipo (#180): emissão e pagamento com marcas são negócios; resgate é liquidação.
-    for (const k of ['credIssueV', 'credTokenV', 'credRedeemV']) s.cons[k] = (s.cons[k] || 0) + (s.stats?.[k] || 0);
-    const pr = s.stats?.roles;
-    if (pr) for (const k in pr) s.cons.rolesMin[k] = (s.cons.rolesMin[k] || 0) + pr[k];
     labour(s);
     const list = [];
     for (const f of s.world.funds) {
@@ -610,10 +614,13 @@ const Conselhos = (() => {
     // Escambo lança as duas pontas (got+back): conta-se uma por negócio. Ensino pago lança só o pagamento (#180).
     // Crédito: emissão (bens contra marca) e pagamento com marcas de terceiros são negócios inteiros; o resgate liquida
     // uma emissão e fica fora da circulação (entra como confiança).
-    const exch = g('trade') / 2 + g('teach'), cred = (s.cons.credIssueV || 0) + (s.cons.credTokenV || 0);
-    const credTrust = (s.cons.credIssueV || 0) > eps ? +((s.cons.credRedeemV || 0) / s.cons.credIssueV).toFixed(2) : null;
-    const inter = clamp((s.cons.indVol || 0) / max(eps, exch));
-    const ch = { reciprocidade: g('gift') + g('repay') + g('compensation'), redistribuicao: g('common') + g('tribute'), troca: exch * (1 - inter), mercado: exch * inter + cred,
+    const barter = g('trade') / 2, teach = g('teach');
+    const cred = (s.cons.credIssueV || 0) + (s.cons.credTokenV || 0);
+    // Tanto a emissão nominal quanto o que foi honrado são denominados em comida.
+    const credTrust = (s.cons.credIssuedNominal || 0) > eps ? +((s.cons.credRedeemV || 0) / s.cons.credIssuedNominal).toFixed(2) : null;
+    const interVolume = min(barter, (s.cons.indVol || 0) / 2);
+    const inter = barter > eps ? interVolume / barter : 0;
+    const ch = { reciprocidade: g('gift') + g('repay') + g('compensation'), redistribuicao: g('common') + g('tribute'), troca: barter - interVolume + teach, mercado: interVolume + cred,
       assalariamento: (g('wage') + g('work')) / 2, senhorial: g('rent'), escravista: g('forced'), saque: g('raid') };
     const tot = Object.values(ch).reduce((v, x) => v + x, 0), own = g('own');
     const share = {};
@@ -642,8 +649,8 @@ const Conselhos = (() => {
     const roemer = {};
     for (const r in byRole) { const o = byRole[r]; if (o.n >= 2 && o.out > eps) roemer[r] = +((o.ate / o.out) / max(eps, avg)).toFixed(2) }
     const fiscal = feN ? { desvioMedio: +(fe / feN).toFixed(2), subsidiam: +(sub / feN).toFixed(2), recebemMais: +(take / feN).toFixed(2), membros: feN } : null;
-    return { fiscal, roemer, predominante: tot > eps ? (topShare >= .4 ? top : 'misto (' + top + ' ' + Math.round(100 * topShare) + '%)') : 'autossubsistência', geral, integracao: +(tot / max(eps, tot + own)).toFixed(3), share,
-      fundosCoordenados: allF ? +(coord / allF).toFixed(3) : 0, papeis: R, reinvestimento: s.cons.reinvMin || 0, moeda: +moneyShare.toFixed(2), intermediacao: +inter.toFixed(3), credito: { emitido: +(s.cons.credIssueV || 0).toFixed(2), pagoComMarcas: +(s.cons.credTokenV || 0).toFixed(2), resgatado: +(s.cons.credRedeemV || 0).toFixed(2), confianca: credTrust } };
+    return { fiscal, roemer, predominante: tot > eps ? (topShare >= .4 ? top : 'misto (' + top + ' ' + Math.round(100 * topShare) + '%)') : 'autossubsistência', geral, integracao: +(tot / max(eps, tot + own)).toFixed(3), share, volumes: {...ch, escambo: barter, ensinoPago: teach, revenda: interVolume, creditoComercial: cred},
+      fundosCoordenados: allF ? +(coord / allF).toFixed(3) : 0, papeis: R, reinvestimento: s.cons.reinvMin || 0, moeda: +moneyShare.toFixed(2), intermediacao: +inter.toFixed(3), credito: { emitido: +(s.cons.credIssueV || 0).toFixed(2), pagoComMarcas: +(s.cons.credTokenV || 0).toFixed(2), resgatado: +(s.cons.credRedeemV || 0).toFixed(2), emitidoNominal: +(s.cons.credIssuedNominal || 0).toFixed(2), saldoNominal: +((s.tokens || []).filter(t => !t.dead).reduce((v, t) => v + t.value, 0)).toFixed(2), confianca: credTrust } };
   }
   function summary(s) {
     if (!s.cons) return null;
@@ -651,5 +658,5 @@ const Conselhos = (() => {
     return { ...St, harmony: St.hN ? St.hSum / St.hN : null, jfiIterMean: St.jfiRounds && F.length ? St.jfiRounds / max(1, St.regimeMin.jfi) : 0,
       funds: F.map(C => ({ id: C.id, regime: C.regime, n: C.mem.size, load: +C.load.toFixed(2), cap: +C.cap.toFixed(1), coes: +C.cohesion.toFixed(2), planner: C.planner, entrenched: C.entrenched, fed: C.fed, delegate: C.delegate, iter: C.iter, resid: C.resid })) };
   }
-  return { init, every10, minute, allow, put, take, orderOf, summary, system, of, NOME, KINDS, options, label, finish };
+  return { init, every10, minute, observe, allow, put, take, orderOf, summary, system, of, NOME, KINDS, options, label, finish };
 })();

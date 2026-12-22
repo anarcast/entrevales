@@ -1792,7 +1792,7 @@ const Social = (() => {
       const mat=avail(b,'s')>=.06?'s':'w';const m=s.econ.use(b,mat,.06);s.acc.input[mat]+=m;
       const tok={id:s.tokens.length,issuer:b.id,holder:a.id,value:q2,born:s.frame,dead:false,mat};
       s.tokens.push(tok);a.tokens.push(tok);
-      s.acc.flows.credit+=got;s.acc.issued++;s.acc.credIssueV=(s.acc.credIssueV||0)+got;
+      s.acc.flows.credit+=got;s.acc.issued++;s.acc.credIssueV=(s.acc.credIssueV||0)+got;s.acc.credIssuedNominal=(s.acc.credIssuedNominal||0)+q2;
       text=b.name+' recebeu '+fmt(got)+' de '+s.econ.GOODS[r1].name+' de '+a.name+' e deixou uma marca valendo '+fmt(q2)+' em comida.';
       s.emit('credit',b.id,s.rng()<.6?text:'',q2);text='';
     }
