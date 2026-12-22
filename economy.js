@@ -281,7 +281,7 @@ const Economy = (() => {
     s.natureLabor=0;
     s.econ={values:a=>values(s,a),use,draw,bag,foodOf,quantity,load,KEYS,FOOD,TOOLS,GOODS,HAND,hand,give:transfer,toolTier,sk,FUND_BUILD,SHELTER_UP,KEEP,
       contest,produce:(s2,a,r,n)=>produce(s2,a,r,n),define:(k,g)=>define(s,k,g),BASEGOODS,believed,learnPlot:learn,stock,
-      unit,whole,move,wearUnit:(a,k,x)=>wearUnit(s,a,k,x),wornOf};
+      unit,whole,move,wearUnit:(a,k,x)=>wearUnit(s,a,k,x),wornOf,mkTask:(a,o)=>task(s,a,o)};
     Technic.init(s);
     Social.init(s);
     Lang.init(s);
