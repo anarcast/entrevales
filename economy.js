@@ -1033,7 +1033,7 @@ const Economy = (() => {
           for(const [id,h] of a.contactHistory||[])if(s.frame-h.last<20*FPM&&!a.ties.has(id))look(s.all[id]);
           for(const y of s.agents)if(y!==a&&!a.ties.has(y.id)&&!a.contactHistory?.has(y.id)&&abs(y.x-a.x)<350&&abs(y.y-a.y)<350&&dist(a,y)<350)look(y);
         }
-        if(by)consider({kind:'court',site:by,t:.15},desire*min(1,bu)*a.vAvg-work(.15)-travel(by));
+        if(by)consider({kind:'court',site:by,t:.15},desire*min(1,bu)*a.vAvg-work(.15)-travel(by)-(typeof Casamento!=='undefined'?Casamento.searchCost(s,a,by):0));
       }
     }
     if(requested){s.labRequests.delete(a.id);return requested}
