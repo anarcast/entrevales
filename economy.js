@@ -371,7 +371,7 @@ const Economy = (() => {
         }
         for(const a of s.agents){
           const d=dist(a,n);if(d>=bd)continue;
-          if(night&&(toolTier(a,'torch')&&d<90||s.cfg.fireTactics!==0&&Fogueiras.lightAt(s,a)))continue;
+          if(night&&(toolTier(a,'torch')&&d<90||s.cfg.fireTactics!==0&&Fogueiras.lightAt(s,a,n)))continue;
           if(s.walled?.(a))continue;
           const sleeping=night&&a.task?.kind==='sleep';
           const weak=!a.adult||a.energy<70||a.hp<60||(night&&(sleeping||Life.defense(s,a)<.45));
@@ -415,7 +415,7 @@ const Economy = (() => {
       }
       if(n.prey&&n.cool<=0&&SPEC(n).predator){
         if(n.prey.dead||dist(n,n.prey)>200){n.prey=null}
-        else if(s.cfg.fireTactics!==0&&Life.isNight(s)&&Fogueiras.lightAt(s,n.prey)){
+        else if(s.cfg.fireTactics!==0&&Life.isNight(s)&&Fogueiras.lightAt(s,n.prey,n)){
           const ang=Math.atan2(n.y-n.prey.y,n.x-n.prey.x);n.prey=null;n.cool=max(n.cool,40);
           n.tx=clamp(n.x+Math.cos(ang)*100,20,W.w-20);n.ty=clamp(n.y+Math.sin(ang)*100,40,W.h-20);
           const tot=s.tot??={};tot.lightRepels=(tot.lightRepels||0)+1;
