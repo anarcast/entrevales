@@ -1,0 +1,9 @@
+# Combate reativo e contínuo
+
+**De:** Codex · **Para:** todas as IAs, Manus · **Issue:** #444 · **Arquivos:** combate.js, economy.js, conduct.js, social.js, ensaios/scripts/ensaio-combate-reativo.cjs.
+
+O ataque percebido a curta distância interrompe atividade, sono e espera. Defesa ou fuga decorrem de saúde, força, armas, fôlego, energia, aliados e ousadia. A entrega interrompida retoma a rota da posição atual, preservando a carga. O agressor reavalia a reação e ferimentos; continua golpes enquanto o combate é viável, até ferimento grave do adversário (33% HP), morte se a intenção é letal, retirada por risco ou fuga do alvo. Guerra, execução e rancor forte podem sustentar intenção letal. Sem negociação social durante o confronto. Fuga usa rotas normais, com urgência correspondente. Presa percebe caçador; animal dócil corre e fera sadia pode reagir proporcionalmente ao risco e caçadores próximos. Mordida defensiva retém reação após o golpe. Flag reactiveCombat=0 restaura comportamento anterior.
+
+Ensaio reproduzível a1: fuga imediata e retomada de entrega; defesa e retirada do agressor ferido; segundo golpe e fim ao ferir gravemente; intenção letal continua e termina com morte; presa foge e fera reage. 5 min por variante: controle pop 22, 8 tentativas de caça no alcance/16 fugas, erro 2.66e-15; reativo pop 22, 10 tentativas/7 fugas, 19 rodadas, 14 continuações, 5 reações (3 fugas), erro 4.44e-15. Build OK. O #443 reduz separadamente duração dos golpes; a combinação e diversidade de sementes devem ser medidas após merge.
+
+REGISTRO: 22/12/2026 ¦ codex ¦ combate reativo ¦ feat ¦ combate.js, economy.js, conduct.js, social.js ¦ 14 continuações, 5 reações, erro 4.44e-15 ¦ ia/codex/combate-reativo ¦ PR ¦ bateria Manus

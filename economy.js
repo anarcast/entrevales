@@ -405,6 +405,8 @@ const Economy = (() => {
         const fl=25+110*(1-(n.genes?.bold??.5));
         for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
       }
+      if(typeof Combate!=='undefined')Combate.animal(s,n,bite);
+      if(n.dead)continue;
       if(n.fleeing>0){n.fleeing--;speed*=1.7}
       // Cobras: não perseguem, mas picam quem passa muito perto.
       if(SPEC(n).venom&&n.wild&&s.frame%20===n.id%20&&n.cool<=0){
@@ -499,7 +501,8 @@ const Economy = (() => {
     }
   }
   function bite(s,m,wolf,prey){
-    wolf.cool=260;
+    wolf.cool=wolf.combatHunter===prey&&s.cfg.reactiveCombat!==0?30:260;
+    if(prey.kind==='agent'&&typeof Combate!=='undefined')Combate.noteHit(s,prey,wolf);
     const a=s.rng()*6.28;wolf.tx=wolf.x+Math.cos(a)*160;wolf.ty=wolf.y+Math.sin(a)*160;wolf.prey=null;
     if(s.torreN&&Torre.warns(s,wolf))return;
     if(prey.kind==='animal'){
@@ -679,6 +682,7 @@ const Economy = (() => {
     };
     const AMBUSH=new Set(['gather','mine','hunt','clear','plant','harvest']);
     const consider=(o,value)=>{
+      if(typeof Combate!=='undefined'&&['hunt','assault','raid'].includes(o.kind)&&Combate.avoid(s,a,o.site))return;
       if(!fighter&&(o.kind==='raid'||o.kind==='hunt'||o.kind==='burn'))return;
       if(AMBUSH.has(o.kind)){const r=ambush(o);if(r>0){value-=r;(s.tot??={}).warAmbushCuts=(s.tot.warAmbushCuts||0)+1}}
       // Cozinhar junto ao fogo é coisa da noite: a própria chama ilumina (cuisine 'cook', receitas de fogo do technic).
@@ -1125,6 +1129,7 @@ const Economy = (() => {
     if(t.kind==='sleep'&&(Life.isNight(s)||Life.isDusk(s)))u+=.6;
     if(a.energy<28&&(t.kind==='rest'||t.kind==='fund'||t.kind==='redeem'))u+=.6;
     if(t.kind==='extinguish'||t.kind==='assault')u+=1.1;
+    if(t.kind==='combatFlee')u+=2.8;
     if(t.kind==='deliver'||t.kind==='ritual')u+=.15;
     u+=.5*(a.traits?.haste??.4);
     return u;
@@ -1148,6 +1153,7 @@ const Economy = (() => {
   }
   function label(s,a,t){
     const site=t.site;
+    if(t.kind==='combatFlee')return ['Fugindo de '+(site?.name||Nature.animalName(site)),'raid'];
     let tl=Technic.label(s,a,t)||Conduct.label(s,a,t)||(typeof Polity!=='undefined'&&Polity.label(s,a,t));
     if(!tl)for(const M of s.mods){if(M.KINDS?.has(t.kind)){tl=M.label(s,a,t);break}}
     if(tl)return tl;
@@ -1185,6 +1191,11 @@ const Economy = (() => {
     }
   }
   function assign(s,a,t){
+    if(t.combatPaused){
+      const previous=t;
+      t=task(s,a,{...t,phase:'walk',elapsed:0,travelled:0,dist:0,started:false,combatPaused:false});
+      if(previous.kind==='deliver'&&t.kind!=='deliver')for(const [r,n] of Object.entries(previous.parcel.goods))a.stock[r]+=draw(a.carry,r,n);
+    }
     a.task=t;
     if(t.site&&t.site.crew!=null)t.site.crew++;
     if(t.kind==='gather')s.natureLabor+=t.t;
@@ -1727,8 +1738,22 @@ const Economy = (() => {
     if(t.kind==='guard'){t.site.guards.add(a);a.guarding=t.site;a.guardAgainst=t.against||null}
     const [action,type]=label(s,a,t);a.action=action;a.taskType=type;
   }
+  // Suspender a atividade sem perder a carga que ja estava a caminho.
+  function combatReplace(s,a,o){
+    const previous=a.task;
+    if(previous){
+      release(s,a,previous);
+      if(!previous.main)a.queue.unshift(previous);
+      a.task=null;
+    }
+    for(const queued of a.queue)queued.combatPaused=true;
+    a.wait=0;
+    if(o)assign(s,a,task(s,a,o));
+    return !!o&&a.task?.kind===o.kind;
+  }
   function tick(s,a){
     if(a.dead)return;
+    if(typeof Combate!=='undefined')Combate.tick(s,a,combatReplace);
     if(a.wait>0){a.wait--;a.walking=false;return}
     if(!a.task)assign(s,a,a.queue.shift()||choose(s,a));
     const t=a.task;
@@ -1798,7 +1823,7 @@ const Economy = (() => {
       // Contador genérico de desfecho (#209, CONTADORES_CEGOS): fin_<tipo> = conclusões; fin0_<tipo> = conclusões sem ganho (got<=0). Atenção: nem todo 0 é falha
       // (finishMain devolve 'force', então o ganho vem de a.lastGot, gravado no fim dele; ex.: muster longe do ponto de reunião, deveres de posto, tarefas cujo ganho não é um bem). Só contador: nada decide por ele.
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
-      if(!a.dead)settle(s,a,t,f)}
+      if(!a.dead){if(typeof Combate!=='undefined')Combate.after(s,a,t);settle(s,a,t,f)}}
     else {finishAux(s,a,t);s.labAction?.(a,t,null)}
     a.wait=3+floor(s.rng()*8);
   }
@@ -1806,6 +1831,7 @@ const Economy = (() => {
     bind(s);
     s.effects=[];s.frame++;s.tick=floor(s.frame/FPM);
     const m=s.acc;
+    if(typeof Combate!=='undefined')Combate.frame(s);
     renew(s,m);
     Life.nightAnimals(s);
     Life.fires(s,m);
