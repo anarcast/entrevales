@@ -18,7 +18,7 @@
   "troca": { "nome": "Troca, crédito e moeda", "texto": "Mercado, dívida, marcas de crédito e serviço pago.",
     "modulos": ["marca.js", "consignacao.js", "compensacao.js", "moeda.js", "entressafra.js", "reserva.js", "seguro.js"] },
   "dadiva": { "nome": "Dádiva e prestígio", "texto": "Dar, dever favor e virar alguém importante por isso.",
-    "modulos": ["dadiva.js", "base.js", "bigman.js", "chiefly.js", "dividavoto.js", "creds.js"] },
+    "modulos": ["dadiva.js", "patrocinio.js", "base.js", "bigman.js", "chiefly.js", "dividavoto.js", "creds.js"] },
   "pacto": { "nome": "Pactos e regras", "texto": "A gramática com que duas partes, ou um grupo, combinam, proíbem, cobram e reparam.",
     "modulos": ["social.js", "conduct.js", "cond.js", "regras.js", "sides.js", "entes.js", "danos.js", "reparacao.js", "mediacao.js", "incendio.js", "piro.js", "registro.js", "escritura.js", "prova-escrita.js"] },
   "poder": { "nome": "Grupos e Estado", "texto": "Quem decide, como o poder se concentra, se mantém e cai.",

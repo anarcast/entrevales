@@ -1,0 +1,10 @@
+{
+  "de": "m:patrocinio.js",
+  "para": "m:bigman.js",
+  "tipo": "reforca",
+  "estado": "existe",
+  "via": "quem recebe o turno pago passa a dever deferência de partilha ao patrono (Polity.addDefer); falha no pagamento corta 30%",
+  "porque": "Devedores viram seguidores; seguidor que não recebe reduz a deferência (R2-5).",
+  "tarefas": [530],
+  "autor": "claude"
+}
