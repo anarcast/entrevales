@@ -1588,6 +1588,7 @@ const Economy = (() => {
     if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});
     s.labAction?.(a,t,got);
     Conduct.after(s,a,t,got);
+    if(typeof Danos!=='undefined')Danos.after(s,a,t,got);
     m.labor+=t.t||0;
     a.lastGot=got;
     // Especialização: a prática acumulada melhora o rendimento naquela atividade.
