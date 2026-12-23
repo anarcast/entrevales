@@ -1,0 +1,12 @@
+{
+  "de": "m:lands.js",
+  "para": "m:estratos.js",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "falta de terra livre piora a saída de quem trabalha",
+  "porque": "O cálculo já olha terra livre por perto, mas quase nunca falta terra em 60 minutos.",
+  "tarefas": [
+    533
+  ],
+  "autor": "claude"
+}

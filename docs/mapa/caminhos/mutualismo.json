@@ -1,0 +1,111 @@
+{
+  "nome": "Mutualismo",
+  "resumo": "Produtores donos do próprio trabalho trocam em pé de igualdade, com crédito mútuo.",
+  "determinante": "O crédito entre iguais sai mais barato do que trabalhar para alguém.",
+  "se_dominar": "Há mercado, mas quase sem patrão. Dívidas se cancelam em círculo, oficinas são de quem trabalha nelas. O ponto fraco é a obra cara, que pede muita gente junta.",
+  "sinais": [
+    "marco:credito",
+    "espec:craft",
+    "pacto:exchange"
+  ],
+  "canais": [
+    "credit",
+    "trade"
+  ],
+  "caixas": [
+    {
+      "id": "oficina-propria",
+      "nome": "Oficina de quem trabalha",
+      "texto": "Cada um ou cada equipe tem seus meios.",
+      "usa": [
+        "m:oficios.js",
+        "m:ferraria.js",
+        "m:barcocoletivo.js"
+      ]
+    },
+    {
+      "id": "credito-mutuo",
+      "nome": "Crédito mútuo",
+      "texto": "Marcas de dívida aceitas entre vizinhos.",
+      "usa": [
+        "m:compensacao.js",
+        "norma:honor",
+        "m:moeda.js"
+      ],
+      "falta": "A compensação de dívidas ocorreu em 2 de 30 partidas."
+    },
+    {
+      "id": "associacao",
+      "nome": "Associação para obra grande",
+      "texto": "Vários produtores constroem e usam juntos.",
+      "usa": [
+        "m:capital-coletivo.js",
+        "obra:moinho",
+        "pacto:cofound"
+      ]
+    },
+    {
+      "id": "preco-justo",
+      "nome": "Preço pelo trabalho",
+      "texto": "A troca acompanha o esforço de cada bem.",
+      "usa": [
+        "acao:market",
+        "m:marca.js",
+        "pacto:exchange"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "oficina-propria",
+      "para": "preco-justo",
+      "tipo": "leva",
+      "via": "quem produz sabe quanto custou",
+      "estado": "existe"
+    },
+    {
+      "de": "preco-justo",
+      "para": "credito-mutuo",
+      "tipo": "leva",
+      "via": "troca repetida vira conta corrente",
+      "estado": "existe"
+    },
+    {
+      "de": "credito-mutuo",
+      "para": "associacao",
+      "tipo": "leva",
+      "via": "adiantar material para obra comum",
+      "estado": "futura",
+      "passa_por": [
+        "m:compensacao.js"
+      ]
+    },
+    {
+      "de": "associacao",
+      "para": "oficina-propria",
+      "tipo": "reforca",
+      "via": "máquina cara sem patrão",
+      "estado": "existe"
+    },
+    {
+      "de": "c:mutualismo/oficina-propria",
+      "para": "c:capitalismo/sem-meios",
+      "tipo": "trava",
+      "via": "quem tem os próprios meios não aceita patrão",
+      "estado": "existe",
+      "passa_por": [
+        "m:estratos.js"
+      ]
+    },
+    {
+      "de": "c:mutualismo/associacao",
+      "para": "c:comunismo/meios-comuns",
+      "tipo": "transforma",
+      "via": "obra associada vira de todos",
+      "estado": "futura",
+      "passa_por": [
+        "m:capital-coletivo.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "nome": "Anarquismo",
+  "resumo": "Ninguém manda de forma permanente; grupos livres se combinam por acordo e podem sair.",
+  "determinante": "Sair do grupo, recusar ordem e juntar aliados contra quem quer mandar custa menos do que obedecer.",
+  "se_dominar": "Chefes aparecem e somem. Disputa se resolve por mediação, compensação ou afastamento. Grupos se federam para obras e defesa sem criar centro.",
+  "sinais": [
+    "marco:acefalo",
+    "marco:assembleia",
+    "marco:federacao",
+    "decide:fala:ninguem"
+  ],
+  "canais": [
+    "gift",
+    "common",
+    "credit"
+  ],
+  "caixas": [
+    {
+      "id": "saida",
+      "nome": "Sair é barato",
+      "texto": "Há para onde ir, e outro grupo acolhe.",
+      "usa": [
+        "m:migrante.js",
+        "acao:migrate",
+        "m:federacao.js",
+        "pacto:admission"
+      ],
+      "falta": "A mudança de grupo foi vista em 1 de 30 partidas."
+    },
+    {
+      "id": "freio",
+      "nome": "Freio a quem quer mandar",
+      "texto": "Crítica, desobediência e coalizão contra o abuso.",
+      "usa": [
+        "m:faccoes.js",
+        "m:dissuasao.js",
+        "pacto:boycott",
+        "norma:boycott"
+      ]
+    },
+    {
+      "id": "mediar",
+      "nome": "Resolver sem juiz fixo",
+      "texto": "Terceiros escolhidos para cada disputa.",
+      "usa": [
+        "m:mediacao.js",
+        "m:seguro.js",
+        "marco:wergeld",
+        "decide:juizo:consenso"
+      ]
+    },
+    {
+      "id": "federar",
+      "nome": "Federação de grupos",
+      "texto": "Grupos se juntam para uma tarefa e saem quando quiserem.",
+      "usa": [
+        "m:federacao.js",
+        "marco:federacao",
+        "m:entes.js"
+      ],
+      "falta": "Nenhuma partida chegou a uma federação."
+    },
+    {
+      "id": "autodefesa",
+      "nome": "Defesa sem exército fixo",
+      "texto": "Vigia por turnos e ajuda combinada.",
+      "usa": [
+        "m:vigia.js",
+        "pacto:defense",
+        "pacto:guard",
+        "norma:defend"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "saida",
+      "para": "freio",
+      "tipo": "reforca",
+      "via": "quem pode ir embora não precisa aceitar",
+      "estado": "existe"
+    },
+    {
+      "de": "freio",
+      "para": "mediar",
+      "tipo": "leva",
+      "via": "sem chefe, a disputa precisa de outro caminho",
+      "estado": "existe"
+    },
+    {
+      "de": "mediar",
+      "para": "federar",
+      "tipo": "leva",
+      "via": "confiança entre grupos nasce de disputas bem resolvidas",
+      "estado": "futura"
+    },
+    {
+      "de": "federar",
+      "para": "autodefesa",
+      "tipo": "reforca",
+      "via": "mais gente avisa e acode",
+      "estado": "futura",
+      "passa_por": [
+        "m:federacao.js"
+      ]
+    },
+    {
+      "de": "autodefesa",
+      "para": "saida",
+      "tipo": "reforca",
+      "via": "sair não significa ficar sem defesa",
+      "estado": "existe"
+    },
+    {
+      "de": "c:anarquismo/federar",
+      "para": "c:comuns/fiscal",
+      "tipo": "transforma",
+      "via": "vários grupos cuidam do mesmo rio",
+      "estado": "futura",
+      "passa_por": [
+        "m:federacao.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa do Entrevales</title><style>/*CSS*/</style></head>
+<body>
+<header>
+  <strong>Mapa do Entrevales</strong>
+  <nav id="abas"></nav>
+  <label class="busca"><span class="so-leitor">Buscar</span><input id="busca" type="search" placeholder="Buscar caixa ou Issue" autocomplete="off"><div id="achados" hidden></div></label>
+  <span id="salvo"></span>
+</header>
+<div id="barra"><div id="trilha"></div><div id="opcoes"></div></div>
+<main>
+  <section id="palco"><svg id="tela" tabindex="0" aria-label="Mapa de caixas e ligações"><defs>
+    <marker id="seta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs><g id="mundo"><g id="gl"></g><g id="gn"></g></g></svg>
+    <div id="zoom"><button data-z="1.25" title="Aproximar">+</button><button data-z="0.8" title="Afastar">−</button><button data-z="0" title="Ver tudo">Ver tudo</button></div>
+    <div id="legenda"></div><div id="modo" hidden></div><div id="dica" hidden></div></section>
+  <aside id="painel"></aside>
+</main>
+<dialog id="dlg"></dialog>
+<script>/*DADOS*/</script><script>/*JS*/</script>
+</body></html>

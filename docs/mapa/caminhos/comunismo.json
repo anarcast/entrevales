@@ -1,0 +1,125 @@
+{
+  "nome": "Comunismo",
+  "resumo": "Os meios de produção são de todos, e cada um retira conforme precisa.",
+  "determinante": "O fundo comum passa a receber a maior parte do que se produz, também ferramenta e obra, e quem retira não precisa provar que pôs.",
+  "se_dominar": "A diferença de riqueza some e a fome individual também. O trabalho depende de confiança, hábito e reprovação de quem se encosta. O limite é o tamanho: grupo grande perde de vista quem faz o quê.",
+  "sinais": [
+    "marco:canal_redistribuicao",
+    "fundo:livre",
+    "forma:comum",
+    "marco:fundo"
+  ],
+  "canais": [
+    "common"
+  ],
+  "caixas": [
+    {
+      "id": "fundo",
+      "nome": "Fundo que recebe quase tudo",
+      "texto": "Depositar vira costume, e não cálculo de cada dia.",
+      "usa": [
+        "m:fundogrupo.js",
+        "norma:deposit",
+        "marco:fundo",
+        "pacto:fund"
+      ]
+    },
+    {
+      "id": "meios-comuns",
+      "nome": "Ferramenta e obra de todos",
+      "texto": "Forja, moinho, barco e roça pertencem ao grupo.",
+      "usa": [
+        "m:capital-coletivo.js",
+        "m:barcocoletivo.js",
+        "obra:moinho",
+        "forma:comum",
+        "acao:commonize"
+      ],
+      "falta": "Tornar a terra comum tem valor positivo e nunca foi escolhido."
+    },
+    {
+      "id": "necessidade",
+      "nome": "Retirar conforme a necessidade",
+      "texto": "Quem tem filho, doença ou velhice retira mais.",
+      "usa": [
+        "fundo:livre",
+        "acao:redistribute",
+        "m:redecuidado.js",
+        "m:contas-idade.js"
+      ]
+    },
+    {
+      "id": "decidir-junto",
+      "nome": "Decidir em assembleia",
+      "texto": "O que plantar e construir é votado.",
+      "usa": [
+        "marco:assembleia",
+        "decide:partilha:assembleia",
+        "fundo:jfi",
+        "m:conselhos.js"
+      ],
+      "falta": "A partilha nunca foi decidida por assembleia."
+    },
+    {
+      "id": "encosto",
+      "nome": "Lidar com quem não contribui",
+      "texto": "Aviso, reprovação e saída antes da punição.",
+      "usa": [
+        "m:regras.js",
+        "m:habito.js",
+        "norma:fundmin",
+        "norma:boycott"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "fundo",
+      "para": "meios-comuns",
+      "tipo": "leva",
+      "via": "a sobra do fundo paga a obra do grupo",
+      "estado": "futura",
+      "passa_por": [
+        "m:works.js"
+      ]
+    },
+    {
+      "de": "meios-comuns",
+      "para": "necessidade",
+      "tipo": "reforca",
+      "via": "quem não depende de dono retira sem dever favor",
+      "estado": "existe"
+    },
+    {
+      "de": "decidir-junto",
+      "para": "fundo",
+      "tipo": "reforca",
+      "via": "quem decide confia e deposita",
+      "estado": "existe"
+    },
+    {
+      "de": "necessidade",
+      "para": "encosto",
+      "tipo": "leva",
+      "via": "retirada livre abre espaço para o encosto",
+      "estado": "existe"
+    },
+    {
+      "de": "encosto",
+      "para": "fundo",
+      "tipo": "reforca",
+      "via": "o fundo não esvazia",
+      "estado": "existe"
+    },
+    {
+      "de": "c:comunismo/fundo",
+      "para": "c:planificacao/plano",
+      "tipo": "transforma",
+      "via": "grupo grande passa a decisão a um centro",
+      "estado": "existe",
+      "passa_por": [
+        "m:conselhos.js"
+      ]
+    }
+  ]
+}

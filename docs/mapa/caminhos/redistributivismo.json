@@ -1,0 +1,147 @@
+{
+  "nome": "Civilização redistributiva",
+  "resumo": "Tudo vai a um centro, que devolve em comida, festa, obra e socorro.",
+  "determinante": "Entregar ao centro e receber dele passa a ser mais seguro do que guardar em casa ou trocar.",
+  "se_dominar": "O centro nivela anos bons e ruins e ganha autoridade pela generosidade. Se parar de devolver, perde a gente. O mercado fica à margem.",
+  "sinais": [
+    "marco:canal_redistribuicao",
+    "marco:imposto",
+    "acao:redistribute"
+  ],
+  "canais": [
+    "common",
+    "tribute"
+  ],
+  "caixas": [
+    {
+      "id": "entrega",
+      "nome": "Entrega ao centro",
+      "texto": "Parte da produção vai ao fundo ou ao chefe.",
+      "usa": [
+        "norma:deposit",
+        "norma:tribute",
+        "pacto:tribute",
+        "m:chiefly.js",
+        "acao:contribute"
+      ]
+    },
+    {
+      "id": "armazem",
+      "nome": "Armazém comum",
+      "texto": "Guardar muito e bem, por mais de uma estação.",
+      "usa": [
+        "m:fundogrupo.js",
+        "obra:silo",
+        "m:mofo.js",
+        "m:racao.js"
+      ],
+      "falta": "Falta armazém grande: silo e celeiro nunca foram erguidos."
+    },
+    {
+      "id": "devolve",
+      "nome": "Devolver a quem precisa",
+      "texto": "Partilha regular e socorro na fome.",
+      "usa": [
+        "acao:redistribute",
+        "m:base.js",
+        "m:entressafra.js",
+        "norma:aid"
+      ]
+    },
+    {
+      "id": "festa",
+      "nome": "Festa e obra pública",
+      "texto": "A sobra vira banquete e trabalho em mutirão.",
+      "usa": [
+        "acao:feast",
+        "norma:feast",
+        "obra:praca",
+        "pacto:gathering"
+      ],
+      "falta": "O banquete tem valor positivo e nunca foi escolhido."
+    },
+    {
+      "id": "legitimo",
+      "nome": "Autoridade pela generosidade",
+      "texto": "Obedece-se a quem devolve.",
+      "usa": [
+        "m:chiefly.js",
+        "m:reify.js",
+        "m:dividavoto.js",
+        "decide:partilha:chefe"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "entrega",
+      "para": "armazem",
+      "tipo": "leva",
+      "via": "o que chega precisa ser guardado",
+      "estado": "existe"
+    },
+    {
+      "de": "armazem",
+      "para": "devolve",
+      "tipo": "leva",
+      "via": "a reserva atravessa a estação ruim",
+      "estado": "existe"
+    },
+    {
+      "de": "devolve",
+      "para": "legitimo",
+      "tipo": "reforca",
+      "via": "quem recebe reconhece",
+      "estado": "existe"
+    },
+    {
+      "de": "legitimo",
+      "para": "entrega",
+      "tipo": "reforca",
+      "via": "reconhecido o centro, entregar vira dever",
+      "estado": "existe"
+    },
+    {
+      "de": "armazem",
+      "para": "festa",
+      "tipo": "leva",
+      "via": "sobra que ia estragar vira prestígio",
+      "estado": "futura",
+      "passa_por": [
+        "m:mofo.js",
+        "acao:feast"
+      ]
+    },
+    {
+      "de": "c:redistributivismo/armazem",
+      "para": "c:civilizacao-antiga/graos",
+      "tipo": "transforma",
+      "via": "armazém grande sustenta quem não planta",
+      "estado": "futura",
+      "passa_por": [
+        "m:mofo.js",
+        "obra:silo"
+      ]
+    },
+    {
+      "de": "c:redistributivismo/legitimo",
+      "para": "c:teocracia/sacerdote",
+      "tipo": "transforma",
+      "via": "o centro passa a falar pelo sagrado",
+      "estado": "futura",
+      "passa_por": [
+        "m:relig.js"
+      ]
+    },
+    {
+      "de": "c:redistributivismo/devolve",
+      "para": "c:feudalismo/renda",
+      "tipo": "transforma",
+      "via": "o centro cobra e deixa de devolver",
+      "estado": "futura",
+      "passa_por": [
+        "m:chiefly.js"
+      ]
+    }
+  ]
+}

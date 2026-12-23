@@ -1,0 +1,9 @@
+{
+  "nome": "Encomenda de obra",
+  "texto": "Quem quer a obra paga adiantado quem sabe construir. Nasce da ligação entre valor do projeto e obras, e leva a salário e crédito para produzir.",
+  "dentro": "s:obras",
+  "autor": "claude",
+  "tarefas": [
+    530
+  ]
+}

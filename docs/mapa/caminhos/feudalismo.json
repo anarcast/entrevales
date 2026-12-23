@@ -1,0 +1,128 @@
+{
+  "nome": "Feudalismo",
+  "resumo": "Quem controla a terra e a defesa recebe renda e serviço de quem vive nela.",
+  "determinante": "A terra boa fica nas mãos de poucos que também protegem, e a proteção é paga em produto ou trabalho.",
+  "se_dominar": "A maioria planta em terra alheia, entrega parte da safra e presta serviço. O poder se reparte entre senhores locais ligados por juramento. Troca e cidade ficam pequenas.",
+  "sinais": [
+    "marco:canal_senhorial",
+    "marco:renda",
+    "pacto:vassal",
+    "terra:fee"
+  ],
+  "canais": [
+    "rent",
+    "tribute"
+  ],
+  "caixas": [
+    {
+      "id": "terra-senhor",
+      "nome": "Terra com senhor",
+      "texto": "Uma pessoa manda numa terra grande e cede pedaços.",
+      "usa": [
+        "m:lands.js",
+        "m:sublotes.js",
+        "forma:individual",
+        "acao:landrule"
+      ]
+    },
+    {
+      "id": "renda",
+      "nome": "Renda em produto ou trabalho",
+      "texto": "Quem usa a terra entrega parte do que colhe.",
+      "usa": [
+        "marco:renda",
+        "m:aluguel.js",
+        "m:estratos.js",
+        "norma:rent"
+      ],
+      "falta": "Há renda em todas as partidas, mas em volume mínimo: não chega a ser modo de vida."
+    },
+    {
+      "id": "protecao",
+      "nome": "Proteção em troca de lealdade",
+      "texto": "O senhor defende; o dependente deve serviço.",
+      "usa": [
+        "pacto:defense",
+        "pacto:guardian",
+        "pacto:vassal",
+        "m:patrulha.js"
+      ],
+      "falta": "O pacto de vassalagem é avaliado e nunca foi escolhido."
+    },
+    {
+      "id": "cavaleiros",
+      "nome": "Guerreiros montados",
+      "texto": "Poucos com cavalo e armadura decidem o combate, e custam caro para manter.",
+      "usa": [
+        "m:cavalaria.js",
+        "m:domar.js",
+        "acao:trainhorse",
+        "bem:am"
+      ],
+      "falta": "Cavalo domado aparece em todas as partidas; falta a sobra que sustente quem só luta."
+    },
+    {
+      "id": "hereditario",
+      "nome": "Posição que passa aos filhos",
+      "texto": "Terra, dependentes e cargo vão para o herdeiro.",
+      "usa": [
+        "m:casamento.js",
+        "m:elite.js",
+        "m:coesaoelite.js"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "terra-senhor",
+      "para": "renda",
+      "tipo": "leva",
+      "via": "ceder um pedaço em troca de parte da safra",
+      "estado": "existe",
+      "passa_por": [
+        "m:sublotes.js"
+      ]
+    },
+    {
+      "de": "protecao",
+      "para": "renda",
+      "tipo": "reforca",
+      "via": "quem protege cobra sem precisar de força",
+      "estado": "existe"
+    },
+    {
+      "de": "renda",
+      "para": "cavaleiros",
+      "tipo": "leva",
+      "via": "a sobra sustenta gente que só luta",
+      "estado": "futura",
+      "passa_por": [
+        "m:cavalaria.js"
+      ]
+    },
+    {
+      "de": "cavaleiros",
+      "para": "protecao",
+      "tipo": "reforca",
+      "via": "defesa melhor atrai mais dependentes",
+      "estado": "futura"
+    },
+    {
+      "de": "hereditario",
+      "para": "terra-senhor",
+      "tipo": "reforca",
+      "via": "a terra não se reparte a cada geração",
+      "estado": "existe"
+    },
+    {
+      "de": "c:feudalismo/renda",
+      "para": "c:capitalismo/sem-meios",
+      "tipo": "transforma",
+      "via": "renda em dinheiro e expulsão criam gente sem terra",
+      "estado": "futura",
+      "passa_por": [
+        "m:lands.js"
+      ]
+    }
+  ]
+}

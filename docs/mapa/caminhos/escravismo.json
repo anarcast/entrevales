@@ -1,0 +1,138 @@
+{
+  "nome": "Escravismo",
+  "resumo": "A produção depende de gente capturada ou presa por dívida, que não pode sair.",
+  "determinante": "Capturar e vigiar alguém rende mais do que pagar, porque há terra livre demais para alguém aceitar salário.",
+  "se_dominar": "A guerra vira fonte de braços. Uma camada vive do trabalho forçado, gasta em vigias e teme revolta. A técnica anda devagar: quem é forçado cuida mal da ferramenta.",
+  "sinais": [
+    "marco:canal_escravista",
+    "marco:trabalho_forcado",
+    "marco:guerra"
+  ],
+  "canais": [
+    "forced",
+    "raid"
+  ],
+  "caixas": [
+    {
+      "id": "captura",
+      "nome": "Captura na guerra",
+      "texto": "Vencer e trazer gente, não só comida.",
+      "usa": [
+        "m:exercito.js",
+        "m:estratos.js",
+        "acao:raid",
+        "marco:guerra",
+        "acao:march"
+      ]
+    },
+    {
+      "id": "divida",
+      "nome": "Prisão por dívida",
+      "texto": "Quem não paga passa a trabalhar para o credor.",
+      "usa": [
+        "m:regras.js",
+        "pacto:pledge",
+        "marco:credito"
+      ],
+      "falta": "As condições da dívida que vira servidão estão em auditoria (#166)."
+    },
+    {
+      "id": "vigia",
+      "nome": "Vigiar e punir",
+      "texto": "Alguém precisa olhar, e isso custa.",
+      "usa": [
+        "acao:guard",
+        "m:vigia.js",
+        "m:estratos.js"
+      ]
+    },
+    {
+      "id": "grande-roca",
+      "nome": "Roça grande com muitos braços",
+      "texto": "Trabalho simples e repetido, em que vigiar é fácil.",
+      "usa": [
+        "m:agro.js",
+        "acao:plant",
+        "m:lavoura.js"
+      ]
+    },
+    {
+      "id": "fuga",
+      "nome": "Fuga e revolta",
+      "texto": "Quem tem para onde ir foge; quem é muito se levanta.",
+      "usa": [
+        "m:estratos.js",
+        "m:faccoes.js",
+        "acao:combatFlee"
+      ],
+      "falta": "Fuga individual existe; revolta conjunta ainda não."
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "captura",
+      "para": "grande-roca",
+      "tipo": "leva",
+      "via": "cativos trabalham na terra do captor",
+      "estado": "existe"
+    },
+    {
+      "de": "divida",
+      "para": "grande-roca",
+      "tipo": "leva",
+      "via": "devedor entra como braço",
+      "estado": "existe"
+    },
+    {
+      "de": "grande-roca",
+      "para": "vigia",
+      "tipo": "leva",
+      "via": "muita gente sem vontade de ficar",
+      "estado": "existe"
+    },
+    {
+      "de": "vigia",
+      "para": "fuga",
+      "tipo": "trava",
+      "via": "o olhar de perto baixa a chance de escapar",
+      "estado": "existe"
+    },
+    {
+      "de": "grande-roca",
+      "para": "captura",
+      "tipo": "reforca",
+      "via": "cada cativo a mais rende e pede outra guerra",
+      "estado": "futura",
+      "passa_por": [
+        "m:exercito.js"
+      ]
+    },
+    {
+      "de": "fuga",
+      "para": "grande-roca",
+      "tipo": "trava",
+      "via": "rebelião conjunta destrói o ganho",
+      "estado": "futura"
+    },
+    {
+      "de": "c:escravismo/fuga",
+      "para": "c:anarquismo/saida",
+      "tipo": "transforma",
+      "via": "fugidos formam grupos sem senhor",
+      "estado": "futura",
+      "passa_por": [
+        "m:migrante.js"
+      ]
+    },
+    {
+      "de": "c:escravismo/divida",
+      "para": "c:feudalismo/renda",
+      "tipo": "transforma",
+      "via": "cativo por dívida ganha terra e passa a pagar renda",
+      "estado": "futura",
+      "passa_por": [
+        "m:estratos.js"
+      ]
+    }
+  ]
+}

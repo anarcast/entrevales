@@ -1,0 +1,108 @@
+{
+  "nome": "Teocracia",
+  "resumo": "Quem fala pelo sagrado decide sobre terra, sobra e conduta.",
+  "determinante": "A crença no sagrado comum vira a principal razão para cumprir regra e entregar sobra.",
+  "se_dominar": "A regra vale mesmo sem vigia. Grandes obras saem por devoção. A heresia vira ameaça política e o cisma divide o território.",
+  "sinais": [
+    "marco:templo",
+    "decide:rito:chefe",
+    "crenca:sacra",
+    "crenca:temple"
+  ],
+  "canais": [
+    "common",
+    "tribute"
+  ],
+  "caixas": [
+    {
+      "id": "crenca",
+      "nome": "Crença partilhada",
+      "texto": "Rito repetido junta experiência e confiança.",
+      "usa": [
+        "m:relig.js",
+        "acao:rite",
+        "lugar:ritual",
+        "m:creds.js"
+      ]
+    },
+    {
+      "id": "sacerdote",
+      "nome": "Quem conduz o rito",
+      "texto": "Uma pessoa passa a falar pelo sagrado.",
+      "usa": [
+        "decide:rito:chefe",
+        "m:polity.js",
+        "m:reify.js"
+      ],
+      "falta": "Rito nunca teve chefe nas partidas medidas."
+    },
+    {
+      "id": "oferta",
+      "nome": "Oferta e templo",
+      "texto": "A sobra vai ao lugar sagrado.",
+      "usa": [
+        "obra:templo",
+        "m:sacra-circulacao.js",
+        "acao:ritual",
+        "norma:ritual"
+      ]
+    },
+    {
+      "id": "cisma",
+      "nome": "Heresia e cisma",
+      "texto": "Doutrina que diverge junta quem está insatisfeito.",
+      "usa": [
+        "m:ideology-tree.js",
+        "m:faccoes.js",
+        "cisma:sacra"
+      ],
+      "falta": "Nenhum cisma nas 30 partidas."
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "crenca",
+      "para": "sacerdote",
+      "tipo": "leva",
+      "via": "quem conduz bem o rito ganha confiança",
+      "estado": "futura",
+      "passa_por": [
+        "m:polity.js"
+      ]
+    },
+    {
+      "de": "sacerdote",
+      "para": "oferta",
+      "tipo": "leva",
+      "via": "orienta para onde vai a sobra",
+      "estado": "futura"
+    },
+    {
+      "de": "oferta",
+      "para": "crenca",
+      "tipo": "reforca",
+      "via": "obra visível confirma a crença",
+      "estado": "existe"
+    },
+    {
+      "de": "sacerdote",
+      "para": "cisma",
+      "tipo": "leva",
+      "via": "quem decide pelo sagrado também erra",
+      "estado": "futura",
+      "passa_por": [
+        "m:ideology-tree.js"
+      ]
+    },
+    {
+      "de": "c:teocracia/oferta",
+      "para": "c:redistributivismo/armazem",
+      "tipo": "transforma",
+      "via": "o templo guarda e reparte",
+      "estado": "existe",
+      "passa_por": [
+        "obra:templo"
+      ]
+    }
+  ]
+}

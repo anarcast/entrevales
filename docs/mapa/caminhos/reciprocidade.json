@@ -1,0 +1,138 @@
+{
+  "nome": "Regimes de reciprocidade",
+  "resumo": "Dar, receber e retribuir organizam a vida entre parentes, vizinhos e grupos.",
+  "determinante": "A dádiva responde pela maior parte do que circula, e o que se ganha ao dar é laço e apoio futuro.",
+  "se_dominar": "A riqueza é ter a quem recorrer. Acumular envergonha. Presentes entre grupos evitam a guerra. O alcance é o da memória: funciona entre quem se conhece.",
+  "sinais": [
+    "marco:canal_reciprocidade",
+    "norma:give",
+    "norma:aid"
+  ],
+  "canais": [
+    "gift",
+    "repay"
+  ],
+  "caixas": [
+    {
+      "id": "dar",
+      "nome": "Dar antes de pedir",
+      "texto": "Partilhar a caça e a sobra com quem está perto.",
+      "usa": [
+        "m:dadiva.js",
+        "norma:give",
+        "pacto:share",
+        "norma:aid"
+      ],
+      "falta": "A dádiva direta entrou há pouco; ainda não aparece nestas medições."
+    },
+    {
+      "id": "dever",
+      "nome": "Lembrar o que se deve",
+      "texto": "Memória de quem ajudou e de quem faltou.",
+      "usa": [
+        "m:bigman.js",
+        "norma:repay",
+        "acao:repay",
+        "pacto:aid"
+      ],
+      "falta": "Ninguém retribuiu banquete nas partidas medidas."
+    },
+    {
+      "id": "parentes",
+      "nome": "Rede de parentes e uniões",
+      "texto": "Casamento e criação ligam casas.",
+      "usa": [
+        "m:casamento.js",
+        "m:avos.js",
+        "pacto:union",
+        "m:redecuidado.js"
+      ]
+    },
+    {
+      "id": "entre-grupos",
+      "nome": "Presente entre grupos",
+      "texto": "O dom abre a paz e a troca com estranhos.",
+      "usa": [
+        "m:diplomacia.js",
+        "acao:sedaGift",
+        "m:seda.js",
+        "pacto:peace"
+      ],
+      "falta": "Falta o presente entre grupos como primeiro degrau (#536)."
+    },
+    {
+      "id": "vergonha",
+      "nome": "Vergonha de acumular",
+      "texto": "Quem guarda demais perde apoio.",
+      "usa": [
+        "m:habito.js",
+        "m:moral.js",
+        "m:causal.js"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "dar",
+      "para": "dever",
+      "tipo": "leva",
+      "via": "todo presente deixa uma dívida sem prazo",
+      "estado": "existe"
+    },
+    {
+      "de": "dever",
+      "para": "dar",
+      "tipo": "reforca",
+      "via": "quem retribui recebe de novo",
+      "estado": "futura",
+      "passa_por": [
+        "acao:repay"
+      ]
+    },
+    {
+      "de": "parentes",
+      "para": "dar",
+      "tipo": "reforca",
+      "via": "laço baixa o risco de dar",
+      "estado": "existe"
+    },
+    {
+      "de": "dar",
+      "para": "entre-grupos",
+      "tipo": "leva",
+      "via": "a sobra do grupo vira presente ao vizinho",
+      "estado": "futura",
+      "passa_por": [
+        "m:diplomacia.js"
+      ]
+    },
+    {
+      "de": "vergonha",
+      "para": "c:capitalismo/acumular",
+      "tipo": "trava",
+      "via": "acumular custa laço e apoio",
+      "estado": "existe"
+    },
+    {
+      "de": "c:reciprocidade/dever",
+      "para": "c:redistributivismo/legitimo",
+      "tipo": "transforma",
+      "via": "quem dá muito acumula devedores e vira centro (big-man)",
+      "estado": "existe",
+      "passa_por": [
+        "m:bigman.js",
+        "m:chiefly.js"
+      ]
+    },
+    {
+      "de": "c:reciprocidade/entre-grupos",
+      "para": "c:cidade-mercantil/posto",
+      "tipo": "transforma",
+      "via": "presente repetido vira lugar de troca",
+      "estado": "futura",
+      "passa_por": [
+        "m:diplomacia.js"
+      ]
+    }
+  ]
+}

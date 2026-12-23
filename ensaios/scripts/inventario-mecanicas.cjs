@@ -1,5 +1,6 @@
 /* Inventário de mecânicas: lê os catálogos direto do código e cruza com as saídas do censo-mecanicas.cjs.
    Uso, da raiz: node ensaios/scripts/inventario-mecanicas.cjs <pasta do censo> <prefixo da base> <prefixo das correções|-> <saida.md> [pasta dos cenários]
+   Com a variável de ambiente INVENTARIO_JSON=<arquivo>, grava também cada item com o que houve em cada partida (é o que o mapa interativo lê: docs/mapa).
    Estados de cada item:
      ocorre      aconteceu em ao menos uma partida da base (com o número de sementes)
      só corrigido  não aconteceu na base, mas aconteceu nas partidas com as correções em teste
@@ -36,19 +37,22 @@ const w = (...x) => L.push(x.join(''));
 const conta = { ocorre: 0, 'só corrigido': 0, 'só cenário': 0, avaliada: 0, 'sem valor': 0, nunca: 0 };
 const total = {};
 const som = (R, f) => R.reduce((v, r) => v + (f(r) || 0), 0), quantas = (R, f) => R.filter(r => f(r)).length;
-function estado(sec, fato, aval, pos) {
+const itens = [];
+function estado(sec, fato, aval, pos, info) {
   const b = quantas(B, fato), c = quantas(C, fato), n = [...new Set(E.filter(r => fato(r)).map(r => r.rotulo))];
   const e = b ? 'ocorre' : c ? 'só corrigido' : n.length ? 'só cenário' : aval && som(B, pos) > 0 ? 'avaliada' : aval && som(B, aval) > 0 ? 'sem valor' : 'nunca';
+  if (info) itens.push({ sec, ...info, e, cen: !b && n.length ? n : undefined, p: B.map(r => { if (!fato(r)) return null; const m = info.min?.(r); return Number.isFinite(m) ? m : -1 }), min: undefined });
   conta[e]++; ((total[sec] ??= {})[e] ??= 0); total[sec][e]++;
   return { e, txt: e === 'ocorre' ? `ocorre (${b}/${B.length})` : e === 'só corrigido' ? `**só corrigido** (${c}/${C.length})` : e === 'só cenário' ? '**só cenário** (' + n.join(', ') + ')' : e === 'nunca' ? '**nunca**' : '**' + e + '**' };
 }
 const nomeDe = v => v == null ? '' : typeof v === 'string' ? v : v.name || v.nome || (typeof v.label === 'string' ? v.label : typeof v.label === 'function' ? (() => { try { return v.label(.2, 'all') } catch { return '' } })() : '') || '';
-function tabela(titulo, itens, fatoDe, nota) {
+const minutoDe = (titulo, k, f) => f.min || (titulo === 'Marcos políticos' ? r => r.marcos[k] : titulo.startsWith('Normas (') ? r => Math.min(...['', '@g', '@l'].map(x => r.normas[k + x] ?? Infinity)) : titulo.startsWith('Normas de lugar') ? r => r.normas[k + '@l'] : null);
+function tabela(titulo, linhas, fatoDe, nota) {
   w('\n### ', titulo); if (nota) w('\n', nota);
   w('\n| chave | o que é | estado |\n|---|---|---|');
-  for (const [k, n] of itens) w('| `', k, '` | ', String(n || '').replace(/\|/g, '/').replace(/\s+/g, ' ').slice(0, 170), ' | ', estado(titulo, fatoDe(k)).txt, ' |');
+  for (const [k, n] of linhas) w('| `', k, '` | ', String(n || '').replace(/\|/g, '/').replace(/\s+/g, ' ').slice(0, 170), ' | ', estado(titulo, fatoDe(k), null, null, { k: String(k), n: String(n || '').replace(/\s+/g, ' ').slice(0, 170), min: minutoDe(titulo, k, fatoDe(k)) }).txt, ' |');
 }
-const visto = cat => k => r => r.vistos?.[cat]?.[k] != null;
+const visto = cat => k => Object.assign(r => r.vistos?.[cat]?.[k] != null, { min: r => r.vistos?.[cat]?.[k] });
 const ent = o => Object.entries(o).map(([k, v]) => [k, nomeDe(v)]);
 const fin = k => r => (r.tot?.['fin_' + k] || 0) + (r.inicios?.[k] || 0) > 0;
 
@@ -60,7 +64,7 @@ const ACTS = { ...catalogo('conduct.js', 'MORE'), ...catalogo('conduct.js', 'ACT
 w('## 1. Tudo o que uma pessoa pode fazer (ações)\n\nNúmeros somados na base: vezes avaliada · com valor positivo · a menos de 0,5 da melhor · iniciada · terminada · maior valor.\n');
 w('| ação | nome | onde | avaliada | valor>0 | quase | iniciada | terminada | máx. | estado |\n|---|---|---|---:|---:|---:|---:|---:|---:|---|');
 const linA = [...kinds].map(([k, fs_]) => { const g = c => som(B, r => r.acao[k]?.[c]); return { k, fs_, n: g('n'), pos: g('pos'), pt: g('perto'), ini: som(B, r => r.inicios[k]), fim: som(B, r => r.tot['fin_' + k]), max: Math.max(-1e9, ...B.map(r => r.acao[k]?.max ?? -1e9)) } }).sort((a, b) => b.ini - a.ini || b.pos - a.pos || b.n - a.n);
-for (const x of linA) w('| `', x.k, '` | ', ACTS[x.k] || '', ' | ', [...x.fs_].join(', '), ' | ', x.n, ' | ', x.pos, ' | ', x.pt, ' | ', x.ini, ' | ', x.fim, ' | ', x.max > -1e8 ? x.max.toFixed(1) : '', ' | ', estado('Ações', fin(x.k), r => r.acao[x.k]?.n, r => r.acao[x.k]?.pos).txt, ' |');
+for (const x of linA) w('| `', x.k, '` | ', ACTS[x.k] || '', ' | ', [...x.fs_].join(', '), ' | ', x.n, ' | ', x.pos, ' | ', x.pt, ' | ', x.ini, ' | ', x.fim, ' | ', x.max > -1e8 ? x.max.toFixed(1) : '', ' | ', estado('Ações', fin(x.k), r => r.acao[x.k]?.n, r => r.acao[x.k]?.pos, { k: x.k, n: ACTS[x.k] || '', arq: [...x.fs_], num: { avaliada: x.n, 'valor > 0': x.pos, 'quase escolhida': x.pt, iniciada: x.ini, terminada: x.fim }, max: x.max > -1e8 ? +x.max.toFixed(1) : null }).txt, ' |');
 
 // ---------- 2. Pactos ----------
 const pk = new Map();
@@ -71,7 +75,7 @@ w('\n## 2. Tudo o que duas partes podem combinar (pactos)\n\nOferecido · bom pa
 w('| pacto | onde | oferecido | bom p/ ambos | viável | assinado | melhor ganho mútuo | estado |\n|---|---|---:|---:|---:|---:|---:|---|');
 const P = (r, k, c) => (r.pacto[k]?.[c] || 0) + (r.pacto['g:' + k]?.[c] || 0), A = (r, k) => (r.assinados[k] || 0) + (r.assinados['g:' + k] || 0);
 for (const x of [...pk].map(([k, f]) => ({ k, f, n: som(B, r => P(r, k, 'n')), pos: som(B, r => P(r, k, 'pos')), ok: som(B, r => P(r, k, 'ok')), as: som(B, r => A(r, k)), max: Math.max(-1e9, ...B.flatMap(r => [r.pacto[k]?.ambos ?? -1e9, r.pacto['g:' + k]?.ambos ?? -1e9])) })).sort((a, b) => b.as - a.as || b.pos - a.pos || b.n - a.n))
-  w('| ', x.k, ' | ', [...x.f].join(', '), ' | ', x.n, ' | ', x.pos, ' | ', x.ok, ' | ', x.as, ' | ', x.max > -1e8 ? x.max.toFixed(2) : '', ' | ', estado('Pactos', r => A(r, x.k) > 0, r => P(r, x.k, 'n'), r => P(r, x.k, 'pos')).txt, ' |');
+  w('| ', x.k, ' | ', [...x.f].join(', '), ' | ', x.n, ' | ', x.pos, ' | ', x.ok, ' | ', x.as, ' | ', x.max > -1e8 ? x.max.toFixed(2) : '', ' | ', estado('Pactos', r => A(r, x.k) > 0, r => P(r, x.k, 'n'), r => P(r, x.k, 'pos'), { k: x.k, n: '', arq: [...x.f], num: { oferecido: x.n, 'bom para ambos': x.pos, 'passou no custo': x.ok, assinado: x.as }, max: x.max > -1e8 ? +x.max.toFixed(2) : null }).txt, ' |');
 const verbos = new Set(); for (const f in src) for (const m of src[f].matchAll(/\bC\('(\w+)'/g)) verbos.add(m[1]);
 tabela('Verbos das cláusulas', [...verbos].sort().map(k => [k, '']), k => r => Object.keys(r.vistos?.clausulas || {}).some(c => c === k || c.startsWith(k + ':')), 'Peças com que os pactos são montados. As cláusulas `do`/`not` aceitam qualquer ação da seção 1, qualquer alvo e qualquer condição da lista de fatos.');
 
@@ -145,4 +149,13 @@ R0.push('| **Total** | **' + T5.reduce((a, b) => a + b, 0) + '** | ' + T5.map(x 
 R0.push(`\nContadores de efeito: ${cT}; ativos na base: ${cA}; parados: ${cT - cA}, dos quais ${cV} voltaram com as correções e ${cE} só se moveram em cenário.`);
 const txt = '<!-- GERADO por ensaios/scripts/inventario-mecanicas.cjs; não editar à mão -->\n# Mapa de todas as mecânicas\n\nCada linha é uma coisa que o jogo permite fazer, construir, combinar, votar ou sofrer, com o estado medido no censo. **ocorre (x/y)**: em x de y partidas da base; **só corrigido**: só com as trocas da Reforma 1 em memória; **só cenário**: só com a situação montada; **avaliada**: teve valor positivo e nunca foi escolhida; **sem valor**: sempre ≤ 0; **nunca**: nem chegou a ser opção. "Nunca" em poucas partidas curtas indica onde olhar, não prova impossibilidade; bens e aparelhos são lidos uma vez por minuto.\n\nPara refazer: `node ensaios/scripts/inventario-mecanicas.cjs <pasta do censo> <base> <correções> docs/planos/MAPA_MECANICAS.md <pasta dos cenários>`.\n\n## 0. Resumo\n\nBase: ' + B.length + ' partidas (' + B.map(r => r.semente + ' ' + r.minutos + ' min').join(', ') + '). Correções em teste: ' + C.length + ' partidas (' + [...new Set(C.map(r => r.rotulo))].join(', ') + '). Cenários: ' + ([...new Set(E.map(r => r.rotulo))].join(', ') || 'nenhum') + '.\n\n' + R0.join('\n') + '\n\n' + L.join('\n') + '\n';
 if (saida) fs.writeFileSync(saida, txt); else process.stdout.write(txt);
+if (process.env.INVENTARIO_JSON) {
+  // Resumo por partida e por módulo, para o mapa interativo.
+  const contador = {}; for (const [k, fs_] of cnt) for (const f of fs_) (contador[f] ??= {})[k] = { n: quantas(B, r => Math.abs(r.tot?.[k] || 0) > 1e-9), media: +(som(B, r => +r.tot?.[k] || 0) / Math.max(1, B.length)).toPrecision(3) };
+  const chaves = {}; for (const [k, fs_] of flags) for (const f of fs_) (chaves[f] ??= []).push(k);
+  const tempo = {}; let tt = 0; for (const r of B) for (const k in r.tempo || {}) { tempo[k] = (tempo[k] || 0) + r.tempo[k]; tt += r.tempo[k] }
+  for (const k in tempo) tempo[k] = +(100 * tempo[k] / Math.max(1, tt)).toFixed(2);
+  const partidas = B.map(r => ({ rotulo: r.rotulo, semente: r.semente, minutos: r.minutos, pop: r.serie.at(-1)?.pop, energia: r.serie.at(-1)?.energia, grupos: r.serie.at(-1)?.grupos, pactos: r.serie.at(-1)?.pactos, mortes: r.mortes, nascimentos: r.nascimentos, erro: r.errMax, fluxos: Object.fromEntries(Object.entries(r.fluxos || {}).map(([k, v]) => [k, Math.round(v)])) }));
+  fs.writeFileSync(process.env.INVENTARIO_JSON, '{"quando":' + JSON.stringify(process.env.INVENTARIO_DATA || new Date().toISOString().slice(0, 10)) + ',\n"partidas":' + JSON.stringify(partidas) + ',\n"tempo":' + JSON.stringify(tempo) + ',\n"contadores":' + JSON.stringify(contador) + ',\n"chaves":' + JSON.stringify(chaves) + ',\n"itens":[\n' + itens.map(x => JSON.stringify(x)).join(',\n') + '\n]}\n');
+}
 console.log(R0.join('\n'));

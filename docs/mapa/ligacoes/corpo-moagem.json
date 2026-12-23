@@ -1,0 +1,12 @@
+{
+  "de": "m:health.js",
+  "para": "m:moagem.js",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "desgaste do corpo por comer grão cru",
+  "porque": "Moer rende +19% e quase ninguém mói: o grão cru não custa nada a quem o come. Com o custo real no corpo, a farinha vale para quem come muito grão.",
+  "tarefas": [
+    598
+  ],
+  "autor": "claude"
+}

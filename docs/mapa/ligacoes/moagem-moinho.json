@@ -1,0 +1,14 @@
+{
+  "de": "m:moagem.js",
+  "para": "m:moinho.js",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "moagem à mão que passa para a máquina",
+  "porque": "Moinhos prontos moeram zero na cena de safra. O serviço só tem procura se moer à mão já for hábito.",
+  "tarefas": [
+    598,
+    401,
+    403
+  ],
+  "autor": "claude"
+}
