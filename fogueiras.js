@@ -146,6 +146,28 @@ const Fogueiras = (() => {
       if(gone||(d.missed>=5&&d.fed<d.missed)){d.active=false;tally(s,gone?'fireDutyEnded':'fireDutyRevoked')}
     }
   }
+  const projectOn=s=>Valor.on(s)&&s.cfg.valorFogueira!==0;
+  // Per minute of usable flame: lighting/safety, saved cooking ignition,
+  // and the ties actually formed when nearby people gather around the hearth.
+  function flameFlow(s,a,ctx,site){
+    const V=ctx.V,home=dist(a.cave,site),here=dist(a,site);
+    const reach=max(0,1-min(home,here)/180);
+    const other=live(s).some(h=>h!==site&&h.lit&&dist(h,site)<130);
+    if(other)return 0;
+    const torch=s.econ.toolTier(a,'torch');
+    const fear=typeof Pavor!=='undefined'?Pavor.need(s,a):0;
+    const dark=Life.isNight(s)?1:.5;
+    const light=s.cfg.fireTactics===0||torch?0:dark*(.15+.35*min(1,a.danger||0)+fear)*ctx.work(1);
+    const around=s.agents.filter(b=>b!==a&&!b.dead&&dist(b,site)<60).length;
+    const company=.03*min(3,around)*(a.solidarity??.5)*(V.f??.5);
+    const rate=(a.cave.cookRate||0)*Math.exp(-max(0,s.frame-(a.cave.cookAt||0))/(30*FPM))/30;
+    const cooking=max(rate,min(.8,a.cookWant||0)/5)*.8*(V.w??.3);
+    return reach*(light+company+cooking);
+  }
+  function flameValue(s,a,ctx,site,{fuel,cost,t,stake=0,chance=1}){
+    return Valor.projeto(s,a,{fluxoPorMin:flameFlow(s,a,ctx,site),vida:Math.max(0,fuel),
+      custoMaterial:cost,custoTurno:ctx.work(t)+ctx.travel(site),chanceTerminar:chance})+stake;
+  }
   function options(s,a,ctx){
     if(s.cfg.fogueiras===0||!a.adult||a.pregnant)return;
     if(s.frame<(a.fireAt||0))return;
@@ -160,7 +182,21 @@ const Fogueiras = (() => {
         const lost=min(.5,.05*((s.tot?.fireDied)||0)+.12*((s.tot?.fireSpark)||0));
         const type=st>=2&&(a.strategy?.discipline??.5)+.5*s.rng()+lost>.7?'stone':'wood';
         const v=.25+.6*need+(type==='stone'?.2:0)+.3*a.cul[2]+.2*(a.solidarity??.5)-.2*(ctx.V.w||.3)-ctx.work(.4)-.4*ctx.travel(where);
-        ctx.consider({kind:'buildfire',site:where,ftype:type,t:.4},v);
+        if(projectOn(s)){
+          const vw=ctx.V.w??.3,vs=ctx.V.s??.3;
+          ctx.consider({kind:'buildfire',site:where,ftype:'wood',t:.4},
+            flameValue(s,a,ctx,where,{fuel:10,cost:1.2*vw,t:.4}));
+          if(st>=2){
+            const remaining=Valor.horizonte(s,a);
+            // Stone remains after the initial flame: later relights use .5 wood
+            // rather than paying for another wooden hearth.
+            const next=max(0,remaining-8);
+            const saved=next/10*.7*vw;
+            const sparks=(s.cfg.fogSpark??.003)*(s.dryAt?s.dryAt(where):1)*1.2*(ctx.V.f??.5)*remaining;
+            ctx.consider({kind:'buildfire',site:where,ftype:'stone',t:.4},
+              flameValue(s,a,ctx,where,{fuel:8,cost:vw+2*vs,t:.4,stake:saved+sparks}));
+          }
+        }else ctx.consider({kind:'buildfire',site:where,ftype:type,t:.4},v);
       }
     }
     // 2. Alimentar ou reacender.
@@ -175,9 +211,16 @@ const Fogueiras = (() => {
         const low=1-h.fuel/CAP[h.type];
         const thr=duty?1-Math.max(...dutiesFor(s,a,h).map(d=>d.minFrac||.5)):.45;
         if(low<thr||w<1)continue;
-        ctx.consider({kind:'feedfire',site:h,t:.25},.15+.55*low+.7*stake+(a.fireDebt>0?.8*min(1,a.fireDebt/2):0)-.8*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h));
+        const legacy=.15+.55*low+.7*stake+(a.fireDebt>0?.8*min(1,a.fireDebt/2):0)-.8*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h);
+        const wood=min(w,1.5,(CAP[h.type]-h.fuel)/PER_WOOD);
+        const extension=min(wood*PER_WOOD,max(0,Valor.horizonte(s,a)-h.fuel));
+        const debt=a.fireDebt>0?.8*min(1,a.fireDebt/2):0;
+        ctx.consider({kind:'feedfire',site:h,t:.25},projectOn(s)?
+          flameValue(s,a,ctx,h,{fuel:extension,cost:wood*(ctx.V.w??.3),t:.25,stake:duty+debt}):legacy);
       }else if(h.type==='stone'&&w>=.5&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,h))){
-        ctx.consider({kind:'relight',site:h,t:.25},.1+.5*need+.6*stake-.5*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h));
+        const legacy=.1+.5*need+.6*stake-.5*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h);
+        ctx.consider({kind:'relight',site:h,t:.25},projectOn(s)?
+          flameValue(s,a,ctx,h,{fuel:4,cost:.5*(ctx.V.w??.3),t:.25,stake:duty}):legacy);
       }
     }
   }
