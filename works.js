@@ -319,6 +319,37 @@ const Works = (() => {
     return null;
   }
   // Obras coletivas: começar um projeto ou contribuir com material e trabalho.
+  const collectiveValueOn=s=>Valor.on(s)&&s.cfg.valorColetiva!==0;
+  // Benefits in pub cover a visit/day, except plaza and mill which already cover four days.
+  function collectiveProject(s,a,ctx,type,site,B,w,task){
+    const D=DESIGNS[type],level=w?w.level+1:type==='muro'?(site.wall||0)+1:1;
+    let deliveries=0,material=0;
+    for(const [k,n] of Object.entries(D.cost)){
+      const lack=max(0,n*level-(w?.paid[k]||0));
+      deliveries+=Math.ceil(lack/3);
+      material+=lack*(ctx.V[k]??.1);
+    }
+    const hours=max(0,(w?hOf(w):D.h*hoursMul(s,site.x,site.y))*level-(w?.prog.h||0));
+    const labor=Math.ceil(hours/(.8*max(.1,s.econ.sk(a,'b'))));
+    // Nearby adults willing to share the work reduce the expected individual burden.
+    let helpers=1;
+    for(const b of s.agents)if(b!==a&&!b.dead&&b.adult&&b.cave&&dist(b.cave,site)<300){
+      helpers+=.3*(b.solidarity??.5);
+    }
+    const total=max(1,deliveries+labor+(w?0:1));
+    const turns=max(1,total/helpers);
+    const chance=clamp((helpers/total)*2+(w?progress(w):0));
+    const flux=B/(2*(type==='praca'||type==='moinho'?20:5));
+    const share=.6+.4*a.solidarity;
+    return Valor.projeto(s,a,{fluxoPorMin:flux,turnosFaltam:turns,
+      custoMaterial:max(material/helpers,(task.n||0)*(ctx.V[task.give]??0)),partilha:share,chanceTerminar:chance,
+      custoTurno:ctx.work(task.t)+ctx.travel(task.site)});
+  }
+  function proposeFound(s,a,ctx,task,B){
+    if(collectiveValueOn(s)){
+      if(B>0)ctx.consider(task,collectiveProject(s,a,ctx,task.design,task.at||task.site,B,null,task));
+    }else if(B>.4)ctx.consider(task,B*1.4-ctx.work(.3)-ctx.travel(task.design==='ponte'?task.at:task.site));
+  }
   function collective(s,a,ctx){
     const W=s.world;
     const open=s.works.filter(w=>!w.done&&DESIGNS[w.type].collective&&dist(w,a)<700);
@@ -326,32 +357,32 @@ const Works = (() => {
     if(!open.some(w=>w.starter===a.id)){
       const fund=a.fund!=null?W.funds[a.fund]:null;
       if(a.designs.has('muro')&&fund?.built&&(fund.wall||0)<DESIGNS.muro.max&&!open.some(w=>w.type==='muro'&&w.fund===fund.id)){
-        const B=pub(s,a,'muro',fund);if(B>.4)ctx.consider({kind:'found',site:fund,design:'muro',t:.3},B*1.4-ctx.work(.3)-ctx.travel(fund));
+        const B=pub(s,a,'muro',fund);proposeFound(s,a,ctx,{kind:'found',site:fund,design:'muro',t:.3},B);
       }
-      if(typeof Torre!=='undefined')Torre.found(s,a,ctx,pub);
+      if(typeof Torre!=='undefined')Torre.found(s,a,ctx,pub,proposeFound);
       if(a.designs.has('ponte')&&a.crossNeed>.3){
         const y=clamp(a.cave.y,80,W.h-80);
         const near=W.bridges.some(b=>abs(b.y-y)<230)||W.fords.some(f=>abs(f.y-y)<180)||open.some(w=>w.type==='ponte'&&abs(w.y-y)<300);
-        if(!near){const site={x:W.river(y),y,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);if(B>.4)ctx.consider({kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B*1.4-ctx.work(.3)-ctx.travel(site))}
+        if(!near){const site={x:W.river(y),y,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);proposeFound(s,a,ctx,{kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B)}
       }
       // O ganho previsto (pub) e o trabalho já vivido na pedra (Poupanca) medem a mesma poupança: vale o maior, não a soma.
       // R1-8: moinho, templo, praça e casa de comércio nascem no lugar comum (place): o fundo pronto ou, sem fundo, o lugar vivo.
       const pl=a.designs.has('moinho')||a.designs.has('templo')||a.designs.has('praca')||a.designs.has('casacomercio')?place(s,a):null;
-      if(a.designs.has('moinho')&&pl&&Math.abs(pl.x-W.river(pl.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,pl)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,pl)<260)){const at=millSite(s,pl),B=at?max(pub(s,a,'moinho',at,ctx),typeof Poupanca!=='undefined'?Poupanca.bonus(s,a,'moinho',ctx,1/(1+.25*s.agents.filter(b=>!b.dead&&dist(b.cave,pl)<240).length)):0):0;if(B>.4)ctx.consider({kind:'found',site:pl,at,design:'moinho',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));}
-      if(a.designs.has('cais')&&s.cfg.cais!==0&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&!s.works.some(w=>w.type==='cais'&&dist(w,a.cave)<300)&&!open.some(w=>w.type==='cais'&&dist(w,a.cave)<300)){const m0=millSite(s,{x:a.cave.x,y:a.cave.y,id:null}),at=m0&&{x:m0.x,y:m0.y,kind:'spot',uid:'spot'},B=at?pub(s,a,'cais',at,ctx):0;if(B>.4)ctx.consider({kind:'found',site:at,at,design:'cais',t:.3},B*1.4-ctx.work(.3)-ctx.travel(at))}
+      if(a.designs.has('moinho')&&pl&&Math.abs(pl.x-W.river(pl.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,pl)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,pl)<260)){const at=millSite(s,pl),B=at?max(pub(s,a,'moinho',at,ctx),typeof Poupanca!=='undefined'?Poupanca.bonus(s,a,'moinho',ctx,1/(1+.25*s.agents.filter(b=>!b.dead&&dist(b.cave,pl)<240).length)):0):0;if(at)proposeFound(s,a,ctx,{kind:'found',site:pl,at,design:'moinho',t:.3},B);}
+      if(a.designs.has('cais')&&s.cfg.cais!==0&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&!s.works.some(w=>w.type==='cais'&&dist(w,a.cave)<300)&&!open.some(w=>w.type==='cais'&&dist(w,a.cave)<300)){const m0=millSite(s,{x:a.cave.x,y:a.cave.y,id:null}),at=m0&&{x:m0.x,y:m0.y,kind:'spot',uid:'spot'},B=at?pub(s,a,'cais',at,ctx):0;if(at)proposeFound(s,a,ctx,{kind:'found',site:at,at,design:'cais',t:.3},B)}
       if(a.designs.has('templo')&&pl&&!s.temples.some(T=>sameP(T,pl))&&!open.some(w=>w.type==='templo'&&sameP(w,pl))){
-        const B=pub(s,a,'templo',pl);if(B>.4)ctx.consider({kind:'found',site:pl,design:'templo',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));
+        const B=pub(s,a,'templo',pl);proposeFound(s,a,ctx,{kind:'found',site:pl,design:'templo',t:.3},B);
       }
       if(!open.some(w=>w.starter===a.id)&&a.designs.has('praca')&&pl&&!s.works.some(w=>w.type==='praca'&&sameP(w,pl))&&plazaSite(s,pl)){
-        const B=pub(s,a,'praca',pl,ctx);if(B>.4)ctx.consider({kind:'found',site:pl,design:'praca',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));
+        const B=pub(s,a,'praca',pl,ctx);proposeFound(s,a,ctx,{kind:'found',site:pl,design:'praca',t:.3},B);
       }
       if(!open.some(w=>w.starter===a.id)&&a.designs.has('casacomercio')&&pl&&!s.works.some(w=>w.type==='casacomercio'&&sameP(w,pl))&&plazaSite(s,pl)){
-        const B=pub(s,a,'casacomercio',pl,ctx);if(B>.4)ctx.consider({kind:'found',site:pl,design:'casacomercio',t:.3},B*1.4-ctx.work(.3)-ctx.travel(pl));
+        const B=pub(s,a,'casacomercio',pl,ctx);proposeFound(s,a,ctx,{kind:'found',site:pl,design:'casacomercio',t:.3},B);
       }
     }
     for(const w of open){
       const D=DESIGNS[w.type];
-      const B=pub(s,a,w.type,w,ctx);if(B<=.05)continue;
+      const B=pub(s,a,w.type,w,ctx);if(B<=(collectiveValueOn(s)?0:.05))continue;
       // O que falta, e o que eu posso pôr.
       let give=null,gv=0;
       for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=(a.stock[k]||0)+(a.cave.stock[k]||0);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
@@ -360,6 +391,17 @@ const Works = (() => {
       // Bem comum: vale a parte de cada um, mais a solidariedade; quanto mais perto do fim, mais vale completar.
       const v=2.2*B*(.35+.65*done)*(.6+.4*a.solidarity)*(1+.5*(w.builders.get(a.id)||0)/(1+(w.builders.get(a.id)||0)));
       const site=w.type==='ponte'?s.world.shore(a,w):w;
+      if(collectiveValueOn(s)){
+        if(give){
+          const task={kind:'contribute',site,work:w,give,n:gv,t:.25};
+          ctx.consider(task,collectiveProject(s,a,ctx,w.type,w,B,w,task));
+        }
+        if(needH>.05){
+          const task={kind:'contribute',site,work:w,t:min(.8,needH)};
+          ctx.consider(task,collectiveProject(s,a,ctx,w.type,w,B,w,task));
+        }
+        continue;
+      }
       if(give)ctx.consider({kind:'contribute',site,work:w,give,n:gv,t:.25},v-gv*(ctx.V[give]||.1)*.55-ctx.work(.25)-ctx.travel(site));
       if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site));
     }
