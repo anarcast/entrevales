@@ -1,0 +1,10 @@
+{
+  "de": "m:sacrahist.js",
+  "para": "m:sacra.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "fogueira, túmulo ou poço com oferendas, ritos, enterros e obra em comum diante de testemunhas vira sacra; serve de lugar ao templo sem fundo",
+  "porque": "R2-6 c (Graeber): o objeto guarda as ações que o fizeram. cfg.sacraHist.",
+  "tarefas": [531],
+  "autor": "claude"
+}

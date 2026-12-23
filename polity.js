@@ -580,6 +580,8 @@ const Polity = (() => {
     }
   }
   function needyAt(s,g,f,a){
+    // R2-6 b: o grupo pode ter votado outro critério de partilha (partilha.js); senão, os mais famintos.
+    if(typeof Partilha!=='undefined'){const r=Partilha.recipients(s,g,f,a);if(r)return r}
     return g.members.map(id=>s.all[id]).filter(b=>b&&b!==a&&!b.dead&&b.energy<60&&
       dist(b,f)<500&&s.econ.foodOf(b.stock)<.8).concat(typeof Base!=='undefined'?Base.guests(s,g,f,a):[]).sort((x,y)=>x.energy-y.energy).slice(0,4);
   }
