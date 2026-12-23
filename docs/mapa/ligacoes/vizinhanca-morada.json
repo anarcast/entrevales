@@ -1,0 +1,10 @@
+{
+  "de": "m:vizinhanca.js",
+  "para": "m:polity.js",
+  "tipo": "reforca",
+  "estado": "existe",
+  "via": "quem se muda escolhe entre até 10 lugares livres pelo valor da vizinhança (fogueira, poço, praça, comércio, parentes; menos lotação e beira úmida)",
+  "porque": "R2-12 (Myrdal): onde já há mais, chega mais. cfg.vizinhanca.",
+  "tarefas": [537],
+  "autor": "claude"
+}
