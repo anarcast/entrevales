@@ -10,9 +10,9 @@ const Compensacao=(()=>{
     const casas=(s.arch?.houses||[]).filter(h=>!h.dead);if(!casas.length)return;
     const anota=a=>a&&!a.dead&&a.cave&&casas.some(h=>hypot(h.x-a.cave.x,h.y-a.cave.y)<650);
     // devedor (issuer) -> credor (holder) -> marcas vivas
-    const divida=(de,para)=>para.tokens.filter(t=>!t.dead&&t.issuer===de.id&&t.value>EPS);
+    const divida=(de,para)=>para.tokens.filter(t=>!t.dead&&!t.authority&&t.issuer===de.id&&t.value>EPS);
     const confia=(a,b)=>Social.rel(a,b.id)>.2;
-    const deve=a=>[...new Set(s.tokens.filter(t=>!t.dead&&t.issuer===a.id&&t.value>EPS).map(t=>t.holder))].map(i=>s.all[i]).filter(b=>b&&b!==a&&anota(b)&&confia(a,b));
+    const deve=a=>[...new Set(s.tokens.filter(t=>!t.dead&&!t.authority&&t.issuer===a.id&&t.value>EPS).map(t=>t.holder))].map(i=>s.all[i]).filter(b=>b&&b!==a&&anota(b)&&confia(a,b));
     const abate=(de,para,x)=>{
       for(const t of divida(de,para)){if(x<=1e-9)break;const d=min(x,t.value);t.value-=d;x-=d;if(t.value<=EPS){t.dead=true;para.tokens=para.tokens.filter(y=>y!==t)}}
     };

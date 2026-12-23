@@ -651,6 +651,8 @@ const Economy = (() => {
     const c=s.cfg,rng=s.rng,left=max(.08,a.capacity),W=s.world;
     const home=dist(a,a.cave)<160;
     let best={kind:'rest',site:home?a.cave:null,t:0,value:.035};
+    const escolha=Escolha.iniciar(s,a,best.value);
+    Comportamento.begin(s,a);
     const V=values(s,a);a.lastV=V;
     const fd=foodOf(a.stock)+foodOf(a.cave.stock);
     const costF=.44+.68*c.utility*(1-a.energy/100);
@@ -670,7 +672,7 @@ const Economy = (() => {
     const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(boat&&typeof Works!=='undefined'&&W.landOf(a.x,a.y)!==W.landOf(site.x,site.y)?Works.caisFator(s,a,site):1)*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
     const times=[.36*left,.68*left,left];
     const night=Life.isNight(s),torch=toolTier(a,'torch')>0,fighter=Life.canFight(a)&&!a.pregnant;
-    const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0};
+    const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0,buildfire:1,relight:1};
     // Aprendizado: cada um ajusta o valor das atividades pelo sucesso que teve nelas.
     let requested=null;
     if(typeof Oportunidade!=='undefined')Oportunidade.begin(s,a);
@@ -692,6 +694,7 @@ const Economy = (() => {
     const consider=(o,value)=>{
       if(typeof Combate!=='undefined'&&['hunt','assault','raid'].includes(o.kind)&&Combate.avoid(s,a,o.site))return;
       if(!fighter&&(o.kind==='raid'||o.kind==='hunt'||o.kind==='burn'))return;
+      value=ProvaEscrita.adjust(s,a,o,value,V);
       if(AMBUSH.has(o.kind)){const r=ambush(o);if(r>0){value-=r;(s.tot??={}).warAmbushCuts=(s.tot.warAmbushCuts||0)+1}}
       // Cozinhar junto ao fogo é coisa da noite: a própria chama ilumina (cuisine 'cook', receitas de fogo do technic).
       const byFire=s.cfg.cookPlan!==0&&s.cfg.cookNight!==0&&(o.kind==='cook'||o.kind==='process'&&o.recipe?.fire&&o.recipe.op!=='carbonizar'&&o.recipe.op!=='fundir');
@@ -701,6 +704,7 @@ const Economy = (() => {
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
       if(typeof Genome!=='undefined')value+=Genome.goalBias(s,a,o);
+      value+=Comportamento.goalBias(s,a,o);
       if(typeof Relig!=='undefined')value+=Relig.actionBias(s,a,o);
       if(typeof Ideology!=='undefined')value+=Ideology.bias(s,a,o);
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
@@ -711,9 +715,10 @@ const Economy = (() => {
       if(a.drive){const d=a.drive[o.kind+':'+(o.r||o.site?.res)]||a.drive[o.kind];if(d){value+=d.v;o.gene=d.rule}}
       if(typeof Oportunidade!=='undefined')Oportunidade.option(s,a,o,value);
       if(s.probe)s.probe(a,o.kind,value);
+      Comportamento.observe(s,a,o,value);
       s.labOption?.(a,o,value);
       if(s.labRequests?.get(a.id)===o.kind&&(!requested||value>requested.value))requested={...o,value};
-      if(value>best.value){o.value=value;best=o}
+      if(escolha.consider(value)){o.value=value;best=o}
     };
     // Pausa: sentar e recuperar o fôlego onde se está, sem dormir. Vale mais quanto mais cansado.
     {const tired=1-(a.stamina??100)/100;
@@ -751,13 +756,7 @@ const Economy = (() => {
     let rock=null,rd=Infinity;
     for(const site of W.rocks){if(site.stock<.1)continue;const d=dist(a,site);if(d<rd){rd=d;rock=site}}
     a.nearRocks=rd<420;
-    if(rock&&free>.1){
-      const acc=access(rock),pick=tierMult(toolTier(a,'pick')),q=1+rock.crew;
-      for(const t of times){
-        const out=min(free,rock.stock/q,mineOut(s,a,t,pick,q));
-        consider({kind:'mine',site:rock,r:'s',t,acc},acc.chance*gain('s',out)*keep('s')-work(t)-travel(rock)-acc.cost);
-      }
-    }
+    // Minerar não é tarefa própria (nunca vencia, #516): a pedra vem de remover pedras do terreno (clear).
     // Terra: plantar onde se acredita haver fertilidade e colher o que amadureceu.
     const seed=a.stock.f+a.cave.stock.f+a.stock.g+a.cave.stock.g;
     const hoe=toolTier(a,'hoe');
@@ -816,7 +815,9 @@ const Economy = (() => {
           const keepV=n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?(same<=2?1.5:same>=6?.1:.3)*V.m+(SPn.milk?.5*V.m:0)+(SPn.eggs?.45*V.m:0)+(SPn.draft?.35*(V.w+V.s):0):0;
           // Montaria vale viva para todos (é o que leva, carrega e puxa); só a fome grande a põe na panela.
           const mealG=gain('m',min(free,max(1,.6*n.meat))),rideV=SPn.ride?((V.m>8?.5:1.25)*mealG+2.5)*(n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?1:2.4):0;
-          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-keepV-rideV-(n.cao?Caes.keep(s,a,n):0));
+          // O valor de mantê-lo cai com a idade, com o cercado cheio e com a fome de quem decide (#516).
+          const life=(Nature.LIFE?.[n.species])||50,old=clamp((n.age-.6*life)/(.3*life)),crowd=clamp((same-2)/4),hunger=clamp((45-a.energy)/35),spare=max(.1,1-.7*old-.5*crowd-.6*hunger);
+          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-(keepV+rideV)*spare-(n.cao?Caes.keep(s,a,n):0));
         }
         continue;
       }
@@ -897,6 +898,7 @@ const Economy = (() => {
     }
     // Resgate de marcas de crédito.
     for(const tok of a.tokens){
+      if(tok.authority)continue;
       const issuer=s.all[tok.issuer];if(!issuer||issuer.dead||!issuer.cave)continue; // #188: não se viaja para resgatar com quem morreu
       const trust=Social.rel(a,issuer.id);
       const v=trust*gain('f',tok.value)*(1.2-a.energy/120)-work(.2)-travel(issuer.cave)*.8;
@@ -924,12 +926,8 @@ const Economy = (() => {
       const {site,q,res,distance}=targets[r];
       const victim=site.kind==='agent'?site:site.kind==='cave'&&!site.abandoned?site.owner:null;
       const regret0=Social.raidCost(s,a,victim,site);
-      // Fome extrema (RE-9A, Issue #381): quem está morrendo de fome sente menos o freio de tomar COMIDA alheia.
-      // fome=clamp((35−energia)/35); o custo do ataque vezes 1−.85·fome², com piso .05 (nunca sobe um custo menor).
-      // Só para comida (madeira e pedra não matam a fome) e uma vez só: o ganho já cresce com a fome (11·fome⁶ no valor da comida).
-      // raidCost segue igual para agressão e furto (conduct.js). cfg.famineRaid=0 volta exatamente ao antigo.
-      const starve=(s.cfg.famineRaid??1)>0&&FOOD.includes(r)?clamp((35-a.energy)/35):0;
-      const regret=starve>0&&regret0>0?max(min(regret0,.05),regret0*(1-.85*starve*starve)):regret0;
+      // O alívio do freio moral pela fome (RE-9A) saiu: nunca mudou uma escolha (#518); a fome já pesa no valor da comida tomada.
+      const regret=regret0;
       for(const t of times){
         const k=tierMult(spear),weight=power(a,t,k);
         const chance=success(q*raidPower(a,t,k),res);
@@ -970,7 +968,7 @@ const Economy = (() => {
       if(h&&hd<750){const out=min(free,h.stock,1+.7*a.skill.f);consider({kind:'shells',site:h,r:'c',t:.4},gain('c',out)-work(.4)-.6*travel(h))}
     }
     const anyTree=locations.w||locations.f;
-    if(free>.3&&V.v>.09&&anyTree)consider({kind:'leaves',site:anyTree,r:'v',t:.25},gain('v',1.4)-work(.25)-.6*travel(anyTree));
+    // Folhas não são tarefa própria (nunca vencia, #516): vêm junto de quem colhe numa árvore.
     // Rituais ao entardecer: reunir-se e oferecer conchas; queimar folhas ou frutas no fogo.
     const gsite=Social.gatherSite(s,a);
     if(gsite&&Life.isDusk(s)&&stock(a,'c')>=.4){
@@ -1034,7 +1032,7 @@ const Economy = (() => {
     // (energia folgada e comida guardada) e com a falta de filhos pequenos; a escala é o valor habitual das próprias
     // tarefas, de modo que quem está saciado passa a gastar tempo com relações. cfg.court=0 desliga.
     // Escala: média móvel do valor da melhor tarefa, atualizada em toda decisão de dia (não só quando se pode cortejar).
-    if(a.adult&&!night)a.vAvg=a.vAvg==null?max(.5,best.value):.95*a.vAvg+.05*max(.5,best.value);
+    if(a.adult&&!night)a.vAvg=a.vAvg==null?max(.5,escolha.maior()):.95*a.vAvg+.05*max(.5,escolha.maior());
     // Cortejo como busca (cfg.courtSeek=0 volta ao antigo): além de quem já tem laço, entra quem se encontrou nos últimos
     // 20 min e quem se vê por perto (até 350 px). E quem tem poucos parceiros possíveis morando perto (sem parentesco) quer
     // mais ir atrás: sem isso, quem vive cercado de parentes quase nunca encontra com quem ter filhos.
@@ -1064,6 +1062,7 @@ const Economy = (() => {
         if(by)consider({kind:'court',site:by,t:.15},desire*min(1,bu)*a.vAvg-work(.15)-travel(by)-(typeof Casamento!=='undefined'?Casamento.searchCost(s,a,by):0));
       }
     }
+    best=Comportamento.choose(s,a,best,requested);
     if(requested){s.labRequests.delete(a.id);return requested}
     return best;
     // Derrubar a árvore ou quebrar a pedra que ocupa o lugar: rende material e libera espaço.
@@ -1095,10 +1094,6 @@ const Economy = (() => {
     const synergy=1+.78*c.collective*(1-1/q);
     const crowd=1+.012*c.crowding*s.natureLabor;
     return technique*log1p((t+alpha*k)*synergy)/crowd;
-  }
-  function mineOut(s,a,t,pick,q){
-    const technique=1.75*s.cfg.prodS*sk(a,'s')*(pick?1:.3);
-    return technique*log1p((t+1.5*pick)*(1+.5*s.cfg.collective*(1-1/q)));
   }
 
   // ---------- Tarefas ----------
@@ -1308,16 +1303,9 @@ const Economy = (() => {
         if(obj.type==='wood'&&obj.stock<.02){obj.stock=0;obj.removed=true;obj.removedAt=s.frame;obj.regrow=0;a.cutDebt=(a.cutDebt||0)+1;s.emit('cut',a.id,a.name+' derrubou uma árvore.',got,obj.x,obj.y)}
         s.emit(obj.type,a.id,'',got);
         a.detail='Coletou '+fmt(got)+' de '+word(t.r)+(a.q>1?' com '+(a.q-1)+' parceiro'+(a.q>2?'s':''):'')+'.';
+        if(obj.kind==='tree'&&free()>.3&&(.03+.6*(.4*a.cul[0]+.6*a.cul[1]))*Math.exp(-stock(a,'v')/3)>.09){produce(s,a,'v',min(free(),.4));(s.tot??={}).folhas=(s.tot.folhas||0)+1}
         a.usage.set(obj.uid,(a.usage.get(obj.uid)||0)*.9+1);
         a.lastObj=obj;
-      }
-    }else if(t.kind==='mine'){
-      if(contest(s,a,t)){
-        const pick=tierMult(toolTier(a,'pick'));
-        got=draw(obj,'stock',min(free(),mineOut(s,a,t.t,pick,a.q)));
-        produce(s,a,'s',got);if(pick)wearTool(s,a,'pick',.05);
-        s.emit('stone',a.id,'',got);a.detail='Extraiu '+fmt(got)+' de pedra.';a.lastObj=obj;
-        a.usage.set(obj.uid,(a.usage.get(obj.uid)||0)*.9+1);
       }
     }else if(t.kind==='plant'){
       if(!obj.crop&&contest(s,a,t)){
@@ -1398,7 +1386,7 @@ const Economy = (() => {
         // A isca é fruta ou, na falta dela, grão (o planejamento já conta os dois).
         const bait=stock(a,'f')>=.5?'f':stock(a,'g')>=.5?'g':'f';
         const fruit=use(a,bait,.5);m.input[bait]+=fruit;
-        if(fruit>.2&&s.rng()<min(.95,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1)+(typeof Domar!=='undefined'?Domar.tamedChance(n):0))){
+        if(fruit>.2&&s.rng()<min(.95,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1))){
           if(t.pen.pending){const st=typeof Domar!=='undefined'?Domar.makeStake(s,a,t.pen):null;if(!st){a.detail='Faltou corda para prender o animal.';return 0}t.pen=st}
           n.wild=false;n.pen=t.pen;n.tamer=a.id;n.prey=null;
           Social.claim(s,a,n,2.2);Social.claim(s,a,t.pen,.6);
@@ -1603,7 +1591,9 @@ const Economy = (() => {
     }
     if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});
     s.labAction?.(a,t,got);
+    Comportamento.learned(s,a,t,got);
     Conduct.after(s,a,t,got);
+    if(typeof Danos!=='undefined')Danos.after(s,a,t,got);
     m.labor+=t.t||0;
     a.lastGot=got;
     // Especialização: a prática acumulada melhora o rendimento naquela atividade.
@@ -1842,6 +1832,7 @@ const Economy = (() => {
         if(s.frame-t.outOfRangeAt<115&&dist(a,t.site)<280&&!t.path?.(0)?.stuck)return;
       }else t.outOfRangeAt=null;
     }
+    if(Comportamento.waitJoint(s,a,t))return;
     if(!chargingMove)a.running=false;
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
     if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);

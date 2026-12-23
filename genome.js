@@ -85,7 +85,7 @@ const Genome = (() => {
   const CMP=['>','<','> % de','< % de','existe','não existe'];
   // Ações: [nome, chave de opção (tipo ou tipo:recurso), movimento?]
   const VERBS=[
-    ['colher frutas','gather:f'],['cortar madeira','gather:w'],['extrair pedra','mine'],['caçar','hunt'],['pescar','extract:p'],
+    ['colher frutas','gather:f'],['cortar madeira','gather:w'],['tirar pedras do terreno','clear'],['caçar','hunt'],['pescar','extract:p'],
     ['plantar','plant'],['colher plantações','harvest'],['experimentar','tinker'],['fabricar','craft'],['processar','process'],
     ['retirar do fundo','fund'],['vigiar','guard'],['roubar','raid'],['agredir','assault'],['ir ao mercado','market'],
     ['descansar','pause'],['ir às oferendas','ritual'],['construir','build'],['oferecer banquete','feast'],['reivindicar para si','claimself'],
@@ -332,7 +332,7 @@ const Genome = (() => {
       const counts=new Map();
       for(const a of members){const key=a.side?.goal?.kind;if(key)counts.set(key,(counts.get(key)||0)+1)}
       const choice=[...counts].sort((a,b)=>b[1]-a[1])[0];
-      g.jointAction=choice&&members.length>=3&&choice[1]>=Math.ceil(members.length*.6)?{kind:choice[0],until:s.frame+FPM}:null;
+      g.jointAction=Comportamento.coordinate(s,g,members,choice&&members.length>=3&&choice[1]>=Math.ceil(members.length*.6)?{kind:choice[0],until:s.frame+FPM}:null);
     }
     for(const a of s.agents){
       if(!a.genome&&a.adult)found(s,a);
@@ -407,6 +407,7 @@ const Genome = (() => {
   }
   function goalBias(s,a,o){
     const joint=s.groups.find(g=>g.id===a.group)?.jointAction;
+    const coordinated=Comportamento.jointBias(s,a,o,joint);if(coordinated)return coordinated;
     if(joint?.until>s.frame){const matches=joint.kind==='survival'?['gather','harvest','hunt','fish','cook','fund']:joint.kind==='care'?['gift','deliver','fund']:joint.kind==='share'?['gift','contribute','fund']:joint.kind==='rite'?['ritual','rite','plaza']:joint.kind==='craft'?['craft','process','build']:[];if(matches.includes(o.kind))return .06}
     const goal=a.side?.goal;if(!goal||goal.until<=s.frame)return 0;
     if(goal.kind==='survival')return ['gather','harvest','hunt','fish','cook','fund'].includes(o.kind)?.16:0;

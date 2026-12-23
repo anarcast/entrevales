@@ -9,7 +9,7 @@ const Moinho=(()=>{
   // MoinhoTempo carrega depois deste arquivo: só pode ser consultado na hora do uso.
   const MT=()=>typeof MoinhoTempo!=='undefined'?MoinhoTempo:null; // desgaste, vazão e moleiro (moinhotempo.js)
   const usable=(s,w)=>w&&w.done&&!w.dead&&w.type==='moinho'&&s.works.includes(w)&&(!MT()||MT().runs(s,w));
-  const TF=(s,w,a)=>MT()?MT().time(s,w,a):.45,YF=(s,w)=>MT()?MT().yields(s,w):1.25;
+  const TF=(s,w,a)=>ForcaMotriz.on(s)?ForcaMotriz.waterTime(s,w,a):MT()?MT().time(s,w,a):.45,YF=(s,w)=>MT()?MT().yields(s,w):1.25;
   // Posse do moinho (SPEC Moinho Parte 4; MO-4, Issue #403, parte). Nenhuma forma é padrão: sai de quem construiu e de onde está a gente.
   // patrao: o construtor de maior peso que emprega 2+ pessoas fica com o direito. comum: se 60% do trabalho é de um grupo e há ao menos tantos do grupo quanto de fora a <260 px,
   // o direito é dos adultos do grupo por perto (usam de graça; de fora pagam). socios: os construtores (como antes). cfg.moinhoPosse=0 devolve o anterior.
@@ -90,7 +90,7 @@ const Moinho=(()=>{
   function finish(s,a,t,n){
     if(!active(s)||!t.mill||n<=0)return;
     const {w,fee}=t.mill,st=stats(s);
-    st.usos++;st.farinha+=n;
+    st.usos++;st.farinha+=n;ForcaMotriz.millUsed(s,t);
     MT()?.used(s,w,a,t.recipe.out,n);
     if(fee<=0)return;
     const list=owners(s,w),total=list.reduce((sum,x)=>sum+x.peso,0);

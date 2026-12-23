@@ -1,0 +1,5 @@
+# Codex - R1-10: primeira tabuleta e investimento em arquivo (#515, #507)
+
+registro.js: representantes de pactos podem gravar uma tabuleta de argila .1 em seu abrigo, sem casa de tabuletas. O valor vem dos calotes evitados, estimados a partir da divida, reputacao e amostra de faltas; Valor.projeto desconta argila, trabalho e viagem. O registro fisico guarda local e autor, preserva a memoria da divida pelas regras existentes e alfabetiza quem escreve. Uma casa fundada pelo autor incorpora as tabuletas dele que estavam no abrigo, sem gastar novamente. Auditoria, compensacao e jubileu de arquivo continuam restritos a registros de arquivo. A casa recebe valor pelo fluxo de perdas evitadas e custo real de construcao. A chave cfg.tabuletaAvulsa=0 (ou cfg.valorProjeto=0) restaura as decissoes anteriores. Metricas tabuletas e peso incluem as avulsas.
+
+Verificado: node --check registro.js e git diff --check. Aceite estatistico das sementes e do cenario letras fica pendente de validacao das outras IAs, conforme pedido do usuario de nao executar baterias nesta tarefa.

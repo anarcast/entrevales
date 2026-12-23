@@ -359,6 +359,7 @@ const Conselhos = (() => {
     const greed = clamp(1.1 - (P.solidarity ?? .5)) * (.5 + .5 * (1 - (P.cul?.[3] ?? .5))) + .012 * min(30, C.tenure) * min(1.5, C.load);
     C.skim = clamp(greed * min(1.5, C.load) - .15, 0, 1.2);
     // Quem guarda o estoque pode levar parte para casa. Só move bens do fundo para a caverna (conservação intacta).
+    if(C.skim>0&&Comportamento.blockSkim(s,f,C,P))return;
     if (C.skim > 0 && P.cave) for (const k of (scope?scope.filter(k=>s.econ.FOOD.includes(k)):s.econ.FOOD)) {
       const x = (f.stock[k] || 0) * .06 * C.skim;
       if (x <= 1e-4) continue;
@@ -656,13 +657,14 @@ const Conselhos = (() => {
     const C = of(s, f); if (!C) return;
     C.inflow[r] = (C.inflow[r] || 0) + qty;
   }
-  function take(s, a, f, r, qty) {
+  function take(s, a, f, r, qty, credit=false) {
     if (off(s) || !s.cons || qty <= eps) return;
     const C = of(s, f); if (!C) return;
     C.draw[r] = (C.draw[r] || 0) + qty;
     (C.drawQ ??= new Map()).set(a.id, (C.drawQ.get(a.id) || 0) + qty);
     (C.drawAcc ??= new Map()).set(a.id, (C.drawAcc.get(a.id) || 0) + qty * max(.05, lam(s, r)));
     const d = C.drawnMin.get(a.id) || {}; d[r] = (d[r] || 0) + qty; C.drawnMin.set(a.id, d);
+    if(credit)return;
     const regime=regimeFor(s,C,r);
     if (regime === 'fichas' && C.mem.has(a.id)) {
       const cost = qty * max(.02, lam(s, r)), t = C.tokens.get(a.id) || 0;

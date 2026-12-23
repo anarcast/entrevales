@@ -21,7 +21,7 @@ const Ferraria = (() => {
   const sameGroup=(s,a,b)=>a.group>=0&&b&&a.group===b.group;
   // Acesso: 2 = dono ou grupo, 1 = estranho que paga taxa, 0 = fechada para ele.
   function access(s,a,m){
-    if(m.owner===a.id||m.builder===a.id)return 2;
+    if(m.owner===a.id||m.builder===a.id||m.contributors?.has(a.id))return 2;
     if(m.fundingFund!=null&&a.fund===m.fundingFund)return 2;
     const o=s.all?.[m.owner];
     if(sameGroup(s,a,o))return 2;
@@ -71,6 +71,7 @@ const Ferraria = (() => {
         min(1,have(patron,'fe')+have(patron,'o')+have(patron,'bf'))*.4;
       if(c&&benefit>.4)return {kind:'patron',id:patron.id,cost:c};
     }
+    if(CapitalColetivo.on(s))return null;
     const f=a.fund!=null?s.world.funds[a.fund]:null;
     if(f?.built&&a.group>=0&&f.group===a.group&&dist(a.cave,f)<460&&
        (!requested||requested.kind==='fund'&&requested.id===f.id)&&
@@ -79,6 +80,40 @@ const Ferraria = (() => {
       if(c)return {kind:'fund',id:f.id,cost:c};
     }
     return null;
+  }
+  const projectOn=s=>Valor.on(s)&&s.cfg.valorFerraria!==0;
+  // Net output that an accessible workshop enables. Stock supports the first days of
+  // work; a nearby mine supports repeated batches, at the cost of extraction and travel.
+  function productionFlow(s,a,ctx,site,integrity=1,dep=null){
+    const E=s.econ,V=ctx.V;
+    const fuel=FUEL.find(k=>have(a,k)>=FQ[k]);
+    const trips=ctx.travel(site);
+    let flow=0,iron=0;
+    if(fuel){
+      for(const [k,bar] of Object.entries(ORE)){
+        const local=have(a,k),mining=dep?.res===k&&dep.stock>=1;
+        const q=min(2,local+(mining?1:0));
+        if(q<1)continue;
+        const output=q*(fuel==='w'?.45:.6)*(.8+.35*E.sk(a,'k'))*(.85+.3*integrity);
+        const profit=ctx.gain(bar,output)-q*(V[k]??.1)-FQ[fuel]*(V[fuel]??.1)-ctx.work(.7)-trips
+          -(mining&&local<1?ctx.work(.7)+ctx.travel(dep):0);
+        const batches=min(1,(local+(mining?1:0))/2,have(a,fuel)/FQ[fuel]);
+        flow=max(flow,max(0,profit)*batches/5);
+        if(bar==='bf')iron=output*batches;
+      }
+    }
+    // A new piece is useful only while the buyer needs that grade of tool.
+    let best=0;
+    for(const [k,rec] of Object.entries(PARTS)){
+      const g=E.GOODS[k];if(!g||(V[k]??0)<.2)continue;
+      if(g.tool&&E.toolTier(a,g.tool)>=g.tier)continue;
+      if(k==='am'&&s.armorOf?.(a)>=.45)continue;
+      if(Object.entries(rec).some(([r,n])=>have(a,r)+(r==='bf'?iron:0)<n))continue;
+      const cost=Object.entries(rec).reduce((v,[r,n])=>v+n*(V[r]??.1),0);
+      const success=min(1,.55+.4*min(1,E.sk(a,'k'))+.1*integrity);
+      best=max(best,success*ctx.gain(k,1)-cost-ctx.work(.6)-trips);
+    }
+    return flow+best/5;
   }
   function options(s,a,ctx){
     if(s.cfg.ferraria===0||!a.adult||a.pregnant)return;
@@ -91,13 +126,22 @@ const Ferraria = (() => {
     const want=max(V.kf||0,V.pf||0,V.lf||0,V.hf||0,V.am||0);
     const m=near(s,a);
     // 1. Construir: ninguém por perto com uma oficina e eu tenho motivo (minério, saber fundir, desejo de peças).
-    const finance=!m&&!smithies(s).some(x=>dist(x,a.cave)<460&&access(s,a,x)>0)?funding(s,a):null;
+    const finance=!m&&!CapitalColetivo.openNear(s,'ferrariaColetiva',a.cave,420)&&!smithies(s).some(x=>dist(x,a.cave)<460&&access(s,a,x)>0)?funding(s,a):null;
     if(finance){
       const plan=sitePlan(s,a);
       if(plan){
         const drive=.3*min(3,ore)+(knows?.7:0)+.8*want+.3*min(1,bars)+(plan.dep?.7*(.4+(a.strategy?.invent??.5)):0);
         const v=.2+drive+.25*(a.strategy?.invent??.5)+.2*(a.solidarity??.5)-ctx.work(1.2)-.4*ctx.travel({x:plan.x,y:plan.y})-.3*(V.s||.3)-(s.cfg.idleW??.35)*idle(s);
-        if(drive>.4)ctx.consider({kind:'buildsmithy',site:{x:plan.x,y:plan.y,kind:'spot',uid:'spotF'},t:1.2,...(finance.kind==='self'?{}:{finance})},v);
+        const task={kind:'buildsmithy',site:{x:plan.x,y:plan.y,kind:'spot',uid:'spotF'},t:1.2,...(finance.kind==='self'?{}:{finance})};
+        if(projectOn(s)){
+          const payer=finance.kind==='patron'?s.all[finance.id]:a;
+          const prices=payer===a?V:E.values(payer);
+          const material=Object.entries(finance.cost).reduce((sum,[k,q])=>sum+q*(prices[k]??.1),0);
+          const flow=productionFlow(s,a,ctx,task.site,1,plan.dep)*(1-.5*idle(s));
+          // The entire construction is completed by one successful task.
+          ctx.consider(task,Valor.projeto(s,a,{fluxoPorMin:flow,vida:1/.0006,
+            custoMaterial:material,custoTurno:ctx.work(task.t)+ctx.travel(task.site)}));
+        }else if(drive>.4)ctx.consider(task,v);
       }
     }
     // 1b. Buscar minério na jazida mais próxima, para quem tem uma oficina ao alcance e combustível para fundir.
@@ -139,7 +183,17 @@ const Ferraria = (() => {
       ctx.consider({kind:'forge',site:m,part:k,t:.6},1.2+V[k]-cost-ctx.work(.6)-.4*tr-.15*fee);
     }
     // 4. Consertar a oficina que uso.
-    if(m.integrity<.5&&have(a,'w')>=.3)ctx.consider({kind:'tendsmithy',site:m,t:.4},.15+.7*(1-m.integrity)+.3*(m.owner===a.id?1:0)-ctx.work(.4)-.4*tr);
+    if(m.integrity<.5&&have(a,'w')>=.3){
+      const task={kind:'tendsmithy',site:m,t:.4};
+      if(projectOn(s)){
+        const restored=min(1,m.integrity+.35);
+        const current=productionFlow(s,a,ctx,m,m.integrity);
+        const future=productionFlow(s,a,ctx,m,restored);
+        const value=Valor.projeto(s,a,{fluxoPorMin:future-current,vida:restored/.0006,
+          custoMaterial:.3*(V.w??.1),custoTurno:ctx.work(.4)+tr});
+        ctx.consider(task,value);
+      }else ctx.consider(task,.15+.7*(1-m.integrity)+.3*(m.owner===a.id?1:0)-ctx.work(.4)-.4*tr);
+    }
   }
   const owner=(s,m)=>s.all?.[m.owner];
   function pay(s,a,m,k,q){
@@ -152,8 +206,10 @@ const Ferraria = (() => {
   function finish(s,a,t){
     const E=s.econ,m=t.site;
     if(t.kind==='buildsmithy'){
-      const finance=funding(s,a,t.finance||{kind:'self'});
-      if(!finance)return 0;
+      const shared=t.capital;
+      if(shared&&(!CapitalColetivo.on(s)||shared.type!=='ferrariaColetiva'||!shared.done||!s.works.includes(shared)||shared.capital.installed))return 0;
+      const finance=shared?{kind:'shared',cost:{}}:funding(s,a,t.finance||{kind:'self'});
+      if(!finance||!shared&&CapitalColetivo.openNear(s,'ferrariaColetiva',t.site,160))return 0;
       if(smithies(s).some(x=>dist(x,t.site)<160))return 0;
       if(typeof Estado!=='undefined'&&Estado.permit&&!Estado.permit(s,a,t.site,'smithy'))return 0;
       const payer=finance.kind==='patron'?s.all[finance.id]:a;
@@ -162,7 +218,8 @@ const Ferraria = (() => {
         s.acc.input[k]+=fund?E.draw(fund.stock,k,q):E.use(payer,k,q);
       const o={id:F(s).serial++,uid:'F'+F(s).serial,kind:'smithy',x:round(t.site.x),y:round(t.site.y),owner:payer.id,group:a.group,built:true,integrity:1,born:s.frame,open:(a.solidarity??.5)>.3,
         users:new Map([[a.id,s.frame]]),fees:0,smelted:0,forged:0,dead:false,claims:new Map(),guards:new Set(),crew:0};
-      if(finance.kind!=='self'){
+      if(shared){o.contributors=new Set(shared.builders.keys());if(shared.capital.fundSpent>0)o.fundingFund=shared.capital.fund;tally(s,'ferFundedShared')}
+      else if(finance.kind!=='self'){
         o.builder=a.id;
         if(fund)o.fundingFund=fund.id;
         tally(s,fund?'ferFundedCommon':'ferFundedPatron');
@@ -233,5 +290,5 @@ const Ferraria = (() => {
       taxas:+(t.ferTaxa||0).toFixed(2),reparos:t.ferTend||0,financiadasPatrao:t.ferFundedPatron||0,financiadasFundo:t.ferFundedCommon||0,
       usuariosDistintos:new Set(smithies(s).flatMap(m=>[...m.users.keys()])).size};
   }
-  return {KINDS,init,options,finish,label,minute,summary,smithies,forgeAt,near,access};
+  return {KINDS,init,options,finish,label,minute,summary,smithies,forgeAt,near,access,sitePlan};
 })();

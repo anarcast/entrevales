@@ -293,5 +293,5 @@ const Nature = (() => {
       } else if (d.stock < d.max) d.stock = Math.min(d.max, d.stock + d.max * d.regen * growth * .2 * dtMin);
     }
   }
-  return { use, extend, makeAnimal, regrow, ecoMinute, genesOf, CELL, DEPOSITS, HABITAT, SPECIES, DIET, animalName };
+  return { use, extend, makeAnimal, regrow, ecoMinute, genesOf, CELL, DEPOSITS, HABITAT, SPECIES, DIET, LIFE, animalName };
 })();

@@ -1,0 +1,5 @@
+# Codex - R1-2: fogueiras como projeto (#507, #516)
+
+fogueiras.js converte construir, alimentar e reacender. Valor.projeto recebe fluxo por minuto de luz, seguranca, lenha de acendimento poupada na cozinha e companhia prevista, vida limitada pelo combustivel inicial ou acrescentado, e custo real de madeira/pedra, trabalho e viagem. Pedra tem beneficio adicional por persistir apagada e evitar fagulhas, e ambas as variantes competem se houver insumos. Alimentar preserva o incentivo das obrigacoes e dividas. cfg.valorFogueira=0 ou cfg.valorProjeto=0 devolve os valores anteriores. O PR #610 do Claude 3 cuida das demais acoes de R1-11 e da penalidade noturna no economy.js, sem conflito de arquivos.
+
+Verificado: node --check fogueiras.js e git diff --check. Nenhuma bateria executada por pedido do usuario; calibracao dos componentes de fluxo fica com as IAs de validacao. Completa a lista de areas de #507 quando os PRs #618-620 e este forem integrados.
