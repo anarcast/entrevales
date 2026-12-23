@@ -80,6 +80,40 @@ const Ferraria = (() => {
     }
     return null;
   }
+  const projectOn=s=>Valor.on(s)&&s.cfg.valorFerraria!==0;
+  // Net output that an accessible workshop enables. Stock supports the first days of
+  // work; a nearby mine supports repeated batches, at the cost of extraction and travel.
+  function productionFlow(s,a,ctx,site,integrity=1,dep=null){
+    const E=s.econ,V=ctx.V;
+    const fuel=FUEL.find(k=>have(a,k)>=FQ[k]);
+    const trips=ctx.travel(site);
+    let flow=0,iron=0;
+    if(fuel){
+      for(const [k,bar] of Object.entries(ORE)){
+        const local=have(a,k),mining=dep?.res===k&&dep.stock>=1;
+        const q=min(2,local+(mining?1:0));
+        if(q<1)continue;
+        const output=q*(fuel==='w'?.45:.6)*(.8+.35*E.sk(a,'k'))*(.85+.3*integrity);
+        const profit=ctx.gain(bar,output)-q*(V[k]??.1)-FQ[fuel]*(V[fuel]??.1)-ctx.work(.7)-trips
+          -(mining&&local<1?ctx.work(.7)+ctx.travel(dep):0);
+        const batches=min(1,(local+(mining?1:0))/2,have(a,fuel)/FQ[fuel]);
+        flow=max(flow,max(0,profit)*batches/5);
+        if(bar==='bf')iron=output*batches;
+      }
+    }
+    // A new piece is useful only while the buyer needs that grade of tool.
+    let best=0;
+    for(const [k,rec] of Object.entries(PARTS)){
+      const g=E.GOODS[k];if(!g||(V[k]??0)<.2)continue;
+      if(g.tool&&E.toolTier(a,g.tool)>=g.tier)continue;
+      if(k==='am'&&s.armorOf?.(a)>=.45)continue;
+      if(Object.entries(rec).some(([r,n])=>have(a,r)+(r==='bf'?iron:0)<n))continue;
+      const cost=Object.entries(rec).reduce((v,[r,n])=>v+n*(V[r]??.1),0);
+      const success=min(1,.55+.4*min(1,E.sk(a,'k'))+.1*integrity);
+      best=max(best,success*ctx.gain(k,1)-cost-ctx.work(.6)-trips);
+    }
+    return flow+best/5;
+  }
   function options(s,a,ctx){
     if(s.cfg.ferraria===0||!a.adult||a.pregnant)return;
     if(s.frame<(a.ferAt||0))return;
@@ -97,7 +131,16 @@ const Ferraria = (() => {
       if(plan){
         const drive=.3*min(3,ore)+(knows?.7:0)+.8*want+.3*min(1,bars)+(plan.dep?.7*(.4+(a.strategy?.invent??.5)):0);
         const v=.2+drive+.25*(a.strategy?.invent??.5)+.2*(a.solidarity??.5)-ctx.work(1.2)-.4*ctx.travel({x:plan.x,y:plan.y})-.3*(V.s||.3)-(s.cfg.idleW??.35)*idle(s);
-        if(drive>.4)ctx.consider({kind:'buildsmithy',site:{x:plan.x,y:plan.y,kind:'spot',uid:'spotF'},t:1.2,...(finance.kind==='self'?{}:{finance})},v);
+        const task={kind:'buildsmithy',site:{x:plan.x,y:plan.y,kind:'spot',uid:'spotF'},t:1.2,...(finance.kind==='self'?{}:{finance})};
+        if(projectOn(s)){
+          const payer=finance.kind==='patron'?s.all[finance.id]:a;
+          const prices=payer===a?V:E.values(payer);
+          const material=Object.entries(finance.cost).reduce((sum,[k,q])=>sum+q*(prices[k]??.1),0);
+          const flow=productionFlow(s,a,ctx,task.site,1,plan.dep)*(1-.5*idle(s));
+          // The entire construction is completed by one successful task.
+          ctx.consider(task,Valor.projeto(s,a,{fluxoPorMin:flow,vida:1/.0006,
+            custoMaterial:material,custoTurno:ctx.work(task.t)+ctx.travel(task.site)}));
+        }else if(drive>.4)ctx.consider(task,v);
       }
     }
     // 1b. Buscar minério na jazida mais próxima, para quem tem uma oficina ao alcance e combustível para fundir.
@@ -139,7 +182,17 @@ const Ferraria = (() => {
       ctx.consider({kind:'forge',site:m,part:k,t:.6},1.2+V[k]-cost-ctx.work(.6)-.4*tr-.15*fee);
     }
     // 4. Consertar a oficina que uso.
-    if(m.integrity<.5&&have(a,'w')>=.3)ctx.consider({kind:'tendsmithy',site:m,t:.4},.15+.7*(1-m.integrity)+.3*(m.owner===a.id?1:0)-ctx.work(.4)-.4*tr);
+    if(m.integrity<.5&&have(a,'w')>=.3){
+      const task={kind:'tendsmithy',site:m,t:.4};
+      if(projectOn(s)){
+        const restored=min(1,m.integrity+.35);
+        const current=productionFlow(s,a,ctx,m,m.integrity);
+        const future=productionFlow(s,a,ctx,m,restored);
+        const value=Valor.projeto(s,a,{fluxoPorMin:future-current,vida:restored/.0006,
+          custoMaterial:.3*(V.w??.1),custoTurno:ctx.work(.4)+tr});
+        ctx.consider(task,value);
+      }else ctx.consider(task,.15+.7*(1-m.integrity)+.3*(m.owner===a.id?1:0)-ctx.work(.4)-.4*tr);
+    }
   }
   const owner=(s,m)=>s.all?.[m.owner];
   function pay(s,a,m,k,q){
