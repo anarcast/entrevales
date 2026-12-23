@@ -779,8 +779,12 @@ function describe(o){
     const sleeping=sim.agents.filter(a=>a.task?.kind==='sleep'&&a.task.site===o).length;
     const CC=typeof Conselhos!=='undefined'?Conselhos.of(sim,o):null;
     const cons=CC?line('Regime de coordenação',Conselhos.NOME[CC.regime]+' · '+CC.mem.size+' membros')+line('Coesão · sobrecarga informacional',pc(Math.min(1,CC.cohesion))+' · '+fmt(CC.load,2))+(CC.regime==='plano'&&CC.planner!=null?line('Planejador',who(CC.planner)+(CC.entrenched?' (entrincheirado)':'')):'')+(CC.regime==='jfi'&&CC.iter?line('Iteração participativa',CC.iter+' rodadas · desajuste '+pc(Math.min(1,CC.resid||0))):'')+(CC.fed!=null?line('Federado com','fundo '+(CC.fed+1)+(CC.delegate!=null?' · delegado '+who(CC.delegate):'')):'')+'<p class="subtle">O regime sai do voto dos membros quando há coesão e língua comum. Muita gente para pouca informação favorece delegar.</p>':'';
+    const goodCoord=CC&&sim.cfg.regimePorBem!==0&&!CC.forced?Object.entries(CC.goodRegimes||{}).map(([k,r])=>
+      line(Economy.GOODS[k]?.name||k,Conselhos.NOME[r])).join(''):'';
+    const trial=CC&&sim.cfg.regimePorBem!==0&&!CC.forced&&CC.trial?
+      line('Experimento em andamento',(Economy.GOODS[CC.trial.good]?.name||CC.trial.good)+' · '+Conselhos.NOME[CC.trial.regime]+' · '+Math.max(0,Math.ceil((CC.trial.until-sim.frame)/120))+' min'):'';
     return {head:`<h3>${mark('build')} Fundo comum ${o.id+1}</h3>`,
-    body:`${line('Pessoas ligadas a ele',linked)}${cons}<p class="subtle">A ligação vem de depósitos, ajuda na construção, pactos e de conviver com quem o usa.</p>
+    body:`${line('Pessoas ligadas a ele',linked)}${cons}${goodCoord}${trial}<p class="subtle">A ligação vem de depósitos, ajuda na construção, pactos e de conviver com quem o usa.</p>
     ${line('Abrigo coletivo',o.shelter?'nível '+o.shelter+' · '+sleeping+' dormindo agora':'não há')}
     ${o.shelter<Economy.SHELTER_UP.length?`<p class="subtle">Próxima melhoria: madeira ${fmt(o.sprog.w)}/${Economy.SHELTER_UP[o.shelter].w} · pedra ${fmt(o.sprog.s)}/${Economy.SHELTER_UP[o.shelter].s} · trabalho ${fmt(o.sprog.h)}/${Economy.SHELTER_UP[o.shelter].h} h</p>`:''}
     <p class="subtle">À noite, protege mais quanto mais gente dorme ali e quanto mais gente vigia.</p>

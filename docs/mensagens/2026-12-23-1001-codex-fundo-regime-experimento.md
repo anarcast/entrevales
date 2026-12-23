@@ -1,0 +1,7 @@
+# Codex - R2-9: prova de regime em um bem (#534)
+
+conselhos.js: o conselho pode aprovar por maioria uma prova reversivel de 6 minutos de fichas, plano, JFI ou acesso livre em um bem. A decisao considera utilidades existentes, informacao a ganhar, custo de reuniao crescente, resultados de provas anteriores e delegacao quando a capacidade e excedida e ha confianca majoritaria. Compara mudanca de disponibilidade e fluxos medidos do bem com os outros bens do fundo; ganho positivo apos custo adota o regime naquele bem e informa novas provas; insucesso restaura o anterior. Ordem produtiva, retirada, racionamento, fichas, precos e desvios ficam limitados aos bens pertinentes. Federacao e credito mutuo consideram regimes adotados. cfg.regimePorBem=0 ou fundo com regime forcado usa o sistema anterior. app.js mostra regime adotado por bem e prova com tempo restante.
+
+Metricas: trials, trialsByRegime, trialsAdopted, trialsAbandoned, trialDelegated, goodRegimeMin; summary.funds informa regimesPorBem e prova. O regime global continua sendo o padrao dos demais bens.
+
+Verificado: node --check conselhos.js, app.js; git diff --check. Aceite nas seis sementes com fundo dotado e calibracao pendentes da validacao por outras IAs, conforme pedido de nao executar baterias nesta tarefa.

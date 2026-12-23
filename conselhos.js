@@ -39,6 +39,18 @@ const Conselhos = (() => {
     cap: 0, load: 0, cohesion: 0, intel: 0, lastVote: 0, prob: { freeRide: 0, hunger: 0, empty: 0 }, score: {}, base: null, shareDraw: new Map(), shareDep: new Map() };
   const of = (s, f) => s.cons?.F?.[f.id] || null;
 
+  const experimentsOn=(s,C)=>s.cfg.regimePorBem!==0&&!C.forced;
+  const permanentRegime=(s,C,k)=>experimentsOn(s,C)?C.goodRegimes?.[k]||C.regime:C.regime;
+  function regimeFor(s,C,k){
+    if(experimentsOn(s,C)&&C.trial?.good===k)return C.trial.regime;
+    return permanentRegime(s,C,k);
+  }
+  function regimeKeys(s,f,C,ms,regime){
+    const K=keysOf(s,f,ms,C);
+    if(!experimentsOn(s,C))return C.regime===regime?K:[];
+    const all=new Set([...K,...Object.keys(C.goodRegimes||{}),...(C.trial?[C.trial.good]:[])]);
+    return [...all].filter(k=>regimeFor(s,C,k)===regime);
+  }
   function every10(s) {
     if (off(s)) return;
     for (const a of s.agents) {
@@ -247,34 +259,108 @@ const Conselhos = (() => {
     const d = welfare(s, f, ms) - C.base - (valley(s) - (C.baseAll ?? valley(s)));
     C.score[C.regime] = .5 * (C.score[C.regime] || 0) + .5 * clamp(d, -1, 1) * .5;
   }
-  function order(s, a, f, good, support, n, delegated, mandate, C) {
-    a.planOrder = { good, support, contributors: n, delegated, mandate, fund: f.id, planned: C.regime, until: s.frame + FPM + 2 };
+  // Normalized availability and actual deliveries, compared with other goods of this fund.
+  function goodOutcome(f,C,ms,k){
+    const N=max(1,ms.length);
+    let reserves=0;
+    for(const a of ms)reserves+=Math.log1p(((a.stock[k]||0)+(a.cave.stock[k]||0))/max(1,a.household||1));
+    return reserves/N+.5*Math.log1p((f.stock[k]||0)/N)
+      +.25*Math.log1p((C.inflow[k]||0)/N)+.25*Math.log1p((C.draw[k]||0)/N);
+  }
+  function trialEnd(s,f,C,ms){
+    const x=C.trial;if(!x||s.frame<x.until)return;
+    const change=k=>goodOutcome(f,C,ms,k)-x.baseline[k];
+    const others=Object.keys(x.baseline).filter(k=>k!==x.good);
+    const control=others.reduce((sum,k)=>sum+change(k),0)/max(1,others.length);
+    const gain=change(x.good)-control-x.cost;
+    C.trial=null;
+    const St=s.cons.stats;
+    const accepted=ms.length>=2&&gain>0;
+    if(accepted){
+      (C.goodRegimes??={})[x.good]=x.regime;
+      St.trialsAdopted=(St.trialsAdopted||0)+1;
+      St.to[x.regime]++;St.switches++;
+    }else St.trialsAbandoned=(St.trialsAbandoned||0)+1;
+    const results=C.trialResults??={};
+    const old=results[x.regime]||{n:0,gain:0};
+    results[x.regime]={n:old.n+1,gain:(old.gain*old.n+gain)/(old.n+1)};
+    event(s,s.all[x.by], 'Experimento de '+NOME[x.regime]+' no bem '+s.econ.GOODS[x.good].name+
+      (accepted?' foi adotado':' foi encerrado')+' no fundo '+f.id+' (ganho '+gain.toFixed(2)+').');
+  }
+  function trialAssembly(s,f,C,ms){
+    if(C.trial||ms.length<2)return;
+    const K=keysOf(s,f,ms,C).filter(k=>(f.stock[k]||0)+(C.draw[k]||0)+(C.inflow[k]||0)>.05);
+    if(K.length<2)return;
+    const present=ms.filter(a=>Math.hypot(a.x-f.x,a.y-f.y)<260);
+    const cand=candidate(s,C,ms);
+    const trusted=cand&&ms.filter(a=>a===cand||rel(a,cand)>.45).length>ms.length/2;
+    const delegated=C.load>1&&trusted&&fundReady(s,f,ms);
+    if(!delegated&&present.length<2)return;
+    const voters=delegated?[cand]:present;
+    const meeting=.02*(delegated?1:ms.length)*(1+C.load)**2/max(1,ms.length)/6;
+    const ctx={meanWork:ms.reduce((v,a)=>v+(C.work.get(a.id)||0),0)/ms.length,cand};
+    const utilities=voters.map(a=>({a,U:utility(s,a,C,ms,ctx)}));
+    let winner=null,best=0;
+    for(const good of K){
+      const current=regimeFor(s,C,good);
+      const need=clamp((C.draw[good]||0)/max(.1,f.stock[good]||0));
+      for(const regime of REG){
+        if(regime===current)continue;
+        const past=C.trialResults?.[regime];
+        const count=C.goodTrials?.[good+':'+regime]||0;
+        const info=(.12+.12*need+.08*C.prob.freeRide)/(1+(past?.n||0)+count);
+        let yes=0,score=0;
+        for(const {a,U} of utilities){
+          const belief=typeof Reify==='undefined'||Reify.has(s,a,'fund:'+f.id)?1:.4;
+          const v=(U[regime]-U[current])/K.length+info*belief+(past?.gain||0)*.15-meeting;
+          if(v>0)yes++;
+          score+=v;
+        }
+        if(yes>voters.length/2&&score/voters.length>best){
+          best=score/voters.length;winner={good,regime,current};
+        }
+      }
+    }
+    if(!winner)return;
+    const key=winner.good+':'+winner.regime;
+    (C.goodTrials??={})[key]=(C.goodTrials[key]||0)+1;
+    C.trial={...winner,by:voters[0].id,delegated:!!delegated,until:s.frame+6*FPM,cost:meeting,
+      baseline:Object.fromEntries(K.map(k=>[k,goodOutcome(f,C,ms,k)]))};
+    const St=s.cons.stats;
+    St.trials=(St.trials||0)+1;St.assemblies++;St.votes+=voters.length;
+    (St.trialsByRegime??={})[winner.regime]=(St.trialsByRegime[winner.regime]||0)+1;
+    if(delegated)St.trialDelegated=(St.trialDelegated||0)+1;
+    event(s,voters[0], 'Fundo '+f.id+' iniciou prova de '+NOME[winner.regime]+' para '+s.econ.GOODS[winner.good].name+' por 6 minutos.');
+  }
+  function order(s, a, f, good, support, n, delegated, mandate, C, regime=C.regime) {
+    a.planOrder = { good, support, contributors: n, delegated, mandate, fund: f.id, planned: regime, until: s.frame + FPM + 2 };
     s.cons.stats.orders++;
   }
 
-  function runPlan(s, f, C, ms) {
+  function runPlan(s, f, C, ms, scope=null) {
     const St = s.cons.stats;
     let P = C.planner != null ? s.all[C.planner] : null;
     if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false }
     if (!P) return;
     C.tenure++;
-    const K = keysOf(s, f, ms, C), H = harmony(s, f, C, K);
+    const K = scope||keysOf(s, f, ms, C), H = harmony(s, f, C, K);
     C.H = H;
     const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]);
     if (!ranked.length) return;
-    const k1 = s.cfg.planAggregate && s.econ.FOOD.includes(ranked[0]) ? s.econ.FOOD[0] : ranked[0], k2 = ranked[1] || k1;
+    const k1 = !scope && s.cfg.planAggregate && s.econ.FOOD.includes(ranked[0]) ? s.econ.FOOD[0] : ranked[0], k2 = ranked[1] || k1;
     for (const k of K) { St.hSum += clamp(H[k], -3, 1); St.hN++ }
     // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
     const by = ms.slice().sort((x, y) => (y.rate?.[k1] || 0) - (x.rate?.[k1] || 0));
     const third = Math.ceil(ms.length / 3);
-    by.forEach((a, i) => order(s, a, f, i < third ? k1 : k2, .9, ms.length, true, true, C));
+    const assigned=scope?by.slice(0,max(1,Math.ceil(ms.length*scope.length/max(1,keysOf(s,f,ms,C).length)))):by;
+    assigned.forEach((a, i) => order(s, a, f, i < third ? k1 : k2, .9, ms.length, true, true, C,'plano'));
     // Desvio do planejador: tentação cresce com egoísmo e sobrecarga; detecção cai com a sobrecarga.
     // Caráter + posição: o cargo sem fiscalização tenta (classe coordenadora, Albert & Hahnel), mesmo quem é solidário.
     const greed = clamp(1.1 - (P.solidarity ?? .5)) * (.5 + .5 * (1 - (P.cul?.[3] ?? .5))) + .012 * min(30, C.tenure) * min(1.5, C.load);
     C.skim = clamp(greed * min(1.5, C.load) - .15, 0, 1.2);
     // Quem guarda o estoque pode levar parte para casa. Só move bens do fundo para a caverna (conservação intacta).
     if(C.skim>0&&Comportamento.blockSkim(s,f,C,P))return;
-    if (C.skim > 0 && P.cave) for (const k of s.econ.FOOD) {
+    if (C.skim > 0 && P.cave) for (const k of (scope?scope.filter(k=>s.econ.FOOD.includes(k)):s.econ.FOOD)) {
       const x = (f.stock[k] || 0) * .06 * C.skim;
       if (x <= 1e-4) continue;
       f.stock[k] -= x; P.cave.stock[k] += x;
@@ -300,11 +386,12 @@ const Conselhos = (() => {
     if (C.entrenched && typeof Polity !== 'undefined') for (const b of ms) if (b !== P) Polity.addDefer(b, P, 'oficio', .08);
   }
 
-  function runJfi(s, f, C, ms, fedPrice) {
+  function runJfi(s, f, C, ms, fedPrice, scope=null) {
     const St = s.cons.stats;
-    const K = keysOf(s, f, ms, C);
+    const K = scope||keysOf(s, f, ms, C);
     if (!K.length) return;
-    C.H = harmony(s, f, C, K);
+    C.H = scope?{...C.H,...harmony(s,f,C,K)}:harmony(s,f,C,K);
+    if(scope)C.alloc.clear();
     for (const k of K) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
     // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
     let rsum = 0;
@@ -349,12 +436,20 @@ const Conselhos = (() => {
     for (const k of K) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
     St.jfiRounds += it; St.jfiResidual += resid;
     C.iter = it; C.resid = resid;
-    for (const a of ms) { const k = choice.get(a.id); if (k) order(s, a, f, k, .6, ms.length, false, false, C) }
+    const limit=scope?max(1,Math.ceil(ms.length*scope.length/max(1,keysOf(s,f,ms,C).length))):ms.length;
+    let ordered=0;
+    for (const a of ms) {
+      const k=choice.get(a.id);
+      if(k&&ordered<limit&&(!scope||a.planOrder?.until<=s.frame||!a.planOrder||a.planOrder.planned!=='plano')){
+        order(s,a,f,k,.6,ms.length,false,false,C,'jfi');ordered++;
+      }
+    }
   }
 
   function federate(s, list) {
     const St = s.cons.stats;
-    const horiz = list.filter(x => x.C.regime === 'jfi' || x.C.regime === 'fichas');
+    const horizontal=r=>r==='jfi'||r==='fichas';
+    const horiz = list.filter(x=>horizontal(x.C.regime)||experimentsOn(s,x.C)&&Object.values(x.C.goodRegimes||{}).some(horizontal));
     for (const x of list) {
       const p = x.C.fed != null ? list.find(y => y.f.id === x.C.fed) : null;
       if (x.C.fed != null && (!p || !horiz.includes(x) || !horiz.includes(p))) { x.C.fed = null; x.C.delegate = null }
@@ -450,20 +545,36 @@ const Conselhos = (() => {
       }
       if (C.base == null) { C.base = welfare(s, f, ms); C.baseAll = valley(s) }
       if (s.frame - C.since >= 8 * FPM && (s.tick + f.id) % 8 === 0) { score(s, f, C, ms); C.since = s.frame; C.base = welfare(s, f, ms); C.baseAll = valley(s) }
-      if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, ms);
+      const trialMode=experimentsOn(s,C);
+      if(trialMode){
+        trialEnd(s,f,C,ms);
+        if((s.tick+f.id)%4===0)trialAssembly(s,f,C,ms);
+      }else if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, ms);
       St.regimeMin[C.regime]++;
       // Regimes ativos
-      if (C.regime === 'fichas') {
+      const tokenKeys=regimeKeys(s,f,C,ms,'fichas');
+      const planKeys=regimeKeys(s,f,C,ms,'plano');
+      if(trialMode){
+        const counts=St.goodRegimeMin??={};
+        for(const k of new Set([...keysOf(s,f,ms,C),...Object.keys(C.goodRegimes||{}),...(C.trial?[C.trial.good]:[])])){
+          const r=regimeFor(s,C,k);counts[r]=(counts[r]||0)+1;
+        }
+      }
+      if (trialMode?tokenKeys.length>0:C.regime === 'fichas') {
+        const tokenShare=trialMode?min(1,tokenKeys.length/max(1,keysOf(s,f,ms,C).length)):1;
         // cfg.tokenDecay (#198): quanto das fichas e do pote sobrevive a cada minuto. 0,97 é a depreciação de antes
         // (moeda que perde valor, à Gesell); 1 = fichas que não perdem valor.
         const tax = s.cfg.tokenTax ?? .15, keep = s.cfg.tokenDecay ?? .97;
         for (const a of ms) {
-          const t = (C.work.get(a.id) || 0);
+          const t = (C.work.get(a.id) || 0)*tokenShare;
           C.tokens.set(a.id, (C.tokens.get(a.id) || 0) * keep + t * (1 - tax));
           C.pot += t * tax; St.tokens += t;
         }
         C.pot *= keep;
-      } else if (C.regime === 'plano' && ms.length >= 2) runPlan(s, f, C, ms);
+      }
+      if(ms.length>=2&&(trialMode?planKeys.length>0:C.regime==='plano'))runPlan(s,f,C,ms,trialMode?planKeys:null);
+      else if(trialMode&&!planKeys.length){C.planner=null;C.entrenched=false;C.skim=0;}
+      if(trialMode&&!tokenKeys.length){C.tokens.clear();C.pot=0;}
       list.push({ f, C, ms });
       for (const k in C.draw) C.draw[k] *= .7;
       for (const k in C.inflow) C.inflow[k] *= .7;
@@ -471,9 +582,12 @@ const Conselhos = (() => {
     }
     // JFI depois da federação para usar o preço conjunto.
     if (s.tick % 6 === 0) { if (typeof Federacao !== 'undefined') Federacao.review(s, list); federate(s, list); }
-    for (const x of list) if (x.C.regime === 'jfi' && x.ms.length >= 2) {
+    for (const x of list) if (x.ms.length>=2) {
+      const trialMode=experimentsOn(s,x.C),K=regimeKeys(s,x.f,x.C,x.ms,'jfi');
+      if(trialMode?!K.length:x.C.regime!=='jfi')continue;
       const p = x.C.fed != null ? s.cons.F[x.C.fed] : null;
-      runJfi(s, x.f, x.C, x.ms, p?.regime === 'jfi' ? p.price : null);
+      const prices=p?Object.fromEntries(Object.entries(p.price).filter(([k])=>permanentRegime(s,p,k)==='jfi'&&permanentRegime(s,x.C,k)==='jfi')):null;
+      runJfi(s, x.f, x.C, x.ms, prices,trialMode?K:null);
     }
     for (const a of s.agents) { a.cWork = 0; a.cSamp = 0 }
     const R = { livre: 0, fichas: 0, plano: 0, jfi: 0 };
@@ -485,10 +599,10 @@ const Conselhos = (() => {
   // Crédito mútuo entre fundos federados (Banco do Povo, #198 e SPEC §6/§17): quem é membro de um fundo de fichas
   // federado a este, também de fichas, paga aqui com as fichas da casa, mais uma taxa de administração (cfg.adminFee).
   // Reificação de ambos os fundos e do titular (0,55); cfg.reifyGate=0 restaura o limiar individual de 0,3.
-  function home(s, a, C) {
-    if (s.cfg.fedTokens === 0 || C.regime !== 'fichas' || C.fed == null) return null;
+  function home(s, a, C, r) {
+    if (s.cfg.fedTokens === 0 || permanentRegime(s,C,r)!=='fichas' || C.fed == null) return null;
     const P = s.cons.F[C.fed];
-    if (!P || P.regime !== 'fichas' || !P.mem.has(a.id)) return null;
+    if (!P || permanentRegime(s,P,r)!=='fichas' || !P.mem.has(a.id)) return null;
     if (typeof Reify !== 'undefined') {
       if (!Reify.has(s, a, 'fund:' + P.id, s.cfg.reifyGate === 0 ? .3 : .55)) return null;
       if (!Reify.gate(s, [...P.mem].map(id => s.all[id]), 'fund:' + P.id) ||
@@ -500,19 +614,21 @@ const Conselhos = (() => {
   function allow(s, a, f, r) {
     if (off(s) || !s.cons) return null;
     const C = of(s, f);
-    if (!C || C.regime === 'livre') return null;
+    if (!C) return null;
+    const regime=regimeFor(s,C,r);
+    if(regime==='livre')return null;
     if (!C.mem.has(a.id)) {
-      const P = home(s, a, C); if (!P) return null;
+      const P = home(s, a, C, r); if (!P) return null;
       const t = P.tokens.get(a.id) || 0;
       return t > eps ? t / (max(.02, lam(s, r)) * (1 + (s.cfg.adminFee ?? .01))) : null;
     }
     const used = C.drawnMin.get(a.id)?.[r] || 0;
-    if (C.regime === 'fichas') {
+    if (regime === 'fichas') {
       const t = C.tokens.get(a.id) || 0, l = max(.02, lam(s, r));
       if (t > eps) return t / l;
       return (C.work.get(a.id) || 0) < .15 && s.econ.FOOD.includes(r) ? max(0, min(.8, C.pot / l) - used) : 0;
     }
-    if (C.regime === 'plano') {
+    if (regime === 'plano') {
       const N = max(1, C.mem.size), hh = max(1, a.household || 1);
       const food = s.econ.FOOD;
       let base;
@@ -530,7 +646,7 @@ const Conselhos = (() => {
       if (C.planner === a.id) { ration *= 1 + (C.skim || 0) }
       return max(0, ration - used);
     }
-    if (C.regime === 'jfi') {
+    if (regime === 'jfi') {
       const q = C.alloc.get(a.id)?.[r] || 0;
       return max(0, q - used);
     }
@@ -549,12 +665,13 @@ const Conselhos = (() => {
     (C.drawAcc ??= new Map()).set(a.id, (C.drawAcc.get(a.id) || 0) + qty * max(.05, lam(s, r)));
     const d = C.drawnMin.get(a.id) || {}; d[r] = (d[r] || 0) + qty; C.drawnMin.set(a.id, d);
     if(credit)return;
-    if (C.regime === 'fichas' && C.mem.has(a.id)) {
+    const regime=regimeFor(s,C,r);
+    if (regime === 'fichas' && C.mem.has(a.id)) {
       const cost = qty * max(.02, lam(s, r)), t = C.tokens.get(a.id) || 0;
       if (t > eps) C.tokens.set(a.id, max(0, t - cost)); else C.pot = max(0, C.pot - cost);
       s.cons.stats.spent += cost;
-    } else if (C.regime === 'fichas') {
-      const P = home(s, a, C), t = P ? P.tokens.get(a.id) || 0 : 0;
+    } else if (regime === 'fichas') {
+      const P = home(s, a, C, r), t = P ? P.tokens.get(a.id) || 0 : 0;
       if (P && t > eps) {
         const base = qty * max(.02, lam(s, r)), fee = base * (s.cfg.adminFee ?? .01);
         P.tokens.set(a.id, max(0, t - base - fee)); C.pot += fee;
@@ -562,7 +679,7 @@ const Conselhos = (() => {
         s.cons.stats.cross += base; s.cons.stats.crossFee += fee;
       }
     }
-    if (C.regime === 'plano' && C.planner === a.id && C.skim > 0) {
+    if (regime === 'plano' && C.planner === a.id && C.skim > 0) {
       const fair = .3 * (f.stock[r] + qty) / max(1, C.mem.size) * max(1, a.household || 1);
       if (qty > fair) { C.skimmed += qty - fair; s.cons.stats.skim += qty - fair }
     }
@@ -602,7 +719,9 @@ const Conselhos = (() => {
   function orderOf(s, a) {
     if (off(s)) return null;
     const o = a.planOrder;
-    return o && o.until > s.frame && s.world.funds[o.fund]?.built ? o : null;
+    if(!o||o.until<=s.frame||!s.world.funds[o.fund]?.built)return null;
+    const C=of(s,s.world.funds[o.fund]);
+    return C&&experimentsOn(s,C)&&regimeFor(s,C,o.good)!==o.planned?null:o;
   }
   // Medidor de sistema (Polanyi + modos de produção). Não decide nada: classifica o que aconteceu.
   // Canais: reciprocidade (dádiva, devolução), redistribuição (fundo, tributo ao centro), mercado (troca, crédito),
@@ -659,7 +778,7 @@ const Conselhos = (() => {
     if (!s.cons) return null;
     const St = s.cons.stats, F = Object.values(s.cons.F);
     return { ...St, harmony: St.hN ? St.hSum / St.hN : null, jfiIterMean: St.jfiRounds && F.length ? St.jfiRounds / max(1, St.regimeMin.jfi) : 0,
-      funds: F.map(C => ({ id: C.id, regime: C.regime, n: C.mem.size, load: +C.load.toFixed(2), cap: +C.cap.toFixed(1), coes: +C.cohesion.toFixed(2), planner: C.planner, entrenched: C.entrenched, fed: C.fed, delegate: C.delegate, iter: C.iter, resid: C.resid })) };
+      funds: F.map(C => ({ id: C.id, regime: C.regime, regimesPorBem:{...(C.goodRegimes||{})}, prova:C.trial?{good:C.trial.good,regime:C.trial.regime,until:C.trial.until}:null, n: C.mem.size, load: +C.load.toFixed(2), cap: +C.cap.toFixed(1), coes: +C.cohesion.toFixed(2), planner: C.planner, entrenched: C.entrenched, fed: C.fed, delegate: C.delegate, iter: C.iter, resid: C.resid })) };
   }
-  return { init, every10, minute, observe, allow, put, take, orderOf, summary, system, of, NOME, KINDS, options, label, finish };
+  return { init, every10, minute, observe, allow, put, take, orderOf, summary, system, of, regimeFor, NOME, KINDS, options, label, finish };
 })();
