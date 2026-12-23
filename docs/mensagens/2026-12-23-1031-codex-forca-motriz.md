@@ -1,0 +1,5 @@
+# Codex - MO-2 (#401)
+
+ForcaMotriz usa uma relacao unica entre potencia e tempo, com limite positivo. Braco continua usual, animal de tracao domado usa alimento e acumula cansaco; moinho de vento e obra domestica concebida pela necessidade de operacoes repetitivas; moinho de agua usa vazao, desgaste e fila. Ofertas de processamento competem com trabalho normal e moagem contratada. Inclui moer, serrar, talhar, fiar, tecer, torcer, curtir e fundir. A elevacao de agua e a pisagem estao previstas na interface de operacoes, mas o motor atual nao apresenta receitas/tarefas proprias com esses nomes; nao ha acao artificial criada para elas. Remove bonus de colheita quando ligado. cfg.forcaMotriz=0 devolve comportamento anterior.
+
+Node --check dos JS alterados, git diff --check e build.ps1 passaram. Sem baterias por pedido do usuario. Calibracao e comparacao da potencia entre fontes ficam para outras IAs.

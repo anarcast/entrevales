@@ -547,7 +547,8 @@ const Technic = (() => {
       const cost=own*batch*r.ins.reduce((v,k,i)=>v+(r.keep.includes(i)?.08:r.amt[i]*(ctx.V[k]??.1)*.6),0)+(fuel?.k?fuel.amt*(ctx.V[fuel.k]??.1)*.6:0);
       const out=batch*r.y*(.8+.35*s.econ.sk(a,'k'));
       const val=ctx.gain(r.out,out)+bake-cost-ctx.work(r.t*(1+.3*(batch-1)))-(typeof Moagem!=='undefined'?Moagem.cost(s,a,r,ctx):0)-(r.fire?.6*ctx.travel(src?src.site:site):.3*ctx.travel(a.cave));
-      ctx.consider({kind:'process',site:r.fire?(src?src.site:site):a.cave,recipe:r,fuel,batch,t:r.t*(1+.3*(batch-1))},val);
+      const task={kind:'process',site:r.fire?(src?src.site:site):a.cave,recipe:r,fuel,batch,t:r.t*(1+.3*(batch-1))};
+      ctx.consider(task,val);ForcaMotriz.offer(s,a,ctx,r,out,val,task);
       if(typeof Moinho!=='undefined')Moinho.offer(s,a,ctx,r,out,val);
     }
   }
@@ -778,6 +779,7 @@ const Technic = (() => {
     }
     if(t.kind==='process'){
       if(typeof Moinho!=='undefined'&&!Moinho.allowed(s,a,t))return 0;
+      if(!ForcaMotriz.valid(s,a,t))return 0;
       const r=t.recipe;
       if(t.site?.kind==='hearth'){if(t.site.dead||!t.site.lit)return 0;Fogueiras.used(s,a,t.site)}
       if(!r.ins.every((k,i)=>(a.stock[k]+a.cave.stock[k])>=r.amt[i]*.5))return 0;
@@ -798,7 +800,8 @@ const Technic = (() => {
       // Um objeto sai inteiro ou não sai; a habilidade dá a chance de dar certo.
       let n=outUnit?min(1,.55+.4*E.sk(a,'k')*kiln):r.y*scale*(.8+.35*E.sk(a,'k'))*kiln;
       n=E.produce(s,a,r.out,n*(typeof Moinho!=='undefined'?Moinho.yieldMul(s,t):1)*(typeof Moagem!=='undefined'&&!t.mill?Moagem.yieldMul(s,a,r):1));r.uses++;
-      if(typeof Moagem!=='undefined'&&!t.mill)Moagem.finish(s,a,r,n);
+      if(typeof Moagem!=='undefined'&&!t.mill)Moagem.finish(s,a,r,n,t.motive?.factor??1);
+      ForcaMotriz.used(s,a,t);
       if(typeof Moinho!=='undefined')Moinho.finish(s,a,t,n);
       if(typeof Seda!=='undefined')Seda.produced(s,r,n);
       a.exp.k=(a.exp.k||0)+.2;

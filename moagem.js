@@ -28,11 +28,11 @@ const Moagem = (() => {
     return m;
   }
   // chamado ao fim de moer (technic.js process): n = quantidade produzida
-  function finish(s, a, r, n) {
+  function finish(s, a, r, n, effort=1) {
     if (!isMoer(r) || !(n > 0)) return;
     const G = s.econ.GOODS, t = T(s);
-    if (on(s, 'moerEsforco')) { a.energy = Math.max(0, (a.energy ?? 100) - 1.2 * n); if (a.stamina != null) a.stamina = Math.max(0, a.stamina - 1.5 * n); t.moagemEsforco = (t.moagemEsforco || 0) + n; }
-    if (on(s, 'moerDor')) a.cargaMoer = Math.min(3, carga(a) + .35 * n);
+    if (on(s, 'moerEsforco')) { a.energy = Math.max(0, (a.energy ?? 100) - 1.2 * n * effort); if (a.stamina != null) a.stamina = Math.max(0, a.stamina - 1.5 * n * effort); t.moagemEsforco = (t.moagemEsforco || 0) + n; }
+    if (on(s, 'moerDor')) a.cargaMoer = Math.min(3, carga(a) + .35 * n * effort);
     if (on(s, 'moerAreia')) {
       const stone = r.ins?.[1] ? G[r.ins[1]]?.props : null, D = stone?.D ?? 1;
       const soft = Math.max(0, Math.min(1, (1.05 - D) / .15));
