@@ -177,7 +177,7 @@ const Registro = (() => {
     const disc=a.strategy?.discipline??.5;
     // 1. Erguer uma casa de tabuletas onde há muitos pactos e nenhuma casa por perto.
     const have=(a.stock.a||0)+(a.cave.stock.a||0),wood=(a.stock.w||0)+(a.cave.stock.w||0);
-    if(have>0)    if(have>=1.5&&wood>=1&&!book.houses.some(h=>!h.dead&&dist(h,a.cave)<650)){
+    if(have>0)    if(have>=1.5&&wood>=1&&!CapitalColetivo.openNear(s,'arquivoColetivo',a.cave,650)&&!book.houses.some(h=>!h.dead&&dist(h,a.cave)<650)){
       const here=near(s,a.cave,600),n=here.length;
       if(n>=2){
         const site={x:a.cave.x+(s.rng()-.5)*60,y:a.cave.y+(s.rng()-.5)*50,kind:'spot',uid:'spotT'};
@@ -222,10 +222,15 @@ const Registro = (() => {
     if(t.kind==='buildarchive'){
       if(book.houses.some(h=>!h.dead&&dist(h,t.site)<650))return 0;
       if(s.world.bank(t.site.x,t.site.y)<30)return 0; // não se ergue sobre lago, rio ou mar (#209)
-      if((a.stock.a||0)+(a.cave.stock.a||0)<1.5||(a.stock.w||0)+(a.cave.stock.w||0)<1)return 0;
-      s.acc.input.a+=E.use(a,'a',1.5);s.acc.input.w+=E.use(a,'w',1);
+      const shared=t.capital;
+      if(shared&&(!CapitalColetivo.on(s)||shared.type!=='arquivoColetivo'||!shared.done||!s.works.includes(shared)||shared.capital.installed))return 0;
+      if(!shared){
+        if((a.stock.a||0)+(a.cave.stock.a||0)<1.5||(a.stock.w||0)+(a.cave.stock.w||0)<1||CapitalColetivo.openNear(s,'arquivoColetivo',t.site,650))return 0;
+        s.acc.input.a+=E.use(a,'a',1.5);s.acc.input.w+=E.use(a,'w',1);
+      }
       const h={id:book.serial++,uid:'T'+book.serial,kind:'tablets',x:Math.round(t.site.x),y:Math.round(t.site.y),keeper:a.id,group:a.group>=0?a.group:null,
         tablets:0,regs:0,audits:0,nets:0,born:s.frame};
+      if(shared)h.contributors=new Set(shared.builders.keys());
       s.register(h);book.houses.push(h);a.admin=h.id;tally(s,'regBuilt');
       s.emit('build',a.id,a.name+' ergueu uma casa de tabuletas de argila e passou a cuidar dos registros.',1,h.x,h.y);
       a.detail='Ergueu uma casa de tabuletas.';
@@ -257,7 +262,7 @@ const Registro = (() => {
         if(typeof SacraCirculacao!=='undefined')SacraCirculacao.register(s,h,p);
         for(const side of ['a','b']){
           const rep=Social.repOf(s,p,side);
-          if(rep&&rep!==a&&!rep.dead&&(rep.stock.f||0)>.1){const x=min(.06,rep.stock.f);rep.stock.f-=x;a.stock.f=(a.stock.f||0)+x;tally(s,'regFees',x);if(typeof Regras!=='undefined')Regras.flow?.(rep,a,'f',x)}
+          if(rep&&rep!==a&&!rep.dead&&!h.contributors?.has(rep.id)&&(rep.stock.f||0)>.1){const x=min(.06,rep.stock.f);rep.stock.f-=x;a.stock.f=(a.stock.f||0)+x;tally(s,'regFees',x);if(typeof Regras!=='undefined')Regras.flow?.(rep,a,'f',x)}
         }
       }
       // 2. Auditar: faltas sem reparo viram notícia (uma vez a cada 5 minutos por dívida).

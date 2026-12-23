@@ -25,6 +25,9 @@ const Works = (() => {
     silo:{name:'silo elevado',parts:[['abrigar',10],['elevar',4]],h:4,home:true,silo:true},
     carroca:{name:'carroça com rodas',parts:[['girar',5]],h:1.2,good:'cr',tool:'axe'},
     escavacao:{name:'escavação',parts:[],h:1.4,tool:'pick'},
+    ferrariaColetiva:{name:'oficina coletiva',parts:[['abrigar',4],['ancorar',1]],h:1.2,collective:true,capital:true},
+    arquivoColetivo:{name:'casa coletiva de tabuletas',parts:[['conter',1.5],['abrigar',1]],h:.5,collective:true,capital:true},
+    siloColetivo:{name:'silo coletivo',parts:[['abrigar',10],['elevar',4]],h:4,collective:true,capital:true},
     muro:{name:'muro',parts:[['barrar',8],['sustentar',2]],h:2.5,collective:true,max:3},
     ponte:{name:'ponte',parts:[['sustentar',16],['ancorar',5]],h:6,collective:true},
     templo:{name:'templo',parts:[['elevar',8],['abrigar',8]],h:6,collective:true},
@@ -289,6 +292,7 @@ const Works = (() => {
     for(const type of a.designs){
       const D=DESIGNS[type];
       if(D.collective)continue;
+      if(type==='silo'&&CapitalColetivo.openNear(s,'siloColetivo',a.cave,60))continue;
       if(D.home&&homeWork(s,a,type))continue;
       if(D.good&&(a.stock[D.good]||0)+(a.cave.stock[D.good]||0)>=.5)continue;
       if(D.tool&&!tier(D.tool))continue;
@@ -323,7 +327,7 @@ const Works = (() => {
   // Obras coletivas: começar um projeto ou contribuir com material e trabalho.
   function collective(s,a,ctx){
     const W=s.world;
-    const open=s.works.filter(w=>!w.done&&DESIGNS[w.type].collective&&dist(w,a)<700);
+    const open=s.works.filter(w=>!w.done&&DESIGNS[w.type].collective&&!DESIGNS[w.type].capital&&dist(w,a)<700);
     // Começar: só quem tem a ideia e vê benefício próprio suficiente.
     if(!open.some(w=>w.starter===a.id)){
       const fund=a.fund!=null?W.funds[a.fund]:null;
@@ -586,6 +590,8 @@ const Works = (() => {
   // ---------- Execução ----------
   const KINDS=new Set(['construct','found','contribute','rite','plaza','adorn']);
   function label(s,a,t){
+    const cap=DESIGNS[t.design||t.work?.type];
+    if(cap?.capital)return [(t.kind==='found'?'Marcando ':'Trabalhando em ')+cap.name,'build'];
     if(t.kind==='construct')return [t.design==='escavacao'?'Escavando o chão':t.design==='carroca'?'Montando uma carroça com rodas':'Construindo '+(t.design==='poco'?'um poço':'uma '+DESIGNS[t.design].name),'build'];
     if(t.kind==='found')return ['Marcando o lugar de '+(t.design==='torre'?'uma torre de vigia':t.design==='ponte'?'uma ponte':t.design==='templo'?'um templo':t.design==='praca'?'uma praça':t.design==='casacomercio'?'uma casa de comércio':t.design==='moinho'?'um moinho':t.design==='cais'?'um cais':'um muro'),'build'];
     if(t.kind==='contribute')return [(t.give?'Levando material para ':'Trabalhando em ')+(t.work.type==='torre'?'a torre de vigia':t.work.type==='ponte'?'a ponte':t.work.type==='templo'?'o templo':t.work.type==='praca'?'a praça':t.work.type==='casacomercio'?'a casa de comércio':t.work.type==='moinho'?'o moinho':t.work.type==='cais'?'o cais':'o muro'),'build'];
@@ -610,6 +616,7 @@ const Works = (() => {
   function finish(s,a,t){
     const m=s.acc,W=s.world,D=DESIGNS[t.design||t.work?.type];
     if(t.kind==='construct'){
+      if(t.design==='silo'&&CapitalColetivo.on(s)&&a.cave.silo)return 0;
       if(!affordable(a,D.cost)){a.detail='Faltou material.';return 0}
       // Margem d'água (Issue #133): obra de casa não se ergue na beira de lago, rio ou mar (W.bank < 14 px); procura chão firme em volta do abrigo e, sem achar, não gasta o material.
       let spot=null;if(!['carroca','escavacao'].includes(t.design)){const off0=(a.id*37%5-2)*7;spot=s.cfg.margemAgua===0?{x:a.cave.x+18+off0,y:a.cave.y+14}:placeDry(s,a.cave,off0);if(!spot){a.detail='Não havia chão firme perto do abrigo para a obra.';s.tot.obraMolhada=(s.tot.obraMolhada||0)+1;return 0}}
@@ -626,10 +633,12 @@ const Works = (() => {
     }
     if(t.kind==='found'){
       const at=t.at||t.site;
+      if(D?.capital&&!CapitalColetivo.on(s))return 0;
       const open=s.works.some(w=>!w.done&&w.type===t.design&&dist(w,at)<200);
       if(open)return 0;
       const w=make(s,t.design,at.x,at.y,{fund:at.kind==='fund'?at.id:null,starter:a.id,level:t.design==='muro'?(at.wall||0):0,group:a.group,...(at.center?{center:at.center,via:at.via,cgroup:at.cgroup}:{})});
       w.builders.set(a.id,.3);
+      if(D.capital){CapitalColetivo.started(s,a,w,t);return 1}
       if(t.design==='praca'||t.design==='casacomercio'){const ps=plazaSite(s,at);if(!ps){w.done=true;w.dead=true;s.works.splice(s.works.indexOf(w),1);s.objects.delete(w.uid);return 0}w.x=ps.x;w.y=ps.y}
       if(at.center){const T=s.tot??={};T.obraSemFundo=(T.obraSemFundo||0)+1;T['obraSemFundo_'+at.via]=(T['obraSemFundo_'+at.via]||0)+1}
       s.emit('build',a.id,a.name+' começou '+(t.design==='torre'?'uma torre de vigia':t.design==='ponte'?'uma ponte sobre o rio':t.design==='templo'?'a construção de um templo '+lugar(at,'no'):t.design==='praca'?'uma praça '+lugar(at,'junto ao'):t.design==='casacomercio'?'uma casa de comércio '+lugar(at,'junto ao'):t.design==='moinho'?'um moinho na margem do rio, '+(at.center?lugar(at,''):'perto do fundo '+(at.id+1)):t.design==='cais'?'um cais na margem do rio':'um muro em volta do fundo '+(at.id+1))+'. Precisa de ajuda.',1,w.x,w.y);
@@ -637,10 +646,10 @@ const Works = (() => {
       return 1;
     }
     if(t.kind==='contribute'){
-      const w=t.work;if(!w||w.done)return 0;
+      const w=t.work;if(!w||w.done||w.dead)return 0;
       let got=0;
-      if(t.give){const x=s.econ.use(a,t.give,t.n);m.input[t.give]+=x;w.paid[t.give]+=x;got=x;a.detail='Levou '+x.toFixed(1).replace('.',',')+' de '+s.econ.GOODS[t.give].name+' para a obra.'}
-      else{w.prog.h+=t.t*s.econ.sk(a,'b');got=t.t;a.exp.b=(a.exp.b||0)+t.t;a.detail='Trabalhou na obra.'}
+      if(t.give){const x=D.capital?CapitalColetivo.payMaterial(s,a,w,t):s.econ.use(a,t.give,t.n);if(x<=0&&D.capital)return 0;m.input[t.give]+=x;w.paid[t.give]+=x;got=x;a.detail='Levou '+x.toFixed(1).replace('.',',')+' de '+s.econ.GOODS[t.give].name+' para a obra.'}
+      else{const skill=s.econ.sk(a,'b');const time=D.capital?min(t.t,max(0,hOf(w)*(w.level+1)-w.prog.h)/max(.1,skill)):t.t;if(D.capital&&(!(time>0)||!CapitalColetivo.payLabor(s,a,w,{...t,t:time,wage:t.wage?t.wage*time/t.t:0,promise:t.promise?t.promise*time/t.t:0})))return 0;w.prog.h+=time*skill;got=time;a.exp.b=(a.exp.b||0)+time;a.detail='Trabalhou na obra.'}
       w.builders.set(a.id,(w.builders.get(a.id)||0)+(t.give?.5:t.t));
       if(progress(w)>=.999)complete(s,w);
       return got;
@@ -686,7 +695,9 @@ const Works = (() => {
   }
   function complete(s,w){
     const W=s.world,D=DESIGNS[w.type];
-    w.done=true;s.wstats.built++;
+    w.done=true;
+    if(D.capital&&!CapitalColetivo.complete(s,w)){w.dead=true;s.objects.delete(w.uid);return}
+    s.wstats.built++;
     // Estilo: a cultura média de quem construiu (a mesma conta do credo do templo).
     {const bs=[...w.builders.keys()].map(id=>s.all[id]).filter(b=>b&&!b.dead);w.style={cul:[0,1,2,3,4,5].map(i=>bs.reduce((v,b)=>v+b.cul[i],0)/max(1,bs.length)||.5)};w.orn=0}
     const names=[...w.builders.keys()].map(id=>s.all[id]?.name).filter(Boolean);
