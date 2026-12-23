@@ -923,12 +923,8 @@ const Economy = (() => {
       const {site,q,res,distance}=targets[r];
       const victim=site.kind==='agent'?site:site.kind==='cave'&&!site.abandoned?site.owner:null;
       const regret0=Social.raidCost(s,a,victim,site);
-      // Fome extrema (RE-9A, Issue #381): quem está morrendo de fome sente menos o freio de tomar COMIDA alheia.
-      // fome=clamp((35−energia)/35); o custo do ataque vezes 1−.85·fome², com piso .05 (nunca sobe um custo menor).
-      // Só para comida (madeira e pedra não matam a fome) e uma vez só: o ganho já cresce com a fome (11·fome⁶ no valor da comida).
-      // raidCost segue igual para agressão e furto (conduct.js). cfg.famineRaid=0 volta exatamente ao antigo.
-      const starve=(s.cfg.famineRaid??1)>0&&FOOD.includes(r)?clamp((35-a.energy)/35):0;
-      const regret=starve>0&&regret0>0?max(min(regret0,.05),regret0*(1-.85*starve*starve)):regret0;
+      // O alívio do freio moral pela fome (RE-9A) saiu: nunca mudou uma escolha (#518); a fome já pesa no valor da comida tomada.
+      const regret=regret0;
       for(const t of times){
         const k=tierMult(spear),weight=power(a,t,k);
         const chance=success(q*raidPower(a,t,k),res);
@@ -1386,7 +1382,7 @@ const Economy = (() => {
         // A isca é fruta ou, na falta dela, grão (o planejamento já conta os dois).
         const bait=stock(a,'f')>=.5?'f':stock(a,'g')>=.5?'g':'f';
         const fruit=use(a,bait,.5);m.input[bait]+=fruit;
-        if(fruit>.2&&s.rng()<min(.95,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1)+(typeof Domar!=='undefined'?Domar.tamedChance(n):0))){
+        if(fruit>.2&&s.rng()<min(.95,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1))){
           if(t.pen.pending){const st=typeof Domar!=='undefined'?Domar.makeStake(s,a,t.pen):null;if(!st){a.detail='Faltou corda para prender o animal.';return 0}t.pen=st}
           n.wild=false;n.pen=t.pen;n.tamer=a.id;n.prey=null;
           Social.claim(s,a,n,2.2);Social.claim(s,a,t.pen,.6);
