@@ -561,13 +561,15 @@ const Regras = (() => {
       for(const id of g.members){
         const m=s.all[id];if(!m||m.dead||!m.adult||m===lead)continue;
         const have=m.stock[T.good]+m.cave.stock[T.good];
-        let pay=min(have,T.due);if(s.econ.unit(T.good))pay=floor(pay+1e-9);
+        const unitPrice=ContasRacao.price(s,T.good);
+        const marks=ContasRacao.payTax(s,m,'group',g.id,T.due*unitPrice)/unitPrice;
+        let pay=min(have,max(0,T.due-marks));if(s.econ.unit(T.good))pay=floor(pay+1e-9);
         if(pay>1e-9){
           const x=s.econ.give(m,lead,T.good,pay);
           // O que está na caverna entra pelo estoque pessoal antes (use() consome os dois).
           s.acc.flows.tribute+=x;T.paid+=x;round+=x;
         }
-        const lack=max(0,T.due-pay);
+        const lack=max(0,T.due-pay-marks);
         m.reg&&(m.reg.taxNeed=lack);
         if(lack>.05){
           T.arrears+=lack;

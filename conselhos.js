@@ -540,13 +540,14 @@ const Conselhos = (() => {
     const C = of(s, f); if (!C) return;
     C.inflow[r] = (C.inflow[r] || 0) + qty;
   }
-  function take(s, a, f, r, qty) {
+  function take(s, a, f, r, qty, credit=false) {
     if (off(s) || !s.cons || qty <= eps) return;
     const C = of(s, f); if (!C) return;
     C.draw[r] = (C.draw[r] || 0) + qty;
     (C.drawQ ??= new Map()).set(a.id, (C.drawQ.get(a.id) || 0) + qty);
     (C.drawAcc ??= new Map()).set(a.id, (C.drawAcc.get(a.id) || 0) + qty * max(.05, lam(s, r)));
     const d = C.drawnMin.get(a.id) || {}; d[r] = (d[r] || 0) + qty; C.drawnMin.set(a.id, d);
+    if(credit)return;
     if (C.regime === 'fichas' && C.mem.has(a.id)) {
       const cost = qty * max(.02, lam(s, r)), t = C.tokens.get(a.id) || 0;
       if (t > eps) C.tokens.set(a.id, max(0, t - cost)); else C.pot = max(0, C.pot - cost);

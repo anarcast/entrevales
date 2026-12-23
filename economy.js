@@ -893,6 +893,7 @@ const Economy = (() => {
     }
     // Resgate de marcas de crédito.
     for(const tok of a.tokens){
+      if(tok.authority)continue;
       const issuer=s.all[tok.issuer];if(!issuer||issuer.dead||!issuer.cave)continue; // #188: não se viaja para resgatar com quem morreu
       const trust=Social.rel(a,issuer.id);
       const v=trust*gain('f',tok.value)*(1.2-a.energy/120)-work(.2)-travel(issuer.cave)*.8;

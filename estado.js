@@ -310,9 +310,10 @@ const Estado = (() => {
           const f=foodOf(s,a);if(f<=4)continue;
           const w=wOf(a)/mW;
           const due=eff*w*(f-4)*.5*alcance;
-          const x=take(s,a,R,due);got+=x;a.taxPaid=(a.taxPaid||0)+x;
+          const marks=ContasRacao.payTax(s,a,'state',st.id,due);
+          const x=take(s,a,R,due-marks);got+=x;a.taxPaid=(a.taxPaid||0)+x+marks;
           tally(s,'estDiffTax',abs(x*(1-1/w)));
-          bur.push([a.strength,x/f]);
+          bur.push([a.strength,(x+marks)/f]);
           if(a._muni!=null&&x>0)byMuni.set(a._muni,(byMuni.get(a._muni)||0)+x);
           if(x>EPS){Social.observe?.(s,a,R.id,false,.03*eff*10*w)}
         }
@@ -344,7 +345,8 @@ const Estado = (() => {
         for(const id of st.enforcers){
           const a=s.all[id];if(!a||a.dead)continue;
           const wage=.1;
-          if(foodOf(s,R)>wage+1){const x=take(s,R,a,wage);st.paid+=x}else short=true;
+          if(ContasRacao.payWage(s,st,R,a,wage))st.paid+=wage;
+          else if(foodOf(s,R)>wage+1){const x=take(s,R,a,wage);st.paid+=x}else short=true;
         }
         st.short=short?st.short+1:max(0,st.short-1);
         // Legitimidade: serviço percebido (proteção) contra carga e (se houver) revelação da assimetria.
