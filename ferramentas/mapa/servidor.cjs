@@ -46,7 +46,7 @@ http.createServer((q, r) => {
   if (q.method === 'GET' && q.url === '/') { try { return sai(200, pagina(raiz, dados(), info()), 'text/html') } catch (e) { return sai(500, 'Erro ao montar o mapa: ' + e.message, 'text/plain') } }
   if (q.method !== 'POST') return sai(404, { erro: 'Não existe' });
   if (!HOSTS.has(String(q.headers.origin || '').replace('http://', '')) || !String(q.headers['content-type']).startsWith('application/json')) return sai(403, { erro: 'Origem recusada' });
-  let t = ''; q.on('data', c => { t += c; if (t.length > 2e6) q.destroy() }); q.on('end', () => {
+  q.setEncoding('utf8'); let t = ''; q.on('data', c => { t += c; if (t.length > 2e6) q.destroy() }); q.on('end', () => {
     try { const x = JSON.parse(t || '{}'); if (q.url === '/gravar') { const d = gravar(x); return sai(200, { dados: d, servidor: info() }) } if (q.url === '/enviar') return sai(200, { url: enviar(x.titulo), servidor: info() }); sai(404, { erro: 'Não existe' }) }
     catch (e) { sai(400, { erro: String(e.stderr || e.message).slice(0, 600) }) }
   });
