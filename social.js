@@ -1539,7 +1539,7 @@ const Social = (() => {
           const phantom={id:++s.pactSerial,a:a.id,b:b.id,ga:null,gb:null,ta,tb,label:believer.name+' acredita que '+other.name+' aceitou '+pick.d.kind,
             kind:pick.d.kind,sign,game:sign,misunderstood:true,believer:believer.id,since:time(s),round:time(s),activeA:false,activeB:false,
             until:time(s)+1.5+2*s.rng(),misses:0,frame:s.frame,last:{a:-1e9,b:-1e9},believedClauses:clauses,expectedClauses:otherClauses};
-          s.pacts.push(phantom);s.acc.pactMisunderstandings=(s.acc.pactMisunderstandings||0)+1;
+          s.pacts.push(phantom);s.acc.pactMisunderstandings=(s.acc.pactMisunderstandings||0)+1;(s.tot??={}).malEntendidos=(s.tot.malEntendidos||0)+1; // s.acc zera a cada minuto; s.tot acumula
           if(s.rng()<.35)s.emit('pact',believer.id,believer.name+' acredita que '+other.name+' aceitou um pacto de '+kindName(pick.d.kind)+'.',0,(a.x+b.x)/2,(a.y+b.y)/2);
       }
       return null;
@@ -2511,6 +2511,8 @@ const Social = (() => {
       }
       if(!gone&&!closed&&p.misses<3&&time(s)<p.until)continue;
       const a=s.all[p.a],b=s.all[p.b];
+      // Fala (#511): quem agiu achando que havia acordo sente-se deixado na mão; o outro estranha a cobrança. A mágoa dos dois pode chamar mediador.
+      if(p.misunderstood&&!gone&&s.cfg.falaCusto!==0){const eu=p.believer===a.id?a:b,outro=eu===a?b:a;grudge(eu,outro.id,.6);grudge(outro,eu.id,.3);(s.tot??={}).malEntendidoDisputas=(s.tot.malEntendidoDisputas||0)+1}
       if(p.misses>=3){if(!p.misunderstood&&!p.exempt){observe(s,a,p.b,false,.5);observe(s,b,p.a,false,.5)}
         if(!isIndividual(p))s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:null,text:'O acordo de '+kindName(p.kind)+' entre '+sideName(s,p,'a')+' e '+sideName(s,p,'b')+' foi rompido.'})}
       a.retryContact=b.retryContact=s.frame+160;
