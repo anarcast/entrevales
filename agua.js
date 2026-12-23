@@ -13,6 +13,7 @@ const Agua = (() => {
   const FPM=120,EPS=1e-8;
   const KINDS=new Set(['digwell','tendwell','digditch','cleanditch']);
   const SEG=60,IRR=.3;
+  const project=s=>Valor.on(s)&&s.cfg.valorAgua!==0;
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const A=s=>s.wat??={wells:[],ditches:[],serial:0};
   const wells=s=>A(s).wells.filter(w=>!w.dead),ditches=s=>A(s).ditches.filter(d=>!d.dead);
@@ -47,6 +48,53 @@ const Agua = (() => {
     return best;
   }
   const stakeDitch=(s,a,d)=>{let n=0;for(const uid of d.cells){const c=s.objects.get(uid);if(c&&mine(a,c))n++}return min(1,n/4)};
+  // Estimar a disenteria ambiental evitada: health.js expõe a cada dois minutos e o poço reduz a dose em 85%.
+  function wellFlow(s,a,site,crowd,ctx,existing=null){
+    let flow=0;
+    const kin=clamp(a.solidarity*(s.cfg.collective??1));
+    for(const b of s.agents){
+      if(b.dead||dist(b.cave,site)>=220||!waterAllowed(s,b,site))continue;
+      if(existing?wells(s).some(w=>w!==existing&&w.q>.35&&dist(w,b.cave)<220&&waterAllowed(s,b,w)):s.wellNear?.(b.cave,b))continue;
+      let dose=.004*max(0,crowd-8)*(b.climate?.biome==='pantano'?1.8:1);
+      if(b.immune?.disenteria>s.frame)dose*=.08;
+      const vigor=clamp(b.energy/80)*clamp((b.hp??100)/100);
+      const susceptibility=(1.35-.8*vigor)*(b.age<5?1.5:b.age>50?1.4:1)*(1+.06*min(5,b.chill||0));
+      const exposure=dose*susceptibility*(s.cfg.disease??1);
+      const avoided=(Math.exp(-.15*exposure)-Math.exp(-exposure))/2;
+      const severity=.12+.3*min(1,dose),duration=min(12,severity/max(.015,b.course?.disenteria?.d||.025));
+      const burden=.5*severity*duration*(6/34*(ctx.V.f||.3)+.45*max(.1,b.vAvg||1));
+      flow+=avoided*burden*(b===a?1:kin);
+    }
+    return flow;
+  }
+  const wellLife=(s,q,lined,users)=>max(0,q-.35)/((lined?.0015:.003)+((s.cfg.wellRules??1)>0?.0003*min(30,users*1.5):0));
+  // A vala acrescenta .3 à fertilidade. Só lotes cultivados ou reivindicados por agricultores entram no fluxo esperado.
+  function ditchFlow(s,a,uids,ctx){
+    const goods={};
+    const kin=clamp(a.solidarity*(s.cfg.collective??1));
+    for(const uid of uids){
+      const c=s.objects.get(uid);if(!c||c.canal)continue;
+      const cr=c.crop,owner=cr?s.all[cr.planter]:null;
+      if(!cr&&!mine(a,c))continue;
+      const k=cr?.kind||'g',crop=Agro.CROPS[k];if(!crop)continue;
+      if(!cr&&(!a.crops?.has(k)||have(a,k)<crop.seed))continue;
+      const base=cr?.base??crop.y*.55*(s.cfg.prodG??1);
+      const soil=1.35*(c.N??.7)/((c.N??.7)+.35);
+      const climate=cr?.fitN?cr.fit/cr.fitN:Agro.fit(s,k,c);
+      const delta=IRR*base*soil*(.25+.75*climate)*max(.15,1-.45*(c.pest||0));
+      const growth=(s.cfg.growth??1)*(cr?.speed||crop.speed)*(s.grow?.(c)??1)*(.55+.45*(c.fert||.5));
+      const cycle=1+5.5/max(.05,growth);
+      const weight=mine(a,c)?1:owner&&!owner.dead?kin:0;
+      goods[k]=(goods[k]||0)+weight*delta/cycle*(cr?1:.5);
+    }
+    return Object.entries(goods).reduce((sum,[k,n])=>sum+ctx.gain(k,n),0);
+  }
+  function ditchValue(s,a,ctx,site,uids,left){
+    const turns=max(1,ceil(left/2)),wood=.4*left,stone=min(.2*left,have(a,'s'));
+    const chance=min(1,(have(a,'w')+Valor.horizonte(s,a)*(a.rate?.w||0))/max(.4,wood));
+    return Valor.projeto(s,a,{fluxoPorMin:ditchFlow(s,a,uids,ctx),vida:1/.012,turnosFaltam:turns,chanceTerminar:chance,
+      custoMaterial:wood*(ctx.V.w||.3)+stone*(ctx.V.s||.3),custoTurno:ctx.work(.5)+.4*ctx.travel(site)});
+  }
   function options(s,a,ctx){
     if(s.cfg.agua===0||!a.adult||a.pregnant)return;
     if(s.frame<(a.watAt||0))return;
@@ -64,7 +112,8 @@ const Agua = (() => {
         let ill=0;for(const b of s.agents)if(b!==a&&Math.abs(b.cave.x-a.cave.x)<180&&Math.abs(b.cave.y-a.cave.y)<180&&b.ills?.disenteria)ill++;
         const risk=min(1,.004*max(0,crowd-8)*60+ill/max(1,crowd));
         // Madeira é obrigatória (2 tábuas); a pedra só revestiria e não entra no custo.
-        const v=.55+.6*min(1,(crowd-6)/8)+.8*sick+.7*risk+.25*(a.solidarity??.5)+.25*disc-.25*(V.w||.3)-ctx.work(.6)-.4*ctx.travel(site);
+        const q=clamp(1.1-W.bank(site.x,site.y)/500,.25,1);
+        const v=project(s)?Valor.projeto(s,a,{fluxoPorMin:wellFlow(s,a,site,crowd,ctx),vida:wellLife(s,q,stone>=1,crowd),custoMaterial:2*(V.w||.3)+(stone>=1?(V.s||.3):0),custoTurno:ctx.work(.6)+.4*ctx.travel(site)}):.55+.6*min(1,(crowd-6)/8)+.8*sick+.7*risk+.25*(a.solidarity??.5)+.25*disc-.25*(V.w||.3)-ctx.work(.6)-.4*ctx.travel(site);
         ctx.consider({kind:'digwell',site,t:.6},v);
       }
     }
@@ -78,7 +127,13 @@ const Agua = (() => {
       let served=0,carers=0;for(const [,f] of w.users)if(s.frame-f<30*FPM)served++;
       if(w.tends)for(const [,f] of w.tends)if(s.frame-f<60*FPM)carers++;
       const crowd=(s.cfg.wellUsers??1)*.35*min(1,max(0,served-1-2*carers)/6);
-      ctx.consider({kind:'tendwell',site:w,t:.3},.1+.6*(1-w.q)+.4*(near?1:0)+.3*(w.owner===a.id?1:0)+crowd-ctx.work(.3)-.4*ctx.travel(w));
+      let value=.1+.6*(1-w.q)+.4*(near?1:0)+.3*(w.owner===a.id?1:0)+crowd-ctx.work(.3)-.4*ctx.travel(w);
+      if(project(s)){
+        const people=s.agents.filter(b=>!b.dead&&dist(b.cave,w)<220).length,H=Valor.horizonte(s,a);
+        const life=max(0,min(H,wellLife(s,min(w.q0,w.q+.3),w.lined,people))-min(H,wellLife(s,w.q,w.lined,people)));
+        value=Valor.projeto(s,a,{fluxoPorMin:wellFlow(s,a,w,people,ctx,w),vida:life,custoTurno:ctx.work(.3)+.4*ctx.travel(w)});
+      }
+      ctx.consider({kind:'tendwell',site:w,t:.3},value);
     }
     // 2. Vala até os lotes de quem planta.
     const cells=myCells(s,a,300);
@@ -86,7 +141,7 @@ const Agua = (() => {
       const cen={x:cells.reduce((v,c)=>v+c.x,0)/cells.length,y:cells.reduce((v,c)=>v+c.y,0)/cells.length};
       const open=ditches(s).find(d=>!d.built&&dist(d.b,cen)<200);
       if(open){
-        if(wood>=.4)ctx.consider({kind:'digditch',site:open.cur(),ditch:open,t:.5},.6+.4*min(8,cells.length)/8*(1+open.done/open.n)+.7*min(1,(V.g||.3)*1.5)+.2*(a.solidarity??.5)-ctx.work(.5)-.4*ctx.travel(open.cur()));
+        if(wood>=.4)ctx.consider({kind:'digditch',site:open.cur(),ditch:open,t:.5},project(s)?ditchValue(s,a,ctx,open.cur(),open.cells,open.n-open.done):.6+.4*min(8,cells.length)/8*(1+open.done/open.n)+.7*min(1,(V.g||.3)*1.5)+.2*(a.solidarity??.5)-ctx.work(.5)-.4*ctx.travel(open.cur()));
       }else if(!ditches(s).some(d=>dist(d.b,cen)<200||d.cells.some(uid=>cells.some(c=>c.uid===uid)))&&wood>=.8){
         const src=source(s,cen);
         if(src&&src.d>=70&&src.d<=520){
@@ -99,7 +154,7 @@ const Agua = (() => {
             const px=src.x+t*(cen.x-src.x),py=src.y+t*(cen.y-src.y);
             if(hypot(c.x-px,c.y-py)<55)near.push(c.uid)}
           if(near.length>=3){
-            const v=.5+.5*min(8,cells.length)/8+.7*min(1,(V.g||.3)*1.5)+.2*(a.strategy?.invent??.5)+.2*disc-.04*segs-ctx.work(.5)-.4*ctx.travel(src);
+            const v=project(s)?ditchValue(s,a,ctx,src,near,segs):.5+.5*min(8,cells.length)/8+.7*min(1,(V.g||.3)*1.5)+.2*(a.strategy?.invent??.5)+.2*disc-.04*segs-ctx.work(.5)-.4*ctx.travel(src);
             ctx.consider({kind:'digditch',site:{x:src.x,y:src.y,kind:'spot',uid:'spotD'},plan:{src,cen,segs,cells:near},t:.5},v);
           }
         }
@@ -109,7 +164,9 @@ const Agua = (() => {
     for(const d of ditches(s)){
       if(!d.built||d.silt<.35||dist(a,d)>420)continue;
       const stake=stakeDitch(s,a,d);if(stake<=0)continue;
-      ctx.consider({kind:'cleanditch',site:d,t:.4},.1+.6*d.silt+.5*stake+.2*(d.owner===a.id?1:0)-ctx.work(.4)-.4*ctx.travel(d));
+      const rate=.012*(1-.4*(d.lined||0)/max(1,d.n)),H=Valor.horizonte(s,a);
+      const life=max(0,min(H,(1-max(0,d.silt-.4))/rate)-min(H,(1-d.silt)/rate));
+      ctx.consider({kind:'cleanditch',site:d,t:.4},project(s)?Valor.projeto(s,a,{fluxoPorMin:ditchFlow(s,a,d.cells,ctx),vida:life,custoTurno:ctx.work(.4)+.4*ctx.travel(d)}):.1+.6*d.silt+.5*stake+.2*(d.owner===a.id?1:0)-ctx.work(.4)-.4*ctx.travel(d));
     }
   }
   function applyIrrigation(s,d){
