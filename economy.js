@@ -651,6 +651,7 @@ const Economy = (() => {
     const c=s.cfg,rng=s.rng,left=max(.08,a.capacity),W=s.world;
     const home=dist(a,a.cave)<160;
     let best={kind:'rest',site:home?a.cave:null,t:0,value:.035};
+    Valor.iniciarEscolha(s,a);
     const V=values(s,a);a.lastV=V;
     const fd=foodOf(a.stock)+foodOf(a.cave.stock);
     const costF=.44+.68*c.utility*(1-a.energy/100);
@@ -711,6 +712,7 @@ const Economy = (() => {
       if(a.drive){const d=a.drive[o.kind+':'+(o.r||o.site?.res)]||a.drive[o.kind];if(d){value+=d.v;o.gene=d.rule}}
       if(typeof Oportunidade!=='undefined')Oportunidade.option(s,a,o,value);
       if(s.probe)s.probe(a,o.kind,value);
+      Valor.observar(s,a,o,value);
       s.labOption?.(a,o,value);
       if(s.labRequests?.get(a.id)===o.kind&&(!requested||value>requested.value))requested={...o,value};
       if(value>best.value){o.value=value;best=o}
@@ -1060,8 +1062,8 @@ const Economy = (() => {
         if(by)consider({kind:'court',site:by,t:.15},desire*min(1,bu)*a.vAvg-work(.15)-travel(by)-(typeof Casamento!=='undefined'?Casamento.searchCost(s,a,by):0));
       }
     }
-    if(requested){s.labRequests.delete(a.id);return requested}
-    return best;
+    if(requested)s.labRequests.delete(a.id);
+    return Valor.escolher(s,a,best,requested);
     // Derrubar a árvore ou quebrar a pedra que ocupa o lugar: rende material e libera espaço.
     function clearOption(ob,worth){
       if(!ob||worth<=0)return;
@@ -1588,6 +1590,7 @@ const Economy = (() => {
     }
     if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});
     s.labAction?.(a,t,got);
+    Valor.avancar(s,a,t,got);
     Conduct.after(s,a,t,got);
     m.labor+=t.t||0;
     a.lastGot=got;

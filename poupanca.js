@@ -35,7 +35,7 @@ const Poupanca = (() => {
     const m = POUPA[type]; if (!m) return 0;
     const lived_ = a.vivido?.[m[0]] || 0; if (lived_ < .3) return 0;
     const perMin = lived_ / 65 * m[1]; // minutos poupados por minuto de jogo
-    const H = horizon(a), r = .03 + .05 * (1 - (a.traits?.calm ?? .5));
+    const H = Valor.segurancaOn(s)?Valor.horizonte(s,a):horizon(a), r = .03 + .05 * (1 - (a.traits?.calm ?? .5));
     const disc = (1 - Math.exp(-r * H)) / r;
     const saved = perMin * disc * ctx.work(1); // valor do trabalho poupado ao longo do horizonte
     const b = Math.max(0, saved) * (s.cfg.poupancaW ?? .5) * share;
