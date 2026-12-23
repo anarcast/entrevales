@@ -1931,7 +1931,8 @@ const Social = (() => {
     const uHonor=-due*Vi.f*.6+.1,uDefault=-stake*(1+s.cfg.punishment*.3);
     const uHolderHonor=due*s.econ.values(holder).f,uHolderDefault=-tok.value*.3;
     const m=[[uHolderHonor,uHonor],[uHolderDefault,uDefault],[0,0],[0,0]];
-    const g=play(s,m,true,(.5-issuer.social.betray)*.25);
+    const g=play(s,Comportamento.adjustGame(s,holder,issuer,m),true,(.5-issuer.social.betray)*.25);
+    Comportamento.recordGame(s,holder,issuer,g,true);
     s.seqLog.push({frame:s.frame,kind:'credit',a:holder.id,b:issuer.id,game:g,label:'Resgate de marca de '+issuer.name+' por '+holder.name+' · valor '+fmt(tok.value)});
     if(s.seqLog.length>30)s.seqLog.shift();
     tok.dead=true;holder.tokens=holder.tokens.filter(t=>t!==tok);
@@ -2178,14 +2179,14 @@ const Social = (() => {
   }
   function resolve(s,a,b,x,y,seq,ruleObj=null){
     const u=valuation(s,a,b,x,y,ruleObj),v=valuation(s,b,a,y,x,ruleObj);
-    const m=[0,1,2,3].map(i=>[u(i<2,i%2===0),v(i%2===0,i<2)]);
+    const m=Comportamento.adjustGame(s,a,b,[0,1,2,3].map(i=>[u(i<2,i%2===0),v(i%2===0,i<2)]));
     if(seq){
       const honors=m[0][0]+(.5-a.social.betray)*.3>=m[2][0];
       s.games.n++;s.games.seq++;
       const pure=[];for(let i=0;i<4;i++){const du=m[i][0]-m[i^2][0],dv=m[i][1]-m[i^1][1];if(du>=0&&dv>=0)pure.push(i)}
-      return {game:{matrix:m,pure,mixed:false,p:+honors,q:1,choice:honors?0:2,a:honors,b:true,utility:m[honors?0:2],sequential:true,first:'B'},honors};
+      const game={matrix:m,pure,mixed:false,p:+honors,q:1,choice:honors?0:2,a:honors,b:true,utility:m[honors?0:2],sequential:true,first:'B'};Comportamento.recordGame(s,a,b,game,true);return {game,honors};
     }
-    const g=play(s,m);
+    const g=play(s,m);Comportamento.recordGame(s,a,b,g,false);
     return {game:g,honors:g.a};
   }
   // Para onde vai o que se entrega a um lado: à pessoa, ou ao fundo do grupo, ou à sua liderança.
