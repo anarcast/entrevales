@@ -273,6 +273,7 @@ const Conselhos = (() => {
     const greed = clamp(1.1 - (P.solidarity ?? .5)) * (.5 + .5 * (1 - (P.cul?.[3] ?? .5))) + .012 * min(30, C.tenure) * min(1.5, C.load);
     C.skim = clamp(greed * min(1.5, C.load) - .15, 0, 1.2);
     // Quem guarda o estoque pode levar parte para casa. Só move bens do fundo para a caverna (conservação intacta).
+    if(C.skim>0&&Comportamento.blockSkim(s,f,C,P))return;
     if (C.skim > 0 && P.cave) for (const k of s.econ.FOOD) {
       const x = (f.stock[k] || 0) * .06 * C.skim;
       if (x <= 1e-4) continue;

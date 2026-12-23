@@ -652,6 +652,7 @@ const Economy = (() => {
     const home=dist(a,a.cave)<160;
     let best={kind:'rest',site:home?a.cave:null,t:0,value:.035};
     const escolha=Escolha.iniciar(s,a,best.value);
+    Comportamento.begin(s,a);
     const V=values(s,a);a.lastV=V;
     const fd=foodOf(a.stock)+foodOf(a.cave.stock);
     const costF=.44+.68*c.utility*(1-a.energy/100);
@@ -703,6 +704,7 @@ const Economy = (() => {
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
       if(typeof Genome!=='undefined')value+=Genome.goalBias(s,a,o);
+      value+=Comportamento.goalBias(s,a,o);
       if(typeof Relig!=='undefined')value+=Relig.actionBias(s,a,o);
       if(typeof Ideology!=='undefined')value+=Ideology.bias(s,a,o);
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
@@ -713,6 +715,7 @@ const Economy = (() => {
       if(a.drive){const d=a.drive[o.kind+':'+(o.r||o.site?.res)]||a.drive[o.kind];if(d){value+=d.v;o.gene=d.rule}}
       if(typeof Oportunidade!=='undefined')Oportunidade.option(s,a,o,value);
       if(s.probe)s.probe(a,o.kind,value);
+      Comportamento.observe(s,a,o,value);
       s.labOption?.(a,o,value);
       if(s.labRequests?.get(a.id)===o.kind&&(!requested||value>requested.value))requested={...o,value};
       if(escolha.consider(value)){o.value=value;best=o}
@@ -1059,6 +1062,7 @@ const Economy = (() => {
         if(by)consider({kind:'court',site:by,t:.15},desire*min(1,bu)*a.vAvg-work(.15)-travel(by)-(typeof Casamento!=='undefined'?Casamento.searchCost(s,a,by):0));
       }
     }
+    best=Comportamento.choose(s,a,best,requested);
     if(requested){s.labRequests.delete(a.id);return requested}
     return best;
     // Derrubar a árvore ou quebrar a pedra que ocupa o lugar: rende material e libera espaço.
@@ -1587,6 +1591,7 @@ const Economy = (() => {
     }
     if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});
     s.labAction?.(a,t,got);
+    Comportamento.learned(s,a,t,got);
     Conduct.after(s,a,t,got);
     m.labor+=t.t||0;
     a.lastGot=got;
@@ -1826,6 +1831,7 @@ const Economy = (() => {
         if(s.frame-t.outOfRangeAt<115&&dist(a,t.site)<280&&!t.path?.(0)?.stuck)return;
       }else t.outOfRangeAt=null;
     }
+    if(Comportamento.waitJoint(s,a,t))return;
     if(!chargingMove)a.running=false;
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
     if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);
