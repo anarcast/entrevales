@@ -670,7 +670,7 @@ const Economy = (() => {
     const travel=site=>(.0031*W.reach(a,site,boat)+.00055*W.reach(a.cave,site,boat))*(boat&&typeof Works!=='undefined'&&W.landOf(a.x,a.y)!==W.landOf(site.x,site.y)?Works.caisFator(s,a,site):1)*(1-.7*exK)+unreach(site)-(a.know?.has(site.id??site.cell)?0:.12*max(0,exK));
     const times=[.36*left,.68*left,left];
     const night=Life.isNight(s),torch=toolTier(a,'torch')>0,fighter=Life.canFight(a)&&!a.pregnant;
-    const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0};
+    const NIGHTOK={rest:1,guard:1,burnoffer:1,extinguish:1,build:0,buildfire:1,relight:1};
     // Aprendizado: cada um ajusta o valor das atividades pelo sucesso que teve nelas.
     let requested=null;
     if(typeof Oportunidade!=='undefined')Oportunidade.begin(s,a);
@@ -751,13 +751,7 @@ const Economy = (() => {
     let rock=null,rd=Infinity;
     for(const site of W.rocks){if(site.stock<.1)continue;const d=dist(a,site);if(d<rd){rd=d;rock=site}}
     a.nearRocks=rd<420;
-    if(rock&&free>.1){
-      const acc=access(rock),pick=tierMult(toolTier(a,'pick')),q=1+rock.crew;
-      for(const t of times){
-        const out=min(free,rock.stock/q,mineOut(s,a,t,pick,q));
-        consider({kind:'mine',site:rock,r:'s',t,acc},acc.chance*gain('s',out)*keep('s')-work(t)-travel(rock)-acc.cost);
-      }
-    }
+    // Minerar não é tarefa própria (nunca vencia, #516): a pedra vem de remover pedras do terreno (clear).
     // Terra: plantar onde se acredita haver fertilidade e colher o que amadureceu.
     const seed=a.stock.f+a.cave.stock.f+a.stock.g+a.cave.stock.g;
     const hoe=toolTier(a,'hoe');
@@ -816,7 +810,9 @@ const Economy = (() => {
           const keepV=n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?(same<=2?1.5:same>=6?.1:.3)*V.m+(SPn.milk?.5*V.m:0)+(SPn.eggs?.45*V.m:0)+(SPn.draft?.35*(V.w+V.s):0):0;
           // Montaria vale viva para todos (é o que leva, carrega e puxa); só a fome grande a põe na panela.
           const mealG=gain('m',min(free,max(1,.6*n.meat))),rideV=SPn.ride?((V.m>8?.5:1.25)*mealG+2.5)*(n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?1:2.4):0;
-          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-keepV-rideV-(n.cao?Caes.keep(s,a,n):0));
+          // O valor de mantê-lo cai com a idade, com o cercado cheio e com a fome de quem decide (#516).
+          const life=(Nature.LIFE?.[n.species])||50,old=clamp((n.age-.6*life)/(.3*life)),crowd=clamp((same-2)/4),hunger=clamp((45-a.energy)/35),spare=max(.1,1-.7*old-.5*crowd-.6*hunger);
+          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-(keepV+rideV)*spare-(n.cao?Caes.keep(s,a,n):0));
         }
         continue;
       }
@@ -970,7 +966,7 @@ const Economy = (() => {
       if(h&&hd<750){const out=min(free,h.stock,1+.7*a.skill.f);consider({kind:'shells',site:h,r:'c',t:.4},gain('c',out)-work(.4)-.6*travel(h))}
     }
     const anyTree=locations.w||locations.f;
-    if(free>.3&&V.v>.09&&anyTree)consider({kind:'leaves',site:anyTree,r:'v',t:.25},gain('v',1.4)-work(.25)-.6*travel(anyTree));
+    // Folhas não são tarefa própria (nunca vencia, #516): vêm junto de quem colhe numa árvore.
     // Rituais ao entardecer: reunir-se e oferecer conchas; queimar folhas ou frutas no fogo.
     const gsite=Social.gatherSite(s,a);
     if(gsite&&Life.isDusk(s)&&stock(a,'c')>=.4){
@@ -1095,10 +1091,6 @@ const Economy = (() => {
     const synergy=1+.78*c.collective*(1-1/q);
     const crowd=1+.012*c.crowding*s.natureLabor;
     return technique*log1p((t+alpha*k)*synergy)/crowd;
-  }
-  function mineOut(s,a,t,pick,q){
-    const technique=1.75*s.cfg.prodS*sk(a,'s')*(pick?1:.3);
-    return technique*log1p((t+1.5*pick)*(1+.5*s.cfg.collective*(1-1/q)));
   }
 
   // ---------- Tarefas ----------
@@ -1308,16 +1300,9 @@ const Economy = (() => {
         if(obj.type==='wood'&&obj.stock<.02){obj.stock=0;obj.removed=true;obj.removedAt=s.frame;obj.regrow=0;a.cutDebt=(a.cutDebt||0)+1;s.emit('cut',a.id,a.name+' derrubou uma árvore.',got,obj.x,obj.y)}
         s.emit(obj.type,a.id,'',got);
         a.detail='Coletou '+fmt(got)+' de '+word(t.r)+(a.q>1?' com '+(a.q-1)+' parceiro'+(a.q>2?'s':''):'')+'.';
+        if(obj.kind==='tree'&&free()>.3&&(.03+.6*(.4*a.cul[0]+.6*a.cul[1]))*Math.exp(-stock(a,'v')/3)>.09){produce(s,a,'v',min(free(),.4));(s.tot??={}).folhas=(s.tot.folhas||0)+1}
         a.usage.set(obj.uid,(a.usage.get(obj.uid)||0)*.9+1);
         a.lastObj=obj;
-      }
-    }else if(t.kind==='mine'){
-      if(contest(s,a,t)){
-        const pick=tierMult(toolTier(a,'pick'));
-        got=draw(obj,'stock',min(free(),mineOut(s,a,t.t,pick,a.q)));
-        produce(s,a,'s',got);if(pick)wearTool(s,a,'pick',.05);
-        s.emit('stone',a.id,'',got);a.detail='Extraiu '+fmt(got)+' de pedra.';a.lastObj=obj;
-        a.usage.set(obj.uid,(a.usage.get(obj.uid)||0)*.9+1);
       }
     }else if(t.kind==='plant'){
       if(!obj.crop&&contest(s,a,t)){

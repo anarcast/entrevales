@@ -85,7 +85,7 @@ const Genome = (() => {
   const CMP=['>','<','> % de','< % de','existe','não existe'];
   // Ações: [nome, chave de opção (tipo ou tipo:recurso), movimento?]
   const VERBS=[
-    ['colher frutas','gather:f'],['cortar madeira','gather:w'],['extrair pedra','mine'],['caçar','hunt'],['pescar','extract:p'],
+    ['colher frutas','gather:f'],['cortar madeira','gather:w'],['tirar pedras do terreno','clear'],['caçar','hunt'],['pescar','extract:p'],
     ['plantar','plant'],['colher plantações','harvest'],['experimentar','tinker'],['fabricar','craft'],['processar','process'],
     ['retirar do fundo','fund'],['vigiar','guard'],['roubar','raid'],['agredir','assault'],['ir ao mercado','market'],
     ['descansar','pause'],['ir às oferendas','ritual'],['construir','build'],['oferecer banquete','feast'],['reivindicar para si','claimself'],
