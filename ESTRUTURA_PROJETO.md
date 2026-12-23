@@ -21,7 +21,7 @@ Guia de organização para **todas as IAs**. Regra de ouro: **cada coisa na sua 
 │   ├── scripts/             *.cjs de teste/bateria (rodar da RAIZ: node ensaios/scripts/x.cjs)
 │   └── resultados/          saídas das baterias (NÃO versionadas)
 ├── assets/fontes/           .ttf embutidos no build; assets/fontes_licencas/ = licenças
-├── ferramentas/             git-ia.ps1, criar-issues.ps1, hooks/, organizar_projeto.ps1
+├── ferramentas/             git-ia.ps1, criar-issues.ps1, hooks/, organizar_projeto.ps1, mapa/ (mapa interativo das mecânicas)
 ├── legado/                  código/notas antigos (só leitura)
 ├── MANUS/                   artefatos da Manus
 ├── MaterialApoio/           notas de leitura (PDFs ficam só locais, ver .gitignore)
@@ -31,6 +31,7 @@ Guia de organização para **todas as IAs**. Regra de ouro: **cada coisa na sua 
 ## Regras
 1. **Código novo do motor:** um módulo `.js` na raiz **e** uma linha em `$order` de `build.ps1` (e, se tiver `minute/init`, em `MODS` de `economy.js`). Esses dois pontos são onde as IAs mais conflitam: ver `docs/GIT_PROTOCOLO.md` §Conflitos.
 2. **Documento novo:** plano/spec/checklist → `docs/planos/`; relatório/medição → `docs/relatorios/`. Nunca na raiz.
+   **Mapa das mecânicas** (o que se liga a quê, o que está parado, caminhos possíveis e ligações futuras): `docs/mapa/LEIA.md`. Módulo novo entra em `docs/mapa/sistemas.json`.
 3. **Script de teste novo:** `ensaios/scripts/`, nome `ensaio-<tema>.cjs`; resultado grande não vai ao Git.
 4. **Nada gerado no Git:** `Entrevales.html`, `*.jsonl`, resultados, PDFs, planilhas (`.gitignore`).
 5. **Não mover módulos `.js`** sem combinar: os `ensaios/scripts/*.cjs` leem `build.ps1` e os `.js` pelo nome, a partir da raiz.

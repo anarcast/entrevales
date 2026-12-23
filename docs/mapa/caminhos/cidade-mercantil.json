@@ -1,0 +1,115 @@
+{
+  "nome": "Cidade mercantil",
+  "resumo": "Um porto ou praça vive de ligar lugares que produzem coisas diferentes.",
+  "determinante": "A diferença de preço entre lugares distantes paga a viagem com folga.",
+  "se_dominar": "Mercadores mandam no conselho. A paz do mercado vale para estranhos. A comida vem de fora, e um bloqueio derruba a cidade.",
+  "sinais": [
+    "marco:canal_mercado",
+    "lugar:market",
+    "obra:casacomercio"
+  ],
+  "canais": [
+    "trade",
+    "credit"
+  ],
+  "caixas": [
+    {
+      "id": "rotas",
+      "nome": "Rotas e transporte",
+      "texto": "Barco, carroça e caminho calçado.",
+      "usa": [
+        "m:vias.js",
+        "bem:vl",
+        "bem:cr",
+        "obra:cais",
+        "m:barcocoletivo.js"
+      ],
+      "falta": "Cais e carroça como obra nunca foram construídos."
+    },
+    {
+      "id": "posto",
+      "nome": "Posto de troca",
+      "texto": "Lugar com paz garantida e mercadoria em consignação.",
+      "usa": [
+        "m:consignacao.js",
+        "lugar:market",
+        "obra:casacomercio",
+        "norma:market"
+      ]
+    },
+    {
+      "id": "mercador",
+      "nome": "Quem compra para revender",
+      "texto": "Viver da diferença de preço.",
+      "usa": [
+        "m:consignacao.js",
+        "pacto:expedition"
+      ],
+      "falta": "Nenhuma compra para revender nas 30 partidas."
+    },
+    {
+      "id": "conselho",
+      "nome": "Conselho de mercadores",
+      "texto": "Quem financia decide regra e taxa.",
+      "usa": [
+        "marco:conselho",
+        "m:polity.js",
+        "terra:fee"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "rotas",
+      "para": "mercador",
+      "tipo": "leva",
+      "via": "viagem barata abre diferença de preço",
+      "estado": "futura",
+      "passa_por": [
+        "m:vias.js",
+        "m:consignacao.js"
+      ]
+    },
+    {
+      "de": "posto",
+      "para": "mercador",
+      "tipo": "leva",
+      "via": "lugar seguro para encontrar comprador",
+      "estado": "existe"
+    },
+    {
+      "de": "mercador",
+      "para": "conselho",
+      "tipo": "leva",
+      "via": "riqueza vira voz",
+      "estado": "existe"
+    },
+    {
+      "de": "conselho",
+      "para": "posto",
+      "tipo": "reforca",
+      "via": "taxa paga a guarda e a paz",
+      "estado": "existe"
+    },
+    {
+      "de": "mercador",
+      "para": "rotas",
+      "tipo": "leva",
+      "via": "quem lucra financia cais e caminho",
+      "estado": "futura",
+      "passa_por": [
+        "m:works.js"
+      ]
+    },
+    {
+      "de": "c:cidade-mercantil/mercador",
+      "para": "c:capitalismo/acumular",
+      "tipo": "transforma",
+      "via": "lucro de comércio passa a comprar oficina",
+      "estado": "futura",
+      "passa_por": [
+        "m:poupanca.js"
+      ]
+    }
+  ]
+}

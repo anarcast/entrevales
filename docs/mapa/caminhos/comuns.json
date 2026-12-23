@@ -1,0 +1,122 @@
+{
+  "nome": "Governo dos bens comuns",
+  "resumo": "Quem usa a água, o peixe ou a mata cria e fiscaliza as próprias regras.",
+  "determinante": "O recurso compartilhado escasseia, o dano é percebido a tempo e quem usa consegue votar e fazer valer um limite.",
+  "se_dominar": "Cada recurso ganha seu acordo: rodízio, temporada, cota. Vários centros pequenos convivem. Dura por gerações se o limite acompanhar o recurso.",
+  "sinais": [
+    "recurso:rodizio",
+    "recurso:temporada",
+    "recurso:quota",
+    "marco:normas_locais"
+  ],
+  "canais": [
+    "common"
+  ],
+  "caixas": [
+    {
+      "id": "dano",
+      "nome": "Perceber o dano",
+      "texto": "Notar que o peixe diminui e saber por quê.",
+      "usa": [
+        "m:danos.js",
+        "m:sombra.js",
+        "norma:lowfish"
+      ]
+    },
+    {
+      "id": "limite",
+      "nome": "Votar um limite",
+      "texto": "Regra feita por quem usa.",
+      "usa": [
+        "m:regras.js",
+        "recurso:rodizio",
+        "recurso:quota",
+        "pacto:commons"
+      ]
+    },
+    {
+      "id": "fiscal",
+      "nome": "Fiscalizar uns aos outros",
+      "texto": "Olhar custa e precisa compensar.",
+      "usa": [
+        "m:vigia.js",
+        "norma:report",
+        "recurso:fronteira"
+      ],
+      "falta": "Falta custo real de fiscalizar e punição por degraus (#529)."
+    },
+    {
+      "id": "ajuste",
+      "nome": "Mudar a regra com o tempo",
+      "texto": "Emenda quando o recurso muda.",
+      "usa": [
+        "m:conduct.js",
+        "m:cond.js"
+      ],
+      "falta": "Falta emendar regra sem recomeçar do zero (#528)."
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "dano",
+      "para": "limite",
+      "tipo": "leva",
+      "via": "quem sofre propõe",
+      "estado": "existe",
+      "passa_por": [
+        "m:danos.js"
+      ]
+    },
+    {
+      "de": "limite",
+      "para": "fiscal",
+      "tipo": "leva",
+      "via": "regra sem olho não vale",
+      "estado": "existe"
+    },
+    {
+      "de": "fiscal",
+      "para": "limite",
+      "tipo": "reforca",
+      "via": "cumprimento visto aumenta a adesão",
+      "estado": "existe"
+    },
+    {
+      "de": "fiscal",
+      "para": "ajuste",
+      "tipo": "leva",
+      "via": "a falha observada mostra o que mudar",
+      "estado": "futura",
+      "passa_por": [
+        "m:cond.js"
+      ]
+    },
+    {
+      "de": "ajuste",
+      "para": "dano",
+      "tipo": "reforca",
+      "via": "nova medida do recurso",
+      "estado": "futura"
+    },
+    {
+      "de": "c:comuns/limite",
+      "para": "c:anarquismo/mediar",
+      "tipo": "reforca",
+      "via": "regra feita por quem usa dispensa juiz",
+      "estado": "existe",
+      "passa_por": [
+        "m:regras.js"
+      ]
+    },
+    {
+      "de": "c:comuns/limite",
+      "para": "c:comunismo/decidir-junto",
+      "tipo": "reforca",
+      "via": "hábito de votar o uso comum",
+      "estado": "existe",
+      "passa_por": [
+        "m:conselhos.js"
+      ]
+    }
+  ]
+}

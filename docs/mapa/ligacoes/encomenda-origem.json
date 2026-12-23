@@ -1,0 +1,12 @@
+{
+  "de": "l:valor-obras",
+  "para": "x:comercio-de-obras",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "quem vê valor na obra e não sabe construir",
+  "porque": "Caixa que sai da própria ligação: o valor existe, falta quem faça.",
+  "tarefas": [
+    530
+  ],
+  "autor": "claude"
+}

@@ -1,0 +1,160 @@
+{
+  "nome": "Capitalismo",
+  "resumo": "Quem tem os meios de produção paga quem não tem, vende o que foi feito e reinveste o ganho.",
+  "determinante": "O trabalho pago passa a responder pela maior parte do que circula, e o ganho volta como mais ferramenta, moinho ou oficina.",
+  "se_dominar": "Gente sem terra nem ferramenta vive de salário. A sobra vai para quem emprega, que amplia. O preço passa a mandar no que se planta e se fabrica. O risco é a crise: muito produto e pouca gente com o que pagar.",
+  "sinais": [
+    "marco:canal_assalariamento",
+    "marco:trabalho_pago",
+    "marco:propriedade",
+    "marco:credito"
+  ],
+  "canais": [
+    "wage",
+    "credit"
+  ],
+  "caixas": [
+    {
+      "id": "sem-meios",
+      "nome": "Gente sem meios próprios",
+      "texto": "Parte das pessoas não tem terra livre por perto nem ferramenta, e precisa trabalhar para outra.",
+      "usa": [
+        "m:estratos.js",
+        "acao:claimland",
+        "forma:individual",
+        "terra:excl"
+      ],
+      "falta": "Com terra livre por toda parte, quase ninguém precisa aceitar emprego."
+    },
+    {
+      "id": "salario",
+      "nome": "Trabalho por salário",
+      "texto": "Quem emprega compara pagar, repartir, arrendar e coagir; quem é empregado compara com o que faria sozinho.",
+      "usa": [
+        "m:estratos.js",
+        "m:cuidado.js",
+        "marco:trabalho_pago"
+      ],
+      "falta": "O salário existe em todas as partidas, mas nunca passou de 35% do que circula."
+    },
+    {
+      "id": "mercado",
+      "nome": "Mercado de tudo",
+      "texto": "Comida, ferramenta e serviço se vendem, com preço que muda pela falta.",
+      "usa": [
+        "acao:market",
+        "marco:mercado",
+        "marco:moeda",
+        "m:marca.js",
+        "m:consignacao.js"
+      ]
+    },
+    {
+      "id": "credito",
+      "nome": "Crédito para produzir",
+      "texto": "Adiantar comida ou material em troca de parte da produção futura.",
+      "usa": [
+        "pacto:lend",
+        "marco:credito",
+        "m:entressafra.js",
+        "m:compensacao.js"
+      ],
+      "falta": "O crédito de hoje cobre fome e troca; falta o crédito que compra meio de produção."
+    },
+    {
+      "id": "acumular",
+      "nome": "Reinvestir o ganho",
+      "texto": "O ganho vira ferramenta, forja ou moinho que aumenta o ganho seguinte.",
+      "usa": [
+        "m:poupanca.js",
+        "m:capital-coletivo.js",
+        "m:ferraria.js",
+        "m:moinho.js",
+        "obra:moinho"
+      ],
+      "falta": "Nenhum moinho foi construído nas 30 partidas; sem obra que renda, há pouco onde reinvestir."
+    },
+    {
+      "id": "lei",
+      "nome": "Garantia da propriedade",
+      "texto": "Alguém reconhece, registra e faz valer o que é de cada um.",
+      "usa": [
+        "marco:propriedade",
+        "m:registro.js",
+        "m:escritura.js",
+        "norma:nosteal",
+        "m:estado.js"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "sem-meios",
+      "para": "salario",
+      "tipo": "leva",
+      "via": "a saída de quem trabalha fica pior e o salário vira melhor opção",
+      "estado": "existe",
+      "passa_por": [
+        "m:estratos.js"
+      ]
+    },
+    {
+      "de": "salario",
+      "para": "mercado",
+      "tipo": "leva",
+      "via": "quem recebe pagamento precisa comprar o que come",
+      "estado": "existe"
+    },
+    {
+      "de": "mercado",
+      "para": "credito",
+      "tipo": "reforca",
+      "via": "quem vende muito tem reputação para tomar emprestado",
+      "estado": "existe"
+    },
+    {
+      "de": "credito",
+      "para": "acumular",
+      "tipo": "leva",
+      "via": "empréstimo que vira meio de produção",
+      "estado": "futura",
+      "passa_por": [
+        "m:poupanca.js"
+      ]
+    },
+    {
+      "de": "acumular",
+      "para": "sem-meios",
+      "tipo": "reforca",
+      "via": "quem produz mais barato ocupa a terra e tira a saída dos outros",
+      "estado": "futura",
+      "passa_por": [
+        "m:lands.js"
+      ]
+    },
+    {
+      "de": "lei",
+      "para": "acumular",
+      "tipo": "reforca",
+      "via": "bem reconhecido corre menos risco e vale investir",
+      "estado": "existe"
+    },
+    {
+      "de": "acumular",
+      "para": "lei",
+      "tipo": "leva",
+      "via": "quem tem mais a perder paga pela guarda",
+      "estado": "existe"
+    },
+    {
+      "de": "c:capitalismo/salario",
+      "para": "c:comunismo/decidir-junto",
+      "tipo": "leva",
+      "via": "quem trabalha junto e recebe pouco se organiza",
+      "estado": "existe",
+      "passa_por": [
+        "m:estratos.js"
+      ]
+    }
+  ]
+}

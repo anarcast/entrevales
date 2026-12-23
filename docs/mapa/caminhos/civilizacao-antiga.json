@@ -1,0 +1,151 @@
+{
+  "nome": "Civilização antiga",
+  "resumo": "Cidade, templo, escrita e celeiro central apoiados numa roça que rende sobra.",
+  "determinante": "A sobra de grãos num lugar é grande e constante o bastante para sustentar quem não planta.",
+  "se_dominar": "Surgem escribas, sacerdotes, construtores e soldados. Obras de água aumentam a sobra e prendem as pessoas ao lugar. Seca longa ou peste derrubam tudo de uma vez.",
+  "sinais": [
+    "marco:templo",
+    "marco:escribas",
+    "marco:estado",
+    "espec:place"
+  ],
+  "canais": [
+    "tribute",
+    "common",
+    "work"
+  ],
+  "caixas": [
+    {
+      "id": "graos",
+      "nome": "Sobra de grãos",
+      "texto": "Safra que passa do que se come até a próxima.",
+      "usa": [
+        "m:agro.js",
+        "cultura:g",
+        "m:lavoura.js",
+        "obra:silo",
+        "m:mofo.js"
+      ],
+      "falta": "Silo nunca foi construído; o estoque estraga antes de virar sobra."
+    },
+    {
+      "id": "agua",
+      "nome": "Obras de água",
+      "texto": "Canal e poço aumentam a safra e exigem trabalho junto.",
+      "usa": [
+        "m:agua.js",
+        "aparelho:canal",
+        "construir:digditch",
+        "construir:digwell"
+      ],
+      "falta": "Canal de irrigação nunca foi construído."
+    },
+    {
+      "id": "templo",
+      "nome": "Templo que guarda e distribui",
+      "texto": "Lugar sagrado que também é armazém.",
+      "usa": [
+        "obra:templo",
+        "m:relig.js",
+        "crenca:temple",
+        "m:sacra.js"
+      ]
+    },
+    {
+      "id": "escrita",
+      "nome": "Escrita e contas",
+      "texto": "Registrar quem deve, quem pôs e quem tirou.",
+      "usa": [
+        "m:registro.js",
+        "marco:escribas",
+        "m:conta-racao.js",
+        "m:prova-escrita.js"
+      ],
+      "falta": "As contas de ração ainda não foram usadas em nenhuma partida medida."
+    },
+    {
+      "id": "cidade",
+      "nome": "Cidade com ofícios",
+      "texto": "Muita gente junta, cada uma num trabalho.",
+      "usa": [
+        "m:urbano.js",
+        "m:planejamento.js",
+        "zona:oficina",
+        "m:oficios.js",
+        "m:vias.js"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "graos",
+      "para": "cidade",
+      "tipo": "leva",
+      "via": "a sobra sustenta quem não planta",
+      "estado": "existe"
+    },
+    {
+      "de": "agua",
+      "para": "graos",
+      "tipo": "reforca",
+      "via": "água na seca mantém a safra",
+      "estado": "futura",
+      "passa_por": [
+        "m:agua.js",
+        "m:agro.js"
+      ]
+    },
+    {
+      "de": "templo",
+      "para": "escrita",
+      "tipo": "leva",
+      "via": "guardar o que é de muitos exige anotar",
+      "estado": "existe"
+    },
+    {
+      "de": "escrita",
+      "para": "graos",
+      "tipo": "reforca",
+      "via": "reserva contada dura até a próxima safra",
+      "estado": "futura",
+      "passa_por": [
+        "m:conta-racao.js"
+      ]
+    },
+    {
+      "de": "graos",
+      "para": "templo",
+      "tipo": "leva",
+      "via": "a oferta vira obra",
+      "estado": "existe"
+    },
+    {
+      "de": "cidade",
+      "para": "agua",
+      "tipo": "leva",
+      "via": "muita gente junta suja a água e pede obra",
+      "estado": "existe"
+    },
+    {
+      "de": "c:civilizacao-antiga/escrita",
+      "para": "c:imperio-tributario/administrar",
+      "tipo": "transforma",
+      "via": "conta e escriba servem para cobrar longe",
+      "estado": "existe",
+      "passa_por": [
+        "m:registro.js",
+        "m:estado.js"
+      ]
+    },
+    {
+      "de": "c:civilizacao-antiga/escrita",
+      "para": "c:planificacao/informar",
+      "tipo": "reforca",
+      "via": "registro permite planejar",
+      "estado": "existe",
+      "passa_por": [
+        "m:registro.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "nome": "Bandos saqueadores",
+  "resumo": "Um grupo vive de tomar o que os outros produzem.",
+  "determinante": "Saquear rende mais por esforço do que plantar, e a reação dos vizinhos é fraca.",
+  "se_dominar": "Vizinhos fogem, se armam ou pagam para não ser atacados. Com menos gente produzindo, o saque rende cada vez menos. O bando se dispersa ou passa a proteger e cobrar.",
+  "sinais": [
+    "marco:canal_saque",
+    "marco:guerra",
+    "pacto:mutualraid"
+  ],
+  "canais": [
+    "raid"
+  ],
+  "caixas": [
+    {
+      "id": "saque",
+      "nome": "Saque que compensa",
+      "texto": "Alvo com sobra e pouca defesa.",
+      "usa": [
+        "acao:raid",
+        "m:oportunidade.js",
+        "pacto:mutualraid",
+        "m:regras.js"
+      ]
+    },
+    {
+      "id": "bando",
+      "nome": "Bando com chefe de guerra",
+      "texto": "Junta quem ganha com o butim.",
+      "usa": [
+        "marco:chefe_guerra",
+        "acao:muster",
+        "m:mobilizacao.js",
+        "espec:defense"
+      ]
+    },
+    {
+      "id": "reacao",
+      "nome": "Reação dos vizinhos",
+      "texto": "Vigia, muro e aliança.",
+      "usa": [
+        "m:vigia.js",
+        "obra:muro",
+        "obra:torre",
+        "pacto:defense",
+        "m:dissuasao.js"
+      ],
+      "falta": "Muro e torre nunca ficaram prontos."
+    },
+    {
+      "id": "fixar",
+      "nome": "Bandido que se fixa",
+      "texto": "Proteger e cobrar para o ganho durar.",
+      "usa": [
+        "origem:bandido",
+        "m:estado.js"
+      ],
+      "falta": "O Estado por bandido nunca surgiu."
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "saque",
+      "para": "bando",
+      "tipo": "leva",
+      "via": "butim atrai gente",
+      "estado": "existe"
+    },
+    {
+      "de": "bando",
+      "para": "saque",
+      "tipo": "reforca",
+      "via": "mais força, menos risco",
+      "estado": "existe"
+    },
+    {
+      "de": "saque",
+      "para": "reacao",
+      "tipo": "leva",
+      "via": "quem perde se organiza",
+      "estado": "existe"
+    },
+    {
+      "de": "reacao",
+      "para": "saque",
+      "tipo": "trava",
+      "via": "sobe o custo de atacar",
+      "estado": "existe"
+    },
+    {
+      "de": "bando",
+      "para": "fixar",
+      "tipo": "leva",
+      "via": "alvo esgotado vale mais protegido",
+      "estado": "futura",
+      "passa_por": [
+        "m:estado.js"
+      ]
+    },
+    {
+      "de": "c:bandos-saqueadores/fixar",
+      "para": "c:imperio-tributario/tributo",
+      "tipo": "transforma",
+      "via": "saque vira cobrança regular",
+      "estado": "futura",
+      "passa_por": [
+        "m:tributo.js"
+      ]
+    },
+    {
+      "de": "c:bandos-saqueadores/fixar",
+      "para": "c:feudalismo/protecao",
+      "tipo": "transforma",
+      "via": "o bando passa a defender quem paga",
+      "estado": "futura",
+      "passa_por": [
+        "origem:bandido"
+      ]
+    }
+  ]
+}

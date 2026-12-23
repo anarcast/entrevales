@@ -1,0 +1,12 @@
+{
+  "de": "m:campanha.js",
+  "para": "m:exercito.js",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "saque recente, não o de toda a guerra",
+  "porque": "Guerra que rende saque não acaba: o voto soma o ganho desde o começo.",
+  "tarefas": [
+    605
+  ],
+  "autor": "claude"
+}

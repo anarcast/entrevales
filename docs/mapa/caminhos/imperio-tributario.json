@@ -1,0 +1,120 @@
+{
+  "nome": "Império tributário",
+  "resumo": "Um centro armado domina outros grupos e vive do tributo deles, sem mexer em como produzem.",
+  "determinante": "Vencer e cobrar todo ano rende mais do que saquear uma vez.",
+  "se_dominar": "Grupos vencidos mantêm costumes e pagam. O centro paga soldados e escribas com o tributo. Quanto mais longe, mais caro mandar e mais fácil se rebelar.",
+  "sinais": [
+    "marco:tributo_grupos",
+    "marco:estado_multigrupo",
+    "marco:exercito"
+  ],
+  "canais": [
+    "tribute",
+    "raid"
+  ],
+  "caixas": [
+    {
+      "id": "conquista",
+      "nome": "Conquista",
+      "texto": "Vencer sem destruir quem produz.",
+      "usa": [
+        "m:exercito.js",
+        "m:campanha.js",
+        "pacto:surrender"
+      ],
+      "falta": "A guerra que rende saque não acaba (#605)."
+    },
+    {
+      "id": "tributo",
+      "nome": "Tributo regular",
+      "texto": "Quantia e prazo combinados com o vencido.",
+      "usa": [
+        "m:tributo.js",
+        "pacto:tribute",
+        "marco:tributo_grupos"
+      ]
+    },
+    {
+      "id": "administrar",
+      "nome": "Administrar de longe",
+      "texto": "Escribas, caminhos e enviados.",
+      "usa": [
+        "m:registro.js",
+        "m:vias.js",
+        "m:escala.js",
+        "origem:escribas"
+      ],
+      "falta": "O Estado de escribas nasce sem súditos e cai (#597)."
+    },
+    {
+      "id": "revolta",
+      "nome": "Revolta das bordas",
+      "texto": "Quem está longe testa se ainda vale obedecer.",
+      "usa": [
+        "m:faccoes.js",
+        "marco:estado_queda",
+        "m:escala.js"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "conquista",
+      "para": "tributo",
+      "tipo": "leva",
+      "via": "rendição com pagamento no lugar do saque",
+      "estado": "existe"
+    },
+    {
+      "de": "tributo",
+      "para": "administrar",
+      "tipo": "leva",
+      "via": "cobrar todo ano exige conta e caminho",
+      "estado": "existe"
+    },
+    {
+      "de": "tributo",
+      "para": "conquista",
+      "tipo": "reforca",
+      "via": "tributo sustenta o exército",
+      "estado": "futura",
+      "passa_por": [
+        "m:campanha.js"
+      ]
+    },
+    {
+      "de": "administrar",
+      "para": "revolta",
+      "tipo": "trava",
+      "via": "resposta rápida e serviço prestado",
+      "estado": "existe"
+    },
+    {
+      "de": "tributo",
+      "para": "revolta",
+      "tipo": "leva",
+      "via": "cobrança acima do que o grupo suporta",
+      "estado": "existe"
+    },
+    {
+      "de": "c:imperio-tributario/revolta",
+      "para": "c:feudalismo/protecao",
+      "tipo": "transforma",
+      "via": "queda do centro deixa chefes locais armados",
+      "estado": "futura",
+      "passa_por": [
+        "m:estado.js"
+      ]
+    },
+    {
+      "de": "c:imperio-tributario/conquista",
+      "para": "c:escravismo/captura",
+      "tipo": "reforca",
+      "via": "guerra traz cativos",
+      "estado": "existe",
+      "passa_por": [
+        "m:estratos.js"
+      ]
+    }
+  ]
+}

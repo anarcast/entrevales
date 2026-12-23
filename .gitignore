@@ -32,3 +32,5 @@ SimuladorIAs/
 .tmp
 teste*.txt
 *.bak
+# Mapa interativo gerado (ferramentas/mapa)
+Mapa.html

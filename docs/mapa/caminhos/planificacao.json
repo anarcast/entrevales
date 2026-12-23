@@ -1,0 +1,109 @@
+{
+  "nome": "Economia planejada",
+  "resumo": "Um centro decide o que se produz e distribui por conta e ração.",
+  "determinante": "O plano do conselho passa a orientar a maior parte do trabalho, e a ficha vale mais do que a troca.",
+  "se_dominar": "Obras grandes ficam possíveis e a fome é repartida. O centro erra quando sabe pouco, e quem planeja tende a não sair do cargo.",
+  "sinais": [
+    "fundo:plano",
+    "fundo:fichas",
+    "marco:planejador_firme"
+  ],
+  "canais": [
+    "common",
+    "work"
+  ],
+  "caixas": [
+    {
+      "id": "informar",
+      "nome": "Saber o que há e o que falta",
+      "texto": "Contar estoque, gente e necessidade.",
+      "usa": [
+        "m:registro.js",
+        "acao:writeCensus",
+        "m:conta-racao.js"
+      ],
+      "falta": "Censo feito em 1 de 30 partidas."
+    },
+    {
+      "id": "plano",
+      "nome": "Definir metas de trabalho",
+      "texto": "Quem faz o quê até quando.",
+      "usa": [
+        "m:conselhos.js",
+        "fundo:plano",
+        "acao:plan",
+        "m:planejamento.js"
+      ]
+    },
+    {
+      "id": "racao",
+      "nome": "Distribuir por conta",
+      "texto": "Ficha ou ração por pessoa.",
+      "usa": [
+        "fundo:fichas",
+        "m:conta-racao.js",
+        "acao:redeem"
+      ]
+    },
+    {
+      "id": "planejador",
+      "nome": "O planejador e seu interesse",
+      "texto": "Quem distribui ganha poder sobre os outros.",
+      "usa": [
+        "marco:planejador_firme",
+        "m:elite.js",
+        "m:coordenacao.js"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "informar",
+      "para": "plano",
+      "tipo": "leva",
+      "via": "meta nasce da conta",
+      "estado": "existe"
+    },
+    {
+      "de": "plano",
+      "para": "racao",
+      "tipo": "leva",
+      "via": "quem cumpre recebe",
+      "estado": "existe"
+    },
+    {
+      "de": "racao",
+      "para": "informar",
+      "tipo": "reforca",
+      "via": "cada retirada anotada atualiza a conta",
+      "estado": "futura",
+      "passa_por": [
+        "m:conta-racao.js"
+      ]
+    },
+    {
+      "de": "plano",
+      "para": "planejador",
+      "tipo": "leva",
+      "via": "decidir por todos dá poder",
+      "estado": "existe"
+    },
+    {
+      "de": "planejador",
+      "para": "informar",
+      "tipo": "trava",
+      "via": "erro escondido para manter o cargo",
+      "estado": "futura"
+    },
+    {
+      "de": "c:planificacao/planejador",
+      "para": "c:capitalismo/lei",
+      "tipo": "transforma",
+      "via": "quem controla o fundo toma os meios para si",
+      "estado": "futura",
+      "passa_por": [
+        "m:elite.js"
+      ]
+    }
+  ]
+}
