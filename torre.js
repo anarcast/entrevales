@@ -56,12 +56,12 @@ const Torre = (() => {
     return null;
   }
   // Marcar o lugar (works.js collective).
-  function found(s, a, ctx, pub) {
+  function found(s, a, ctx, pub, proposeFound) {
     if (!on(s) || !a.designs?.has('torre')) return;
     const f = a.fund != null ? s.world.funds[a.fund] : null;
     if (!f?.built || !(f.wall > 0) || s.works.some(w => w.type === 'torre' && !w.dead && dist(w, f) < 260)) return;
     const at = spotNear(s, f); if (!at) return;
-    const B = pub(s, a, 'torre', at, ctx); if (B > .4) ctx.consider({ kind: 'found', site: f, at, design: 'torre', t: .3 }, B * 1.4 - ctx.work(.3) - ctx.travel(f));
+    const B = pub(s, a, 'torre', at, ctx); proposeFound(s,a,ctx,{ kind: 'found', site: f, at, design: 'torre', t: .3 },B);
   }
   function options(s, a, ctx) {
     if (!on(s) || !s.torreN || !a.adult) return;
