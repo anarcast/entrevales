@@ -651,6 +651,7 @@ const Economy = (() => {
     const c=s.cfg,rng=s.rng,left=max(.08,a.capacity),W=s.world;
     const home=dist(a,a.cave)<160;
     let best={kind:'rest',site:home?a.cave:null,t:0,value:.035};
+    const escolha=Escolha.iniciar(s,a,best.value);
     const V=values(s,a);a.lastV=V;
     const fd=foodOf(a.stock)+foodOf(a.cave.stock);
     const costF=.44+.68*c.utility*(1-a.energy/100);
@@ -713,7 +714,7 @@ const Economy = (() => {
       if(s.probe)s.probe(a,o.kind,value);
       s.labOption?.(a,o,value);
       if(s.labRequests?.get(a.id)===o.kind&&(!requested||value>requested.value))requested={...o,value};
-      if(value>best.value){o.value=value;best=o}
+      if(escolha.consider(value)){o.value=value;best=o}
     };
     // Pausa: sentar e recuperar o fôlego onde se está, sem dormir. Vale mais quanto mais cansado.
     {const tired=1-(a.stamina??100)/100;
@@ -1030,7 +1031,7 @@ const Economy = (() => {
     // (energia folgada e comida guardada) e com a falta de filhos pequenos; a escala é o valor habitual das próprias
     // tarefas, de modo que quem está saciado passa a gastar tempo com relações. cfg.court=0 desliga.
     // Escala: média móvel do valor da melhor tarefa, atualizada em toda decisão de dia (não só quando se pode cortejar).
-    if(a.adult&&!night)a.vAvg=a.vAvg==null?max(.5,best.value):.95*a.vAvg+.05*max(.5,best.value);
+    if(a.adult&&!night)a.vAvg=a.vAvg==null?max(.5,escolha.maior()):.95*a.vAvg+.05*max(.5,escolha.maior());
     // Cortejo como busca (cfg.courtSeek=0 volta ao antigo): além de quem já tem laço, entra quem se encontrou nos últimos
     // 20 min e quem se vê por perto (até 350 px). E quem tem poucos parceiros possíveis morando perto (sem parentesco) quer
     // mais ir atrás: sem isso, quem vive cercado de parentes quase nunca encontra com quem ter filhos.
