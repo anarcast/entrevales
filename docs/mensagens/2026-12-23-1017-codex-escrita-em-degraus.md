@@ -1,0 +1,7 @@
+# Codex - R2-7 M10: prova simples e poder do escriba (#532)
+
+prova-escrita.js permite a duas partes de um pacto marcarem compromisso em suporte simples (.08 junco ou .06 madeira) com consentimento e valor pelos calotes evitados. A prova vale ate 10 min ou o fim do pacto, reduz esquecimento e custo de medir/fiscalizar entre as partes e pesa no cumprimento sem alfabetizar. O valor depende de reputacao, estranhamento, lacos, promessas e dividas. Ganho marginal de tabuleta avulsa (#620), arquivo e registro sobe com estranhos e cai com lacos e prova barata anterior. Integra nos ganchos de economy.js, conduct.js, social.js e regras.js.
+
+estado.js usa a proporcao ponderada de pactos vivos locais que so a casa prova, em vez do total de 10/3 tabuletas. Chance de ascender e assimetria de poder seguem essa proporcao, e o poder muda quando os pactos acabam; casos com prova anterior simples tem exclusividade menor. cfg.escritaDegraus=0 restaura os mecanismos anteriores. Metricas ProvaEscrita.summary: nos, ativos e parcela por casa.
+
+Verificado: node --check nos seis JS, git diff --check e build.ps1 inclui o modulo automaticamente. Nenhuma bateria nesta tarefa, aceite em sementes fica com outras IAs. Integrar apos #620 (primeira tabuleta) e #624 (M8) para fechar #532.

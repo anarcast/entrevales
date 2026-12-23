@@ -692,6 +692,7 @@ const Economy = (() => {
     const consider=(o,value)=>{
       if(typeof Combate!=='undefined'&&['hunt','assault','raid'].includes(o.kind)&&Combate.avoid(s,a,o.site))return;
       if(!fighter&&(o.kind==='raid'||o.kind==='hunt'||o.kind==='burn'))return;
+      value=ProvaEscrita.adjust(s,a,o,value,V);
       if(AMBUSH.has(o.kind)){const r=ambush(o);if(r>0){value-=r;(s.tot??={}).warAmbushCuts=(s.tot.warAmbushCuts||0)+1}}
       // Cozinhar junto ao fogo é coisa da noite: a própria chama ilumina (cuisine 'cook', receitas de fogo do technic).
       const byFire=s.cfg.cookPlan!==0&&s.cfg.cookNight!==0&&(o.kind==='cook'||o.kind==='process'&&o.recipe?.fire&&o.recipe.op!=='carbonizar'&&o.recipe.op!=='fundir');

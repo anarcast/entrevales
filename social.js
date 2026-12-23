@@ -2568,7 +2568,7 @@ const Social = (() => {
         const gone=s.all[p.a]?.dead||s.all[p.b]?.dead;let lost=0;
         for(let i=p.unrepaired.length-1;i>=0;i--){
           const d=p.unrepaired[i],before=d.amount;
-          d.amount=gone?0:d.amount*(1-k);
+          d.amount=gone?0:d.amount*(1-k*(1-.5*ProvaEscrita.strength(s,p)));
           if(d.amount<.03)d.amount=0;
           lost+=before-d.amount;
           if(d.amount<EPS)p.unrepaired.splice(i,1);

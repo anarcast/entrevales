@@ -288,7 +288,7 @@ const Conduct = (() => {
         // (o valor que o outro lado ainda daria pelo tempo que resta: sombra do futuro).
         const rest=max(0,p.until-s.frame/FPM),other=side==='a'?p.tb:p.ta;
         const future=(partner?min(1.2,.045*min(20,rest)*other.reduce((v,o)=>v+(o.verb==='do'||o.verb==='not'?.8:.5),0)):0)*(typeof Regras!=='undefined'?Regras.patience(s,a):1);
-        let stake=s.cfg.pressure*(.35+.6*(partner?Social.rel(a,partner.id):.5))+.25*min(2,a.ties.get(partner?.id)||0)+(p.ga!=null||p.gb!=null?.25:0)+future+(p.reg&&s.cfg.registro!==0?.4:0);
+        let stake=s.cfg.pressure*(.35+.6*(partner?Social.rel(a,partner.id):.5))+.25*min(2,a.ties.get(partner?.id)||0)+(p.ga!=null||p.gb!=null?.25:0)+future+(p.reg&&s.cfg.registro!==0?.4:0)+.2*ProvaEscrita.strength(s,p);
         if((p.ea||p.eb)&&typeof Entes!=='undefined')stake*=Entes.binding(s,p,side,a); // mandato do ente (#149)
         out.push({c,ctx:{pact:p,side},stake,partner});
       }
