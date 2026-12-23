@@ -68,6 +68,13 @@ const Combate = (() => {
     const threshold = role === 'defender' ? .98 - .28 * bold : (wounded ? .92 : .68) - .24 * bold;
     return ratio >= threshold + (wounded ? .12 : 0);
   }
+  // Cacar bicho manso nao e luta: a fome e o cansaco pesam no rendimento, mas nao ha de que fugir. Sem isto, quem tinha
+  // pouca energia fugia da propria presa, voltava a caca-la e nunca comia. cfg.cacaMansa=0 volta ao antigo.
+  function harmlessPrey(s, a, opponent, role, wounded) {
+    if (s.cfg.cacaMansa === 0 || role !== 'attacker' || opponent.kind !== 'animal' || wounded || !Life.canFight(a)) return false;
+    const sp = species(opponent);
+    return !!sp && !sp.predator && !sp.venom && !(sp.risk >= .5) && opponent.combatMode !== 'fight';
+  }
   function engagement(s, a, opponent, role, t) {
     const lethal = role === 'attacker' && opponent.kind === 'agent' &&
       (t?.lethal || t?.why === 'war' || ((a.grudge?.get(opponent.id) || 0) > 2.5 && (a.boldness || 0) > .9));
@@ -166,7 +173,7 @@ const Combate = (() => {
     }
     if (state.role === 'defender' && !incoming && distance > 100) { end(s, a, replace, 'combatSafe'); return }
     const reacting = opponent.kind === 'agent' ? isAttack(opponent.task)&&opponent.task.site===a : opponent.combatMode === 'fight';
-    if (!able(a) || (wounded || reacting && (state.roundPending || state.contacted && !state.checkedReaction)) &&
+    if (!able(a) && !harmlessPrey(s, a, opponent, state.role, wounded) || (wounded || reacting && (state.roundPending || state.contacted && !state.checkedReaction)) &&
         !willing(s, a, opponent, state.role, wounded)) {
       flee(s, a, state, replace); return;
     }
