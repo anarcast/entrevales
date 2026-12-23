@@ -1636,6 +1636,7 @@ const Economy = (() => {
     // rho: parcela da capacidade gasta para repor o próprio esforço (0,62 é o padrão). Mais alto, trabalhar consome mais.
     need*=(s.cfg.rho??.62)/.62;
     if(a.army!=null&&typeof Campanha!=='undefined')need*=Campanha.effort(s,a,t);
+    if(typeof AtaqueRapido!=='undefined')need*=AtaqueRapido.effortShare(s,a,t);
     a.extra=0;a.demand=need;
     let want=need+(100-a.energy)/71,ate=0;
     if(typeof Technic!=='undefined'&&s.cfg.cookPlan!==0&&s.cfg.cookMeal!==0)Technic.mealCook(s,a,want);
