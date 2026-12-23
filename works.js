@@ -31,6 +31,7 @@ const Works = (() => {
     praca:{name:'praça',parts:[['cobrir',4],['pavimentar',2]],h:3,collective:true},
     casacomercio:{name:'casa de comércio',parts:[['abrigar',6],['elevar',4]],h:4,collective:true},
     // Moinho d'água (#392): mói mais rápido e rende mais (moinho.js); fica na margem do rio.
+    moinhoVento:{name:'moinho de vento',parts:[['girar',8],['esmagar',4]],h:5,home:true},
     moinho:{name:'moinho',parts:[['girar',8],['esmagar',6]],h:5,collective:true},
     // Torre de vigia (S7, #318): vista noturna e aviso; efeito, lenha e valor em torre.js.
     torre:{name:'torre de vigia',parts:[['avistar',8],['segurar fogo',3]],h:4,collective:true},
@@ -270,6 +271,7 @@ const Works = (() => {
       case 'armadilha':return s.cfg.portao===0?0:.1+.7*clamp((a.threat||0)+(a.danger||0))+(homeWork(s,a,'portao')?.2:0);
       case 'poco':return .25+(bio==='deserto'?1.2:bio==='savana'?.6:0)+(a.ills?.disenteria?1:0)+.04*s.agents.filter(b=>dist(b.cave,a.cave)<180).length;
       case 'carroca':return .25+.09*min(12,a.hauls)+(W.road[W.cellOf(a.cave.x,a.cave.y)]?.3:0)+(a.mount?2:0);
+      case 'moinhoVento':return ForcaMotriz.worth(s,a);
       case 'moinho':return .35+.12*min(8,s.agents.filter(b=>!b.dead&&dist(b,a.cave)<240).length)+(s.world.biome(a.cave.x,a.cave.y)==='campo'?.25:0);
       case 'escavacao':{
         // Cada buraco a mais perto de casa promete menos: o subsolo próximo já foi revirado.
@@ -366,7 +368,7 @@ const Works = (() => {
   }
   // Cais pronto a menos de 220 px de quem parte (casa) ou do destino: a viagem de barco rende .88 da distância.
   function caisFator(s,a,site){if(s.cfg.cais===0)return 1;for(const w of s.works)if(w.done&&w.type==='cais'&&(dist(w,a.cave)<220||dist(w,site)<220))return .88;return 1}
-  function mechanicalBonus(s,site){return s.works.some(w=>w.done&&w.type==='moinho'&&dist(w,site)<260)?1.12:1}
+  function mechanicalBonus(s,site){if(ForcaMotriz.on(s))return 1;return s.works.some(w=>w.done&&w.type==='moinho'&&dist(w,site)<260)?1.12:1}
   function progress(w){const D=DESIGNS[w.type];let n=0,tot=0;for(const [k,c] of Object.entries(D.cost)){n+=min(w.paid[k],c*(w.level+1));tot+=c*(w.level+1)}n+=min(w.prog.h,hOf(w)*(w.level+1))*3;tot+=hOf(w)*(w.level+1)*3;return tot?n/tot:1}
   // Benefício privado de uma obra coletiva para quem decide (vale por muitos anos de uso).
   function pub(s,a,type,site,ctx){return 2*pub0(s,a,type,site,ctx)}
@@ -414,7 +416,7 @@ const Works = (() => {
       for(const id of a.tech||[]){
         const r=s.tech.byId.get(id);if(r?.op!=='moer')continue;
         const k=r.ins[0],n=min(8,((a.stock[k]||0)+(a.cave.stock[k]||0))/r.amt[0]);if(n<.5)continue;
-        const w=ctx.work(r.t*.45),poupa=ctx.gain(r.out,r.y*1.25)-ctx.gain(r.out,r.y)+ctx.work(r.t)-w;
+        const w=ctx.work(r.t*(ForcaMotriz.on(s)?ForcaMotriz.waterTime(s,site,a):.45)),poupa=ctx.gain(r.out,r.y*1.25)-ctx.gain(r.out,r.y)+ctx.work(r.t)-w;
         const rende=ctx.gain(r.out,r.y*1.25)-r.amt[0]*(ctx.V[k]??.1)*.6-w;
         best=max(best,n*min(poupa,rende)-ida);
       }
