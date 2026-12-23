@@ -2061,6 +2061,28 @@ const Social = (() => {
       return x.name+' '+list.map(c=>describe(s,c,x)).join(' e ')+' (em caso de quebra pelo outro, '+r.reaction[side]+')';
     }).join(' · ')+' · '+fmt(r.term)+' min, com saída por quebra da outra parte';
   }
+  // Emenda (SPEC Reforma 2, R2-3; #528): pacto que vai bem pode ganhar UMA cláusula por lado na renovação, tirada do que o par proporia hoje, se os dois ganharem com o
+  // conjunto e conseguirem dizê-lo. Um tratado longo nasce assim, de emendas, e não de um sorteio. Máximo de 3 cláusulas por lado; cfg.emendas=0 desliga.
+  function amendPact(s,p,A,B){
+    if(s.cfg.emendas===0||p.ta.length>=3&&p.tb.length>=3)return false;
+    const serial=s.pactSerial,d=propose(s,A,B,new Set([p.kind]));
+    if(d&&!d.misunderstood)s.pactSerial=serial; // só se olha o que seria proposto: não conta como pacto assinado
+    if(!d||d.misunderstood||d.a!==A.id)return false;
+    const key=c=>c.verb+'|'+(c.res||'')+'|'+(c.act||'');
+    const extra=(mine,other)=>mine.length<3?other.find(c=>!c.once&&c.verb!=='lend'&&c.verb!=='build'&&!mine.some(x=>key(x)===key(c))):null;
+    const na=extra(p.ta,d.ta),nb=extra(p.tb,d.tb);
+    if(!na&&!nb)return false;
+    const ta=na?[...p.ta,{...na}]:p.ta,tb=nb?[...p.tb,{...nb}]:p.tb;
+    if(!Conduct.canEncode(s,A,B,{ta,tb}))return false;
+    const va=s.econ.values(A),vb=s.econ.values(B);
+    if(pactUtility(s,A,B,ta,tb,va,vb)<=pactUtility(s,A,B,p.ta,p.tb,va,vb)||pactUtility(s,B,A,tb,ta,vb,va)<=pactUtility(s,B,A,p.tb,p.ta,vb,va))return false;
+    for(const [actor,peer,c,x,y] of [[A,B,na&&ta[ta.length-1],va,vb],[B,A,nb&&tb[tb.length-1],vb,va]])
+      if(c)c.promisedValue=clamp(clauseValue(s,actor,peer,c,x,y)[1],.05,3);
+    p.ta=ta;p.tb=tb;pactLabel(s,p);
+    const T=s.tot??={};T.emendas=(T.emendas||0)+1;
+    s.emit('pact',A.id,A.name+' e '+B.name+' acrescentaram uma cláusula ao pacto.',0);
+    return true;
+  }
   function reviewPact(s,p){
     const r=p.review,A=s.all[p.a],B=s.all[p.b];
     for(const {side,ok,weight} of r.history){
@@ -2104,7 +2126,7 @@ const Social = (() => {
     if(typeof Regras!=='undefined'&&time(s)>=p.until&&r.rounds<8&&!p.ta.concat(p.tb).some(c=>c.once||['lend','build','exclusive'].includes(c.verb))&&Regras.thriving(s,p)&&(()=>{const va=s.econ.values(A),vb=s.econ.values(B);return pactUtility(s,A,B,p.ta,p.tb,va,vb)>0&&pactUtility(s,B,A,p.tb,p.ta,vb,va)>0})()){
       r.rounds++;p.until=time(s)+r.term*(1+.25*min(4,r.rounds));
       for(const side of ['a','b'])r[side]={due:0,met:0};
-      Regras.veteran(s,p,A,B);
+      Regras.veteran(s,p,A,B);amendPact(s,p,A,B);
       s.emit('pact',A.id,A.name+' e '+B.name+' renovaram o pacto de '+kindName(p.kind)+', que tem dado certo.',0);
       return true;
     }
