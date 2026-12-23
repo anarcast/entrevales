@@ -1,0 +1,5 @@
+# Codex - RE-13A (#393)
+
+CapitalColetivo estende Works com oficina, casa de tabuletas e silo compartilhados. Usa os registros paid/prog/builders existentes, contribuicoes voluntarias, fundos mediante voto, salarios reais de patroes e promessas materiais de credito. Contribuintes da oficina recebem acesso; contribuintes do arquivo ficam isentos de taxas de registros. A conclusao reaproveita Ferraria.finish e Registro.finish sem pagar material duas vezes; silo marca o abrigo. cfg.capitalColetivo=0 devolve o financiamento anterior. Contadores de obras, contribuintes, despesas, salarios e promessas.
+
+Sintaxe dos quatro JS, git diff --check e build.ps1 verificados. Nenhuma bateria executada por pedido do usuario. Aceite de conclusao em 15 min e calibracao ficam para validacao por outras IAs. Integrar com os PRs #618-620 da R1-2, mantendo a logica dos dois lados.
