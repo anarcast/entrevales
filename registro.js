@@ -16,11 +16,13 @@ const Registro = (() => {
   const clamp=(x,l=0,h=1)=>min(h,max(l,x));
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const FPM=120,EPS=1e-8;
-  const KINDS=new Set(['buildarchive','archive','writeManual','studyManual']);
+  const KINDS=new Set(['buildarchive','archive','writeManual','studyManual','writeHomeTablet']);
   const T=s=>s.tot??={};
   const tally=(s,k,n=1)=>{const t=T(s);t[k]=(t[k]||0)+n};
   const H=s=>s.arch??={houses:[],serial:0};
   function init(s){H(s);s.houses=H(s).houses}
+  const standalone=s=>Valor.on(s)&&s.cfg.tabuletaAvulsa!==0;
+  const homeTablets=s=>H(s).homeTablets??=[];
   const clauseN=p=>(p.ta||[]).filter(c=>c.verb==='do'||c.verb==='not').length+(p.tb||[]).filter(c=>c.verb==='do'||c.verb==='not').length;
   function where(s,p){
     const a=Social.repOf(s,p,'a'),b=Social.repOf(s,p,'b');
@@ -43,6 +45,7 @@ const Registro = (() => {
   function clayWant(s,a){
     if(!facil(s)||s.cfg.registro===0||!a.adult)return 0;
     const have=claySt(a),house=H(s).houses.find(h=>!h.dead&&dist(h,a.cave)<650);
+    if(!house&&standalone(s)&&a.regPersonal>0&&have<TAB_CLAY)return 1.2*(1-have/TAB_CLAY);
     if(!house)return (a.regDensity||0)>=2&&have<1.5?(1.2+.5*(a.strategy?.discipline??.5))*(1-have/1.5):0;
     if(house.keeper===a.id&&have<TAB_CLAY*3&&near(s,house,650).some(p=>!p.reg))return 3;
     return have<TAB_CLAY&&manualsOn(s)&&formal(s,a)&&rare(s,a)>0?.8:0;
@@ -85,6 +88,31 @@ const Registro = (() => {
     const meanLoss=faulted?held/faulted:.3;
     return e*(held+r0*(n-faulted)*meanLoss)*Vf;
   }
+  // A pact can be written by one of its actual representatives at home.
+  function personalPacts(s,a){
+    return near(s,a.cave,600).filter(p=>!p.reg&&!p.misunderstood&&
+      ['a','b'].some(side=>Social.repOf(s,p,side)===a));
+  }
+  // Expected loss per minute: measured unpaid obligations and the observed
+  // default rate; without a sample, use the counterpart's reputation.
+  function lossFlow(s,a,ps,ctx){
+    const t=T(s),Vf=ctx.V.f??.5;
+    const r0=(t.regN0||0)>=10?(t.regM0||0)/t.regN0:null;
+    const r1=(t.regN1||0)>=10?(t.regM1||0)/t.regN1:null;
+    const effect=r0!=null&&r0>EPS&&r1!=null?clamp(1-r1/r0):.5;
+    let sum=0;
+    for(const p of ps){
+      const side=Social.sideOf(p,a),other=side?Social.repOf(s,p,side==='a'?'b':'a'):null;
+      const prior=other?1-Social.rel(a,other.id):.3;
+      const risk=r0==null?prior:(r0*(t.regN0||0)+prior*10)/((t.regN0||0)+10);
+      const held=(p.unrepaired||[]).filter(d=>!side||d.side!==side).reduce((v,d)=>v+max(0,d.amount),0);
+      const age=max(1,s.frame/FPM-(p.since||0));
+      const obligations=side?(side==='a'?p.tb:p.ta):[...(p.ta||[]),...(p.tb||[])];
+      const stakes=(obligations||[]).filter(c=>c.verb==='do'||c.verb==='not').length;
+      sum+=effect*Vf*max(held/age,risk*stakes*.3);
+    }
+    return sum;
+  }
   // Preço médio recente (em comida por unidade) de cada bem trocado no vale; só bens com 3 ou mais trocas nos últimos 30 min.
   function marketPrices(s){
     const out={};
@@ -111,6 +139,7 @@ const Registro = (() => {
     h.mandate={frame:s.frame,p:now};h.mandates=(h.mandates||0)+1;
     if(facil(s)&&typeof Reify!=='undefined')Reify.bump(a,'house:'+h.id,.2);
     s.acc.input.a+=s.econ.use(a,'a',TAB_CLAY);h.tb=(h.tb||0)+1;h.tbWeight=(h.tbWeight||0)+TAB_W;
+    if(standalone(s))a.writing_system=true;
     tally(s,'regMandates');tally(s,'regTabletClay',TAB_CLAY);
     s.emit('rule',a.id,a.name+' gravou na tabuleta quanto vale cada bem em comida ('+ks.length+' bens).',1,h.x,h.y);
     return true;
@@ -126,7 +155,7 @@ const Registro = (() => {
   function jubilee(s,h,ps){
     if(s.frame-(h.lastJubilee||-1e9)<25*FPM)return false;
     const debtors=new Set();let total=0;
-    for(const p of ps)if(p.reg)for(const d of p.unrepaired||[])if(d.amount>EPS){debtors.add(d.agentId);total+=d.amount}
+    for(const p of ps)if(p.reg&&p.reg.by!=null)for(const d of p.unrepaired||[])if(d.amount>EPS){debtors.add(d.agentId);total+=d.amount}
     let adults=0;for(const b of s.agents)if(b.adult&&dist(b,h)<650)adults++;
     if(!total||debtors.size<3)return false;
     const frac=debtors.size/max(1,adults),flights=s.reg?.flights||0;
@@ -134,7 +163,7 @@ const Registro = (() => {
     if(!(risk>total*.08))return false;
     let burned=0,cancelled=0;
     for(const p of ps){
-      if(!p.reg||!(p.unrepaired||[]).some(d=>d.amount>EPS))continue;
+      if(!p.reg||p.reg.by==null||!(p.unrepaired||[]).some(d=>d.amount>EPS))continue;
       for(const d of p.unrepaired){cancelled+=max(0,d.amount)}
       p.unrepaired=[];p.misses=0;p.reg=null;burned++;
       if(h.tb>0){h.tb--;h.tbWeight=max(0,(h.tbWeight||0)-TAB_W)}
@@ -175,14 +204,25 @@ const Registro = (() => {
     if(s.frame<(a.regAt||0))return;
     a.regAt=s.frame+floor(FPM*(1+2*s.rng()));
     const disc=a.strategy?.discipline??.5;
+    if(standalone(s)&&formal(s,a)&&claySt(a)>=TAB_CLAY){
+      for(const p of personalPacts(s,a)){
+        const value=Valor.projeto(s,a,{fluxoPorMin:lossFlow(s,a,[p],ctx),
+          custoMaterial:TAB_CLAY*(ctx.V.a??.3),custoTurno:ctx.work(.25)+ctx.travel(a.cave)});
+        ctx.consider({kind:'writeHomeTablet',site:a.cave,pact:p,t:.25},value);
+      }
+    }
     // 1. Erguer uma casa de tabuletas onde há muitos pactos e nenhuma casa por perto.
     const have=(a.stock.a||0)+(a.cave.stock.a||0),wood=(a.stock.w||0)+(a.cave.stock.w||0);
     if(have>0)    if(have>=1.5&&wood>=1&&!book.houses.some(h=>!h.dead&&dist(h,a.cave)<650)){
       const here=near(s,a.cave,600),n=here.length;
-      if(n>=2){
+      if(n>=(standalone(s)?1:2)){
         const site={x:a.cave.x+(s.rng()-.5)*60,y:a.cave.y+(s.rng()-.5)*50,kind:'spot',uid:'spotT'};
         const v=lossAvoided(s,here,ctx)+.4*a.cul[2]+.35*(a.strategy?.trade??.5)+.3*disc-ctx.work(.5)-.4*ctx.travel(site)-1.5*(facil(s)?min(ctx.V.a||.3,.3):(ctx.V.a||.3))-(ctx.V.w||.2)+(facil(s)?min(.6,.15*rare(s,a))+.5*min(n,10):0);
-        ctx.consider({kind:'buildarchive',site,t:.5},v);
+        const project=standalone(s)?Valor.projeto(s,a,{
+          fluxoPorMin:lossFlow(s,a,here.filter(p=>!p.reg),ctx)+.25*lossFlow(s,a,here.filter(p=>p.reg),ctx),
+          custoMaterial:1.5*(ctx.V.a??.3)+(ctx.V.w??.2),
+          custoTurno:ctx.work(.5)+ctx.travel(site)}):v;
+        ctx.consider({kind:'buildarchive',site,t:.5},project);
       }
     }
     // 2. Cuidar da casa: registrar, auditar, compensar. O administrador atual, ou quem se disponha quando o posto está vago.
@@ -193,7 +233,7 @@ const Registro = (() => {
       const vacant=!keeper||keeper.dead;
       if(!vacant&&h.keeper!==a.id)continue;
       if(vacant&&disc<.45)continue;
-      const ps=near(s,h,650),unreg=claySt(a)>=TAB_CLAY?ps.filter(p=>!p.reg).length:0,debt=ps.filter(p=>p.reg&&(p.unrepaired?.some(d=>d.amount>.3))).length;
+      const ps=near(s,h,650),unreg=claySt(a)>=TAB_CLAY?ps.filter(p=>!p.reg).length:0,debt=ps.filter(p=>p.reg&&p.reg.by!=null&&(p.unrepaired?.some(d=>d.amount>.3))).length;
       if(!unreg&&!debt)continue;
       const v=.25+.55*min(1,unreg/4)+.6*min(1,debt/2)+.2*(h.keeper===a.id?1:0)+.3*disc+.15*a.cul[2]-ctx.work(.4)-.4*ctx.travel(h)+(facil(s)?.5*min(10,unreg):0);
       ctx.consider({kind:'archive',site:h,t:.4},v);
@@ -202,6 +242,20 @@ const Registro = (() => {
   // ---------- Execução ----------
   function finish(s,a,t){
     const E=s.econ,book=H(s);
+    if(t.kind==='writeHomeTablet'){
+      const p=t.pact;
+      if(!standalone(s)||!formal(s,a)||t.site!==a.cave||claySt(a)<TAB_CLAY||
+         !personalPacts(s,a).includes(p))return 0;
+      s.acc.input.a+=E.use(a,'a',TAB_CLAY);
+      const tablet={pact:p.id,home:a.cave.uid,author:a.id,frame:s.frame,weight:TAB_W};
+      homeTablets(s).push(tablet);
+      p.reg={by:null,home:a.cave.uid,author:a.id,frame:s.frame,tb:true};
+      a.writing_system=true;
+      tally(s,'regRegistered');tally(s,'regHomeTablets');tally(s,'regTabletClay',TAB_CLAY);
+      s.emit('rule',a.id,a.name+' registrou um pacto em uma tabuleta guardada em casa.',1,a.cave.x,a.cave.y);
+      a.detail='Gravou uma tabuleta de pacto.';
+      return 1;
+    }
     if(t.kind==='writeManual'||t.kind==='studyManual'){
       const h=t.site,r=s.tech.byId.get(t.recipe);
       if(!manualsOn(s)||!formal(s,a)||!r||!h||h.dead||!book.houses.includes(h))return 0;
@@ -229,6 +283,17 @@ const Registro = (() => {
       s.register(h);book.houses.push(h);a.admin=h.id;tally(s,'regBuilt');
       s.emit('build',a.id,a.name+' ergueu uma casa de tabuletas de argila e passou a cuidar dos registros.',1,h.x,h.y);
       a.detail='Ergueu uma casa de tabuletas.';
+      // Carry the founder's private tablets into the public collection, preserving the record.
+      if(standalone(s)){
+        for(const tablet of homeTablets(s).filter(r=>r.author===a.id&&r.home===a.cave.uid)){
+          const p=s.pacts.find(p=>p.id===tablet.pact&&p.reg?.author===a.id&&p.reg.by==null);
+          if(!p)continue;
+          p.reg={by:h.id,frame:tablet.frame,tb:true};
+          h.tablets++;h.regs++;h.tb=(h.tb||0)+1;h.tbWeight=(h.tbWeight||0)+tablet.weight;
+          if(typeof SacraCirculacao!=='undefined')SacraCirculacao.register(s,h,p);
+          book.homeTablets=book.homeTablets.filter(r=>r!==tablet);
+        }
+      }
       // Fundar a casa dá a ela crença entre quem fundou e quem está perto.
       if(facil(s)&&typeof Reify!=='undefined')for(const w of s.agents)if(!w.dead&&w.adult&&dist(w,h)<150)Reify.bump(w,'house:'+h.id,w===a?.35:.2);
       return 1;
@@ -254,6 +319,7 @@ const Registro = (() => {
           for(const q of witnesses)if(q&&!q.dead)Reify.bump(q,'house:'+h.id,.08);
         }
         p.reg={by:h.id,frame:s.frame,tb:true};h.tablets++;h.regs++;tally(s,'regRegistered');
+        if(standalone(s))a.writing_system=true;
         if(typeof SacraCirculacao!=='undefined')SacraCirculacao.register(s,h,p);
         for(const side of ['a','b']){
           const rep=Social.repOf(s,p,side);
@@ -262,7 +328,7 @@ const Registro = (() => {
       }
       // 2. Auditar: faltas sem reparo viram notícia (uma vez a cada 5 minutos por dívida).
       if(auditReady(s,h,ps,a))for(const p of ps){
-        if(!p.reg||(s.cfg.reifyGate!==0&&s.cfg.reify!==0&&p.reg.by!==h.id))continue;
+        if(!p.reg||p.reg.by==null||(s.cfg.reifyGate!==0&&s.cfg.reify!==0&&p.reg.by!==h.id))continue;
         for(const d of p.unrepaired||[]){
           if(d.amount<=.3||s.frame-(d.audited||-1e9)<5*FPM)continue;
           const bad=s.all[d.agentId];if(!bad||bad.dead)continue;
@@ -274,7 +340,7 @@ const Registro = (() => {
       }
       // 3. Compensar contas cruzadas entre registrados.
       const owed=[];
-      for(const p of ps){if(!p.reg)continue;for(const d of p.unrepaired||[])if(d.amount>EPS){const k=typeof Entes!=='undefined'?Entes.owedKeys(s,p,d):null;owed.push(k?{p,d,...k}:{p,d,who:d.agentId,to:Social.repOf(s,p,Social.sideOf(p,s.all[d.agentId])==='a'?'b':'a')?.id})}} // nó do ente (#147)
+      for(const p of ps){if(!p.reg||p.reg.by==null)continue;for(const d of p.unrepaired||[])if(d.amount>EPS){const k=typeof Entes!=='undefined'?Entes.owedKeys(s,p,d):null;owed.push(k?{p,d,...k}:{p,d,who:d.agentId,to:Social.repOf(s,p,Social.sideOf(p,s.all[d.agentId])==='a'?'b':'a')?.id})}} // nó do ente (#147)
       for(const x of owed){
         if(x.d.amount<=EPS)continue;
         // Ciclo de dívidas X→Y→Z→…→X (até 5 saltos, o bilateral é o ciclo de 2): quem deve a quem forma um grafo e o menor
@@ -300,7 +366,7 @@ const Registro = (() => {
     const w=.35+.5*min(1,(a.regDensity-4)/8)+.3*(a.strategy?.discipline??.5);
     V.a=max(V.a||0,w);
   }
-  function label(s,a,t){if(t.kind==='writeManual')return ['Gravando uma receita','build'];if(t.kind==='studyManual')return ['Estudando uma tabuleta','build'];return t.kind==='buildarchive'?['Erguendo uma casa de tabuletas','build']:['Cuidando das tabuletas','build']}
+  function label(s,a,t){if(t.kind==='writeHomeTablet')return ['Gravando uma tabuleta de pacto','build'];if(t.kind==='writeManual')return ['Gravando uma receita','build'];if(t.kind==='studyManual')return ['Estudando uma tabuleta','build'];return t.kind==='buildarchive'?['Erguendo uma casa de tabuletas','build']:['Cuidando das tabuletas','build']}
   // ---------- Por minuto ----------
   // Wergeld garantido em tabuleta (SPEC §19.2): a dívida de sangue que vence sem ser quitada, de quem não tem liquidez imediata (comida e conchas
   // abaixo do que falta), e que mora a menos de 650 px de uma casa de tabuletas com guardião vivo, não vira calote (rancor .8 e feud). Vira parcelamento
@@ -336,6 +402,7 @@ const Registro = (() => {
     }
     // Densidade de pactos ao redor de cada abrigo, onde ainda não há casa por perto.
     if(m%2===0)for(const a of s.agents){
+      if(standalone(s))a.regPersonal=a.adult?personalPacts(s,a).length:0;
       if(!a.adult||book.houses.some(h=>!h.dead&&dist(h,a.cave)<650)){a.regDensity=0;continue}
       a.regDensity=near(s,a.cave,600).length;
     }
@@ -347,7 +414,7 @@ const Registro = (() => {
   }
   function summary(s){
     const t=T(s),b=H(s),r=x=>+(x).toFixed(3);
-    return {manuais:b.houses.reduce((n,h)=>n+(h.manuals||[]).filter(m=>validManual(s,h,m)).length,0),manuaisGravados:t.manualWritten||0,manuaisEstudados:t.manualRead||0,manuaisPerdidos:(t.manualExpired||0)+(t.manualDestroyed||0),casas:b.houses.filter(h=>!h.dead).length,tabuletas:b.houses.reduce((v,h)=>v+h.tablets,0),argilaTabuletas:r(t.regTabletClay||0),pesoTabuletas:r(b.houses.reduce((v,h)=>v+(h.tbWeight||0),0)),auditorias:t.regAudits||0,compensacoes:t.regNets||0,multilaterais:t.regNetMulti||0,tabelas:t.regMandates||0,jubileus:t.regJubilees||0,perdoado:r(t.regJubileeUnits||0),divergencia:r(b.houses.filter(h=>h.mandate).reduce((v,h)=>v+divergence(s,h),0)/max(1,b.houses.filter(h=>h.mandate).length)),
+    return {manuais:b.houses.reduce((n,h)=>n+(h.manuals||[]).filter(m=>validManual(s,h,m)).length,0),manuaisGravados:t.manualWritten||0,manuaisEstudados:t.manualRead||0,manuaisPerdidos:(t.manualExpired||0)+(t.manualDestroyed||0),casas:b.houses.filter(h=>!h.dead).length,tabuletas:b.houses.reduce((v,h)=>v+h.tablets,0)+(b.homeTablets||[]).length,tabuletasAvulsas:(b.homeTablets||[]).length,argilaTabuletas:r(t.regTabletClay||0),pesoTabuletas:r(b.houses.reduce((v,h)=>v+(h.tbWeight||0),0)+(b.homeTablets||[]).reduce((v,t)=>v+t.weight,0)),auditorias:t.regAudits||0,compensacoes:t.regNets||0,multilaterais:t.regNetMulti||0,tabelas:t.regMandates||0,jubileus:t.regJubilees||0,perdoado:r(t.regJubileeUnits||0),divergencia:r(b.houses.filter(h=>h.mandate).reduce((v,h)=>v+divergence(s,h),0)/max(1,b.houses.filter(h=>h.mandate).length)),
       assumiram:t.regTakeover||0,wergeldParcelado:t.regWergeldPlano||0,wergeldFalhou:t.regWergeldFalta||0,taxas:r(t.regFees||0),faltaRegistrados:r((t.regM1||0)/max(1,t.regN1||0)),faltaOutros:r((t.regM0||0)/max(1,t.regN0||0)),
       amostra:(t.regN1||0)+'/'+(t.regN0||0)};
   }
