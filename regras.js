@@ -124,7 +124,7 @@ const Regras = (() => {
     // cfg.habitLoop=0 desliga.
     const hab=s.cfg.habitLoop===0||typeof Reify==='undefined'?0:.5*((a.instBelief?.['pact:'+kind]?.s||0)+(b.instBelief?.['pact:'+kind]?.s||0))/2;
     // Tabuleta por perto (escritura.js): vigiar, fazer cumprir e medir custam menos.
-    const esc=typeof Escritura==='undefined'?0:Escritura.cover(s,a,b);
+    const esc=max(typeof Escritura==='undefined'?0:Escritura.cover(s,a,b),ProvaEscrita.cover(s,a,b,kind));
     const total=esc>0?k*((negotiate+(monitor+enforce)*(1-.6*esc))*(1-hab)+measure*(1-.4*esc)):k*((negotiate+monitor+enforce)*(1-hab)+measure);
     // O proponente arca com mais da negociação; quem vê menos arca com mais da medição.
     return {a:total*.58,b:total*.42,total,negotiate,measure,monitor,enforce};
@@ -561,13 +561,15 @@ const Regras = (() => {
       for(const id of g.members){
         const m=s.all[id];if(!m||m.dead||!m.adult||m===lead)continue;
         const have=m.stock[T.good]+m.cave.stock[T.good];
-        let pay=min(have,T.due);if(s.econ.unit(T.good))pay=floor(pay+1e-9);
+        const unitPrice=ContasRacao.price(s,T.good);
+        const marks=ContasRacao.payTax(s,m,'group',g.id,T.due*unitPrice)/unitPrice;
+        let pay=min(have,max(0,T.due-marks));if(s.econ.unit(T.good))pay=floor(pay+1e-9);
         if(pay>1e-9){
           const x=s.econ.give(m,lead,T.good,pay);
           // O que está na caverna entra pelo estoque pessoal antes (use() consome os dois).
           s.acc.flows.tribute+=x;T.paid+=x;round+=x;
         }
-        const lack=max(0,T.due-pay);
+        const lack=max(0,T.due-pay-marks);
         m.reg&&(m.reg.taxNeed=lack);
         if(lack>.05){
           T.arrears+=lack;

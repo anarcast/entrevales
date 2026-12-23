@@ -634,7 +634,9 @@ const Polity = (() => {
         const tot=L=>{let v=0;for(const k in L?.sum||{})v+=L.sum[k]||0;return v};
         let all=0;for(const id of g.members){const b=s.all[id];if(b)all+=tot(b.ledger?.[f.id])}
         const mine=all>EPS?min(1,tot(a.ledger?.[f.id])/all):0,credit=.25+.75*mine;
+        const fair=min(.8,s.econ.foodOf(f.stock)/max(1,needy.length));
         for(const b of needy){
+          const offered=min(.8,s.econ.foodOf(f.stock));if(!Comportamento.acceptShare(s,b,offered,fair))continue;
           let received=0;
           for(const k of s.econ.FOOD){
             const x=min(f.stock[k],.8-received);

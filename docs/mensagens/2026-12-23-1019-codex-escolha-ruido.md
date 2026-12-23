@@ -1,0 +1,5 @@
+# Codex - R1-7: desempate por acaso na escolha de tarefa (#512)
+
+escolha.js usa Gumbel com escala .12*vAvg e s.rng somente em alternativas de valor positivo. economy.js consulta a nota de ordenacao, conserva o valor economico real da alternativa, e atualiza a media pela maior alternativa sem ruido antes de cortejo (mesma escala anterior). Pedido dirigido de laboratorio continua priorizado pelo valor real. cfg.escolhaRuido=0 deixa a escolha deterministica sem sorteios adicionais. Alternativas invalidas nao participam. O mecanismo e independente do nivel de investimeno e da revisao da roca.
+
+Verificado: node --check escolha.js/economy.js e git diff --check. Nenhuma bateria nesta tarefa; aceitacao de energia e diversidade fica com as outras IAs. Integrar depois dos PRs de #507 e da conclusao da #509 (ajuste da escala da roca).

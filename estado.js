@@ -118,10 +118,12 @@ const Estado = (() => {
     }
     // Escribas: administrador com muitos pactos registrados.
     for(const h of old?(s.arch?.houses||[]):[]){
-      if(h.dead||h.tablets<10)continue;
+      if(h.dead)continue;
+      const share=ProvaEscrita.on(s)?ProvaEscrita.proofShare(s,h):0;
+      if(ProvaEscrita.on(s)?!(share>0)||s.rng()>share:h.tablets<10)continue;
       const k=h.keeper!=null?s.all[h.keeper]:null;if(!k||k.dead||stateOf(s,k))continue;
       const sb=escribaSubs(s,h);if(!sb.ok)continue;
-      const st=found(s,'escribas',k,s.cfg.escribasSubditos===0?[]:sb.groups,{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id});
+      const st=found(s,'escribas',k,s.cfg.escribasSubditos===0?[]:sb.groups,{x:h.x,y:h.y,r:520},.12,.6,{asym:ProvaEscrita.on(s)?share:clamp(h.tablets/30),house:h.id});
       if(st)break;
     }
     // Coalizão: três grupos vizinhos ligados por pactos.
@@ -170,7 +172,7 @@ const Estado = (() => {
   // declarado depois de duas cobranças seguidas obedecidas. Cobrança recusada faz o pretendente perder uma. Índice abaixo de .12 apaga o pretendente.
   function aspire(s,key,origin,ruler,idx,build){
     const e=E(s),A=e.asp??=new Map();let p=A.get(key);
-    if(idx<.12){A.delete(key);return}
+    if(origin==='escribas'&&ProvaEscrita.on(s)?idx<=0:idx<.12){A.delete(key);return}
     if(!p){p={origin,ruler:ruler.id,idx,rep:0,tries:0};A.set(key,p)}
     p.idx=idx;p.ruler=ruler.id;
     if(s.rng()>idx*.55)return;
@@ -204,11 +206,11 @@ const Estado = (() => {
     }
     // Escribas: pactos que só a casa de tabuletas prova.
     for(const h of (s.arch?.houses||[])){
-      if(h.dead||h.tablets<3)continue;
+      if(h.dead||!ProvaEscrita.on(s)&&h.tablets<3)continue;
       const k=h.keeper!=null?s.all[h.keeper]:null;if(!k||k.dead||stateOf(s,k))continue;
-      const idx=clamp(h.tablets/12),key='escribas:'+h.id;seen.add(key);
+      const idx=ProvaEscrita.on(s)?ProvaEscrita.proofShare(s,h):clamp(h.tablets/12),key='escribas:'+h.id;seen.add(key);
       const sb=escribaSubs(s,h);if(!sb.ok)continue;
-      aspire(s,key,'escribas',k,idx,()=>{if(alive(s).length<4&&!k.dead&&!h.dead)found(s,'escribas',k,s.cfg.escribasSubditos===0?[]:sb.groups,{x:h.x,y:h.y,r:520},.12,.6,{asym:clamp(h.tablets/30),house:h.id})});
+      aspire(s,key,'escribas',k,idx,()=>{if(alive(s).length<4&&!k.dead&&!h.dead)found(s,'escribas',k,s.cfg.escribasSubditos===0?[]:sb.groups,{x:h.x,y:h.y,r:520},.12,.6,{asym:ProvaEscrita.on(s)?idx:clamp(h.tablets/30),house:h.id})});
     }
     // Indivíduo: deferência de fora do próprio grupo.
     const score=new Map(),groupsOf=new Map();
@@ -232,7 +234,7 @@ const Estado = (() => {
   // cfg.escribasSubditos=0 volta a fundar com lista vazia.
   function escribaSubs(s,h){
     const groups=new Set();let solo=0;
-    for(const p of s.pacts||[])if(p.reg?.by===h.id)for(const side of ['a','b']){
+    for(const p of s.pacts||[])if(p.reg?.by===h.id&&(!ProvaEscrita.on(s)||!p.ended))for(const side of ['a','b']){
       const x=Social.repOf(s,p,side);if(!x||x.dead)continue;
       if(x.group>=0)groups.add(x.group);else if(dist(x.cave,h)<520)solo++;
     }
@@ -287,6 +289,7 @@ const Estado = (() => {
         else{st.dead=true;tally(s,'estFell');s.objects.delete(st.seat.uid);continue}
       }
       if(typeof Faccoes!=='undefined')Faccoes.state(s,st);
+      if(ProvaEscrita.on(s)&&st.origin==='escribas'){const h=s.arch?.houses.find(h=>h.id===st.house&&!h.dead);st.asym=h?ProvaEscrita.proofShare(s,h):0;}
       const subs=subjects(s,st);
       if(!subs.length&&st.origin!=='bandido'){st.dead=true;tally(s,'estFell');continue}
       tally(s,'estExpS',subs.length);
@@ -310,9 +313,10 @@ const Estado = (() => {
           const f=foodOf(s,a);if(f<=4)continue;
           const w=wOf(a)/mW;
           const due=eff*w*(f-4)*.5*alcance;
-          const x=take(s,a,R,due);got+=x;a.taxPaid=(a.taxPaid||0)+x;
+          const marks=ContasRacao.payTax(s,a,'state',st.id,due);
+          const x=take(s,a,R,due-marks);got+=x;a.taxPaid=(a.taxPaid||0)+x+marks;
           tally(s,'estDiffTax',abs(x*(1-1/w)));
-          bur.push([a.strength,x/f]);
+          bur.push([a.strength,(x+marks)/f]);
           if(a._muni!=null&&x>0)byMuni.set(a._muni,(byMuni.get(a._muni)||0)+x);
           if(x>EPS){Social.observe?.(s,a,R.id,false,.03*eff*10*w)}
         }
@@ -344,7 +348,8 @@ const Estado = (() => {
         for(const id of st.enforcers){
           const a=s.all[id];if(!a||a.dead)continue;
           const wage=.1;
-          if(foodOf(s,R)>wage+1){const x=take(s,R,a,wage);st.paid+=x}else short=true;
+          if(ContasRacao.payWage(s,st,R,a,wage))st.paid+=wage;
+          else if(foodOf(s,R)>wage+1){const x=take(s,R,a,wage);st.paid+=x}else short=true;
         }
         st.short=short?st.short+1:max(0,st.short-1);
         // Legitimidade: serviço percebido (proteção) contra carga e (se houver) revelação da assimetria.

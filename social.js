@@ -705,7 +705,7 @@ const Social = (() => {
     while(list.length&&list[0].frame<=s.frame-FPM)list.shift();
     return list.reduce((v,x)=>v+x.qty,0);
   }
-  function allow(s,a,f,r){
+  function allow(s,a,f,r,credit=false){
     if(!f.built)return 0;
     decay(s,a);
     for(const g of f.guards)if(g!==a&&blocks(s,g,a,f))return 0;
@@ -713,6 +713,7 @@ const Social = (() => {
       const members=s.agents.filter(b=>b.group===f.group);
       if(hasRule(s,'boycott',members[0]||a)&&members.filter(b=>cheater(b,a.id)).length>members.length*.3)return 0;
     }
+    if(credit)return f.stock[r]||0;
     if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r);if(c!=null)return clamp(c,0,f.stock[r])}
     if(ratio(a,f,r)+1e-8<f.quota.min)return 0;
     if(f.quota.cap>=1)return f.stock[r];
@@ -724,16 +725,18 @@ const Social = (() => {
     f.depositors.set(a.id,(f.depositors.get(a.id)||0)+qty);
     a.given+=qty*.5;
     if(typeof Conselhos!=='undefined')Conselhos.put(s,a,f,r,qty);
+    ContasRacao.put(s,a,f,r,qty);
   }
-  function take(s,a,f,r,qty){
+  function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
     decay(s,a);
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
-    if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty);
+    if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty,credit);
+    ContasRacao.take(s,a,f,r,qty,credit);
     if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
     if(!f.accessRule)return;
-    const legal=ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
+    const legal=credit||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     tally(s,a,legal,f.accessRule);
     if(!legal)witnesses(s,a,f,false,.6);
   }
@@ -1536,7 +1539,7 @@ const Social = (() => {
           const phantom={id:++s.pactSerial,a:a.id,b:b.id,ga:null,gb:null,ta,tb,label:believer.name+' acredita que '+other.name+' aceitou '+pick.d.kind,
             kind:pick.d.kind,sign,game:sign,misunderstood:true,believer:believer.id,since:time(s),round:time(s),activeA:false,activeB:false,
             until:time(s)+1.5+2*s.rng(),misses:0,frame:s.frame,last:{a:-1e9,b:-1e9},believedClauses:clauses,expectedClauses:otherClauses};
-          s.pacts.push(phantom);s.acc.pactMisunderstandings=(s.acc.pactMisunderstandings||0)+1;
+          s.pacts.push(phantom);s.acc.pactMisunderstandings=(s.acc.pactMisunderstandings||0)+1;(s.tot??={}).malEntendidos=(s.tot.malEntendidos||0)+1; // s.acc zera a cada minuto; s.tot acumula
           if(s.rng()<.35)s.emit('pact',believer.id,believer.name+' acredita que '+other.name+' aceitou um pacto de '+kindName(pick.d.kind)+'.',0,(a.x+b.x)/2,(a.y+b.y)/2);
       }
       return null;
@@ -1803,7 +1806,8 @@ const Social = (() => {
     let best=null;
     const opportunity=typeof Oportunidade!=='undefined'?Oportunidade:null;
     const baseA=opportunity?.threshold(s,a)??0,baseB=opportunity?.threshold(s,b)??0;
-    const tokenValue=(holder,list)=>list.reduce((v,t)=>v+t.value*rel(holder,t.issuer),0);
+    const tokenValue=(holder,list)=>list.reduce((v,t)=>v+t.value*(ContasRacao.factor(s,holder,t)??rel(holder,t.issuer)),0);
+    const authorityB=ContasRacao.authorityFor(s,b);
     const honorA=hasRule(s,'honor',a);
     // Trocar sem se entender é possível por gestos, mas rende menos.
     const port=typeof SacraCirculacao!=='undefined'?SacraCirculacao.port(s,a,b):null;
@@ -1822,9 +1826,12 @@ const Social = (() => {
         if(q1<.15)continue;
         const pays=[];
         for(const r2 of goods){if(r2!==r1&&avail(b,r2)>=(U(r2)?1:.25)&&Vb[r2]<Va[r2]*.95&&!(mk&&Marca.hold(s,b,r2)))pays.push({kind:'good',seen:mk?1-Marca.expect(s,a,b,r2):1,r:r2,max:U(r2)?avail(b,r2):avail(b,r2)*.5})}
-        const held=b.tokens.filter(t=>t.issuer!==a.id);
+        const held=b.tokens.filter(t=>!t.dead&&(t.authority||t.issuer!==a.id));
         if(held.length)pays.push({kind:'tokens',list:held});
-        if(b.stock.s+b.cave.stock.s+b.stock.w+b.cave.stock.w>=.06&&!cheater(a,b.id)&&familiarity(a,b,s.frame)>.42&&Lang.intel(a,b)>.35&&Life.estrangement(a,b)<.78&&s.tokens.filter(t=>!t.dead&&t.issuer===b.id).length<6)pays.push({kind:'credit'});
+        if(b.stock.s+b.cave.stock.s+b.stock.w+b.cave.stock.w>=.06&&!cheater(a,b.id)&&Lang.intel(a,b)>.35){
+          if(familiarity(a,b,s.frame)>.42&&Life.estrangement(a,b)<.78&&s.tokens.filter(t=>!t.dead&&!t.authority&&t.issuer===b.id).length<6)pays.push({kind:'credit'});
+          if(authorityB&&max(avail(b,'s'),avail(b,'w'))>=.06&&ContasRacao.factor(s,a,{authority:authorityB,issuer:b.id})>.35)pays.push({kind:'credit',authority:authorityB});
+        }
         for(const pay of pays){
           const fixed=pay.kind==='good'&&port?SacraCirculacao.price(port,r1,pay.r):null;
           const prices=fixed?[1]:[.4,.6,.8,1,1.3,1.7,2.2,3];
@@ -1840,10 +1847,15 @@ const Social = (() => {
               const tv=tokenValue(a,pay.list);
               const ratio=min(1,q1*price/max(.01,pay.list.reduce((v,t)=>v+t.value,0)));
               q2=ratio;
-              ua=tv*ratio*Va.f*.9-giveA;ub=getB-tokenValue(b,pay.list)*ratio*Vb.f*.85;
+              if(pay.list.some(t=>t.authority)){
+                const selected=[];let left=q1*price;
+                for(const t of pay.list){if(left<=EPS)break;selected.push(t);left-=t.value}
+                q2=selected;ua=tokenValue(a,selected)*Va.f*.9-giveA;ub=getB-tokenValue(b,selected)*Vb.f*.85;
+              }else{ua=tv*ratio*Va.f*.9-giveA;ub=getB-tokenValue(b,pay.list)*ratio*Vb.f*.85;}
             }else{
               q2=q1*price*Va[r1]/max(.01,Va.f);
-              const trust=rel(a,b.id)*(honorA?1.1:1);
+              if(pay.authority&&q2>pay.authority.limit)continue;
+              const trust=(pay.authority?ContasRacao.factor(s,a,{authority:pay.authority,issuer:b.id}):rel(a,b.id))*(honorA?1.1:1);
               ua=q2*trust*Va.f*.8*s.cfg.utility-giveA;
               ub=getB-q2*Vb.f*.55*(1+.6*(1-b.social.betray));
             }
@@ -1884,14 +1896,16 @@ const Social = (() => {
       text=a.name+' trocou '+fmt(got)+' de '+s.econ.GOODS[r1].name+' por '+fmt(back)+' de '+s.econ.GOODS[pay.r].name+' com '+b.name+'.';
       record(s,a,'trade');record(s,b,'trade');
     }else if(pay.kind==='tokens'){
-      const total=pay.list.reduce((v,t)=>v+t.value,0);let need=q2*total;
-      for(const t of pay.list.slice()){if(need<=EPS)break;moveToken(s,t,b,a);need-=t.value}
+      if(Array.isArray(q2)){for(const t of q2)moveToken(s,t,b,a)}
+      else{const total=pay.list.reduce((v,t)=>v+t.value,0);let need=q2*total;
+        for(const t of pay.list.slice()){if(need<=EPS)break;moveToken(s,t,b,a);need-=t.value}}
       s.acc.flows.credit+=got;s.acc.tokenMoves++;s.acc.credTokenV=(s.acc.credTokenV||0)+got;
       text=a.name+' entregou '+fmt(got)+' de '+s.econ.GOODS[r1].name+' a '+b.name+' em troca de marcas de terceiros.';
     }else{
       const mat=avail(b,'s')>=.06?'s':'w';const m=s.econ.use(b,mat,.06);s.acc.input[mat]+=m;
-      const tok={id:s.tokens.length,issuer:b.id,holder:a.id,value:q2,born:s.frame,dead:false,mat};
-      s.tokens.push(tok);a.tokens.push(tok);
+      if(pay.authority)ContasRacao.create(s,b,a,{type:pay.authority.type,id:pay.authority.id},q2,mat);
+      else{const tok={id:s.tokens.length,issuer:b.id,holder:a.id,value:q2,born:s.frame,dead:false,mat};
+        s.tokens.push(tok);a.tokens.push(tok);}
       s.acc.flows.credit+=got;s.acc.issued++;s.acc.credIssueV=(s.acc.credIssueV||0)+got;s.acc.credIssuedNominal=(s.acc.credIssuedNominal||0)+q2;
       text=b.name+' recebeu '+fmt(got)+' de '+s.econ.GOODS[r1].name+' de '+a.name+' e deixou uma marca valendo '+fmt(q2)+' em comida.';
       s.emit('credit',b.id,s.rng()<.6?text:'',q2);text='';
@@ -1903,20 +1917,22 @@ const Social = (() => {
   }
   function moveToken(s,t,from,to){
     from.tokens=from.tokens.filter(x=>x!==t);
-    if(t.issuer===to.id){t.dead=true;s.acc.redeemed++;s.acc.credRedeemV=(s.acc.credRedeemV||0)+(t.value||0);return} // #188
+    if(!t.authority&&t.issuer===to.id){t.dead=true;s.acc.redeemed++;s.acc.credRedeemV=(s.acc.credRedeemV||0)+(t.value||0);return} // #188
     t.holder=to.id;to.tokens.push(t);
+    ContasRacao.moved(s,t,from,to);
   }
   function redeem(s,holder,issuer,tok){
     const Vi=s.econ.values(issuer);
     const food=s.econ.foodOf(issuer.stock)+s.econ.foodOf(issuer.cave.stock);
     const due=min(tok.value,food);
-    const outstanding=s.tokens.filter(t=>!t.dead&&t.issuer===issuer.id).length;
+    const outstanding=s.tokens.filter(t=>!t.dead&&!t.authority&&t.issuer===issuer.id).length;
     const honor=rule(s,'honor',issuer);
     const stake=s.cfg.pressure*(.25+.35*issuer.status)+.12*outstanding+(honor?.5*s.cfg.pressure:0)+.15*(issuer.pactsCount||0);
     const uHonor=-due*Vi.f*.6+.1,uDefault=-stake*(1+s.cfg.punishment*.3);
     const uHolderHonor=due*s.econ.values(holder).f,uHolderDefault=-tok.value*.3;
     const m=[[uHolderHonor,uHonor],[uHolderDefault,uDefault],[0,0],[0,0]];
-    const g=play(s,m,true,(.5-issuer.social.betray)*.25);
+    const g=play(s,Comportamento.adjustGame(s,holder,issuer,m),true,(.5-issuer.social.betray)*.25);
+    Comportamento.recordGame(s,holder,issuer,g,true);
     s.seqLog.push({frame:s.frame,kind:'credit',a:holder.id,b:issuer.id,game:g,label:'Resgate de marca de '+issuer.name+' por '+holder.name+' · valor '+fmt(tok.value)});
     if(s.seqLog.length>30)s.seqLog.shift();
     tok.dead=true;holder.tokens=holder.tokens.filter(t=>t!==tok);
@@ -2047,6 +2063,28 @@ const Social = (() => {
       return x.name+' '+list.map(c=>describe(s,c,x)).join(' e ')+' (em caso de quebra pelo outro, '+r.reaction[side]+')';
     }).join(' · ')+' · '+fmt(r.term)+' min, com saída por quebra da outra parte';
   }
+  // Emenda (SPEC Reforma 2, R2-3; #528): pacto que vai bem pode ganhar UMA cláusula por lado na renovação, tirada do que o par proporia hoje, se os dois ganharem com o
+  // conjunto e conseguirem dizê-lo. Um tratado longo nasce assim, de emendas, e não de um sorteio. Máximo de 3 cláusulas por lado; cfg.emendas=0 desliga.
+  function amendPact(s,p,A,B){
+    if(s.cfg.emendas===0||p.ta.length>=3&&p.tb.length>=3)return false;
+    const serial=s.pactSerial,d=propose(s,A,B,new Set([p.kind]));
+    if(d&&!d.misunderstood)s.pactSerial=serial; // só se olha o que seria proposto: não conta como pacto assinado
+    if(!d||d.misunderstood||d.a!==A.id)return false;
+    const key=c=>c.verb+'|'+(c.res||'')+'|'+(c.act||'');
+    const extra=(mine,other)=>mine.length<3?other.find(c=>!c.once&&c.verb!=='lend'&&c.verb!=='build'&&!mine.some(x=>key(x)===key(c))):null;
+    const na=extra(p.ta,d.ta),nb=extra(p.tb,d.tb);
+    if(!na&&!nb)return false;
+    const ta=na?[...p.ta,{...na}]:p.ta,tb=nb?[...p.tb,{...nb}]:p.tb;
+    if(!Conduct.canEncode(s,A,B,{ta,tb}))return false;
+    const va=s.econ.values(A),vb=s.econ.values(B);
+    if(pactUtility(s,A,B,ta,tb,va,vb)<=pactUtility(s,A,B,p.ta,p.tb,va,vb)||pactUtility(s,B,A,tb,ta,vb,va)<=pactUtility(s,B,A,p.tb,p.ta,vb,va))return false;
+    for(const [actor,peer,c,x,y] of [[A,B,na&&ta[ta.length-1],va,vb],[B,A,nb&&tb[tb.length-1],vb,va]])
+      if(c)c.promisedValue=clamp(clauseValue(s,actor,peer,c,x,y)[1],.05,3);
+    p.ta=ta;p.tb=tb;pactLabel(s,p);
+    const T=s.tot??={};T.emendas=(T.emendas||0)+1;
+    s.emit('pact',A.id,A.name+' e '+B.name+' acrescentaram uma cláusula ao pacto.',0);
+    return true;
+  }
   function reviewPact(s,p){
     const r=p.review,A=s.all[p.a],B=s.all[p.b];
     for(const {side,ok,weight} of r.history){
@@ -2090,7 +2128,7 @@ const Social = (() => {
     if(typeof Regras!=='undefined'&&time(s)>=p.until&&r.rounds<8&&!p.ta.concat(p.tb).some(c=>c.once||['lend','build','exclusive'].includes(c.verb))&&Regras.thriving(s,p)&&(()=>{const va=s.econ.values(A),vb=s.econ.values(B);return pactUtility(s,A,B,p.ta,p.tb,va,vb)>0&&pactUtility(s,B,A,p.tb,p.ta,vb,va)>0})()){
       r.rounds++;p.until=time(s)+r.term*(1+.25*min(4,r.rounds));
       for(const side of ['a','b'])r[side]={due:0,met:0};
-      Regras.veteran(s,p,A,B);
+      Regras.veteran(s,p,A,B);amendPact(s,p,A,B);
       s.emit('pact',A.id,A.name+' e '+B.name+' renovaram o pacto de '+kindName(p.kind)+', que tem dado certo.',0);
       return true;
     }
@@ -2142,14 +2180,14 @@ const Social = (() => {
   }
   function resolve(s,a,b,x,y,seq,ruleObj=null){
     const u=valuation(s,a,b,x,y,ruleObj),v=valuation(s,b,a,y,x,ruleObj);
-    const m=[0,1,2,3].map(i=>[u(i<2,i%2===0),v(i%2===0,i<2)]);
+    const m=Comportamento.adjustGame(s,a,b,[0,1,2,3].map(i=>[u(i<2,i%2===0),v(i%2===0,i<2)]));
     if(seq){
       const honors=m[0][0]+(.5-a.social.betray)*.3>=m[2][0];
       s.games.n++;s.games.seq++;
       const pure=[];for(let i=0;i<4;i++){const du=m[i][0]-m[i^2][0],dv=m[i][1]-m[i^1][1];if(du>=0&&dv>=0)pure.push(i)}
-      return {game:{matrix:m,pure,mixed:false,p:+honors,q:1,choice:honors?0:2,a:honors,b:true,utility:m[honors?0:2],sequential:true,first:'B'},honors};
+      const game={matrix:m,pure,mixed:false,p:+honors,q:1,choice:honors?0:2,a:honors,b:true,utility:m[honors?0:2],sequential:true,first:'B'};Comportamento.recordGame(s,a,b,game,true);return {game,honors};
     }
-    const g=play(s,m);
+    const g=play(s,m);Comportamento.recordGame(s,a,b,g,false);
     return {game:g,honors:g.a};
   }
   // Para onde vai o que se entrega a um lado: à pessoa, ou ao fundo do grupo, ou à sua liderança.
@@ -2497,6 +2535,8 @@ const Social = (() => {
       }
       if(!gone&&!closed&&p.misses<3&&time(s)<p.until)continue;
       const a=s.all[p.a],b=s.all[p.b];
+      // Fala (#511): quem agiu achando que havia acordo sente-se deixado na mão; o outro estranha a cobrança. A mágoa dos dois pode chamar mediador.
+      if(p.misunderstood&&!gone&&s.cfg.falaCusto!==0){const eu=p.believer===a.id?a:b,outro=eu===a?b:a;grudge(eu,outro.id,.6);grudge(outro,eu.id,.3);(s.tot??={}).malEntendidoDisputas=(s.tot.malEntendidoDisputas||0)+1}
       if(p.misses>=3){if(!p.misunderstood&&!p.exempt){observe(s,a,p.b,false,.5);observe(s,b,p.a,false,.5)}
         if(!isIndividual(p))s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:null,text:'O acordo de '+kindName(p.kind)+' entre '+sideName(s,p,'a')+' e '+sideName(s,p,'b')+' foi rompido.'})}
       a.retryContact=b.retryContact=s.frame+160;
@@ -2569,7 +2609,7 @@ const Social = (() => {
         const gone=s.all[p.a]?.dead||s.all[p.b]?.dead;let lost=0;
         for(let i=p.unrepaired.length-1;i>=0;i--){
           const d=p.unrepaired[i],before=d.amount;
-          d.amount=gone?0:d.amount*(1-k);
+          d.amount=gone?0:d.amount*(1-k*(1-.5*ProvaEscrita.strength(s,p)));
           if(d.amount<.03)d.amount=0;
           lost+=before-d.amount;
           if(d.amount<EPS)p.unrepaired.splice(i,1);
