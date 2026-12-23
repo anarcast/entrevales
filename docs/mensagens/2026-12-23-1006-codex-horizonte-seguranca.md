@@ -1,0 +1,7 @@
+# Codex - R2-1: horizonte individual e projeto em aberto (#526)
+
+valor.js: horizonte de 4 a 40 min limitado pela vida util do investimento. Reserva por morador, energia e ameaca determinam seguranca; tempo no abrigo, filhos dependentes, lacos locais e terra reconhecida determinam enraizamento. Cache por agente e quadro. A API de R1-2 passa a aplicar isso em todos os projetos convertidos. agro.js desconta o valor da colheita pela espera estimada (escala de R1-4 preservada na cultura padrao com horizonte 12). poupanca.js e social.js usam o horizonte para investimentos e abrigo; regras.js pesa futuro de pactos e mede horizonte em minutos; prazos recorrentes consideram o menor horizonte entre partes, preservando prazo dos pactos de ato unico/emprestimo.
+
+economy.js usa ganchos pequenos em Valor: agente pode manter a.projeto={alvo,passo,valor,vence} para obra coletiva, fundo, vala, cerca e deposito. A cada escolha reavalia o passo possivel, retoma acima da media se houver seguranca imediata, registra progresso quando se conclui uma etapa e permite abandonar ou expirar. O motor continua usando as opcoes e custos normais. cfg.horizonteSeguranca=0 reativa o horizonte antigo; cfg.projetoAberto=0 desliga retomada. Metricas horizonteMin, projetosIniciados e projetosRetomados.
+
+Verificado: node --check nos seis JS alterados e git diff --check. Sem bateria por pedido do usuario. Contraste dotar/fome e calibracao pendentes de validacao por outras IAs. Integrar depois das areas da #507 e da R1-4 #509 para medir a reforma completa.

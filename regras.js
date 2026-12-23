@@ -38,7 +38,7 @@ const Regras = (() => {
 
   // ---------- Horizonte e internalização ----------
   // Paciência entre .6 (imediatista) e 1,1 (olha longe). Pesa os ganhos futuros de pactos e do que se perde ao quebrá-los.
-  const patience=(s,a)=>clamp(1.15-.65*of(s,a).disc,.6,1.1);
+  const patience=(s,a)=>Valor.segurancaOn(s)?Valor.horizonte(s,a)/12:clamp(1.15-.65*of(s,a).disc,.6,1.1);
   // Culpa/vergonha: o que a norma pesa para quem a levou para dentro, mesmo sem ninguém olhando.
   function guilt(s,a,r){
     const w=of(s,a).intern[r.kind]||0;
@@ -49,7 +49,7 @@ const Regras = (() => {
     // Horizonte: quem tem laços, filhos pequenos e fartura olha mais longe; a privação encurta o horizonte.
     let kids=0;for(const id of a.kids||[]){const k=s.all[id];if(k&&!k.dead&&k.age<10)kids++}
     const hungry=clamp((55-a.energy)/55);
-    const target=clamp(.62-.06*min(5,a.ties.size)-.07*min(3,kids)+.3*hungry+(a.adult?0:.1)+(hash(a.id)-.5)*.2);
+    const target=Valor.segurancaOn(s)?clamp(1-(Valor.horizonte(s,a)-4)/36):clamp(.62-.06*min(5,a.ties.size)-.07*min(3,kids)+.3*hungry+(a.adult?0:.1)+(hash(a.id)-.5)*.2);
     R.disc+=.04*(target-R.disc);
     // Internalização: cresce com a convivência com a norma (prevalência) e é muito mais rápida na infância.
     const young=a.age<16?2.2:1,seen={};
@@ -1469,6 +1469,8 @@ const Regras = (() => {
     // Resumo para análise.
     let wsum=0,n=0,dsum=0,isum=0;
     for(const a of s.agents){const r=of(s,a);dsum+=r.disc;let w=0,c=0;for(const k in r.intern){w+=r.intern[k];c++}isum+=c?w/c:0;wsum+=r.bel.comply;n++}
+    const adults=s.agents.filter(a=>a.adult&&!a.dead);
+    m.horizonteMin=adults.length?adults.reduce((v,a)=>v+Valor.horizonte(s,a),0)/adults.length:0;
     m.horizonte=n?1-dsum/n:0;m.internalizacao=n?isum/n:0;m.crencaCumprimento=n?wsum/n:0;
     m.custoTransacao=R.txPaid;m.pactosComCusto=R.txN;
   }

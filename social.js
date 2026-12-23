@@ -782,7 +782,7 @@ const Social = (() => {
       const d=max(0,def(L+1)-home)-max(0,def(L)-home);
       g+=(b===a?1:clamp(kin))*attackRate(s,b.danger)*d;
     }
-    const horizon=25+max(0,(s.frame-(f.born||0))/Life.FPM);
+    const horizon=Valor.segurancaOn(s)?Valor.horizonte(s,a):25+max(0,(s.frame-(f.born||0))/Life.FPM);
     return g*horizon*nightFrac*dmg*(V?.f||.3);
   }  function buildProject(s,a,V){
     if(!a.adult||a.pregnant)return null;
@@ -2046,7 +2046,8 @@ const Social = (() => {
   function stipulate(s,p,a,b){
     const horizon=(x,y)=>Math.round(14+14*rel(x,y)+12*familiarity(x,y,s.frame)+8*x.strategy.loyal);
     const reaction=x=>x.boldness>1.05?(x.threat>.2?'revide':'saque'):x.strategy.loyal>.5?'multa':'boicote';
-    const term=p.ta.concat(p.tb).some(c=>c.once||c.verb==='lend')?p.until-time(s):max(Math.ceil(p.until-time(s)),min(horizon(a,b),horizon(b,a)));
+    const legacy=max(Math.ceil(p.until-time(s)),min(horizon(a,b),horizon(b,a)));
+    const term=p.ta.concat(p.tb).some(c=>c.once||c.verb==='lend')?p.until-time(s):Valor.segurancaOn(s)?max(1,Math.round(min(legacy,Valor.horizonte(s,a),Valor.horizonte(s,b)))):legacy;
     p.until=time(s)+term;
     p.review={term,next:s.frame+FPM,rounds:0,history:[],reaction:{a:reaction(a),b:reaction(b)},
       expected:{a:rel(b,a),b:rel(a,b)},a:{due:0,met:0},b:{due:0,met:0}};
