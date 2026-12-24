@@ -6,7 +6,7 @@
   "familia": { "nome": "Família e gerações", "texto": "Quem nasce, quem cria, quem cuida e quem herda.",
     "modulos": ["reproducao.js", "casamento.js", "avos.js", "sustento.js", "redecuidado.js", "cuidado.js", "contas-idade.js", "migrante.js"] },
   "decisao": { "nome": "Decisão de cada pessoa", "texto": "Como alguém escolhe o que fazer: valor, hábito, risco, herança e acaso.",
-    "modulos": ["economy.js", "valor.js", "escolha.js", "comportamento.js", "oportunidade.js", "genome.js", "habito.js", "causal.js", "poupanca.js", "sondagem.js"] },
+    "modulos": ["economy.js", "valor.js", "escolha.js", "comportamento.js", "oportunidade.js", "custos.js", "genome.js", "habito.js", "causal.js", "poupanca.js", "sondagem.js"] },
   "comida": { "nome": "Comida e roça", "texto": "Plantar, colher, criar, cozinhar, guardar e perder.",
     "modulos": ["agro.js", "lavoura.js", "cuisine.js", "mofo.js", "racao.js", "apiario.js", "cera.js", "domar.js", "destilar.js", "moagem.js", "moinho.js", "moinhotempo.js", "moinhouso.js"] },
   "tecnica": { "nome": "Técnica e ofícios", "texto": "Transformar materiais, descobrir, ensinar e registrar o saber.",

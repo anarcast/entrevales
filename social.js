@@ -1475,6 +1475,9 @@ const Social = (() => {
     const R=typeof Regras!=='undefined'?Regras:null,th=R?R.disagree(s,a,b):null;
     const blood=bloodOpen(s,a,b);
     const Xa=pactRel(s,a,b),Xb=pactRel(s,b,a);
+    // Custo de combinar em tempo (custos.js, #645); cfg.custosReais=0 volta a Regras.txCost.
+    const CR=R&&typeof Custos!=='undefined'&&Custos.on(s)?Custos.par(s,a,b):null;
+    const conta=(x,y,meu,dele,Vx,Vy)=>{let pago=0,vem=0;for(const c of meu)pago+=clauseValue(s,x,y,c,Vx,Vy)[0];for(const c of dele)vem+=clauseValue(s,y,x,c,Vy,Vx)[1];return {pago,vem}};
     for(const d of designs(s,a,b)){
       // Um par pode ter vários pactos, mas não dois do mesmo tipo.
       if(had?.has(d.kind)||only&&!only(d))continue;
@@ -1483,7 +1486,9 @@ const Social = (() => {
       const trapaca=s.cfg.causalPactos!==0&&(cheater(a,b.id)||cheater(b,a.id));
       if(trapaca){const tt=d.make(.2,.2);if(simples([...tt.ta,...tt.tb])){const t=s.tot??={};t.pactoRecusaTrapaca=(t.pactoRecusaTrapaca||0)+1;continue}}
       let best=null,bu=-1e9,bv=-1e9;
-      const tx=R?R.txCost(s,a,b,d.kind):null;
+      let tx=null;
+      if(CR){const m=d.make(.2,.2);tx=Custos.trato(s,CR,d.kind,m.ta,m.tb,conta(a,b,m.ta,m.tb,Va,Vb),conta(b,a,m.tb,m.ta,Vb,Va))}else if(R)tx=R.txCost(s,a,b,d.kind);
+      const limA=CR?tx.falaA:baseA,limB=CR?tx.falaB:baseB;
       // Desempenho (mesmo resultado): afinidade, pressão meta, preferência de conduta e parceria não dependem das frações
       // da grade; são calculadas uma vez por desenho (a diretiva só se alguma combinação for viável).
       const rep=repeticao(s,a,b,d.kind);
@@ -1494,7 +1499,7 @@ const Social = (() => {
         const ua=pactUtility(s,a,b,terms.ta,terms.tb,Va,Vb,1,Xa)-(tx?tx.a:0)+affA-.03*rep+ganhoCausal(s,a,terms.ta.concat(terms.tb)),ub=pactUtility(s,b,a,terms.tb,terms.ta,Vb,Va,1,Xb)-(tx?tx.b:0)+affB-.03*rep+ganhoCausal(s,b,terms.ta.concat(terms.tb));
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
         // baseA/baseB: valor de uma tarefa inteira; o pacto de sustento rende por minuto e dura ao menos 8 (d.dur), então compara-se o total.
-        if(ua*(d.dur||1)<=baseA||ub*(d.dur||1)<=baseB)continue;
+        if(ua*(d.dur||1)<=limA||ub*(d.dur||1)<=limB)continue;
         const directive=dirMemo??=(typeof Conduct!=='undefined'?Conduct.pactPreference(s,a,b,d.kind)+Conduct.pactPreference(s,b,a,d.kind):0)+(R?R.partner(s,a,b)+R.partner(s,b,a):0);
         // Barganha de Nash com ponto de desacordo: vence o desenho que mais soma acima do que cada um teria sem o pacto.
         const sa=th?R.surplus(ua,th.da):ua,sb=th?R.surplus(ub,th.db):ub;
@@ -1529,6 +1534,7 @@ const Social = (() => {
       if(s.rng()<.5){sign={...sign,b:false};confusedBeliever=a}
       else{sign={...sign,a:false};confusedBeliever=b}
     }
+    if(CR)Custos.falou(s,a,b,pick.d.kind,sign.a&&sign.b);
     if(!(sign.a&&sign.b)){
       // Um lado pode interpretar um assentimento unilateral como acordo mútuo.
       // Só quem assentiu age conforme o pacto que acredita existir.
@@ -1982,6 +1988,7 @@ const Social = (() => {
     a.retryContact=b.retryContact=s.frame+200;
     Lang.meet(s,a,b);
     if(typeof Moral!=='undefined')Moral.meet(s,a,b);
+    if(typeof Custos!=='undefined'){Custos.conta(s,a,b);Custos.conta(s,b,a)}
     if(typeof Relig!=='undefined')Relig.meet(s,a,b);
     gossip(s,a,b);
     // Cultura circula em cada encontro, e mais entre quem se parece.
@@ -2092,6 +2099,7 @@ const Social = (() => {
       const h=y.experience.get(x.id)||{rate:.5,n:0};
       h.rate+=min(.5,.3*weight)*(Number(ok)-h.rate);h.n++;
       y.experience.set(x.id,h);
+      if(typeof Custos!=='undefined')Custos.viu(s,y,x,p.kind,ok,weight);
       const results=y.designResults??=new Map();
       results.set(p.kind,.8*(results.get(p.kind)??.5)+.2*Number(ok));
       if(ok&&h.rate>.7){
@@ -2915,7 +2923,7 @@ const Social = (() => {
     }
     return n;
   }
-  return {use,ask,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
+  return {use,ask,familiarity,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,needOf,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};
