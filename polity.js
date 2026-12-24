@@ -591,6 +591,9 @@ const Polity = (() => {
     }
   }
   function needyAt(s,g,f,a){
+    const r=needyBase(s,g,f,a);return typeof Previdencia!=='undefined'?Previdencia.ordena(s,g,f,a,r):r;
+  }
+  function needyBase(s,g,f,a){
     // R2-6 b: o grupo pode ter votado outro critério de partilha (partilha.js); senão, os mais famintos.
     if(typeof Partilha!=='undefined'){const r=Partilha.recipients(s,g,f,a);if(r)return r}
     return g.members.map(id=>s.all[id]).filter(b=>b&&b!==a&&!b.dead&&b.energy<60&&

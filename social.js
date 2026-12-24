@@ -716,6 +716,7 @@ const Social = (() => {
       if(hasRule(s,'boycott',members[0]||a)&&members.filter(b=>cheater(b,a.id)).length>members.length*.3)return 0;
     }
     if(credit)return f.stock[r]||0;
+    if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r));if(p>0)return p}
     if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r);if(c!=null)return clamp(c,0,f.stock[r])}
     if(ratio(a,f,r)+1e-8<f.quota.min)return 0;
     if(f.quota.cap>=1)return f.stock[r];
@@ -735,10 +736,12 @@ const Social = (() => {
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
     if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty,credit);
+    const direito=typeof Previdencia!=='undefined'&&Economy.FOOD.includes(r)&&drawn<=.8+1e-8&&Previdencia.direito(s,a,f);
+    if(direito){const t=s.tot??={};t.prevRacao=(t.prevRacao||0)+1}
     ContasRacao.take(s,a,f,r,qty,credit);
     if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
     if(!f.accessRule)return;
-    const legal=credit||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
+    const legal=credit||direito||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     tally(s,a,legal,f.accessRule);
     if(!legal)witnesses(s,a,f,false,.6);
   }
@@ -2220,7 +2223,7 @@ const Social = (() => {
   function aidRecipient(s,a,near,r){
     let best=null,score=-Infinity;
     for(const b of near){
-      if(b.dead||cheater(a,b.id)||(r.scope!=null&&b.group!==r.scope))continue;
+      if(b.dead||cheater(a,b.id)||(r.scope!=null&&b.group!==r.scope)||(r.prev&&!Previdencia.vuln(s,b)))continue;
       const stock=s.econ.foodOf(b.cave.stock)+s.econ.foodOf(b.stock);
       const elderNeed=Life.careNeed(s,b);
       if(stock>=1&&elderNeed<.65)continue;
@@ -2404,7 +2407,7 @@ const Social = (() => {
     const applicable=new Map();
     for(const r of s.rules){
       if(!['aid','give','deposit','guard','tribute','rent','care'].includes(r.kind)||!active(r))continue;
-      const key=r.kind+':'+r.res,prev=applicable.get(key);
+      const key=r.kind+':'+r.res+(r.prev?':prev':''),prev=applicable.get(key);
       if(!prev||rank(r)>rank(prev))applicable.set(key,r);
     }
     for(const r of applicable.values()){
