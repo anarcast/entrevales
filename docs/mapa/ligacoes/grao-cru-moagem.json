@@ -1,0 +1,12 @@
+{
+  "de": "m:agro.js",
+  "para": "m:moagem.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "grão cru rende menos a quem vive dele; moer em leva vale pela farinha comida no lugar",
+  "porque": "Comer grão cru não custava nada, e ninguém moía. Com o custo da digestão e do dente (cfg.graoCru), houve moagem à mão em 4 de 4 cenas de grão de 14 min. Com a chave desligada, nenhuma.",
+  "tarefas": [
+    598
+  ],
+  "autor": "claude"
+}

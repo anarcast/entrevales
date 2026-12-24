@@ -1653,8 +1653,9 @@ const Economy = (() => {
       // Também o que se guarda para processar (technic.js: procKeep), enquanto a fome não aperta.
       const keep=(a.seedKeep?.[k]&&a.energy>25?a.seedKeep[k]:0)+(s.cfg.cookPlan!==0&&s.cfg.cookKeep!==0&&a.procKeep?.[k]&&a.energy>60?a.procKeep[k]:0);
       if(stock(a,k)<=keep+EPS)continue;
-      const x=use(a,k,min(want/GOODS[k].food,stock(a,k)-keep));m.eaten[k]+=x;
-      if(x>EPS)for(const M of s.mods)M.ate?.(s,a,k,x);if((k==='m'||k==='p')&&x>.05)a.ateMeat=1;ate+=x*GOODS[k].food;want-=x*GOODS[k].food;
+      const fk=GOODS[k].food*(typeof Moagem!=='undefined'?Moagem.dig(s,a,k):1);
+      const x=use(a,k,min(want/fk,stock(a,k)-keep));m.eaten[k]+=x;
+      if(x>EPS)for(const M of s.mods)M.ate?.(s,a,k,x);if((k==='m'||k==='p')&&x>.05)a.ateMeat=1;ate+=x*fk;want-=x*fk;
       if(GOODS[k].aff?.drink&&x>EPS)a.sat=clamp(a.sat+8*x*(.3+a.cul[2]),0,100);
       // Comida elaborada satisfaz mais que comida crua.
       if(GOODS[k].props?.depth&&x>EPS)a.sat=clamp(a.sat+1.6*x*GOODS[k].props.depth,0,100);

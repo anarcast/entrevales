@@ -541,12 +541,14 @@ const Technic = (() => {
       // Lote: no fogo de cozinha, assa-se de uma vez o que se tem (até 3), e o fogo aceso serve a todos.
       let batch=1;
       if(cookFire&&!r.ins.some(k=>s.econ.unit(k)))batch=max(1,min(3,floor(min(...r.ins.map((k,i)=>(a.stock[k]+a.cave.stock[k])/r.amt[i])))));
+      else if(typeof Moagem!=='undefined')batch=Moagem.batch(s,a,r);
       if(batch>1&&fuel?.k)fuel={...fuel,amt:fuel.amt+(batch-1)*.35*max(.5,r.heat)};
       // Na mochila, a fibra só valia tanto por causa da própria mochila: contar esse valor como custo seria contar duas vezes.
       const own=G[r.out].aff?.pack?.35:1;
       const cost=own*batch*r.ins.reduce((v,k,i)=>v+(r.keep.includes(i)?.08:r.amt[i]*(ctx.V[k]??.1)*.6),0)+(fuel?.k?fuel.amt*(ctx.V[fuel.k]??.1)*.6:0);
       const out=batch*r.y*(.8+.35*s.econ.sk(a,'k'));
-      const val=ctx.gain(r.out,out)+bake-cost-ctx.work(r.t*(1+.3*(batch-1)))-(typeof Moagem!=='undefined'?Moagem.cost(s,a,r,ctx):0)-(r.fire?.6*ctx.travel(src?src.site:site):.3*ctx.travel(a.cave));
+      const gm=typeof Moagem!=='undefined'?Moagem.net(s,a,r,out,batch,ctx):null;
+      const val=(gm!=null?gm+bake:ctx.gain(r.out,out)+bake-cost)-ctx.work(r.t*(1+.3*(batch-1)))-(typeof Moagem!=='undefined'?Moagem.cost(s,a,r,ctx,batch):0)-(r.fire?.6*ctx.travel(src?src.site:site):.3*ctx.travel(a.cave));
       const task={kind:'process',site:r.fire?(src?src.site:site):a.cave,recipe:r,fuel,batch,t:r.t*(1+.3*(batch-1))};
       ctx.consider(task,val);ForcaMotriz.offer(s,a,ctx,r,out,val,task);
       if(typeof Moinho!=='undefined')Moinho.offer(s,a,ctx,r,out,val);
