@@ -16,12 +16,12 @@ const AtaqueRapido = (() => {
   function staminaFactor(t) {
     return t.strikeOriginalDuration == null ? 1 : t.strikeOriginalDuration / Math.max(1, t.dur);
   }
-  // O golpe dura 2 quadros em vez de dezenas, mas cada um cobrava o esforco da acao inteira: um confronto de poucos
-  // segundos gastava a energia de varias cacadas. O primeiro golpe em um alvo paga inteiro; os seguintes pagam pelo tempo
-  // que passou desde o anterior, ate completar a duracao original. cfg.golpeEsforco=0 volta ao antigo.
+  // Na caca, o golpe dura 2 quadros em vez de dezenas, mas cada um cobrava o esforco da cacada inteira. O primeiro golpe
+  // em um bicho paga inteiro; os seguintes pagam pelo tempo que passou desde o anterior, ate completar a duracao original.
+  // Golpe em pessoa segue pagando inteiro, para nao baratear a agressao. cfg.golpeEsforco=0 volta ao antigo.
   function effortShare(s,a,t) {
     const full=t.strikeOriginalDuration;
-    if(!full||s.cfg.golpeEsforco===0)return 1;
+    if(!full||t.kind!=='hunt'||s.cfg.golpeEsforco===0)return 1;
     const last=a.lastStrike,gap=last&&last.site===t.site?s.frame-last.frame:Infinity;
     a.lastStrike={site:t.site,frame:s.frame};
     return gap>=full?1:Math.max(.05,gap/full);
