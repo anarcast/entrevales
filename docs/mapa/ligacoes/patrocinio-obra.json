@@ -1,0 +1,10 @@
+{
+  "de": "m:patrocinio.js",
+  "para": "m:works.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "turno pago: o patrono paga uma refeição por hora a quem trabalha na obra; banquete com a sobra na entrega",
+  "porque": "R2-5 (Sahlins): o excedente para a obra pública nasce de quem quer a obra ou renome. cfg.patrocinio.",
+  "tarefas": [530],
+  "autor": "claude"
+}

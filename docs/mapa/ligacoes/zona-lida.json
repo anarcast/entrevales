@@ -1,0 +1,10 @@
+{
+  "de": "m:vizinhanca.js",
+  "para": "m:planejamento.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "três usos iguais juntos (abrigos, templo/praça, casa de comércio, oficina) viram zona sem autor; a adesão decide se fica",
+  "porque": "R2-12: a zona nasce lida do uso, não desenhada. Virar regra votada depende do verbo de permissão (R2-3). cfg.zonaLida.",
+  "tarefas": [537],
+  "autor": "claude"
+}

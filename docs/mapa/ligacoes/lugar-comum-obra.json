@@ -1,0 +1,10 @@
+{
+  "de": "m:fogueiras.js",
+  "para": "m:works.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "place(): fogueira acesa, poço pronto ou abrigos juntos servem de lugar para templo, praça, casa de comércio e moinho",
+  "porque": "R1-8: antes essas obras só nasciam junto a fundo construído. Em 20 min, obras coletivas começaram sem fundo em 4 de 4 sementes (cfg.obraSemFundo).",
+  "tarefas": [513],
+  "autor": "claude"
+}

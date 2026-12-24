@@ -1,0 +1,2 @@
+# Logs: posse do animal domado (#633)
+`posse-animal.csv`: 4 sementes × 80 min (rio, campo, terra, a1), `main` contra `posseAnimal`, mais campo com `cfg.posseAnimal=0` (idêntico a `main`: pop 49, domados 9, mesma série). `-` = contador que `main` não tem. JSON brutos fora do Git em `C:\Users\Logus\SimuladorIAs\dados\cenarios\r162` e `r633`.

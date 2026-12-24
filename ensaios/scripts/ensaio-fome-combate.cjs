@@ -45,13 +45,14 @@ console.log('caçador faminto e presa mansa: OK (' + mansas.length + ' espécies
 
 // Esforço: primeiro golpe inteiro, seguintes pelo tempo decorrido; alvo novo volta a pagar inteiro.
 {
-  const s = { cfg: {}, frame: 1000 }, a = {}, x = {}, y = {}, t = site => ({ site, strikeOriginalDuration: 50 });
+  const s = { cfg: {}, frame: 1000 }, a = {}, x = {}, y = {}, t = (site, kind = 'hunt') => ({ kind, site, strikeOriginalDuration: 50 });
   assert.equal(R.effortShare(s, a, t(x)), 1);
   s.frame += 10; assert.equal(R.effortShare(s, a, t(x)), .2);
   s.frame += 1; assert.equal(R.effortShare(s, a, t(x)), .05);
   s.frame += 60; assert.equal(R.effortShare(s, a, t(x)), 1);
   s.frame += 5; assert.equal(R.effortShare(s, a, t(y)), 1);
   s.frame += 5; assert.equal(R.effortShare(s, a, { site: y }), 1, 'tarefa comum não muda');
+  for (const k of ['assault', 'raid']) { s.frame += 5; assert.equal(R.effortShare(s, a, t(y, k)), 1, k + ' contra pessoa paga inteiro'); }
   s.cfg.golpeEsforco = 0; assert.equal(R.effortShare(s, a, t(y)), 1);
 }
 // O desconto chega à conta de energia do motor.

@@ -342,6 +342,8 @@ const Works = (() => {
     for(const b of s.agents)if(b!==a&&!b.dead&&b.adult&&b.cave&&dist(b.cave,site)<300){
       helpers+=.3*(b.solidarity??.5);
     }
+    // R2-5 M6: promessas firmes de trabalho (promessa.js) contam como ajuda certa.
+    if(typeof Promessa!=='undefined')helpers+=Promessa.sure(s,a,w,site,type);
     const total=max(1,deliveries+labor+(w?0:1));
     const turns=max(1,total/helpers);
     const chance=clamp((helpers/total)*2+(w?progress(w):0));
@@ -388,7 +390,8 @@ const Works = (() => {
     }
     for(const w of open){
       const D=DESIGNS[w.type];
-      const B=pub(s,a,w.type,w,ctx);if(B<=(collectiveValueOn(s)?0:.05))continue;
+      // R2-5: um turno pago por um patrono (patrocinio.js) vale a comida esperada, mesmo para quem pouco quer a obra.
+      const B=pub(s,a,w.type,w,ctx),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid>0))continue;
       // O que falta, e o que eu posso pôr.
       let give=null,gv=0;
       for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=(a.stock[k]||0)+(a.cave.stock[k]||0);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
@@ -398,18 +401,18 @@ const Works = (() => {
       const v=2.2*B*(.35+.65*done)*(.6+.4*a.solidarity)*(1+.5*(w.builders.get(a.id)||0)/(1+(w.builders.get(a.id)||0)));
       const site=w.type==='ponte'?s.world.shore(a,w):w;
       if(collectiveValueOn(s)){
-        if(give){
+        if(give&&want){
           const task={kind:'contribute',site,work:w,give,n:gv,t:.25};
           ctx.consider(task,collectiveProject(s,a,ctx,w.type,w,B,w,task));
         }
         if(needH>.05){
           const task={kind:'contribute',site,work:w,t:min(.8,needH)};
-          ctx.consider(task,collectiveProject(s,a,ctx,w.type,w,B,w,task));
+          ctx.consider(task,(B>0?collectiveProject(s,a,ctx,w.type,w,B,w,task):-ctx.work(task.t)-ctx.travel(site))+paid);
         }
         continue;
       }
-      if(give)ctx.consider({kind:'contribute',site,work:w,give,n:gv,t:.25},v-gv*(ctx.V[give]||.1)*.55-ctx.work(.25)-ctx.travel(site));
-      if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site));
+      if(give&&want)ctx.consider({kind:'contribute',site,work:w,give,n:gv,t:.25},v-gv*(ctx.V[give]||.1)*.55-ctx.work(.25)-ctx.travel(site));
+      if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site)+paid);
     }
   }
   // Cais pronto a menos de 220 px de quem parte (casa) ou do destino: a viagem de barco rende .88 da distância.
@@ -695,6 +698,8 @@ const Works = (() => {
       if(t.give){const x=D.capital?CapitalColetivo.payMaterial(s,a,w,t):s.econ.use(a,t.give,t.n);if(x<=0&&D.capital)return 0;m.input[t.give]+=x;w.paid[t.give]+=x;got=x;a.detail='Levou '+x.toFixed(1).replace('.',',')+' de '+s.econ.GOODS[t.give].name+' para a obra.'}
       else{const skill=s.econ.sk(a,'b');const time=D.capital?min(t.t,max(0,hOf(w)*(w.level+1)-w.prog.h)/max(.1,skill)):t.t;if(D.capital&&(!(time>0)||!CapitalColetivo.payLabor(s,a,w,{...t,t:time,wage:t.wage?t.wage*time/t.t:0,promise:t.promise?t.promise*time/t.t:0})))return 0;w.prog.h+=time*skill;got=time;a.exp.b=(a.exp.b||0)+time;a.detail='Trabalhou na obra.'}
       w.builders.set(a.id,(w.builders.get(a.id)||0)+(t.give?.5:t.t));
+      if(!t.give&&w.patron&&typeof Patrocinio!=='undefined')Patrocinio.shift(s,a,w,t);
+      if(!t.give&&w.pledges&&typeof Promessa!=='undefined')Promessa.shift(s,a,w,t);
       if(progress(w)>=.999)complete(s,w);
       return got;
     }
@@ -816,5 +821,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,FUNCS,NEED,materialFor,improv,expectQ,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
+  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,pub,place,FUNCS,NEED,materialFor,improv,expectQ,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
 })();

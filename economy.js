@@ -819,7 +819,9 @@ const Economy = (() => {
           const mealG=gain('m',min(free,max(1,.6*n.meat))),rideV=SPn.ride?((V.m>8?.5:1.25)*mealG+2.5)*(n.tamer===a.id||s.all[n.tamer]?.cave===a.cave?1:2.4):0;
           // O valor de mantê-lo cai com a idade, com o cercado cheio e com a fome de quem decide (#516).
           const life=(Nature.LIFE?.[n.species])||50,old=clamp((n.age-.6*life)/(.3*life)),crowd=clamp((same-2)/4),hunger=clamp((45-a.energy)/35),spare=max(.1,1-.7*old-.5*crowd-.6*hunger);
-          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-(keepV+rideV)*spare-(n.cao?Caes.keep(s,a,n):0));
+          // Custo esperado de reprovação por abater o bicho de outro (#633): menor com fome, nunca zero. cfg.posseAnimal=0 desliga.
+          let reprov=0;if(s.cfg.posseAnimal!==0){const own=Social.owner(s,n);if(own&&own.id!==a.id&&own.cave!==a.cave)reprov=(1.4+.6*(SPn.ride?(V.m>8?.5:1.25)*mealG+2.5:0))*(1-.4*hunger)*(1+.5*(1-clamp(Social.rel(s.all[own.id]||a,a.id))))}
+          consider({kind:'slaughter',site:n,r:'m',t:.3,acc},acc.chance*gain('m',min(free,max(1,.6*n.meat)))-work(.3)-travel(n)-acc.cost-reprov-(keepV+rideV)*spare-(n.cao?Caes.keep(s,a,n):0));
         }
         continue;
       }
@@ -1400,6 +1402,8 @@ const Economy = (() => {
     }else if(t.kind==='slaughter'){
       const n=obj;
       if(!n.dead&&dist(a,n)<70&&contest(s,a,t)){
+        // Posse do animal domado (#633): abater o bicho de outro é infração por si só (vergonha, ofensa, rancor), sem depender de regra prévia.
+        if(s.cfg.posseAnimal!==0&&!n.wild){const own=Social.owner(s,n);Social.used(s,a,n,{got:0,kind:'slaughter',breach:!!own&&own.id!==a.id&&own.cave!==a.cave});if(own&&own.id!==a.id&&own.cave!==a.cave){const T=s.tot??={};T.abateAlheio=(T.abateAlheio||0)+1;T['abateAlheio_'+n.species]=(T['abateAlheio_'+n.species]||0)+1}}
         n.dead=true;n.cause='caça';got=min(free(),max(1,.6*n.meat));produce(s,a,'m',got);
         {const hide=Nature.SPECIES[n.species]?.hide||0,x=min(hide,free());if(x>.05)produce(s,a,'pe',x)}
         s.emit('meat',a.id,n.tamer!==a.id&&s.all[n.tamer]?a.name+' abateu '+Nature.animalName(n)+' de '+s.all[n.tamer].name+'.':'',got);
