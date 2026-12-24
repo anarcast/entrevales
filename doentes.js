@@ -12,14 +12,14 @@
 var Doentes = (() => {
   'use strict';
   const {min,max,hypot}=Math,FPM=120;
-  // Limiares sobre o nível de enfermidade: SICK é o de 'doente'; GRAVE, o de quem está debilitado.
-  const SICK=.1,GRAVE=.35,PCD_MIN=.35;
+  // Limiares sobre o nível de enfermidade. SICK é o de 'doente' (Health.LEVE; .1 só enquanto ele não existir); GRAVE, o de quem está debilitado.
+  const SICK=Health.LEVE??.1,GRAVE=.35,PCD_MIN=.35;
   const KINDS=new Set(['feedsick','sheltersick','expelsick','killpcd']);
   const on=s=>s.cfg.doentes!==0;
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   // Nível de enfermidade, contínuo de 0 a 1 (health.js). 'doente' é nível >= 0,1.
   const sick=a=>Health.sick(a);
-  const doente=a=>Health.doente?Health.doente(a):sick(a)>=.1;
+  const doente=a=>Health.doente?Health.doente(a):sick(a)>=SICK;
   const contagious=a=>(a.ills?.gripe||0)+.6*(a.ills?.disenteria||0);
   const food=(s,st)=>s.econ.foodOf(st);
   const own=(s,a)=>food(s,a.stock)+food(s,a.cave.stock);
@@ -48,7 +48,7 @@ var Doentes = (() => {
 
   // Alvos desta gramática (gancho em Conduct.matchTarget).
   function target(s,a,t,site){
-    if(t.type==='sick')return !!site&&site!==a&&!!site.ills&&sick(site)>=SICK;
+    if(t.type==='sick')return !!site&&site!==a&&!!site.ills&&doente(site);
     if(t.type==='sickagent')return !!site&&site.id===t.id;
     if(t.type==='pcdkid')return !!site&&!!site.kids&&disabledKid(site);
   }
@@ -166,7 +166,7 @@ var Doentes = (() => {
       return 1;
     }
     if(t.kind==='expelsick'){
-      if(sick(b)<SICK||b.expelledAt>s.frame-10*FPM)return 0;
+      if(!doente(b)||b.expelledAt>s.frame-10*FPM)return 0;
       expel(s,a,b);tally(s,'doenteExpulsos');
       a.detail='Expulsou '+b.name+', que está doente.';
       s.emit('punish',a.id,a.name+' expulsou '+b.name+' por estar doente.',1,b.x,b.y);
@@ -190,7 +190,7 @@ var Doentes = (() => {
     if(KINDS.has(t.kind))stance(s,a,t.kind);
   }
   // Onde vale o "deixar morrer", o socorro comum também passa o doente por cima (gancho em Social.aidRecipient).
-  const denied=(s,a,b)=>on(s)&&sick(b)>=SICK&&ruled(s,a,'nofeedsick');
+  const denied=(s,a,b)=>on(s)&&doente(b)&&ruled(s,a,'nofeedsick');
 
   // ---------- Pactos ----------
   const chance=(s,a)=>min(.8,.08+sick(a)+.04*Object.keys(a.illSince||{}).length+(a.age>50?.1:0));
@@ -279,6 +279,6 @@ var Doentes = (() => {
       row('Mortes de fome com doença',m.mortesFomeDoentes+' de '+m.mortesFome)
     ].join('')+'</tbody></table><p>Nenhuma regra sobre doentes vale de partida: ajudar ou abandonar só vira norma se muita gente faz e é vista.</p></section>';
   }
-  return {KINDS,PAIRS,RULE_KEYS,target,options,finish,after,denied,designs,value,describe,minute,init,label,summary,html,stance};
+  return {KINDS,PAIRS,RULE_KEYS,doente,target,options,finish,after,denied,designs,value,describe,minute,init,label,summary,html,stance};
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Doentes', ordem: 283, mod: Doentes });

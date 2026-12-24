@@ -231,7 +231,7 @@ const Conduct = (() => {
       case 'hungry':{const v=s.all[c.cond.who];return v&&!v.dead&&v.energy<40}
       case 'cut':return (a.cutDebt||0)>.5;
       case 'fire':return s.fires.length>0;
-      case 'ill':{const v=s.all[c.cond.who];return !!v&&!v.dead&&Health.sick(v)>=.1}
+      case 'ill':{const v=s.all[c.cond.who];return !!v&&!v.dead&&typeof Doentes!=='undefined'&&Doentes.doente(v)}
     }
     return false;
   }
