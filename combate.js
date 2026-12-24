@@ -99,6 +99,9 @@ const Combate = (() => {
     if (!state) return;
     if (!state.opponent.dead) a.combatAvoid = { opponent: state.opponent, until: s.frame + 120 };
     a.combat = null;
+    // Escapou: a lembranÃ§a do golpe se encerra. Sem isto a ameaÃ§a valia atÃ© 155 px, o mesmo limite da fuga: ao dar o primeiro passo de
+    // volta Ã  tarefa a pessoa fugia de novo, vÃ¡rias vezes por segundo. Um golpe novo volta a assustar. cfg.fugaFolga=0 volta ao antigo.
+    if (reason === 'combatEscaped' && s.cfg.fugaFolga !== 0 && a.recentCombatThreat?.attacker === state.opponent) a.recentCombatThreat = null;
     if ((isAttack(a.task) && a.task.site === state.opponent && !a.task.prepaid) || a.task?.kind === 'combatFlee') replace(s, a, null);
     count(s, reason);
   }
