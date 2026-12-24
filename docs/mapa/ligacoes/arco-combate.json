@@ -1,0 +1,12 @@
+{
+  "de": "m:cavalaria.js",
+  "para": "m:combate.js",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "arco e dardos passam a atirar de longe, com voo, erro e munição",
+  "porque": "Hoje a distância do ataque é a mesma com arco, lança ou mão vazia, e contra pessoas arco e dardos não contam.",
+  "tarefas": [
+    665
+  ],
+  "autor": "claude4"
+}
