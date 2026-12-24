@@ -1,0 +1,4 @@
+execucao;versao;pop_30min;pavorExposto;surtos;velaQueimada_min;velaApagada;erro_conservacao
+campo;velas=0 (sem vela feita);72;2271;25;;;8.1e-014
+campo;velas;76;2384;13;9.5;;6.7e-014
+rio;velas;78;2344;24;2;;8.9e-014

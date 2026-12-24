@@ -16,6 +16,7 @@ const Economy = (() => {
     hw:{name:'enxada de madeira',tool:'hoe',tier:1},hs:{name:'enxada de pedra',tool:'hoe',tier:2},
     lw:{name:'lança de madeira',tool:'spear',tier:1},ls:{name:'lança de pedra',tool:'spear',tier:2},
     tc:{name:'tocha',tool:'torch',tier:1},
+    vz:{name:'vela',tool:'candle',tier:1},
     // Armas de longo alcance: o arco (madeira e pontas de pedra) e os dardos de arremesso (cavalaria.js usa o alcance na caça).
     ar:{name:'arco e flechas',tool:'bow',tier:2},dd:{name:'dardos',tool:'dart',tier:1},
     c:{name:'conchas',rot:0,symbolic:true},v:{name:'folhas',rot:.35,symbolic:true},
@@ -67,7 +68,7 @@ const Economy = (() => {
   function define(s,k,g){(s.slots??={})[k]=g;GOODS[k]=g;relist()}
   relist();
   const RECIPES={kw:{w:.6},ks:{w:.35,s:.5},pw:{w:.7},ps:{w:.35,s:.6},hw:{w:.6},hs:{w:.35,s:.5},lw:{w:.5},ls:{w:.3,s:.4},tc:{w:.4},ar:{w:.6},dd:{w:.4},
-    kf:{w:.3,bf:.5},pf:{w:.3,bf:.6},hf:{w:.3,bf:.5},lf:{w:.3,bf:.4},ac:{cc:1.4},am:{bf:1.4,cc:.5},gr:{bf:.8},cn:{w:4},vl:{w:8,j:3}};
+    vz:{ce:.3,al:.05},kf:{w:.3,bf:.5},pf:{w:.3,bf:.6},hf:{w:.3,bf:.5},lf:{w:.3,bf:.4},ac:{cc:1.4},am:{bf:1.4,cc:.5},gr:{bf:.8},cn:{w:4},vl:{w:8,j:3}};
   // Esconderijos e fundos podem crescer muito, mas cada nível custa mais.
   const SILO_CAP=40,CAVE_CAP=[8,20,45,90,150,230,330], FUND_CAP=[14,36,80,170,290,440,640];
   const CAVE_UP=[null,{w:3},{w:4,s:3},{w:6,s:6},{w:9,s:10},{w:13,s:15},{w:18,s:22}], FUND_UP=[null,{w:4},{w:6,s:4},{w:9,s:8},{w:14,s:13},{w:20,s:20},{w:28,s:30}];
@@ -282,7 +283,7 @@ const Economy = (() => {
     s.release=(a,t)=>release(s,a,t);
     s.natureLabor=0;
     s.econ={values:a=>values(s,a),use,draw,bag,foodOf,quantity,load,KEYS,FOOD,TOOLS,GOODS,HAND,hand,give:transfer,toolTier,sk,FUND_BUILD,SHELTER_UP,KEEP,
-      contest,produce:(s2,a,r,n)=>produce(s2,a,r,n),define:(k,g)=>define(s,k,g),BASEGOODS,believed,learnPlot:learn,stock,
+      contest,wearTool,produce:(s2,a,r,n)=>produce(s2,a,r,n),define:(k,g)=>define(s,k,g),BASEGOODS,believed,learnPlot:learn,stock,
       unit,whole,move,wearUnit:(a,k,x)=>wearUnit(s,a,k,x),wornOf,passWear,mkTask:(a,o)=>task(s,a,o)};
     Technic.init(s);
     Social.init(s);
@@ -605,6 +606,8 @@ const Economy = (() => {
     {const hq=min(1,.55*(a.nut?clamp((.7-a.nut.prot)/.7):0)+.35*min(1,a.threat+(a.danger||0))+.25*(a.strategy?.explore??.5));const he=min(1,(a.exp?.h||0)/4);use.bow=.95+1.1*hq+.55*he;use.dart=.7+.8*hq+.4*he}
     // A tocha vale por permitir trabalhar à noite, afastar predadores e abrir roça com fogo.
     use.torch=.3+.55*min(1,(a.danger||0)+(Life.isNight(s)||Life.isDusk(s)?.5:0))+.25*(a.kids.length?1:0)+.25*(a.planted?1:0)+(typeof Pavor!=='undefined'?Pavor.need(s,a):0);
+    // A vela vale pelo escuro que afasta (pavor.js) e só nasce onde há cera e pavio (velas.js, #312/S12). cfg.velas=0 zera o uso.
+    use.candle=s.cfg.velas===0?0:(.4+1.6*(typeof Pavor!=='undefined'?Pavor.need(s,a):0)+.2*(Life.isNight(s)||Life.isDusk(s)?1:0)*(a.kids.length?1:0));
     for(const k of TOOLS){
       const g=GOODS[k];if(!g.tool)continue;
       const have=toolTier(a,g.tool);
@@ -1914,5 +1917,5 @@ const Economy = (() => {
     return s;
   }
   function step(s){for(let i=0;i<FPM;i++)advance(s);return s}
-  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf};
+  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf,wearTool};
 })();
