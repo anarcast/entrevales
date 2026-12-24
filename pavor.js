@@ -15,7 +15,7 @@ const Pavor = (() => {
   const on = s => s.cfg.pavor !== 0;
   const tally = (s, k, n = 1) => { const t = s.tot ??= {}; t[k] = (t[k] || 0) + n; };
   const dist = (a, b) => hypot(a.x - b.x, a.y - b.y);
-  const lit = (s, a) => s.econ.toolTier(a, 'torch') > 0 || typeof Fogueiras !== 'undefined' && (Fogueiras.lightAt(s, a) || (s.hearths || []).some(h => !h.dead && h.lit && dist(h, a) < 75));
+  const lit = (s, a) => s.econ.toolTier(a, 'torch') > 0 || s.cfg.velas !== 0 && s.econ.toolTier(a, 'candle') > 0 || typeof Fogueiras !== 'undefined' && (Fogueiras.lightAt(s, a) || (s.hearths || []).some(h => !h.dead && h.lit && dist(h, a) < 75));
   const home = (s, a) => dist(a, a.cave) < 45 || a.task?.kind === 'sleep' && a.task.phase === 'work' || s.world.funds.some(f => f.shelter > 0 && dist(f, a) < 60);
   const alone = (s, a) => !s.agents.some(b => b !== a && !b.dead && abs(b.x - a.x) < PERTO && abs(b.y - a.y) < PERTO && dist(a, b) < PERTO);
   const exposed = (s, a) => !home(s, a) && alone(s, a) && !lit(s, a);
