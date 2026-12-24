@@ -1414,6 +1414,7 @@ const Social = (() => {
       }
     }
     if(typeof Sustento!=='undefined')out.push(...Sustento.designs(s,a,b));
+    if(typeof Doentes!=='undefined')out.push(...Doentes.designs(s,a,b));
     // Uniões: as mesmas cláusulas para qualquer um dos dois lados; o que é aceito depende de quem ganha o quê.
     if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null&&(typeof Reproducao==='undefined'||Reproducao.unionAllowed(s,a,b))){
       out.push({kind:'union',make:()=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('exclusive',0,{to:a.id})]})});
@@ -2225,6 +2226,7 @@ const Social = (() => {
     let best=null,score=-Infinity;
     for(const b of near){
       if(b.dead||cheater(a,b.id)||(r.scope!=null&&b.group!==r.scope)||(r.prev&&!Previdencia.vuln(s,b)))continue;
+      if(typeof Doentes!=='undefined'&&Doentes.denied(s,a,b))continue;
       const stock=s.econ.foodOf(b.cave.stock)+s.econ.foodOf(b.stock);
       const elderNeed=Life.careNeed(s,b);
       if(stock>=1&&elderNeed<.65)continue;
