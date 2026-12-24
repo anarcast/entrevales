@@ -2,9 +2,9 @@
   "de": "m:lands.js",
   "para": "x:direito-reconhecido",
   "tipo": "leva",
-  "estado": "futura",
+  "estado": "existe",
   "via": "pagar a taxa, pedir licença ou cumprir a norma do dono conta como aceite",
-  "porque": "Hoje isso não muda o reconhecimento da terra.",
+  "porque": "Pagar a taxa e assinar pacto sobre a terra criam direito; pedir licença ainda não existe (#652).",
   "tarefas": [
     651,
     652
