@@ -30,5 +30,5 @@
   "cultura": { "nome": "Língua, crença e moral", "texto": "Entender o outro, acreditar numa instituição, rito, doutrina e cisma.",
     "modulos": ["lang.js", "fala.js", "language-ideology.js", "reify.js", "relig.js", "moral.js", "ideology.js", "ideology-tree.js", "faccoes.js"] },
   "painel": { "nome": "Painel e ferramentas", "texto": "O que desenha, mede e testa. Não muda a simulação.", "apoio": true,
-    "modulos": ["app.js", "analysis.js", "editor.js", "guide.js", "props.js", "sprites.js", "art.js", "bateria.js", "bancada.js", "laboratorio.js", "monitor.js", "saber.js", "panorama.js", "catalogo-menu.js"] }
+    "modulos": ["app.js", "analysis.js", "editor.js", "partida.js", "guide.js", "props.js", "sprites.js", "art.js", "bateria.js", "bancada.js", "laboratorio.js", "monitor.js", "saber.js", "panorama.js", "catalogo-menu.js"] }
 }

@@ -1,5 +1,5 @@
 const Editor = (() => {
-  const sections = [[0,'Início'],[1,'Mundo'],[5,'Vida'],[2,'Trabalho e saber'],[3,'Temperamento'],[9,'Cultura e língua'],[4,'Normas'],[6,'Grupos'],[7,'Perfis e partida'],[8,'Avançado']];
+  const sections = [[0,'Início'],[1,'Mundo'],[5,'Vida'],[2,'Trabalho e saber'],[3,'Temperamento'],[9,'Cultura e língua'],[10,'Crença e moral'],[4,'Normas'],[6,'Grupos'],[7,'Perfis e partida'],[8,'Avançado']];
   const labels = {
     action:{deposit:'Contribuir para o fundo do grupo ou da vizinhança, se houver',give:'Partilhar produção com o vizinho mais pobre',aid:'Socorrer quem está sem comida',guard:'Vigiar o fundo do grupo ou da vizinhança, se houver',tribute:'Entregar parte da produção à liderança do grupo',rent:'Repassar parte do que se extrai de recurso alheio',respect:'Não usar recursos protegidos por outra pessoa',boycott:'Boicotar trapaceiros',report:'Contar aos outros quem trapaceou',honor:'Aceitar e honrar marcas de crédito',build:'Ajudar a construir o fundo comum e o abrigo coletivo',ritual:'Reunir-se ao entardecer e oferecer conchas',burn:'Queimar oferendas no fogo',nofire:'Não atear fogo à mata',care:'Dar comida a quem cria os filhos que tem com você',exclusive:'Quem está unido não se deita com outros',endogamy:'Não se unir a gente de fora do grupo',peace:'Não atacar gente do próprio grupo',
       noassault:'Não agredir gente do próprio grupo',nosteal:'Não roubar abrigos nem pessoas do próprio grupo',nooutgroupraid:'Não saquear pessoas de fora do grupo',nooutgroupassault:'Não agredir pessoas de fora do grupo',nofundraid:'Não saquear fundos comuns',
@@ -224,6 +224,7 @@ const Editor = (() => {
       if(tab===3)return title('Temperamento','Influência social, cooperação e conflito.')+fieldGrid('temperamento');
       if(tab===5)return title('Vida','Idades, saúde, reprodução e perigos. Um ano dura 2 minutos simulados; um dia, 5.')+fieldGrid('vida');
       if(tab===9)return title('Cultura e língua','Costumes, diversidade e capacidade de comunicação.')+fieldGrid('cultura');
+      if(tab===10)return title('Crença, moral e sagrado','Desloca, para todos, a fé, os fundamentos morais e eixos da religião no início. Cada pessoa continua diferente; tudo em zero é como hoje.')+fieldGrid('crenca');
       if(tab===7){
         const select=(sp,i,key,title)=>'<label>'+title+'<select data-dist="spawns" data-index="'+i+'" data-prop="'+key+'"><option value="-1">Distribuição geral</option>'+
           cfg[key+'s'].map((r,j)=>'<option value="'+j+'" '+(sp[key]===j?'selected':'')+'>'+esc(r.name||title+' '+(j+1))+'</option>').join('')+'</select></label>';
