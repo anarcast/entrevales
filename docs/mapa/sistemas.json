@@ -22,7 +22,7 @@
   "pacto": { "nome": "Pactos e regras", "texto": "A gramática com que duas partes, ou um grupo, combinam, proíbem, cobram e reparam.",
     "modulos": ["social.js", "conduct.js", "cond.js", "regras.js", "sides.js", "entes.js", "danos.js", "reparacao.js", "mediacao.js", "incendio.js", "piro.js", "registro.js", "escritura.js", "prova-escrita.js"] },
   "poder": { "nome": "Grupos e Estado", "texto": "Quem decide, como o poder se concentra, se mantém e cai.",
-    "modulos": ["polity.js", "estado.js", "tributo.js", "diplomacia.js", "patrulha.js", "postos.js", "escala.js", "espec.js", "especefeitos.js", "subgrupos.js", "marcos.js"] },
+    "modulos": ["polity.js", "estado.js", "tributo.js", "diplomacia.js", "patrulha.js", "postos.js", "escala.js", "espec.js", "especefeitos.js", "subgrupos.js", "marcos.js", "degraus.js"] },
   "classe": { "nome": "Trabalho e classes", "texto": "Quem trabalha para quem, por salário, renda, dívida ou força.",
     "modulos": ["estratos.js", "elite.js", "coesaoelite.js"] },
   "guerra": { "nome": "Conflito e guerra", "texto": "Roubo, briga, vigilância, exército e trégua.",

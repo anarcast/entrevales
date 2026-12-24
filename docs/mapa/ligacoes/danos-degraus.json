@@ -1,0 +1,10 @@
+{
+  "de": "m:danos.js",
+  "para": "m:degraus.js",
+  "tipo": "trava",
+  "estado": "existe",
+  "via": "saque ou agressão entre os dois grupos corta a confiança pela metade",
+  "porque": "Presente, lugar neutro e trégua usam o passo anterior como prova de confiança; um ataque desfaz parte dela.",
+  "tarefas": [536],
+  "autor": "claude"
+}
