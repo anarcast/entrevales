@@ -7,6 +7,8 @@
    • graoCru: grão e feijão crus só pesam para quem vive deles (#598). a.graoCru soma o que a pessoa comeu cru no último dia (5 min); até .5 por dia não
      há custo, e de .5 a 2 (um adulto come cerca de 1,4 por dia, medido) a parte da comida que passa sem ser digerida sobe de 0 a 35% (a culinária dá 25% de aproveitamento ao amido cru) e o dente gasta .002/unidade.
      Quem tem farinha come a farinha antes do grão cru.
+   • graoDente: dente gasto aumenta a perda: 1 − (1 − perda)·(1 − .25·dentes).
+   • graoValor: o grão e o feijão crus valem (values) o que rendem: V × (1 − perda); quem sabe moê-los, × no mínimo .9.
    • moerDia: além da unidade solta, avalia a leva que a casa come em até dois dias (2 a 4), pelo que a farinha alimenta a mais que o mesmo grão comido cru.
      O lucro da leva conta pelo tempo que ela prende, porque a escolha não divide o valor pela duração.
      Pôr a pedra em jeito se paga uma vez por leva; o moinho recebe a mesma leva (moinho.js). Sem prêmio: quem come pouco grão não ganha nada com isso.
@@ -31,10 +33,32 @@ const Moagem = (() => {
   const own = (a, k) => (a.stock[k] || 0) + (a.cave.stock[k] || 0);
   const cru = k => typeof Cuisine !== 'undefined' && (k === 'g' || k === 'y') && Cuisine.ING[k]?.starch > 0;
   // parte do grão cru que não alimenta, para quem comeu q dele no último dia
-  const perda = (s, q) => on(s, 'graoCru') ? PERDA * clamp((q - LIVRE) / (CHEIO - LIVRE)) : 0;
+  // Com a: dente gasto mastiga pior, e a parte que se perde cresce ×(1 − .25·dentes) no que sobra (cfg.graoDente=0 desliga).
+  const perda = (s, q, a = null) => {
+    if (!on(s, 'graoCru')) return 0;
+    const p = PERDA * clamp((q - LIVRE) / (CHEIO - LIVRE));
+    return a && on(s, 'graoDente') && a.dentes > 0 ? 1 - (1 - p) * (1 - .25 * Math.min(1, a.dentes)) : p;
+  };
+  // O grão cru vale para a pessoa o que ela tira dele; quem sabe moê-lo tira quase tudo (≥ .9). cfg.graoValor=0 desliga.
+  const MG = new WeakMap();
+  const sabeMoer = (s, a, k) => {
+    if (!s.tech?.byId) return false;
+    let m = MG.get(s);
+    if (!m || m.at !== s.tick) { m = { at: s.tick, ids: {} }; for (const r of s.tech.byId.values()) if (r.op === 'moer' && cru(r.ins?.[0])) (m.ids[r.ins[0]] ??= []).push(r.id); MG.set(s, m) }
+    return !!a.tech && (m.ids[k] || []).some(id => a.tech.has(id));
+  };
+  function values(s, a, V) {
+    if (!on(s, 'graoValor') || !on(s, 'graoCru')) return;
+    for (const k of ['g', 'y']) {
+      if (!(V[k] > 0)) continue;
+      // cru() só depois: no carregamento (simulação prévia) a perda é 0 e cuisine.js ainda não rodou
+      const f = 1 - perda(s, a.graoCru || 0, a);
+      if (f < 1 && cru(k)) V[k] *= sabeMoer(s, a, k) ? Math.max(f, .9) : f;
+    }
+  }
   function ate(s, a, k, x) {
     if (!on(s, 'graoCru') || !cru(k)) return;
-    const p = perda(s, a.graoCru || 0), t = T(s);
+    const p = perda(s, a.graoCru || 0, a), t = T(s);
     a.graoCru = (a.graoCru || 0) + x;
     if (!(p > 0)) return;
     const e = 34 * x * (s.econ.GOODS[k].food || 0) * p;
@@ -60,7 +84,7 @@ const Moagem = (() => {
   function valorDia(s, a, r, ctx, b, mul = 1) {
     const G = s.econ.GOODS, k = r.ins[0];
     const n = b * r.y * (.8 + .35 * s.econ.sk(a, 'k')) * mul;
-    return ctx.V.f * (n * (G[r.out].food || 0) - b * r.amt[0] * (G[k].food || 0) * (1 - perda(s, a.graoCru || 0)));
+    return ctx.V.f * (n * (G[r.out].food || 0) - b * r.amt[0] * (G[k].food || 0) * (1 - perda(s, a.graoCru || 0, a)));
   }
   // A escolha compara o valor inteiro das tarefas, sem ver que umas prendem menos tempo. A leva vale pelo que rende no tempo de uma
   // tarefa básica (a mesma duração que oportunidade.js usa ao negociar), até 3 vezes. Prejuízo continua prejuízo.
@@ -110,6 +134,6 @@ const Moagem = (() => {
     }
   }
   const summary = s => ({ moido: +(((s.tot || {}).moagemMoido) || 0).toFixed(2), comDente: s.agents.filter(a => (a.dentes || 0) > .1).length, comCarga: s.agents.filter(a => carga(a) > .5).length });
-  return { ate, ordem, leva, tempoLeva, porTempo, valorDia, perda, cost, yieldMul, finish, minute, summary };
+  return { ate, values, ordem, leva, tempoLeva, porTempo, valorDia, perda, cost, yieldMul, finish, minute, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Moagem', ordem: 100, mod: Moagem });
