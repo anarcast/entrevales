@@ -162,7 +162,7 @@ const Works = (() => {
   }
   function uncertainty(s,a){
     // Incerteza percebida: mortes e doenças por perto, seca ou geada na região.
-    const C=a.climate,sickN=s.agents.filter(b=>b.ills&&Object.keys(b.ills).length&&dist(b,a)<300).length;
+    const C=a.climate,sickN=s.agents.filter(b=>typeof Health!=='undefined'&&Health.doente(b)&&dist(b,a)<300).length;
     return clamp(.15*sickN+(C?.event==='seca'||C?.event==='geada'?.4:0)+.25*min(2,s.recentDeaths||0));
   }
   function minute(s,m){
@@ -247,7 +247,7 @@ const Works = (() => {
     m.faith=s.agents.reduce((v,a)=>v+(a.faith||0),0)/max(1,s.agents.length);
   }
   function crisis(s,T){
-    const sick=s.agents.filter(b=>b.ills&&Object.keys(b.ills).length&&dist(b,T)<500).length;
+    const sick=s.agents.filter(b=>typeof Health!=='undefined'&&Health.doente(b)&&dist(b,T)<500).length;
     const r=typeof Climate!=='undefined'?Climate.regionAt(s,T.x,T.y):null;
     return clamp(.12*sick+(r?.event==='seca'||r?.event==='geada'?.5:0));
   }
@@ -272,7 +272,7 @@ const Works = (() => {
       case 'monumento':return homeWork(s,a,'sobrado')?.15+.7*clamp(crowdOf(s,a.cave)-.6)+.5*clamp(a.faith||0)+.3*clamp((a.status||0)/3):0;
       case 'sobrado':return homeWork(s,a,'taipa')?.2+.9*clamp(crowdOf(s,a.cave)-.6):0;
       case 'fornalha':return homeWork(s,a,'panela')?.35+.25*(a.curiosity||.6)+.1*(a.tech?.size||0)/5:0;
-      case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(Object.keys(a.ills||{}).length?.3:0):0;
+      case 'decantador':return homeWork(s,a,'panela')?.3+.25*(a.curiosity||.6)+(typeof Health!=='undefined'&&Health.doente(a)?.3:0):0;
       case 'portao':return s.cfg.portao===0?0:.1+.9*clamp((a.threat||0)+(a.danger||0))+.4*clamp(s.econ.quantity(a.cave.stock)/20);
       case 'silo':return s.cfg.silo===0?0:.1+.9*clamp((a.grainMem||0)/3)+.2*clamp(s.econ.quantity(a.cave.stock)/20);
       case 'armadilha':return s.cfg.portao===0?0:.1+.7*clamp((a.threat||0)+(a.danger||0))+(homeWork(s,a,'portao')?.2:0);
