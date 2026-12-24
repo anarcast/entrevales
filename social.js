@@ -2006,6 +2006,7 @@ const Social = (() => {
       if(!pact&&cheater(x,y.id)&&hasRule(s,'pardon',x)&&!(x.reprisals?.get(y.id)?.boycott>s.frame))return false;
       return pact||cheater(x,y.id)&&(hasRule(s,'boycott',x)||x.grudge.get(y.id)>1);
     };
+    if(typeof Heredit!=='undefined'&&Heredit.refuses(s,a,b)){if((s.cfg.boycottMate??1)>0&&a.sex!==b.sex&&a.adult&&b.adult)mating(s,a,b);return}
     if(boycotted(a,b)||boycotted(b,a)){
       record(s,boycotted(a,b)?a:b,'boycott');s.acc.punish++;
       if(s.rng()<.3)s.emit('punish',a.id,(boycotted(a,b)?a.name+' recusou negociar com '+b.name:b.name+' recusou negociar com '+a.name)+' por causa da má fama.',0,(a.x+b.x)/2,(a.y+b.y)/2);
