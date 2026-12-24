@@ -52,7 +52,7 @@ const ForcaMotriz=(()=>{
     const T=s.tot??={};T['forca_'+m.kind]=(T['forca_'+m.kind]||0)+1;
     T.forcaTempoPoupado=(T.forcaTempoPoupado||0)+t.t*(1/m.factor-1);
   }
-  function millUsed(s,t){if(on(s)){const T=s.tot??={};T.forca_agua=(T.forca_agua||0)+1;T.forcaTempoPoupado=(T.forcaTempoPoupado||0)+max(0,t.recipe.t-t.t)}}
+  function millUsed(s,t){if(on(s)){const T=s.tot??={};T.forca_agua=(T.forca_agua||0)+1;T.forcaTempoPoupado=(T.forcaTempoPoupado||0)+max(0,(t.tMao||t.recipe.t)-t.t)}}
   function worth(s,a){
     if(!on(s))return 0;
     let n=0;for(const id of a.tech||[]){const r=s.tech.byId.get(id);if(eligible(r)&&r.ins.every((k,i)=>(a.stock[k]||0)+(a.cave.stock[k]||0)>=r.amt[i]))n+=r.t}

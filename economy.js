@@ -1644,7 +1644,7 @@ const Economy = (() => {
     a.extra=0;a.demand=need;
     let want=need+(100-a.energy)/71,ate=0;
     if(typeof Technic!=='undefined'&&s.cfg.cookPlan!==0&&s.cfg.cookMeal!==0)Technic.mealCook(s,a,want);
-    for(const k of FOOD){
+    for(const k of typeof Moagem!=='undefined'?Moagem.ordem(s,a,FOOD):FOOD){
       if(want<=EPS)break;
       if(stock(a,k)<=EPS)continue;
       // Aversão aprendida: o que fez mal da última vez só se come em último caso.

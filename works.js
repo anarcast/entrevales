@@ -468,6 +468,9 @@ const Works = (() => {
         const w=ctx.work(r.t*(ForcaMotriz.on(s)?ForcaMotriz.waterTime(s,site,a):.45)),poupa=ctx.gain(r.out,r.y*1.25)-ctx.gain(r.out,r.y)+ctx.work(r.t)-w;
         const rende=ctx.gain(r.out,r.y*1.25)-r.amt[0]*(ctx.V[k]??.1)*.6-w;
         best=max(best,n*min(poupa,rende)-ida);
+        // Leva do dia (#598): o que a roda dá a mais que a mão na farinha que a casa come em até 3 dias, sem passar do que essa moagem rende.
+        const lv=Moagem.leva(s,a,r,3,8);
+        if(lv){const th=Moagem.tempoLeva(r,lv),wm=ctx.work(th*(ForcaMotriz.on(s)?ForcaMotriz.waterTime(s,site,a):.45)),na=Moagem.valorDia(s,a,r,ctx,lv,1.25)-wm,mao=Moagem.valorDia(s,a,r,ctx,lv,Moagem.yieldMul(s,a,r))-ctx.work(th)-Moagem.cost(s,a,{...r,t:th},ctx);best=max(best,min(na,na-mao)-ida)}
       }
       return best*4;
     }

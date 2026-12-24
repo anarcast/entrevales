@@ -2,9 +2,9 @@
   "de": "m:health.js",
   "para": "m:moagem.js",
   "tipo": "leva",
-  "estado": "futura",
-  "via": "desgaste do corpo por comer grão cru",
-  "porque": "Moer rende +19% e quase ninguém mói: o grão cru não custa nada a quem o come. Com o custo real no corpo, a farinha vale para quem come muito grão.",
+  "estado": "existe",
+  "via": "energia e dente perdidos por quem vive de grão cru",
+  "porque": "Quem come mais de meia unidade de grão cru por dia perde até 35% do que comeu e gasta o dente; por isso a farinha passa a valer para quem come muito grão, e não para todos.",
   "tarefas": [
     598
   ],

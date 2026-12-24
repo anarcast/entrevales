@@ -2,9 +2,9 @@
   "de": "m:moagem.js",
   "para": "m:moinho.js",
   "tipo": "leva",
-  "estado": "futura",
-  "via": "moagem à mão que passa para a máquina",
-  "porque": "Moinhos prontos moeram zero na cena de safra. O serviço só tem procura se moer à mão já for hábito.",
+  "estado": "existe",
+  "via": "leva de grão para até 3 dias, que pode ir para a roda",
+  "porque": "Quem já mói compara a leva em casa com a leva no moinho, contando ida, taxa e trabalho. Na cena de safra a roda foi usada em 2 de 3 mundos; a maior parte segue moída à mão.",
   "tarefas": [
     598,
     401,
