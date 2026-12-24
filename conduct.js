@@ -137,7 +137,7 @@ const Conduct = (() => {
     let ex=c.excuse;
     if(!ex&&s.cfg.adicoExcuse===1&&c.verb==='not'&&['raid','gather','hunt','slaughter'].includes(c.act))ex='fome';
     if(!ex)return false;
-    return ex==='fome'?hungry(s,a):ex==='perigo'?(a.danger||0)>.5:ex==='doenca'?!!(a.ills&&Object.keys(a.ills).length):ex==='guerra'?!!(typeof Polity!=='undefined'&&Polity.warOf?.(s,a)):false;
+    return ex==='fome'?hungry(s,a):ex==='perigo'?(a.danger||0)>.5:ex==='doenca'?typeof Health!=='undefined'&&Health.doente(a):ex==='guerra'?!!(typeof Polity!=='undefined'&&Polity.warOf?.(s,a)):false;
   }
   function proven(s,a,c,place){
     if(s.cfg.adico===0)return true;

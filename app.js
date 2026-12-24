@@ -696,6 +696,7 @@ function describe(o){
       ${line('Energia',fmt(o.energy,0))}<div class="energy"><div style="width:${o.energy}%"></div></div>
       ${line('Saúde',fmt(o.hp,0))}<div class="energy hp"><div style="width:${Math.max(0,o.hp)}%"></div></div>
       ${line('Satisfação',fmt(o.sat,0))}<div class="energy sat"><div style="width:${o.sat}%"></div></div>
+      ${typeof Health!=='undefined'&&Health.sick(o)>0?line('Enfermidade',pc(Health.sick(o)))+`<p class="subtle">${Object.entries(o.ills).map(([k,v])=>esc(Health.DIS[k].name)+' ('+pc(v)+')').join(' · ')}</p>`:''}
       ${o.pregnant?line('Grávida',fmt((o.pregnant.until-sim.frame)/FPM,1)+' min para o parto'):''}
       ${!o.adult?line('Desenvolvimento',cap)+`<p class="subtle">Trabalho ${pc(o.dev.work)} · acordos ${pc(o.dev.pact)} · corpo ${pc(o.dev.body)}</p>`:''}
       ${line('Força',fmt(o.strength,2))}${line('Confiança',pc(o.trust))}${line('Solidariedade',fmt(o.solidarity,2))}

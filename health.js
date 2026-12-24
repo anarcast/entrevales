@@ -55,7 +55,29 @@ const Health = (() => {
     for(const a of s.agents)prep(a);
   }
   function prep(a){a.ills??={};a.immune??={};a.avoid??=new Set();a.cures??=new Map();a.course??={}}
-  const sick=a=>{if(!a.ills)return 0;let v=0;for(const k in a.ills)v=max(v,a.ills[k]);return v};
+  // ---------- Doença e enfermidade ----------
+  // a.ills[k] é a doença que se tem (quanto ela avançou, 0 a 1). A enfermidade é o quanto ela debilita aquela pessoa: cada corpo resiste de um
+  // jeito e cada episódio vem mais brando ou mais forte. O fator é o produto de duas distribuições contínuas (log-normais): a constituição, que
+  // dura a vida toda, e a do episódio. Mediana .75 (um pouco mais brando que antes, em média ~.88), quase sempre entre .25 e 2,2.
+  // Os sorteios saem da semente do mundo, da pessoa e do momento: não gastam s.rng. cfg.enfermidade=0 volta ao efeito igual para todos.
+  // peso: quanto cada doença debilita no auge; LEVE: a partir de que nível a pessoa conta como doente para regras e condições.
+  const LEVE=.1;
+  const peso=D=>clamp((D.drain/9+(1-D.work)+D.harm/12)/2);
+  function normal(semente){const r=World.random(semente),u=max(1e-9,r()),v=r();return sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+  function sortear(s,a,k){
+    if(s.cfg.enfermidade===0){a.enfOff=true;return}
+    a.resist??=exp(.35*normal(s.cfg.seed+'corpo'+a.id));
+    (a.grav??={})[k]=clamp(.75*a.resist*exp(.45*normal(s.cfg.seed+'episodio'+a.id+k+s.frame)),.15,2.2);
+  }
+  const intensidade=(a,k)=>a.grav?.[k]??1;
+  // Nível de enfermidade (0 a 1): as doenças se somam como chances independentes de estar de pé.
+  function sick(a){
+    if(!a.ills)return 0;
+    if(a.enfOff){let v=0;for(const k in a.ills)v=max(v,a.ills[k]);return v}
+    let livre=1;for(const k in a.ills)livre*=1-min(.97,a.ills[k]*intensidade(a,k)*peso(DIS[k]));
+    return 1-livre;
+  }
+  const doente=a=>!!a.ills&&(a.enfOff?Object.keys(a.ills).length>0:sick(a)>=LEVE);
   // Suscetibilidade: fraqueza, idade, frio e fome pesam.
   function suscept(a){
     const vig=clamp(a.energy/80)*clamp((a.hp??100)/100);
@@ -71,6 +93,7 @@ const Health = (() => {
     const had=a.ills[k]||0;
     a.ills[k]=clamp(max(had,.12+.3*min(1,dose))+(had?.06*dose:0),0,1);
     if(!had){
+      sortear(s,a,k);
       s.acc.sickNew=(s.acc.sickNew||0)+1;s.health.cases[k]=(s.health.cases[k]||0)+1;
       a.illSince??={};a.illSince[k]=s.frame;
       if(a.ills[k]>.3||s.rng()<.25)s.emit('death',a.id,a.name+' adoeceu: '+DIS[k].name+'.',0);
@@ -148,8 +171,10 @@ const Health = (() => {
           continue;
         }
         a.ills[k]=y;
-        mult*=1-(1-D.work)*y;drain+=D.drain*y;worst=max(worst,y);
-        if(y>.45){const harm=D.harm*(y-.45)*2;Life.hurt(s,a,harm,'doença:'+k);if(a.dead){H.deaths[k]=(H.deaths[k]||0)+1;break}}
+        // Os efeitos (rendimento, energia, dano) seguem a intensidade do episódio nesta pessoa; o curso e o contágio, a doença em si.
+        const z=min(1.2,y*intensidade(a,k));
+        mult*=1-(1-D.work)*min(1,z);drain+=D.drain*y*intensidade(a,k);worst=max(worst,y);
+        if(z>.45){const harm=D.harm*(z-.45)*2;Life.hurt(s,a,harm,'doença:'+k);if(a.dead){H.deaths[k]=(H.deaths[k]||0)+1;break}}
       }
       if(a.dead)continue;
       if(a.treat)for(const k in a.treat){a.treat[k]*=.5;if(a.treat[k]<.02)delete a.treat[k]}
@@ -190,7 +215,7 @@ const Health = (() => {
   function patients(s,a){
     const out=[];
     for(const b of s.agents){
-      const x=sick(b);if(x<.15)continue;
+      const x=sick(b);if(x<(b.enfOff?.15:.1))continue;
       const d=dist(a,b);if(d>380)continue;
       let w=b===a?1:a.ties?.get(b.id)||0;
       if(b.cave===a.cave)w=max(w,.9);
@@ -211,15 +236,16 @@ const Health = (() => {
   function options(s,a,ctx){
     prep(a);
     const me=sick(a);
-    // Doente descansa: o valor do descanso cresce com a gravidade.
-    if(me>.2)ctx.consider({kind:'rest',site:Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<160?a.cave:null,t:0},.06+.5*me*me);
+    // Enfermo descansa: o valor do descanso cresce com o nível de enfermidade, não com o nome da doença.
+    if(me>(a.enfOff?.2:.12))ctx.consider({kind:'rest',site:Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<160?a.cave:null,t:0},.06+.5*me*me);
     const ps=patients(s,a);if(!ps.length)return;
     const have=HERBS.filter(k=>(a.stock[k]+a.cave.stock[k])>=.3);
     if(!have.length)return;
     const st=stationsOf(s,a);
     for(const {b,w,x} of ps){
-      const ills=Object.entries(b.ills).sort((p,q)=>q[1]-p[1]);
-      const [d,sev]=ills[0];
+      const forca=([k,v])=>v*(b.enfOff?1:intensidade(b,k)*peso(DIS[k]));
+      const ills=Object.entries(b.ills).sort((p,q)=>forca(q)-forca(p));
+      const d=ills[0][0],sev=sick(b);
       let best=null,bv=-1;
       const tryOne=(ings,method)=>{
         const M=METHODS[method];if(M.need&&!st[M.need])return;
@@ -281,5 +307,5 @@ const Health = (() => {
     for(const k in best)V[k]=max(V[k]||0,(.15+.8*need*best[k])*exp(-stock(a,k)/2));
   }
   // Fé: quem está muito doente procura o templo; o efeito sobre a doença é só o do descanso e do ânimo.
-  return {init,minute,expose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,prep};
+  return {init,minute,expose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,LEVE,prep};
 })();

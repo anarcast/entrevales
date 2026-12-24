@@ -32,7 +32,7 @@ const Mobilizacao = (() => {
         if(frac<.1)continue;
         // Pressão sobre quem não responde ao chamado.
         for(const a of mem){
-          if(serving(a)||a.energy<40||(a.ills&&Object.keys(a.ills).length)||s.rng()>.12)continue;
+          if(serving(a)||a.energy<40||(typeof Health!=='undefined'&&Health.doente(a))||s.rng()>.12)continue;
           const obs=mem.find(b=>b!==a&&serving(b)===false&&hypot(a.x-b.x,a.y-b.y)<300);if(!obs)continue;
           const wt=.05*frac*(.6+.8*(a.cul?.[3]??.5));
           Social.observe(s,obs,a.id,false,wt);a.ignorouChamado=(a.ignorouChamado||0)+1;
