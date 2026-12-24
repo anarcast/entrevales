@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert');
+globalThis.Descoberta={spark:(s,a,id,sit,p)=>{globalThis.P=[sit,p];return true}};
+new Function(fs.readFileSync('moinhouso.js','utf8')+';globalThis.M=MoinhoUso')();
+const s={tot:{},works:[],world:{river:()=>0},emit(){},econ:{FOOD:['g','fa'],GOODS:{g:{},fa:{props:{ground:1}}}},agents:[]};
+const a={id:1,name:'A',x:0,y:0,cave:{x:100,y:0},task:{kind:'gather'}};s.agents.push(a);
+assert.equal(M.ideia(s,a),false,'sem dor não há ideia');
+M.done(s,a,{recipe:{op:'moer',t:.4},t:1},3);assert.equal(a.horasMoer,1);assert.equal(M.ideia(s,a),true);assert.equal(P[1],1.5);
+a.cave.x=900;assert.equal(M.ideia(s,a),false,'longe da água e sem roda');
+s.works.push({done:true,type:'moinhoVento',x:50,y:0});assert.equal(M.ideia(s,a),true);assert.equal(P[1],4);
+M.done(s,a,{recipe:{op:'moer',t:.4},mill:{},tMao:1,t:.3},4);assert(Math.abs(s.tot.moerPoupado-.7)<1e-9);
+M.done(s,a,{recipe:{op:'moer',t:.4},motive:{kind:'animal',factor:.5},t:.2},1);assert(Math.abs(s.tot.moerPoupado-.9)<1e-9);
+M.minute(s,{spoiledBag:{fa:.2,g:5},lost:{fa:.1}});assert(Math.abs(s.tot.farinhaPerdida-.3)<1e-9);assert(Math.abs(s.tot.poupadoEm_gather-.9)<1e-9);assert.equal(a.poupou,0);
+console.log('moinhouso: OK');
