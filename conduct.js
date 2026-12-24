@@ -252,6 +252,7 @@ const Conduct = (() => {
       case 'obj':return site&&site.uid===t.uid;
       case 'area':{const o=s.objects.get(t.uid);return o&&site&&dist(o,site)<(t.r||120)}
       case 'kind':return site?.kind===t.kind;
+      case 'heredit':return typeof Heredit!=='undefined'&&Heredit.target(s,a,t,ow);
       case 'ingroup':return a.group>=0&&((ow&&ow.group===a.group&&ow!==a)||(site?.kind==='fund'&&site.group===a.group));
       case 'outsider':case 'notingroup':return !!ow&&(a.group<0||ow.group!==a.group);
       case 'ungrouped':return !!ow&&ow.group<0;
@@ -336,6 +337,7 @@ const Conduct = (() => {
       if(c.tgt.type==='agent')want(s.all[c.tgt.id],'duty',.1,c);
       else if(c.tgt.type==='attacker')for(const id of attackersOf(s,a,c.tgt.of,it.ctx))want(s.all[id],'duty',.1,c);
       else if(c.tgt.type==='group'){for(const b of s.agents)if(b.group===c.tgt.id&&b.adult&&dist(a,b)<380)want(b,'duty',.1,c)}
+      else if(c.tgt.type==='heredit'){for(const b of s.agents)if(!b.dead&&dist(a,b)<380&&matchTarget(s,a,c,b,it.ctx))want(b,'duty',.1,c)}
       else if(['outsider','notingroup','ungrouped','stranger','rulebreaker','ingroup'].includes(c.tgt.type)){for(const b of s.agents)if(b.adult&&b!==a&&dist(a,b)<380&&matchTarget(s,a,c,b,it.ctx))want(b,'duty',.1,c)}
     }
     // Rival por parceria: ciúme de quem se deita com quem está unido a si.
@@ -500,6 +502,7 @@ const Conduct = (() => {
       }
     }
     if(t.kind==='plantTree')Social.record(s,a,'replant');
+    if(typeof Heredit!=='undefined')Heredit.observe(s,a,t);
     if(got>0&&t.kind==='burn'&&t.motive==='attack'&&!t.warArson&&s.cfg.warFireReform!==0&&typeof FogoGuerra!=='undefined')FogoGuerra.observe(s,a,t);
     // Fazer o que a proibição espelhada proíbe, e ser visto fazendo, é como esse costume nasce: só se difunde se muitos o repetem.
     if(got>0||t.kind==='assault')for(const k of PRACTICE){
@@ -662,6 +665,7 @@ const Conduct = (() => {
       case 'notingroup':return 'quem não pertence ao seu grupo';
       case 'ungrouped':return 'quem não tem grupo';
       case 'stranger':return 'quem lhe parece culturalmente distante';
+      case 'heredit':return t.of==='kids'?'os próprios filhos com doença de família':'quem tem doença de família';
       case 'rulebreaker':return 'quem você reconhece como infrator';
       case 'pactkind':return ({aid:'de ajuda mútua',peace:'de paz',guard:'de proteção',expedition:'de saque conjunto',outgroup:'de agressão contra outsiders',boycott:'de boicote contra outsiders'})[t.kind]||'de '+t.kind;
       case 'attacker':return 'quem atacar '+(t.of==='kin'?'um parente':t.of==='group'?'alguém do grupo':typeof t.of==='number'?nm(t.of):'o outro');
