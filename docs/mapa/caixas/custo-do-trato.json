@@ -1,0 +1,11 @@
+{
+  "nome": "Custo de combinar",
+  "texto": "O tempo de achar alguém, conversar, conferir, acompanhar e cobrar. Cada pessoa estima e lembra. Pesa muito na ajuda e pouco na troca feita na hora.",
+  "dentro": "s:decisao",
+  "tarefas": [
+    645,
+    646,
+    647
+  ],
+  "autor": "claude4"
+}

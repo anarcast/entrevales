@@ -1,0 +1,12 @@
+{
+  "de": "x:dinheiro-aceito",
+  "para": "x:custo-do-trato",
+  "tipo": "trava",
+  "estado": "futura",
+  "via": "dispensa achar quem queira exatamente o que se tem e encurta a conversa sobre preço",
+  "porque": "É assim que o dinheiro barateia a troca, sem desconto fixo.",
+  "tarefas": [
+    656
+  ],
+  "autor": "claude4"
+}

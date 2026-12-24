@@ -1,0 +1,13 @@
+{
+  "de": "x:direito-reconhecido",
+  "para": "m:aluguel.js",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "só se aluga, vende ou penhora com segurança o que os outros reconhecem",
+  "porque": "Uma das instituições que podem tornar a troca mais barata que a ajuda.",
+  "tarefas": [
+    651,
+    657
+  ],
+  "autor": "claude4"
+}

@@ -1,0 +1,13 @@
+{
+  "de": "m:lands.js",
+  "para": "x:direito-reconhecido",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "pagar a taxa, pedir licença ou cumprir a norma do dono conta como aceite",
+  "porque": "Hoje isso não muda o reconhecimento da terra.",
+  "tarefas": [
+    651,
+    652
+  ],
+  "autor": "claude4"
+}

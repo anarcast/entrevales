@@ -1,0 +1,12 @@
+{
+  "de": "m:consignacao.js",
+  "para": "pacto:lend",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "mercador leva em confiança e paga na volta",
+  "porque": "Liga crédito e comércio sem torná-los a mesma coisa.",
+  "tarefas": [
+    657
+  ],
+  "autor": "claude4"
+}
