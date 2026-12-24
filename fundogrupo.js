@@ -79,13 +79,14 @@ const FundoGrupo = (() => {
       .find(q => W.dry(q.x, q.y) && W.bank(q.x, q.y) >= 4 && !W.funds.some(f => f.built && dist(f, q) < PERTO) && !(typeof Sacra !== 'undefined' && Sacra.blocked(s, q.x, q.y, R)));
     if (!p) return null;
     const n = Lands.nseg(R);
-    return c.l = { ...p, kind: 'land', r: R, size: Lands.SIZES[1].k, idx: 1, owner: M[0].id, group: g.id, commons: true, aberto: true, novo: true, born: s.frame, rules: {},
+    return c.l = { ...p, kind: 'land', r: R, size: Lands.SIZES[1].k, idx: 1, owner: M[0].id, group: g.id >= 0 ? g.id : -1, circulo: !!g.circulo, commons: true, aberto: true, novo: true, born: s.frame, rules: {},
       fence: { h: new Array(n).fill(0), next: 2, ang: atan2(near.y - p.y, near.x - p.x) }, intr: 0, breaches: 0, recog: 0, det: new Map(), guards: new Set(), worth01: 0, contested: 0, paid: 0, seen: false };
   }
   function options(s, a, ctx) {
     if (on(s) && a.adult) mend(s, a, ctx);
-    if (!on(s) || s.cfg.lands === 0 || s.cfg.fundOff || s.cfg.fenceFund === false || !a.adult || a.group < 0 || a.stock.w + a.cave.stock.w < 2 || served(s, a)) return;
-    const g = s.groups.find(x => x.id === a.group); if (!g || g.members.length < 3) return;
+    if (!on(s) || s.cfg.lands === 0 || s.cfg.fundOff || s.cfg.fenceFund === false || !a.adult || a.stock.w + a.cave.stock.w < 2 || served(s, a)) return;
+    // Com grupo de 3 ou mais; sem isso, parentes e próximos quando algum é velho ou doente (previdencia.js).
+    const g = s.groups.find(x => x.id === a.group && x.members.length >= 3) || (typeof Previdencia !== 'undefined' ? Previdencia.circulo(s, a) : null); if (!g) return;
     const l = place(s, g); if (!l || dist(a, l) > 700) return;
     const fv = Lands.fundValue(s, a, l, ctx.V);
     const material=2*(ctx.V.w||.3),turno=ctx.work(.4)+.5*ctx.travel(l);
@@ -95,7 +96,7 @@ const FundoGrupo = (() => {
   // Marca de verdade a terra comum quando o primeiro depósito é posto. Devolve null se alguém chegou antes.
   function mark(s, a, c) {
     if (s.world.funds.some(f => f.built && dist(f, c) < PERTO)) return null;
-    const { novo, fvc, ...l } = c; l.owner = a.id; l.born = s.frame; l.id = s.landSerial++; l.uid = 'L' + l.id;
+    const { novo, fvc, circulo, ...l } = c; if (circulo) tally(s, 'prevFundoCirculo'); l.owner = a.id; l.born = s.frame; l.id = s.landSerial++; l.uid = 'L' + l.id;
     l.fence.wet = l.fence.h.map((_, i) => Lands.wetSeg(s, l, i)); l.fence.wet.forEach((w, i) => { if (w) l.fence.h[i] = 3 }); // a água já fecha esse lado
     s.register(l); s.lands.push(l); tally(s, 'fundoGrupo'); return l;
   }

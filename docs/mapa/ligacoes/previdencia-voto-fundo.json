@@ -1,0 +1,10 @@
+{
+  "de": "m:previdencia.js",
+  "para": "m:fundogrupo.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "sem grupo, parentes e próximos abrem um fundo quando algum deles é velho ou doente; quem usa vota ração, prioridade e contribuição",
+  "porque": "Uma votação vale para todos e a idade e a doença se veem sem conferir. cfg.previdencia.",
+  "tarefas": [],
+  "autor": "claude"
+}
