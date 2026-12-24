@@ -1,0 +1,12 @@
+{
+  "de": "m:lands.js",
+  "para": "m:agro.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "terra comum repartida em quinhões de uso por casa, revistos a cada 12 min; usar o quinhão alheio custa pelo aperto",
+  "porque": "Gudeman: a base reparte o que dura em cotas de uso. Sem quinhão, a terra comum era de quem chegasse primeiro; com ele, cada casa tem lotes perto de si, na proporção das bocas, e perde metade do que não usou.",
+  "tarefas": [
+    531
+  ],
+  "autor": "claude"
+}

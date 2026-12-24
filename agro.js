@@ -96,7 +96,7 @@ const Agro = (() => {
           if(s.cfg.roca!==0){const fs=Economy.FOOD.reduce((q,k)=>q+(a.stock[k]||0)+(a.cave?.stock?.[k]||0),0);base0=(s.cfg.rocaK??.75)*max(1.2*log1p(exp0),.8*exp0)/(1+fs/(s.cfg.rocaSac??14))}
           const espera=crops.reduce((v,k)=>v+5.5/(CROPS[k].speed*max(.1,s.cfg.growth??1)),0)/n;
           base0*=Valor.desconto(s,a,espera);
-          const v=base0*(typeof Lavoura!=='undefined'?Lavoura.plantFactor(s,a,cells):1)-ctx.work(t)-seedCost*.6-ctx.travel(c)+(a.claims.has(c.uid)?.1:0);
+          const v=base0*(typeof Lavoura!=='undefined'?Lavoura.plantFactor(s,a,cells):1)-ctx.work(t)-seedCost*.6-ctx.travel(c)+(a.claims.has(c.uid)?.1:0)+(typeof Quinhao!=='undefined'?Quinhao.plant(s,a,cells):0);
           if(!(c.noPlantUntil>s.frame))ctx.consider({kind:'plant',site:c,cells,crops,mix:P.mix,t,r:crops[0]},v);
         }
       }
