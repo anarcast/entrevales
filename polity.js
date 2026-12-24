@@ -396,7 +396,7 @@ const Polity = (() => {
   function raidPenalty(s,a,victim,site,pen){
     const c=s.cfg;
     if(typeof Postos!=='undefined'&&Postos.gate(s,site))pen+=.8*c.pressure;
-    if(typeof Degraus!=='undefined')pen+=.6*c.pressure*Degraus.neutral(s,a);
+    if(typeof Degraus!=='undefined')pen+=.6*c.pressure*Degraus.neutral(s,a,victim);
     if(siteRule(s,'peace',a)||siteRule(s,'market',a)||(site.kind!=='agent'&&siteRule(s,'peace',site)))pen+=.9*c.pressure;
     if(Social.rule(s,'market',a)&&s.pol.markets.some(m=>dist(m,a)<160))pen+=.6*c.pressure;
     // Lugar neutro de troca: onde há comércio regular entre vários pares a violência é malvista, mesmo sem norma escrita (regras.js).
