@@ -1,0 +1,10 @@
+semente;versao;pop_80min;domados;abate_de_alheio;abate_alheio_cavalo;horTrain;horMount;erro_conservacao
+rio;main;48;2;-;-;0;0;8.0e-014
+rio;posseAnimal;48;2;0;0;0;0;8.0e-014
+campo;main;49;9;-;-;0;0;1.1e-013
+campo;posseAnimal;61;10;4;0;0;0;9.8e-014
+terra;main;46;1;-;-;0;0;6.9e-014
+terra;posseAnimal;48;2;1;1;0;0;8.5e-014
+a1;main;47;5;-;-;0;0;8.7e-014
+a1;posseAnimal;44;5;2;1;0;0;8.0e-014
+campo;posseAnimal=0;49;9;-;-;0;0;1.1e-013
