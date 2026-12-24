@@ -14,7 +14,7 @@
   "obras": { "nome": "Obras e cidade", "texto": "O que se ergue sozinho ou em muitas mãos, e como o povoado se organiza no espaço.",
     "modulos": ["works.js", "vizinhanca.js", "obranova.js", "capital-coletivo.js", "agua.js", "torre.js", "vias.js", "colisao.js", "urbano.js", "planejamento.js", "myrdal.js", "aceiro.js", "barcocoletivo.js"] },
   "terra": { "nome": "Terra e bens comuns", "texto": "Quem usa, quem manda e quem fica de fora de um lugar, de um fundo ou de um recurso.",
-    "modulos": ["lands.js", "sublotes.js", "terraestado.js", "claims.js", "fundogrupo.js", "conselhos.js", "conta-racao.js", "coordenacao.js", "federacao.js", "aluguel.js", "protecao.js", "sacra.js", "sacrahist.js", "sacra-circulacao.js"] },
+    "modulos": ["lands.js", "quinhao.js", "sublotes.js", "terraestado.js", "claims.js", "fundogrupo.js", "conselhos.js", "conta-racao.js", "coordenacao.js", "federacao.js", "aluguel.js", "protecao.js", "sacra.js", "sacrahist.js", "sacra-circulacao.js"] },
   "troca": { "nome": "Troca, crédito e moeda", "texto": "Mercado, dívida, marcas de crédito e serviço pago.",
     "modulos": ["marca.js", "consignacao.js", "compensacao.js", "moeda.js", "entressafra.js", "reserva.js", "seguro.js"] },
   "dadiva": { "nome": "Dádiva e prestígio", "texto": "Dar, dever favor e virar alguém importante por isso.",
