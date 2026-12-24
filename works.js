@@ -342,6 +342,8 @@ const Works = (() => {
     for(const b of s.agents)if(b!==a&&!b.dead&&b.adult&&b.cave&&dist(b.cave,site)<300){
       helpers+=.3*(b.solidarity??.5);
     }
+    // R2-5 M6: promessas firmes de trabalho (promessa.js) contam como ajuda certa.
+    if(typeof Promessa!=='undefined')helpers+=Promessa.sure(s,a,w,site,type);
     const total=max(1,deliveries+labor+(w?0:1));
     const turns=max(1,total/helpers);
     const chance=clamp((helpers/total)*2+(w?progress(w):0));
@@ -695,6 +697,7 @@ const Works = (() => {
       else{const skill=s.econ.sk(a,'b');const time=D.capital?min(t.t,max(0,hOf(w)*(w.level+1)-w.prog.h)/max(.1,skill)):t.t;if(D.capital&&(!(time>0)||!CapitalColetivo.payLabor(s,a,w,{...t,t:time,wage:t.wage?t.wage*time/t.t:0,promise:t.promise?t.promise*time/t.t:0})))return 0;w.prog.h+=time*skill;got=time;a.exp.b=(a.exp.b||0)+time;a.detail='Trabalhou na obra.'}
       w.builders.set(a.id,(w.builders.get(a.id)||0)+(t.give?.5:t.t));
       if(!t.give&&w.patron&&typeof Patrocinio!=='undefined')Patrocinio.shift(s,a,w,t);
+      if(!t.give&&w.pledges&&typeof Promessa!=='undefined')Promessa.shift(s,a,w,t);
       if(progress(w)>=.999)complete(s,w);
       return got;
     }
