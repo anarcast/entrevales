@@ -16,7 +16,8 @@ const Direito = (() => {
   'use strict';
   const { hypot } = Math;
   const FPM = 120, CABE = 40, MEIA = 40 * FPM, VISTA = 200, VIGIA = 240;
-  const VER = .02, MARCA = .01, EVITA = .05, MEDO = .004, TAXA = .08, PACTO = .35, TESTEMUNHA = .3;
+  // Escala: o ano do jogo dura 2 min, o mesmo passo desta conta. Dez anos vendo o dono cuidar dão perto de dois terços.
+  const VER = .15, MARCA = .03, EVITA = .15, MEDO = .01, TAXA = .08, PACTO = .35, TESTEMUNHA = .3;
   const on = s => s.cfg.direito !== 0;
   const tally = (s, k, n = 1) => { const t = s.tot ??= {}; t[k] = (t[k] || 0) + n };
   const d = (a, b) => hypot(a.x - b.x, a.y - b.y);

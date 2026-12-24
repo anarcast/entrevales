@@ -26,7 +26,7 @@ const passa = (s, n) => { for (let i = 0; i < n; i++) { s.tick += 2; s.frame += 
 { // Dono temido, que ninguém vê cuidar: força sem direito.
   const { s, l, dono, viz } = mundo(); dono.x = l.x + 200; l.guards.add(s.agents.find(a => a !== dono && !viz.includes(a)));
   for (let i = 0; i < 40; i++) { for (const b of viz) l.det.set(b.id, s.frame + 240); passa(s, 1) } l.recog = .8;
-  const medo = media(s, l, viz); assert(medo < .1, 'medo quase não cria direito: ' + medo);
+  const medo = media(s, l, viz); assert(medo < .2, 'medo quase não cria direito, nem em 40 anos: ' + medo);
   l.guards.clear(); dono.x += 900; for (let i = 0; i < 40; i++) { for (const b of viz) l.det.set(b.id, s.frame + 240); passa(s, 1) }
   const livre = media(s, l, viz); assert(livre > 2 * medo, 'evitar sem vigia cria mais'); console.log('medo', medo.toFixed(2), 'livre', livre.toFixed(2));
 }
