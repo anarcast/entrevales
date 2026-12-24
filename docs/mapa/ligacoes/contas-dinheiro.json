@@ -1,0 +1,13 @@
+{
+  "de": "m:conta-racao.js",
+  "para": "x:dinheiro-aceito",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "marca que vale ração ou quita tributo passa adiante",
+  "porque": "Pode nascer do fundo comum, da cobrança de um Estado, de um mercador ou de um bem durável.",
+  "tarefas": [
+    654,
+    656
+  ],
+  "autor": "claude4"
+}
