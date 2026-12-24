@@ -281,8 +281,17 @@ function make(cfg){
     const out=[];for(let c=t0;c!==-1;c=from[c])out.push(c);
     return out.reverse();
   }
+  // Onde o caminho comeÃ§a. De barco, quem jÃ¡ estÃ¡ na Ã¡gua parte dali: antes partia da cÃ©lula de terra mais prÃ³xima, e cada
+  // replanejamento no meio da travessia mandava a canoa de volta Ã  margem (vaivÃ©m no mesmo lugar). cfg.partidaNaAgua=0 volta ao antigo.
+  function startCell(a,boat){
+    const c=cellOf(a.x,a.y);if(!boat||cfg.partidaNaAgua===0)return nearestPass(c);
+    if(pass[c]||wet[c])return c;
+    const p=c%gc,q=floor(c/gc);let best=-1,bd=1e9;
+    for(let rr=1;rr<6&&best<0;rr++)for(let dq=-rr;dq<=rr;dq++)for(let dp=-rr;dp<=rr;dp++){const P=p+dp,Q=q+dq;if(P<0||Q<0||P>=gc||Q>=gr)continue;const k=Q*gc+P;if(!pass[k]&&!wet[k])continue;const d=hypot(P*GS+GS/2-a.x,Q*GS+GS/2-a.y);if(d<bd){bd=d;best=k}}
+    return best<0?c:best;
+  }
   function cells(a,b,boat=false){
-    const s0=nearestPass(cellOf(a.x,a.y)),t0=nearestPass(cellOf(b.x,b.y)),key=(s0*N+t0)*2+(boat?1:0);
+    const s0=startCell(a,boat),t0=nearestPass(cellOf(b.x,b.y)),key=(s0*N+t0)*2+(boat?1:0);
     let c=cache.get(key);
     if(c===undefined){c=astar(s0,t0,boat);if(cache.size>6000)cache.clear();cache.set(key,c)}
     return c;
