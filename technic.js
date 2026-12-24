@@ -550,6 +550,13 @@ const Technic = (() => {
       const task={kind:'process',site:r.fire?(src?src.site:site):a.cave,recipe:r,fuel,batch,t:r.t*(1+.3*(batch-1))};
       ctx.consider(task,val);ForcaMotriz.offer(s,a,ctx,r,out,val,task);
       if(typeof Moinho!=='undefined')Moinho.offer(s,a,ctx,r,out,val);
+      // A leva do dia (#598): moer de uma vez o que a casa come cru em até dois dias, valendo o que alimenta a mais.
+      const lv=typeof Moagem!=='undefined'?Moagem.leva(s,a,r):null;
+      if(lv){
+        const t=Moagem.tempoLeva(r,lv),rl={...r,t},v=Moagem.valorDia(s,a,r,ctx,lv,Moagem.yieldMul(s,a,r))-ctx.work(t)-Moagem.cost(s,a,rl,ctx)-.3*ctx.travel(a.cave),tk={kind:'process',site:a.cave,recipe:r,fuel:null,batch:lv,t};
+        ctx.consider(tk,Moagem.porTempo(s,a,v,t,a.cave));ForcaMotriz.offer(s,a,ctx,rl,out,v,tk);
+      }
+      if(typeof Moinho!=='undefined'&&typeof Moagem!=='undefined'){const lm=Moagem.leva(s,a,r,3,8);if(lm)Moinho.offerDay(s,a,ctx,r,lm,Moagem.tempoLeva(r,lm))}
     }
   }
   // Experimentar: combinar o que se tem. Mais provável com necessidade, tempo livre e curiosidade.

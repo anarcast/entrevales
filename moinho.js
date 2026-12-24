@@ -48,7 +48,7 @@ const Moinho=(()=>{
     if(c.reg&&(!s.arch?.houses.includes(c.reg)||c.reg.dead))c.reg=null;
     return c;
   }
-  function quote(s,w,a,ctx,out,r){
+  function quote(s,w,a,ctx,out,r,dia){
     const list=owners(s,w),owner=representative(list);
     if(!owner||list.some(x=>x.a===a))return {w,fee:0,owner:owner?.id??null};
     // Boicote: quem tem o dono por trapaceiro ou guarda rancor forte não leva grão ao moinho dele.
@@ -56,7 +56,8 @@ const Moinho=(()=>{
     const handTime=r.t,millTime=handTime*TF(s,w,a),bonus=YF(s,w);
     const gain=ctx.gain(r.out,out*(bonus-1))+ctx.work(handTime)-ctx.work(millTime)-max(0,ctx.travel(w)-.3*ctx.travel(a.cave));
     const fullValue=max(.01,ctx.gain(r.out,out*bonus));
-    const ceiling=min(.5,max(0,gain/fullValue));
+    // Na leva (#598), o teto é o que sobra ao comprador depois do trabalho, da ida e do que ganharia moendo em casa.
+    const ceiling=min(.5,max(0,dia?dia.ganho/dia.valor:gain/fullValue));
     const c=existing(s,w,a);
     if(c)return c.rate<=ceiling?{w,fee:c.rate,owner:owner.id}:null;
     const trust=min(1,max(0,owner.ties?.get(a.id)||0));
@@ -75,6 +76,20 @@ const Moinho=(()=>{
       const t=r.t*TF(s,w,a);
       const v=val+ctx.gain(r.out,out*YF(s,w)*(1-q.fee-(MT()?MT().cut(s,w,a):0)))-ctx.gain(r.out,out)+ctx.work(r.t)-ctx.work(t)+.3*ctx.travel(a.cave)-ctx.travel(w);
       ctx.consider({kind:'process',site:w,recipe:r,fuel:null,batch:1,t,mill:q},v);
+    }
+  }
+  // A leva no moinho (#598): mesma conta da mão, com a força e o rendimento da roda, menos a taxa e a ida. Quem leva grão para dias
+  // anda mais que quem mói uma unidade: até 600 passos, com a distância cobrada na ida.
+  function offerDay(s,a,ctx,r,b,tMao){
+    if(!active(s))return;
+    for(const w of s.works){
+      if(!usable(s,w)||dist(a,w)>600)continue;
+      const t=tMao*TF(s,w,a),custo=ctx.work(t)+ctx.travel(w),n=b*r.y*(.8+.35*s.econ.sk(a,'k'))*YF(s,w);
+      const lv=min(b,Moagem.leva(s,a,r)||0),tl=lv?Moagem.tempoLeva(r,lv):0,mao=lv?max(0,Moagem.valorDia(s,a,r,ctx,lv,Moagem.yieldMul(s,a,r))-ctx.work(tl)-Moagem.cost(s,a,{...r,t:tl},ctx)):0;
+      const q=quote(s,w,a,ctx,b,{...r,t:tMao},{ganho:Moagem.valorDia(s,a,r,ctx,b,YF(s,w))-custo-mao,valor:max(.01,ctx.V.f*n*s.econ.GOODS[r.out].food)});
+      if(!q)continue;
+      const v=Moagem.valorDia(s,a,r,ctx,b,YF(s,w)*(1-q.fee-(MT()?MT().cut(s,w,a):0)))-custo;
+      ctx.consider({kind:'process',site:w,recipe:r,fuel:null,batch:b,t,tMao,mill:q},Moagem.porTempo(s,a,v,t,w));
     }
   }
   function allowed(s,a,t){
@@ -133,6 +148,6 @@ const Moinho=(()=>{
     }
   }
   function summary(s){return active(s)?{...stats(s)}:{}}
-  return {offer,allowed,yieldMul,finish,summary,owners};
+  return {offer,offerDay,allowed,yieldMul,finish,summary,owners};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Moinho',ordem:130,mod:Moinho});
