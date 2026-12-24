@@ -132,6 +132,7 @@ const Regras = (() => {
   function paid(s,a,b,tx){
     const R=s.reg;if(!R)return;
     R.txPaid+=tx.total;R.txN++;
+    if(tx.quadros!=null){Custos.pago(s,tx);return} // custos.js: o tempo já custa, sem perda de energia à parte
     a.energy=max(0,a.energy-8*tx.a);b.energy=max(0,b.energy-8*tx.b);
   }
 
@@ -1475,5 +1476,5 @@ const Regras = (() => {
     m.custoTransacao=R.txPaid;m.pactosComCusto=R.txN;
   }
 
-  return {KINDS,REGIMES,kindThresh,metaPressure,affinity,payFactor,coverage,kindWeight,noteFormed,thriving,veteran,trialMinute,compose,composedUse,noteOffer,peoplePrice,fineUnit,rivalry,agglom,migrantBias,creditLimit,partner,reserveArmy,coalition,panel,conditional,shame,adopts,neutral,flow,mode,modeAdj,custom,values,generosity,noteFlight,labor,freeLand,commonsAccess,useCommons,commonsSummary,init,of,minute,patience,guilt,disagree,surplus,txCost,paid,learn,faith,profile,grammar,constOf,quorum,voted,reserve,claimed,outside};
+  return {KINDS,REGIMES,measureOf,kindThresh,metaPressure,affinity,payFactor,coverage,kindWeight,noteFormed,thriving,veteran,trialMinute,compose,composedUse,noteOffer,peoplePrice,fineUnit,rivalry,agglom,migrantBias,creditLimit,partner,reserveArmy,coalition,panel,conditional,shame,adopts,neutral,flow,mode,modeAdj,custom,values,generosity,noteFlight,labor,freeLand,commonsAccess,useCommons,commonsSummary,init,of,minute,patience,guilt,disagree,surplus,txCost,paid,learn,faith,profile,grammar,constOf,quorum,voted,reserve,claimed,outside};
 })();
