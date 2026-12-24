@@ -810,6 +810,7 @@ const Technic = (() => {
       if(typeof Moagem!=='undefined'&&!t.mill)Moagem.finish(s,a,r,n,t.motive?.factor??1);
       ForcaMotriz.used(s,a,t);
       if(typeof Moinho!=='undefined')Moinho.finish(s,a,t,n);
+      if(typeof MoinhoUso!=='undefined')MoinhoUso.done(s,a,t,n);
       if(typeof Seda!=='undefined')Seda.produced(s,r,n);
       a.exp.k=(a.exp.k||0)+.2;
       a.detail=outUnit?(n>=1?'Fez '+G[r.out].name+'.':'Tentou fazer '+G[r.out].name+', mas não deu certo.'):'Fez '+fmt(n)+' de '+G[r.out].name+'.';

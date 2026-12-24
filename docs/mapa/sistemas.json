@@ -8,7 +8,7 @@
   "decisao": { "nome": "Decisão de cada pessoa", "texto": "Como alguém escolhe o que fazer: valor, hábito, risco, herança e acaso.",
     "modulos": ["economy.js", "valor.js", "escolha.js", "comportamento.js", "oportunidade.js", "genome.js", "habito.js", "causal.js", "poupanca.js", "sondagem.js"] },
   "comida": { "nome": "Comida e roça", "texto": "Plantar, colher, criar, cozinhar, guardar e perder.",
-    "modulos": ["agro.js", "lavoura.js", "cuisine.js", "mofo.js", "racao.js", "apiario.js", "cera.js", "domar.js", "destilar.js", "moagem.js", "moinho.js", "moinhotempo.js"] },
+    "modulos": ["agro.js", "lavoura.js", "cuisine.js", "mofo.js", "racao.js", "apiario.js", "cera.js", "domar.js", "destilar.js", "moagem.js", "moinho.js", "moinhotempo.js", "moinhouso.js"] },
   "tecnica": { "nome": "Técnica e ofícios", "texto": "Transformar materiais, descobrir, ensinar e registrar o saber.",
     "modulos": ["technic.js", "oficios.js", "ferraria.js", "descoberta.js", "knowledge.js", "resina.js", "pote.js", "seda.js", "forca-motriz.js"] },
   "obras": { "nome": "Obras e cidade", "texto": "O que se ergue sozinho ou em muitas mãos, e como o povoado se organiza no espaço.",

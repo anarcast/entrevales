@@ -294,7 +294,7 @@ function render(now,alpha){
       if(overlay)claimFlag(o,o.y-22);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='work'){
-      Props.work(ctx,o);
+      Props.work(ctx,o,now);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='temple'){
       Props.temple(ctx,o,now);

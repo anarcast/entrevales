@@ -396,7 +396,32 @@ const Props = (() => {
     ctx.fillStyle = t.burnt ? '#4a3a3a' : '#c99a62'; ctx.fillRect(Math.round(t.x - 3), Math.round(t.y - 5), 6, 1);
   }
   // Obras: panela fixa, fornalha, decantador, poço, escavação, canteiro de obra coletiva.
-  function work(ctx, w) {
+  // Roda do moinho: gira com a água, para na seca e aparece partida quando quebra. fase 0..3.
+  function roda(g, x, y, fase, estado) {
+    const o = '#2a1d18', m = '#8a5a34', l = '#c99a62', px = (c, a, b, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h) };
+    for (const [a, b, w, h] of [[-2, -5, 5, 1], [-2, 5, 5, 1], [-5, -2, 1, 5], [5, -2, 1, 5], [-4, -4, 2, 1], [3, -4, 2, 1], [-4, 4, 2, 1], [3, 4, 2, 1], [-4, -3, 1, 1], [4, -3, 1, 1], [-4, 3, 1, 1], [4, 3, 1, 1]]) px(m, a, b, w, h);
+    const R = [[[1, 0], [0, 1]], [[1, .4], [-.4, 1]], [[.7, .7], [-.7, .7]], [[.4, 1], [-1, .4]]][fase];
+    for (const [u, v] of R) for (let r = -4; r <= 4; r++) px(l, Math.round(u * r), Math.round(v * r));
+    px(o, 0, 0, 1, 1);
+    if (estado === 'quebrado') { g.clearRect(x + 2, y - 5, 4, 4); px(m, 5, 5, 2, 1) }
+    g.fillStyle = estado === 'seco' ? '#a5865a' : '#3d8fb0'; g.fillRect(x - 6, y + 6, 13, 2);
+    if (estado === 'girando') { g.fillStyle = '#d8f0ff'; g.fillRect(x - 5 + fase * 3, y + 6, 2, 1); g.fillRect(x + 4 - fase, y + 5, 1, 1) }
+  }
+  function moinho(ctx, w, now) {
+    const d = typeof MoinhoTempo !== 'undefined' && w.vazao != null ? w : null;
+    const estado = d?.quebrado ? 'quebrado' : d && w.vazao < .25 ? 'seco' : 'girando';
+    const fase = estado === 'girando' ? Math.floor(now / (260 / Math.max(.3, w.vazao ?? 1))) % 4 : 0;
+    const c = canvas('moinho-' + estado + fase, 30, 24, g => {
+      g.fillStyle = '#12302a30'; g.fillRect(8, 20, 21, 3);
+      g.fillStyle = '#7a7690'; g.fillRect(13, 9, 14, 12); g.fillStyle = '#9a96a8'; g.fillRect(14, 10, 12, 2); g.fillRect(14, 15, 4, 1); g.fillRect(21, 17, 4, 1);
+      g.fillStyle = '#8a5a34'; g.fillRect(11, 6, 18, 4); g.fillRect(13, 4, 14, 2); g.fillStyle = '#c99a62'; g.fillRect(13, 4, 14, 1);
+      g.fillStyle = '#2a1d18'; g.fillRect(20, 14, 4, 7); g.fillRect(8, 13, 6, 1);
+      roda(g, 7, 13, fase, estado);
+    });
+    ctx.drawImage(c, Math.round(w.x - 15), Math.round(w.y - 20));
+  }
+  function work(ctx, w, now = 0) {
+    if (w.type === 'moinho' && w.done) { moinho(ctx, w, now); return; }
     if (w.type === 'templo' && w.done) return;
     if (w.type === 'praca' && w.done) { plaza(ctx, w); return; }
     if (w.type === 'ponte' && w.done) { bridge(ctx, w); return; }

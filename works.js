@@ -206,7 +206,11 @@ const Works = (() => {
       if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
       if(a.designs.has('panela')&&!a.designs.has('decantador')&&has(a,'j',.5)&&rng()<p)conceive(s,a,'decantador','para separar caldos e deixar fermentar');
       if(!a.designs.has('cais')&&s.cfg.cais!==0&&((a.stock.cn||0)+(a.cave.stock.cn||0)+(a.stock.vl||0)+(a.cave.stock.vl||0))>=1&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&rng()<p*2)conceive(s,a,'cais','ao ver o barco encalhar na margem');
-      if(!a.designs.has('moinho')&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='moer')&&Math.abs(a.cave.x-W.river(a.cave.y))<180&&rng()<p*2)conceive(s,a,'moinho','para moer grão com a corrente do rio');
+      if(!a.designs.has('moinho')&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='moer')){
+        // MO-5 (#404): a ideia nasce da dor e do tempo na pedra, mais ver a água levar ou algo girar (moinhouso.js). cfg.moinhoIdeia=0 volta à regra antiga.
+        if(typeof MoinhoUso!=='undefined'&&s.cfg.moinhoIdeia!==0&&s.cfg.descoberta!==0)MoinhoUso.ideia(s,a);
+        else if(Math.abs(a.cave.x-W.river(a.cave.y))<180&&rng()<p*2)conceive(s,a,'moinho','para moer grão com a corrente do rio');
+      }
       if(!a.designs.has('escavacao')&&tier('pick')>0&&(bio==='serra'||bio==='deserto'||bio==='campo')&&rng()<p)conceive(s,a,'escavacao','para procurar pedra e minério');
       // R1-8: a ideia nasce junto a um lugar comum vivo (fundo pronto ou, sem fundo, fogueira, poço ou abrigos juntos).
       const pl=!a.designs.has('templo')||!a.designs.has('praca')||!a.designs.has('casacomercio')?place(s,a):null;
