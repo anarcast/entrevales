@@ -1,0 +1,10 @@
+{
+  "de": "m:direito.js",
+  "para": "m:lands.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "vizinhos que aceitam o dono entram menos, ele vigia menos e o herdeiro fica com a terra",
+  "porque": "Separa o direito, que os outros aceitam, da força, que faz recuar por medo.",
+  "tarefas": [651],
+  "autor": "claude"
+}

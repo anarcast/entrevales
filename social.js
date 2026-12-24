@@ -252,6 +252,7 @@ const Social = (() => {
     for(const [p,c,partner] of myClauses(s,a,'abstain'))if(covers(s,c,obj))out.cost+=.45+.6*s.cfg.pressure*(.3+rel(a,partner))+.15*(p.misses?0:1);
     if(typeof Claims!=='undefined'){const g=Claims.access(s,a,obj,mode);out.cost+=g.cost;out.resist+=g.resist}
     if(typeof Lands!=='undefined'&&s.cfg.lands!==0){const g=Lands.access(s,a,obj,mode);out.cost+=g.cost;out.resist+=g.resist}
+    if(typeof Direito!=='undefined'&&mode!=='raid'&&obj.kind!=='land')out.cost+=Direito.freio(s,a,obj);
     if(mode!=='raid'&&typeof Regras!=='undefined')out.cost+=Regras.commonsAccess(s,a,obj).cost;
     const own=owner(s,obj);
     if(mode==='raid'||!own||own.id===a.id||obj.kind==='fund')return out;
@@ -307,6 +308,7 @@ const Social = (() => {
     let pen=.31*c.pressure*(.2+a.trust)+.32*c.altruism*a.solidarity;
     if(typeof Dissuasao!=='undefined')pen=Dissuasao.base(s,a,victim,pen); // RE-11 (#385): freio moral pesa conforme o Estado é real
     if(site.kind==='fund')pen*=1.5-a.social.betray;
+    if(typeof Direito!=='undefined')pen+=Direito.freio(s,a,site);
     if(a.surtoUntil>s.frame)pen*=Pavor.norm(s,a);
     if(victim){
       const rv=rel(a,victim.id),e=Life.estrangement(a,victim);
@@ -1149,6 +1151,7 @@ const Social = (() => {
       if(heir&&v>0){o.claims.set(heir.id,(o.claims.get(heir.id)||0)+v*.8);heir.claims.add(uid)}
     }
     Estratos.inherit(s,a,heir);
+    if(typeof Direito!=='undefined')Direito.herda(s,a,heir);
     if(typeof Escritura!=='undefined'&&(regs||s.escDividas?.length))Escritura.death(s,a,heir,regs||[]);
     a.claims.clear();
     Technic.forget(s,a);
@@ -1775,6 +1778,7 @@ const Social = (() => {
   }
   function startPact(s,p,a,b){
     if(typeof FogoGuerra!=='undefined')FogoGuerra.formed(s,p,a,b);
+    if(typeof Direito!=='undefined')Direito.pacto(s,p,a,b);
     for(const [side,list] of [['a',p.ta],['b',p.tb]])for(const c of list){
       if(c.verb==='adopt'){const x=repOf(s,p,side);if(x)x.adopt.add(c.group)}
       if(c.verb==='lend'&&side==='a'){const x=s.econ.use(a,c.res,1);if(x>0)b.borrowed.push({key:c.res,from:a.id,until:s.frame+6*FPM,n:x})}

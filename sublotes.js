@@ -31,6 +31,7 @@ const Sublotes = (() => {
       worth01:parent.worth01,contested:0,paid:0,seen:false};
     s.register(l);s.lands.push(l);
     (parent.subs??=new Set()).add(owner.id);
+    if(typeof Direito!=='undefined'&&tenure==='freehold')Direito.testemunha(s,l);
     return l;
   }
   function init(s){B(s)}
@@ -75,7 +76,7 @@ const Sublotes = (() => {
       for(const a of s.agents){
         if(a.dead||!a.adult||a===o||taken.has(a.id)||hypot(a.x-p.x,a.y-p.y)>p.r+200||!landless(s,a))continue;
         if(Social.cheater?.(o,a.id))continue;
-        const r=min(Social.rel(o,a.id),Social.rel(a,o.id));if(r>br){br=r;best=a}
+        const r=min(Social.rel(o,a.id),Social.rel(a,o.id))+(typeof Direito!=='undefined'&&s.cfg.direito!==0?.3*Direito.de(s,a,p):0);if(r>br){br=r;best=a}
       }
       if(!best)continue;
       const r=p.idx>=3?Lands.SIZES[1].r:Lands.SIZES[0].r,idx=p.idx>=3?1:0,sp=site(s,p,r);if(!sp)continue;

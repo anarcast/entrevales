@@ -224,7 +224,7 @@ const Lands = (() => {
       // 4. Vigiar a própria terra quando há intrusos.
       if(own&&(l.intr>.5||l.rules.noEntry||l.rules.excl)&&dist(a,l)<500){
         const h=min(a.capacity*.4,.35);
-        ctx.consider({kind:'guard',site:l,h,t:h},.05+.26*min(2,l.intr)+.1*(l.rules.noEntry?1:l.rules.excl?.7:0)-ctx.work(h)-ctx.travel(l));
+        ctx.consider({kind:'guard',site:l,h,t:h},(.05+.26*min(2,l.intr)+.1*(l.rules.noEntry?1:l.rules.excl?.7:0))*(typeof Direito!=='undefined'?Direito.vigia(s,l):1)-ctx.work(h)-ctx.travel(l));
       }
     }
   }
@@ -383,6 +383,8 @@ const Lands = (() => {
       if(l.rules.fee)out.cost+=l.rules.fee*.9;
       if(l.rules.excl||l.rules.noEntry)out.cost+=.08+.1*(l.rules.noEntry?1:0);
       if(out.resist+out.cost>.25){if(!l.det.has(a.id))tally(s,'landDeter');l.det.set(a.id,s.frame)}
+      // Quem reconhece o dono evita por conta própria (direito.js): custa, mas não conta como recuo por medo.
+      if(typeof Direito!=='undefined')out.cost+=Direito.freio(s,a,l);
     }
     return out;
   }
@@ -393,7 +395,7 @@ const Lands = (() => {
     for(const l of waterBridge(s)&&waterObject(obj)?waterTerritories(s,obj):at(s,obj.x,obj.y)){
       if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
       l.intr=min(6,l.intr+1);tally(s,'landTrespass');
-      const owner=s.all[l.owner];
+      const owner=s.all[l.owner],pago0=l.paid;
       if(l.rules.fee&&owner&&!owner.dead){
         const fee=l.rules.fee;
         for(const k of ['f','w','s','g']){
@@ -406,6 +408,7 @@ const Lands = (() => {
         const seen=owners(s,l).filter(m=>dist(m,obj)<240);
         for(const m of seen){Social.observe(s,m,a.id,false,.9);Social.grudge(m,a.id,.5)}
       }
+      if(typeof Direito!=='undefined')Direito.uso(s,a,l,l.paid>pago0,l.rules.noEntry||l.rules.excl);
     }
   }
   // Alvo de cláusula de conduta: {type:'land', uid?}: o ponto está dentro de uma terra (dessa, ou de outro dono).
@@ -459,5 +462,5 @@ const Lands = (() => {
       cercadas:L.filter(l=>l.fenced).length,comRegra:L.filter(l=>Object.keys(l.rules).length).length,
       tamanhos:SIZES.map((z,i)=>z.k+':'+(t['landSize'+i]||0)).join(' '),invasoes:t.landTrespass||0,recuos:t.landDeter||0,taxas:+(t.landFeeUnits||0).toFixed(1)};
   }
-  return {waterAllowed,waterPreferred,waterDisputes,gapAt,KINDS,SIZES,fundValue,wetSeg,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,openPoint,nseg,live};
+  return {waterAllowed,waterPreferred,waterDisputes,gapAt,KINDS,SIZES,fundValue,wetSeg,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,openPoint,nseg,live,owners};
 })();

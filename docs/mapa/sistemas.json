@@ -2,7 +2,7 @@
   "natureza": { "nome": "Natureza e clima", "texto": "Terreno, estações, bichos, jazidas e o que eles impõem a todos.",
     "modulos": ["world.js", "nature.js", "climate.js", "caribu.js", "urso.js", "ursofome.js", "flores.js", "geada.js", "pluviometro.js", "marcador.js", "sombra.js", "spots.js"] },
   "corpo": { "nome": "Corpo e sobrevivência", "texto": "Fome, sono, medo, doença, ferida e abrigo.",
-    "modulos": ["life.js", "health.js", "pcd.js", "velhice.js", "pavor.js", "queimadura.js", "fumaca.js", "fogueiras.js", "caes.js", "guardar.js", "posse.js"] },
+    "modulos": ["life.js", "health.js", "pcd.js", "velhice.js", "pavor.js", "queimadura.js", "fumaca.js", "fogueiras.js", "caes.js", "guardar.js", "posse.js", "direito.js"] },
   "familia": { "nome": "Família e gerações", "texto": "Quem nasce, quem cria, quem cuida e quem herda.",
     "modulos": ["reproducao.js", "casamento.js", "avos.js", "sustento.js", "redecuidado.js", "cuidado.js", "contas-idade.js", "migrante.js"] },
   "decisao": { "nome": "Decisão de cada pessoa", "texto": "Como alguém escolhe o que fazer: valor, hábito, risco, herança e acaso.",
