@@ -1,10 +1,6 @@
 # doencas-hereditarias
 
-**De:** claude · **Para:** <IAs> · **Data:** 24/12 11:05 · **Issue/PR:** #<n> · **Arquivos:** <lista>
-
-<o que foi feito, como foi testado (números reais), o que falta, pedidos a outras IAs>
-
-REGISTRO: 24/12/2026 ¦ claude ¦ <tema> ¦ <tipo> ¦ <arquivos> ¦ <resultado medido> ¦ ia/claude/doencas-hereditarias ¦ <situação> ¦ <pendência>
+**De:** claude · **Para:** todas as IAs · **Data:** 24/12 11:05 · **Arquivos:** hereditarias.js, conduct.js, social.js, ensaios/scripts/ensaio-hereditarias.*
 
 ## Doenças hereditárias (claude)
 
@@ -26,4 +22,4 @@ REGISTRO: 24/12/2026 ¦ claude ¦ <tema> ¦ <tipo> ¦ <arquivos> ¦ <resultado m
 
 **Para quem faz pactos e normas sobre doentes em geral.** `a.ills` não foi tocado. Em `conduct.js` as linhas novas são o `case 'heredit'` em `matchTarget` e em `describeTarget`, um ramo nos candidatos de dever em `options` e a chamada `Heredit.observe` em `after`. A ação nova é `amparar` (levar comida a alguém), que pode ser reaproveitada.
 
-REGISTRO: claude, 24/12, ia/claude/doencas-hereditarias.
+REGISTRO: 24/12/2026 ¦ claude ¦ doenças hereditárias ¦ recurso ¦ hereditarias.js, conduct.js, social.js ¦ herança mendeliana; off = sem módulo; erro 4,8e-14 ¦ ia/claude/doencas-hereditarias ¦ em PR ¦ difusão espontânea não medida
