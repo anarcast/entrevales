@@ -770,7 +770,7 @@ const Technic = (() => {
       if(t.r==='i'&&typeof Cera!=='undefined')Cera.harvest(s,a,d,n);
       if(t.r==='p')a.fished=1;
       // Colmeias: as abelhas picam, a menos que haja fumaça (tocha).
-      if(d.sting&&!E.toolTier(a,'torch')&&s.rng()<d.sting){a.energy=max(0,a.energy-6);a.detail+=' ';s.emit('attack',a.id,s.rng()<.3?a.name+' foi picad'+(a.sex==='f'?'a':'o')+' por abelhas.':'',3)}
+      if(d.sting&&!E.toolTier(a,'torch')&&!(typeof Cera!=='undefined'&&Cera.fogoPerto(s,d))&&s.rng()<d.sting){a.energy=max(0,a.energy-6);a.detail+=' ';s.emit('attack',a.id,s.rng()<.3?a.name+' foi picad'+(a.sex==='f'?'a':'o')+' por abelhas.':'',3)}
       if(d.res==='p'&&d.stock<d.max*.35)for(const b of s.agents)if(b!==a&&(b.usage.get(d.uid)||0)>.3&&dist(b,d)<300&&s.rng()<.3)Social.record(s,b,'lowfish');
       a.usage.set(d.uid,(a.usage.get(d.uid)||0)*.9+1);a.lastObj=d;
       a.detail='Obteve '+fmt(n)+' de '+G[t.r].name+' em um '+Nature.DEPOSITS[d.res].name+'.';
