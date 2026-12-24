@@ -481,8 +481,10 @@ const Polity = (() => {
     for(const st of out)for(const c of st.caves)c.settlement=st;
     m.settlements=out.filter(x=>x.n>=3).length;m.largest=out[0]?.people||0;
   }
-  function migrateSpot(s,st){
+  function migrateSpot(s,st,a){
     const W=s.world;
+    // R2-12: com cfg.vizinhanca, quem se muda escolhe entre até 10 lugares livres pelo valor da vizinhança (vizinhanca.js).
+    if(a&&typeof Vizinhanca!=='undefined'&&s.cfg.vizinhanca!==0){const c=[];for(let it=0;it<40&&c.length<10;it++){const p=migrateTry(s,st);if(p)c.push(p)}return Vizinhanca.pick(s,a,c)}
     for(let it=0;it<40;it++){
       const ang=s.rng()*6.28,d=60+s.rng()*170,x=Math.round(st.x+Math.cos(ang)*d),y=Math.round(st.y+Math.sin(ang)*d*.8);
       if(x<45||x>W.w-45||y<60||y>W.h-40||W.bank(x,y)<33)continue;
@@ -491,6 +493,14 @@ const Polity = (() => {
       return {x,y};
     }
     return null;
+  }
+  // Um sorteio de lugar livre com as mesmas regras de migrateSpot (null se o sorteado não serve).
+  function migrateTry(s,st){
+    const W=s.world,ang=s.rng()*6.28,d=60+s.rng()*170,x=Math.round(st.x+Math.cos(ang)*d),y=Math.round(st.y+Math.sin(ang)*d*.8);
+    if(x<45||x>W.w-45||y<60||y>W.h-40||W.bank(x,y)<33)return null;
+    if(W.caves.some(c=>abs(c.x-x)<70&&dist(c,{x,y})<70)||W.funds.some(f=>dist(f,{x,y})<60))return null;
+    if(W.trees.some(t=>!t.removed&&abs(t.x-x)<26&&dist(t,{x,y})<26)||W.rocks.some(r=>!r.removed&&dist(r,{x,y})<26))return null;
+    return {x,y};
   }
 
   // ---------- Opções de atividade ----------
@@ -674,7 +684,7 @@ const Polity = (() => {
         return 1;
       }
       case 'migrate':{
-        const spot=migrateSpot(s,t.dest);
+        const spot=migrateSpot(s,t.dest,a);
         if(!spot){a.detail='Não encontrou lugar livre para morar lá.';return 0}
         const W=s.world,old=a.cave;
         const w=s.econ.use(a,'w',2.5);m.input.w+=w;
