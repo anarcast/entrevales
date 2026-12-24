@@ -526,6 +526,8 @@ const Works = (() => {
       const r=around(w,200);if(r.n>bn){bn=r.n;best={x:w.x,y:w.y,via:'poco',g:r.g}}
     }
     {const r=around(a.cave,200);if(r.n>bn){let x=0,y=0,k=0;for(const c of homes.keys())if(abs(c.x-a.cave.x)<200&&dist(c,a.cave)<200){x+=c.x;y+=c.y;k++}bn=r.n;best={x:Math.round(x/k),y:Math.round(y/k),via:'abrigos',g:r.g}}}
+    // R2-6 c: um lugar que virou sagrado pelo histórico (sacrahist.js) a até 400 px é o lugar comum preferido.
+    {const sh=typeof SacraHist!=='undefined'?SacraHist.near(s,a.cave,400):null;if(sh)best={x:Math.round(sh.x),y:Math.round(sh.y),via:'sacra',g:around(sh,200).g}}
     const p=best&&{kind:'spot',uid:'centro',x:best.x,y:best.y,center:'C'+Math.round(best.x/60)+','+Math.round(best.y/60),via:best.via,cgroup:best.g,born:s.frame};
     CENTROS.set(a.cave,{tick:s.tick,p});
     return p;
@@ -534,7 +536,7 @@ const Works = (() => {
   // a menos de 500 px, para que abrigos vizinhos se juntem à obra que já existe em vez de dividir o esforço entre várias)
   const sameP=(o,p)=>p.kind==='fund'?o.fund===p.id:dist(o,p)<500;
   // Texto do lugar: igual ao antigo quando é fundo.
-  const lugar=(p,prep)=>p.kind==='fund'||p.fund!=null?prep+' fundo '+((p.kind==='fund'?p.id:p.fund)+1):p.via==='fogueira'?'junto à fogueira':p.via==='poco'?'junto ao poço':'entre os abrigos';
+  const lugar=(p,prep)=>p.kind==='fund'||p.fund!=null?prep+' fundo '+((p.kind==='fund'?p.id:p.fund)+1):p.via==='fogueira'?'junto à fogueira':p.via==='poco'?'junto ao poço':p.via==='sacra'?'junto ao lugar sagrado':'entre os abrigos';
   // Onde fica a praça de um fundo: primeiro ponto em terra firme ao redor, sem outra obra em cima.
   function plazaSite(s,f){
     const W=s.world;

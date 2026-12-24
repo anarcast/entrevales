@@ -15,6 +15,7 @@ const Sacra = (() => {
     for(const w of s.works||[])if(w.done&&w.collective!==false&&(w.type==='praca'||w.type==='monumento'||w.type==='celeiro'||w.collective))out.push(w);
     for(const h of s.arch?.houses||[])if(!h.dead)out.push({...h,kind:'tablets'});
     if(s.cfg.sacraCirculacao!==0&&typeof SacraCirculacao!=='undefined')out.push(...SacraCirculacao.objects(s));
+    if(typeof SacraHist!=='undefined')out.push(...SacraHist.objects(s));
     return out;
   }
   function blocked(s,x,y,r){

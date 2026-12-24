@@ -1,0 +1,10 @@
+{
+  "de": "m:partilha.js",
+  "para": "m:polity.js",
+  "tipo": "transforma",
+  "estado": "existe",
+  "via": "o grupo vota o critério da partilha do fundo (necessidade, por igual, por trabalho); needyAt monta a fila pelo critério",
+  "porque": "R2-6 b (Gudeman, apportionment): a partilha do fluxo tem mais de um modo, e o modo sai de quem reparte. cfg.partilhaVoto.",
+  "tarefas": [531],
+  "autor": "claude"
+}
