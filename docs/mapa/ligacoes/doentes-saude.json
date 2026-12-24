@@ -1,0 +1,10 @@
+{
+  "de": "m:health.js",
+  "para": "m:doentes.js",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "quem adoece vira alvo de dar comida, tratar, abrigar ou expulsar; o que se repete e é visto vira norma, num sentido ou no contrário",
+  "porque": "Nenhuma obrigação com o doente vale de partida.",
+  "tarefas": [],
+  "autor": "claude"
+}

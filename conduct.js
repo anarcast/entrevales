@@ -231,6 +231,7 @@ const Conduct = (() => {
       case 'hungry':{const v=s.all[c.cond.who];return v&&!v.dead&&v.energy<40}
       case 'cut':return (a.cutDebt||0)>.5;
       case 'fire':return s.fires.length>0;
+      case 'ill':{const v=s.all[c.cond.who];return !!v&&!v.dead&&Health.sick(v)>=.1}
     }
     return false;
   }
@@ -243,6 +244,7 @@ const Conduct = (() => {
   }
   function matchTarget(s,a,c,site,ctx){
     const t=c.tgt||{type:'any'};
+    if(typeof Doentes!=='undefined'){const r=Doentes.target(s,a,t,site);if(r!==undefined)return r}
     if(t.type==='any')return true;
     if(t.type==='doctrine')return typeof Faccoes!=='undefined'&&Faccoes.affiliation(a)===t.id;
     const oid=ownerId(s,site),ow=oid!=null?s.all[oid]:null;
@@ -503,6 +505,7 @@ const Conduct = (() => {
     }
     if(t.kind==='plantTree')Social.record(s,a,'replant');
     if(typeof Heredit!=='undefined')Heredit.observe(s,a,t);
+    if(typeof Doentes!=='undefined')Doentes.after(s,a,t,got);
     if(got>0&&t.kind==='burn'&&t.motive==='attack'&&!t.warArson&&s.cfg.warFireReform!==0&&typeof FogoGuerra!=='undefined')FogoGuerra.observe(s,a,t);
     // Fazer o que a proibição espelhada proíbe, e ser visto fazendo, é como esse costume nasce: só se difunde se muitos o repetem.
     if(got>0||t.kind==='assault')for(const k of PRACTICE){
@@ -595,6 +598,7 @@ const Conduct = (() => {
     const fight=x=>x.strength*(1+.35*s.econ.toolTier(x,'spear'));
     if(typeof FogoGuerra!=='undefined'){const v=FogoGuerra.value(s,actor,partner,c);if(v)return v}
     if(typeof Claims!=='undefined'){const v=Claims.value(s,actor,partner,c,Va,Vp);if(v)return v}
+    if(typeof Doentes!=='undefined'){const v=Doentes.value(s,actor,partner,c,Va,Vp);if(v)return v}
     if(c.verb==='not'){
       if(c.act==='raid'||c.act==='assault'){
         if(c.tgt.type==='agent'){const t=s.all[c.tgt.id];if(!t)return [0,0];
@@ -676,6 +680,7 @@ const Conduct = (() => {
     return '';
   }
   function describe(s,c,a){
+    if(typeof Doentes!=='undefined'){const d=Doentes.describe(s,c);if(d)return d}
     const cond=c.cond?.items?.length?' quando '+Cond.text(c.cond):c.cond?.type==='attacked'?'':c.cond?.type==='cut'?' sempre que derrubar árvores':c.cond?.type==='war'?' durante a guerra':c.cond?.type==='night'?' à noite':'';
     if(c.verb==='not')return 'não '+(c.act==='raid'&&c.tgt.type==='agent'?'rouba nem agride':ACTS[c.act])+' '+describeTarget(s,c.tgt,a)+cond;
     if(c.act==='assault'&&c.tgt.type==='attacker')return 'revida contra '+describeTarget(s,c.tgt,a).replace(/^quem/,'quem');
