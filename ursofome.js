@@ -36,7 +36,7 @@ const UrsoFome = (() => {
       if (!bear(n) || n.hibernating || angry(s, n) || (n.food ?? .5) >= .95) continue;
       let best = null, bd = SMELL;
       for (const c of W.caves) {
-        if (c.status === 'hibernating' || loose(c) < .3) continue;
+        if (c.status === 'hibernating' || c.closed || loose(c) < .3) continue;
         const d = dist(n, c); if (d >= bd) continue;
         if (s.agents.some(a => !a.dead && a.adult && dist(a, c) < GUARD)) continue;
         bd = d; best = c;

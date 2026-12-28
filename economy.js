@@ -703,6 +703,7 @@ const Economy = (() => {
     const AMBUSH=new Set(['gather','mine','hunt','clear','plant','harvest']);
     const consider=(o,value)=>{
       if(typeof Dentro!=='undefined'&&Dentro.alvo(a,o))return;
+      if(s.tampaN&&Tampa.barra(a,o))return;
       if(typeof Combate!=='undefined'&&['hunt','assault','raid'].includes(o.kind)&&Combate.avoid(s,a,o.site))return;
       if(!fighter&&(o.kind==='raid'||o.kind==='hunt'||o.kind==='burn'))return;
       value=ProvaEscrita.adjust(s,a,o,value,V);
@@ -1030,7 +1031,7 @@ const Economy = (() => {
     if(!CavernaUso.on(s)&&a.adult&&(a.cave.owner!==a||a.cave.camp)){
       const homeless=a.cave.camp;
       let cv=null,cd=homeless?1100:650;
-      for(const x of W.caves)if(x.abandoned&&x.status!=='hibernating'){const d=dist(a,x);if(d<cd){cd=d;cv=x}}
+      for(const x of W.caves)if(x.abandoned&&x.status!=='hibernating'&&!x.closed){const d=dist(a,x);if(d<cd){cd=d;cv=x}}
       if(cv){
         // Casa própria vale mais quanto mais gente se aperta no abrigo de agora, quanto mais filhos pequenos se tem,
         // quanto mais se brigou com o dono e quanto mais coisa ficou guardada na casa vazia.
@@ -1246,6 +1247,7 @@ const Economy = (() => {
     return task(s,a,{kind:'follow',site:c||a.cave,t:0,dur:26+floor(s.rng()*26),main:true});
   }
   function choose(s,a){
+    if(a.preso)return task(s,a,Tampa.escolhe(s,a));
     if(!Life.canWork(a))return childTask(s,a);
     if(a.correUntil>s.frame)return task(s,a,Pavor.flee(s,a));
     if(Life.isNight(s)){
@@ -1834,6 +1836,7 @@ const Economy = (() => {
   function tick(s,a){
     if(a.dead)return;
     if(typeof Combate!=='undefined')Combate.tick(s,a,combatReplace);
+    if(s.tampaN&&a.task&&Tampa.segura(s,a,release))return;
     if(a.wait>0){a.wait--;a.walking=false;return}
     if(!a.task)assign(s,a,a.queue.shift()||choose(s,a));
     const t=a.task;

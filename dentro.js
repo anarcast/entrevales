@@ -36,6 +36,7 @@ var Dentro = (() => {
     if (!on(s)) return;
     const cheio = new Map(), espera = [];
     for (const a of s.agents) {
+      if (a.preso) { a.dentro ??= { caverna: a.preso, nivel: 0, desde: s.frame }; a.boca = null; continue } // trancado (tampa.js)
       const o = onde(a);
       if (!o) { if (a.dentro) a.dentro = null; if (a.boca) a.boca = null; continue }
       if (a.dentro?.caverna === o.c && !o.fora) { a.dentro.nivel = fundo(a); if (!colo(a) && !a.dentro.nivel) cheio.set(o.c, (cheio.get(o.c) || 0) + 1); a.boca = null }

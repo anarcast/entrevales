@@ -11,7 +11,7 @@ const Urso = (() => {
   const FPM = 120, hyp = Math.hypot;
   const T = s => s.tot ??= {};
   const tally = (s, k, n = 1) => { const t = T(s); t[k] = (t[k] || 0) + n };
-  const free = c => !c.status && (c.abandoned || !c.owner || c.owner.dead) && !c.camp;
+  const free = c => !c.status && !c.closed && (c.abandoned || !c.owner || c.owner.dead) && !c.camp;
   function wake(s, n, why, enrage) {
     const c = n.hcave; n.hibernating = false; n.hcave = null;
     if (c && c.status === 'hibernating') c.status = null;
@@ -32,9 +32,10 @@ const Urso = (() => {
     for (const n of W.animals) {
       if (n.dead || n.species !== 'urso' || n.pen) continue;
       if (n.hibernating) {
+        if (n.hcave?.closed) continue; // trancado (tampa.js): só acorda quando reabrirem
         if (season === 0) { wake(s, n, 'ursoDespertoPrimavera', false); continue }
         const c = n.hcave; if (!c) { n.hibernating = false; continue }
-        if (s.agents.some(a => !a.dead && hyp(a.x - c.x, a.y - c.y) < 40)) { wake(s, n, 'ursoDespertoProvocado', true); continue }
+        if (s.agents.some(a => !a.dead && a.task?.kind !== 'tampar' && hyp(a.x - c.x, a.y - c.y) < 40)) { wake(s, n, 'ursoDespertoProvocado', true); continue }
         if ((s.fires || []).some(f => hyp(f.x - c.x, f.y - c.y) < 60)) { wake(s, n, 'ursoDespertoFogo', false) }
         continue;
       }
