@@ -55,7 +55,8 @@ const Combate = (() => {
       return Math.max(.05, (sp?.risk || 0) * 2.6 + (sp?.predator || 0) * .6) * (.3 + .7 * condition);
     }
     const allies = s.agents.filter(b => b !== a && !b.dead && b.adult && dist(a, b) < 95 && (Life.kin(a, b) || a.group >= 0 && a.group === b.group)).length;
-    return a.strength * (1 + .35 * s.econ.toolTier(a, 'spear') + .2 * (s.armorOf?.(a) || 0)) *
+    const ranged=typeof ArmasDistancia!=='undefined'&&ArmasDistancia.on(s)&&a.municao?Math.max(a.municao.bow? s.econ.toolTier(a,'bow'):0,a.municao.dart?s.econ.toolTier(a,'dart'):0):0;
+    return a.strength * (1 + .35 * Math.max(s.econ.toolTier(a, 'spear'),ranged) + .2 * (s.armorOf?.(a) || 0)) *
       (.25 + .75 * condition) * (observer?1:(.4 + .6 * (a.stamina ?? 100) / 100)*(.4 + .6 * a.energy / 100)) *
       (1 + .25 * Math.min(4, allies));
   }
@@ -107,7 +108,7 @@ const Combate = (() => {
     // Escapou: a lembrança do golpe se encerra. Sem isto a ameaça valia até 155 px, o mesmo limite da fuga: ao dar o primeiro passo de
     // volta à tarefa a pessoa fugia de novo, várias vezes por segundo. Um golpe novo volta a assustar. cfg.fugaFolga=0 volta ao antigo.
     if (reason === 'combatEscaped' && s.cfg.fugaFolga !== 0 && a.recentCombatThreat?.attacker === state.opponent) a.recentCombatThreat = null;
-    if ((isAttack(a.task) && a.task.site === state.opponent && !a.task.prepaid) || a.task?.kind === 'combatFlee') replace(s, a, null);
+    if ((isAttack(a.task) && a.task.site === state.opponent && !a.task.prepaid) || a.task?.kind === 'combatFlee'||a.task?.kind==='combatReposition') replace(s, a, null);
     count(s, reason);
   }
   function away(s, a, opponent) {
@@ -136,7 +137,16 @@ const Combate = (() => {
   function strike(s, a, state, replace) {
     const opponent = state.opponent;
     const kind = opponent.kind === 'animal' ? 'hunt' : state.kind === 'raid' && state.rounds === 0 ? 'raid' : 'assault';
-    const range = kind === 'hunt' ? 60 : kind === 'raid' ? 85 : 80;
+    const base = kind === 'hunt' ? 60 : kind === 'raid' ? 85 : 80;
+    const range=typeof ArmasDistancia!=='undefined'?ArmasDistancia.range(s,a,{kind,site:opponent},base):base;
+    if(typeof ArmasDistancia!=='undefined'&&ArmasDistancia.equipped(s,a)==='bow'&&opponent.kind==='agent'&&dist(a,opponent)<45&&s.frame-(state.lastReposition??-Infinity)>65){
+      const angle=Math.atan2(a.y-opponent.y,a.x-opponent.x),w=s.world;
+      const p={x:clamp(a.x+Math.cos(angle)*55,12,w.w-12),y:clamp(a.y+Math.sin(angle)*55,22,w.h-12)};
+      if(w.bank(p.x,p.y)>6&&dist(p,opponent)>dist(a,opponent)+20&&w.reach(a,p)<100){
+        state.lastReposition=s.frame;
+        replace(s,a,{kind:'combatReposition',site:opponent,t:.12,dur:1,dest:p,main:true});return;
+      }
+    }
     const aim = { x: opponent.x, y: opponent.y };
     const dest = dist(a, opponent) <= range ? null : aim;
     const effort = kind === 'hunt' ? .6 : kind === 'raid' ? state.effort : .4;
@@ -163,7 +173,7 @@ const Combate = (() => {
     const opponent = state.opponent, distance = dist(a, opponent);
     if (opponent.dead) { end(s, a, replace, 'combatEndedDeath'); return }
     if (apart(a, opponent)) { end(s, a, replace, state.mode === 'flee' ? 'combatEscaped' : 'combatLostTarget'); return }
-    if (distance <= 130) { state.lastContact = s.frame; state.contacted = true }
+    if (distance <= (typeof ArmasDistancia!=='undefined'&&ArmasDistancia.on(s)?155:130)) { state.lastContact = s.frame; state.contacted = true }
     if (state.mode === 'flee') {
       if (distance > 155 || (!incoming && s.frame - state.retreatAt > 45 && distance > 100)) end(s, a, replace, 'combatEscaped');
       else if(incoming&&distance<65&&s.frame-state.retreatAt>=12&&s.frame-(state.lastReconsider??-Infinity)>=12&&willing(s,a,opponent,'defender',false)){
@@ -188,7 +198,7 @@ const Combate = (() => {
     }
     if (reacting) state.checkedReaction = true;
     state.hp = a.hp;
-    if (isAttack(a.task) && a.task.site === opponent) return;
+    if ((isAttack(a.task)||a.task?.kind==='combatReposition') && a.task.site === opponent) return;
     // Mantem o intervalo normal entre golpes, sem retomar a atividade anterior no meio do combate.
     if (a.wait > 0) return;
     if (state.role === 'defender' && !incoming) { end(s, a, replace, 'combatSafe'); return }
@@ -199,7 +209,7 @@ const Combate = (() => {
     if (!on(s) || a.dead || !isAttack(t) || t.prepaid) return;
     const state = a.combat?.opponent === t.site ? a.combat : engagement(s, a, t.site, 'attacker', t);
     state.rounds++; state.roundPending = true;
-    if (t.site.kind === 'agent' && !t.site.dead && dist(a, t.site) <= 85) noteHit(s, t.site, a);
+    if (!t.shot&&t.site.kind === 'agent' && !t.site.dead && dist(a, t.site) <= 85) noteHit(s, t.site, a);
     count(s, 'combatRounds');
   }
   function busy(s, a) {
