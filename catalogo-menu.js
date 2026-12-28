@@ -159,7 +159,7 @@ const CatalogoMenu=(()=>{
       min:1, max:5, step:1, default:3,
       help:"De fala simples a linguagem institucional. O nível 5 requer escrita."}
   ];
-  function all(){return [...fields,...(globalThis.EntrevalesMenu||[])]}
+  function all(){const known=[...fields,...(globalThis.EntrevalesMenu||[])],keys=new Set(known.map(f=>f.key));return [...known,...(typeof MenuFamilias!=='undefined'?MenuFamilias.fields.filter(f=>!keys.has(f.key)):[])]}
   function byKey(key){return all().find(f=>f.key===key)}
   function value(cfg,field){return cfg[field.key]??field.default}
   function checked(field,v){return field.numeric?v!==0:field.strictBoolean?v!==false:!!v}
