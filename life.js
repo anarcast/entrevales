@@ -230,6 +230,7 @@ const Life = (() => {
   // Morte: os bens ficam no abrigo; o abrigo passa a quem mora nele.
   function die(s,a,cause,killer=null){
     if(a.dead)return;
+    if(a.preso&&!killer)killer=Tampa.culpado(s,a);
     a.dead=true;a.hp=0;a.cause=cause;a.diedAt=s.frame;
     if(typeof ArmasDistancia!=='undefined')ArmasDistancia.death(s,a);
     const i=s.agents.indexOf(a);if(i>=0)s.agents.splice(i,1);
@@ -248,7 +249,7 @@ const Life = (() => {
       if(heir)a.cave.owner=heir;else a.cave.abandoned=true;
     }
     s.acc.deaths++;s.acc.deathCauses[cause]=(s.acc.deathCauses[cause]||0)+1;
-    s.graves.push({x:a.x,y:a.y,frame:s.frame,name:a.name});
+    s.graves.push({x:a.x,y:a.y,frame:s.frame,name:a.name,id:a.id});
     if(s.graves.length>40)s.graves.shift();
     const txt={fome:'morreu de fome',velhice:'morreu de velhice',lobo:'foi morto por um lobo',conflito:'morreu num conflito',fogo:'morreu num incêndio',parto:'morreu no parto','caça':'morreu numa caçada'}[cause]||s.causeText?.(cause)||'morreu';
     s.emit('death',null,a.name+' '+txt+(killer?' com '+killer.name:'')+(a.adult?'':' ainda criança')+' ('+floor(a.age)+' anos).',1,a.x,a.y);

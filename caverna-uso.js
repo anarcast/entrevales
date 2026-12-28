@@ -5,7 +5,7 @@ const CavernaUso=(()=>{
   const on=s=>s.cfg.cavernaPosse===1;
   const enabled=a=>a.caveAccess===1;
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
-  const inside=(a,c=a.cave)=>!!c&&dist(a,c)<=65&&c.status!=='hibernating'&&!c.closed;
+  const inside=(a,c=a.cave)=>!!c&&dist(a,c)<=65&&c.status!=='hibernating'&&(!c.closed||a.preso===c);
   const available=(a,k)=>(a.stock[k]||0)+(!enabled(a)||inside(a)?a.cave.stock[k]||0:0);
   const localBag=a=>!enabled(a)||inside(a)?a.cave.stock:null;
   const capacity=(s,c,legacy)=>on(s)?(c.camp?6:(c.prof||1)>=3?14:6):legacy;
@@ -119,6 +119,7 @@ const CavernaUso=(()=>{
   }
   function canClaim(s,a,c){return !on(s)||c.kind!=='cave'||inside(a,c)&&seen(a,c)>=2&&prepared(a,c)>=1.2}
   function deathPile(s,a){
+    if(a.preso)return a.preso;
     if(!on(s)||inside(a))return a.cave;
     const W=s.world,id=-(s.all.length+W.camps.length+1);
     const c={kind:'cave',type:'camp',camp:true,id,uid:'pile'+s.frame+'_'+a.id,x:a.x,y:a.y,level:0,stock:s.econ.bag(),owner:null,abandoned:true};

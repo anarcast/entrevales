@@ -83,7 +83,7 @@ const UrsoInvasao=(()=>{
       if(!Life.isNight(s)||(n.food??.5)>=.8){n.meatTarget=null;continue}
       let best=null,bv=0;
       for(const c of s.world.caves){
-        if(c.status||c.dead||dist(n,c)>350)continue;
+        if(c.status||c.dead||c.closed||dist(n,c)>350)continue;
         const meat=(c.stock.m||0)+(c.stock.p||0);if(meat<.2)continue;
         const ps=present(s,c),score=meat/(1+defense(s,c,ps)+dist(n,c)/150);
         if(score>bv){bv=score;best=c}
