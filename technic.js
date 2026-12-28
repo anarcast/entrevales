@@ -76,6 +76,12 @@ const Technic = (() => {
       f:([x])=>({...x,sealed:1,Z:Math.max(x.Z||0,.8),D:(x.D||0)+.1}),name:([x])=>x.name+' selad'+(x.gn?.[0]==='f'?'a':'o'),gn:([x])=>x.gn},
     curtir:{n:2,t:.6,y:.8,amt:[1,.3],need:(x,y)=>x.hide&&!x.leather&&(((y.Z||0)>=.5&&!(y.E>0))||((y.Q||0)>=.8&&(y.D||0)>=.3&&!y.haft&&!y.C&&!y.coal&&!(y.E>0))),
       f:()=>({F:.7,D:.55,H:.1,leather:1,warm:.55,wet:.6}),name:()=>'couro curtido',gn:()=>'ms'},
+    pisarFibra:{n:1,t:.55,y:.8,amt:[1],motriz:true,need:x=>(x.F||0)>=.55&&!x.pisada&&!x.yarn&&!x.woven&&!x.cloth&&!x.C&&!x.haft&&!x.line&&!x.pack&&!x.garment&&!x.hide&&!x.leather&&!(x.E>0),
+      f:([x])=>({...x,F:min(1.25,x.F+.25),D:max(.15,(x.D||0)*.75),pisada:1}),
+      name:([x])=>'fibra amaciada de '+x.stem,gn:()=>'fs'},
+    pisarCouro:{n:1,t:.65,y:.9,amt:[1],motriz:true,need:x=>x.leather&&!x.pisada&&!x.garment,
+      f:([x])=>({...x,F:min(1.2,(x.F||0)+.25),D:max(.25,(x.D||0)*.75),warm:(x.warm||0)+.12,pisada:1}),
+      name:()=>'couro amaciado',gn:()=>'ms'},
     tingir:{n:2,t:.35,y:1,amt:[1,.4],need:(x,y)=>(x.yarn||x.cloth||x.leather||x.garment)&&!x.dyed&&!!y.dye,
       f:([x,y])=>({...x,dyed:1,color:y.dye,B:(x.B||0)+.35}),name:([x,y])=>x.name+' tingid'+(x.gn?.[0]==='f'?'a':'o')+' de '+y.dye,gn:([x])=>x.gn},
     // Costurar uma roupa: o modelo (túnica, manto, poncho...) é imaginado por quem inventa.
@@ -573,7 +579,7 @@ const Technic = (() => {
     const base=(a.curiosity||.6)*c.innovation*(.12+.25*pressure+.22*leisure);
     // Escolhe uma operação e insumos ao acaso entre os que satisfazem as condições.
     // Quem anda de mãos cheias pensa mais vezes em algo para carregar (costurar, armar, forrar).
-    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated&&!(k==='destilar'&&s.cfg.destilar===0)),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
+    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated&&(!OPS[k].motriz||ForcaMotriz.on(s))&&!(k==='destilar'&&s.cfg.destilar===0)),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
     let op=s.rng()<.35*min(1,a.fullHands||0)?dops[floor(s.rng()*dops.length)]:ops[floor(s.rng()*ops.length)],O=OPS[op];
     const pick=pred=>{const l=have.filter(k=>{const p=G[k].props;return p&&pred(p)});return l.length?l[floor(s.rng()*l.length)]:null};
     let ins=null;
