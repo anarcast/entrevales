@@ -577,7 +577,7 @@ const Economy = (() => {
   }
   const tierMult=t=>t<=0?0:t<=1?1:1+.6*(t-1);
   // Caça: a melhor arma entre lança, arco (alcance) e dardos; as de longe pesam um pouco mais que a lança do mesmo grau.
-  const huntTier=a=>max(toolTier(a,'spear'),1.15*toolTier(a,'bow'),1.3*toolTier(a,'dart'));
+  const huntTier=(a,s)=>s&&typeof ArmasDistancia!=='undefined'&&ArmasDistancia.on(s)&&!ArmasDistancia.equipped(s,a)?toolTier(a,'spear'):max(toolTier(a,'spear'),1.15*toolTier(a,'bow'),1.3*toolTier(a,'dart'));
   // Habilidade efetiva: aptidão inata, prática acumulada (especialização), maturidade, gravidez e ânimo.
   function sk(a,k){
     const practice=1+.8*(a.cfgSpec??1)*(1-exp(-(a.exp[k]||0)/7));
@@ -804,7 +804,7 @@ const Economy = (() => {
       }
     }
     // Animais: caçar, domesticar ou abater.
-    const spear=toolTier(a,'spear'),hspear=huntTier(a);
+    const spear=toolTier(a,'spear'),hspear=huntTier(a,s);
     let pen=null;
     for(const uid of a.claims){const o=s.objects.get(uid);if(o?.kind==='plot'&&o.fence>0&&dist(a,o)<380){pen=o;break}}
     // Uma terra própria (ou do grupo) já cercada em boa parte também serve de cercado.
@@ -1140,7 +1140,7 @@ const Economy = (() => {
     if(t.kind==='sleep'&&(Life.isNight(s)||Life.isDusk(s)))u+=.6;
     if(a.energy<28&&(t.kind==='rest'||t.kind==='fund'||t.kind==='redeem'))u+=.6;
     if(t.kind==='extinguish'||t.kind==='assault')u+=1.1;
-    if(t.kind==='combatFlee')u+=2.8;
+    if(t.kind==='combatFlee'||t.kind==='combatReposition')u+=2.8;
     if(t.kind==='deliver'||t.kind==='ritual')u+=.15;
     u+=.5*(a.traits?.haste??.4);
     return u;
@@ -1164,6 +1164,7 @@ const Economy = (() => {
   }
   function label(s,a,t){
     const site=t.site;
+    if(t.kind==='combatReposition')return ['Recuando para atirar','raid'];
     if(t.kind==='combatFlee')return ['Fugindo de '+(site?.name||Nature.animalName(site)),'raid'];
     let tl=Technic.label(s,a,t)||Conduct.label(s,a,t)||(typeof Polity!=='undefined'&&Polity.label(s,a,t));
     if(!tl)for(const M of s.mods){if(M.KINDS?.has(t.kind)){tl=M.label(s,a,t);break}}
@@ -1289,7 +1290,8 @@ const Economy = (() => {
     let got=0,force=0,obj=t.site;
     a.q=t.q||1;a.lastObj=null;
     const free=()=>max(0,hand(a)-load(a.stock));
-    if(TECHKINDS.has(t.kind)){got=Technic.finish(s,a,t)}
+    if(t.shot){force=t.t;got=t.kind==='hunt'?0:Number(t.shot.hit)}
+    else if(TECHKINDS.has(t.kind)){got=Technic.finish(s,a,t)}
     else if(t.kind==='assault'){force=t.t;got=Conduct.finish(s,a,t)}
     else if(typeof Polity!=='undefined'&&Polity.KINDS.has(t.kind)){got=Polity.finish(s,a,t)}
     else if(s.mods.some(M=>M.KINDS?.has(t.kind))){got=s.mods.find(M=>M.KINDS?.has(t.kind)).finish(s,a,t)}
@@ -1352,7 +1354,7 @@ const Economy = (() => {
       else if(n.dead||dist(a,n)>60){a.detail='O animal escapou.';(s.tot??={}).esc=(s.tot.esc||0)+1}
       else{
         m.hunts++;(s.tot??={}).hunts=(s.tot.hunts||0)+1;
-        const spear=huntTier(a);
+        const spear=typeof ArmasDistancia!=='undefined'&&ArmasDistancia.on(s)?toolTier(a,'spear'):huntTier(a,s);
         const hunters=s.agents.filter(b=>b!==a&&!b.dead&&b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work'&&dist(b,n)<=60);
         const q=1+hunters.length;
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
@@ -1383,7 +1385,7 @@ const Economy = (() => {
           const ang=s.rng()*6.28;n.tx=n.x+Math.cos(ang)*120;n.ty=n.y+Math.sin(ang)*120;
         }
         if(toolTier(a,'spear'))wearTool(s,a,'spear',.05);
-        if(toolTier(a,'bow'))wearTool(s,a,'bow',.06);else if(toolTier(a,'dart'))wearTool(s,a,'dart',.1);
+        if(typeof ArmasDistancia==='undefined'||!ArmasDistancia.on(s)){if(toolTier(a,'bow'))wearTool(s,a,'bow',.06);else if(toolTier(a,'dart'))wearTool(s,a,'dart',.1)}
       }
       if(got>0){produce(s,a,'m',got);a.detail='Obteve '+fmt(got)+' de carne na caça.'}
     }else if(t.kind==='tame'){
@@ -1819,26 +1821,27 @@ const Economy = (() => {
     if(!a.task)assign(s,a,a.queue.shift()||choose(s,a));
     const t=a.task;
     const pursuing=typeof AtaqueRapido!=='undefined'&&AtaqueRapido.mobile(s,t);
-    if(t.phase==='walk'&&pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t)){
+    if(t.phase==='walk'&&pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t,s)){
       t.phase='work';t.started=true;begin(s,a,t);
     }
     if(t.phase==='walk'){
       const arrived=walkStep(s,a,t);
-      if(arrived||pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t)){
+      if(arrived||pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t,s)){
         t.phase='work';t.started=true;a.running=false;begin(s,a,t);
       }
       return;
     }
     let chargingMove=false;
-    if(pursuing&&!t.prepaid&&!t.site.dead){
-      if(dist(a,t.site)>10){
+    if(t.shot&&!t.shot.done){a.walking=false;return}
+    if(pursuing&&!t.shot&&!t.prepaid&&!t.site.dead){
+      if(dist(a,t.site)>10&&!(typeof ArmasDistancia!=='undefined'&&ArmasDistancia.weapon(s,a,t)&&AtaqueRapido.inRange(a,t,s))){
         if(!t.path||!t.aim||dist(t.site,t.aim)>3||t.travelled>=t.dist){
           t.aim={x:t.site.x,y:t.site.y};route(s,a,t,t.aim,true);
         }
         if(!t.path(0).stuck){walkStep(s,a,t,true);chargingMove=a.walking}
       }
       if(a.wait>0)return;
-      if(!AtaqueRapido.inRange(a,t)){
+      if(!AtaqueRapido.inRange(a,t,s)){
         t.outOfRangeAt??=s.frame;
         if(s.frame-t.outOfRangeAt<115&&dist(a,t.site)<280&&!t.path?.(0)?.stuck)return;
       }else t.outOfRangeAt=null;
@@ -1862,6 +1865,7 @@ const Economy = (() => {
       t.q=max(t.q||1,q);
     }
     if(t.elapsed<t.dur)return;
+    if(pursuing&&!t.shot&&!t.prepaid&&!t.site.dead&&typeof ArmasDistancia!=='undefined'&&ArmasDistancia.launch(s,a,t))return;
     release(s,a,t);a.task=null;
     if(t.main){const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;
       // Contador genérico de desfecho (#209, CONTADORES_CEGOS): fin_<tipo> = conclusões; fin0_<tipo> = conclusões sem ganho (got<=0). Atenção: nem todo 0 é falha
@@ -1876,6 +1880,7 @@ const Economy = (() => {
     bind(s);
     s.effects=[];s.frame++;s.tick=floor(s.frame/FPM);
     const m=s.acc;
+    if(typeof ArmasDistancia!=='undefined')ArmasDistancia.frame(s);
     if(typeof Combate!=='undefined')Combate.frame(s);
     renew(s,m);
     Life.nightAnimals(s);

@@ -345,6 +345,14 @@ function render(now,alpha){
   for(const t of sim.fires)if(t.kind==='warFire'&&inView(t.x,t.y))Props.flames(ctx,t.x,t.y,now);
   falling=falling.filter(f=>now-f.start<1500);
   // Ícones flutuantes de ações.
+  for(const shot of sim.rangedShots||[]){
+    const f=Math.max(0,Math.min(1,(sim.frame-shot.start+alpha)/(shot.until-shot.start)));
+    const x=shot.x0+(shot.x1-shot.x0)*f,y=shot.y0+(shot.y1-shot.y0)*f-10-12*Math.sin(Math.PI*f);
+    const angle=Math.atan2(shot.y1-shot.y0,shot.x1-shot.x0);
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    ctx.strokeStyle='#dfd2b2';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(3,0);ctx.stroke();
+    ctx.fillStyle='#a9aeb6';ctx.fillRect(2,-1,2,3);ctx.restore();
+  }
   for(const f of floaters){
     const t=(now-f.start)/1300;
     if(t>=1||!inView(f.x,f.y))continue;
@@ -481,6 +489,10 @@ const TASKTOOL={gather:t=>t.r==='w'||t.site?.type==='wood'?'axe':null,clear:()=>
 const equipMemo=new WeakMap();
 function mainTool(a){
   const t=a.task;let kind=t&&TASKTOOL[t.kind]?.(t);
+  if(typeof ArmasDistancia!=='undefined'&&ArmasDistancia.on(sim)){
+    const used=a.weaponUsedUntil>=sim.frame?a.weaponUsed:ArmasDistancia.weapon(sim,a,t);
+    if(used)return {kind:used,stone:used==='bow'};
+  }
   const memo=equipMemo.get(a)||{};
   if(!kind)kind=memo.kind;
   if(!kind)return null;
@@ -510,6 +522,8 @@ function drawHeld(a,x,y,dir,now){
   const head=T.stone?'#8f8a9a':'#c79a5a',wood='#7a4a2c';
   ctx.fillStyle=wood;
   if(T.kind==='spear'){ctx.fillRect(-4,-1,16,1);ctx.fillStyle=head;ctx.fillRect(12,-2,3,3);ctx.fillRect(15,-1,1,1)}
+  else if(T.kind==='bow'){ctx.strokeStyle=wood;ctx.beginPath();ctx.arc(-1,-2,7,-Math.PI/2,Math.PI/2);ctx.stroke();ctx.strokeStyle='#e2dac7';ctx.beginPath();ctx.moveTo(-1,-9);ctx.lineTo(-1,5);ctx.stroke()}
+  else if(T.kind==='dart'){ctx.fillRect(-3,-1,11,1);ctx.fillStyle=head;ctx.fillRect(7,-2,2,3)}
   else if(T.kind==='axe'){ctx.fillRect(-1,-9,1,10);ctx.fillStyle=head;ctx.fillRect(0,-9,3,4);ctx.fillRect(3,-8,1,2)}
   else if(T.kind==='pick'){ctx.fillRect(-1,-9,1,10);ctx.fillStyle=head;ctx.fillRect(-4,-10,8,2);ctx.fillRect(-5,-9,1,1);ctx.fillRect(4,-9,1,1)}
   else if(T.kind==='hoe'){ctx.fillRect(-1,-11,1,12);ctx.fillStyle=head;ctx.fillRect(0,-11,4,2)}
@@ -517,7 +531,7 @@ function drawHeld(a,x,y,dir,now){
   else{ctx.fillRect(-1,-8,1,9);ctx.fillStyle=head;ctx.fillRect(-1,-9,3,2)}
   ctx.restore();
   // Golpe: um risco claro no ar no auge do movimento.
-  if(fighting&&Math.sin(now/65+a.id)>.85){ctx.fillStyle='#fff7df';ctx.fillRect(Math.round(x+dir*16),Math.round(y-16),2,1);ctx.fillRect(Math.round(x+dir*18),Math.round(y-13),2,1);ctx.fillRect(Math.round(x+dir*16),Math.round(y-10),2,1)}
+  if(fighting&&T.kind!=='bow'&&T.kind!=='dart'&&Math.sin(now/65+a.id)>.85){ctx.fillStyle='#fff7df';ctx.fillRect(Math.round(x+dir*16),Math.round(y-16),2,1);ctx.fillRect(Math.round(x+dir*18),Math.round(y-13),2,1);ctx.fillRect(Math.round(x+dir*16),Math.round(y-10),2,1)}
 }
 // Roupa e armadura por cima do corpo: cada estilo tem um desenho, cada tintura uma cor.
 const CLOTH={vermelho:['#7a1f18','#c0392b'],azul:['#1d3766','#2f63b0'],amarelo:['#8a6a10','#e0b020'],couro:['#4a2c18','#8a5a32'],pele:['#5a4028','#a07850'],cru:['#9a8a6a','#e8dcc0']};
