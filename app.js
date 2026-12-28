@@ -724,7 +724,7 @@ function dentroPainel(o){
   const L=Dentro.gente(sim,o),B=sim.agents.filter(a=>a.boca===o);
   return line('Dentro agora',L.length+' / '+Dentro.vagas(o))+(L.length?'<p class="subtle">'+L.map(a=>who(a.id)).join(', ')+'</p>':'')+
     (B.length?'<p class="subtle">Na entrada: '+B.map(a=>who(a.id)).join(', ')+'</p>':'')+
-    '<p class="subtle">'+(o.prof?(o.prof>=3?'Caverna profunda':'Caverna rasa')+'. ':'')+'Só se conhece a entrada.</p>';
+    '<p class="subtle">'+(o.prof?(o.prof>=3?'Caverna profunda':'Caverna rasa')+'. ':'')+CavernasPainel.conhecida(sim,o)+'</p>';
 }
 function pactsAbout(o){
   const list=sim.pacts.filter(p=>!p.misunderstood&&p.ta.concat(p.tb).some(c=>c.obj===o.uid));

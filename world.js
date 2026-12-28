@@ -167,7 +167,7 @@ function make(cfg){
       cand.push({x,y,e:elev(x,y)});if(cand.length<3)continue;
       const b=cand.reduce((p,q)=>q.e>p.e?q:p);cand=[];Object.assign(place('cave',caves,b.x,b.y),{prof:1,alt:b.e});
     }
-    const fundas=cfg.cavernasFundas!=null?max(0,round(cfg.cavernasFundas)):min(4,max(1,round(caves.length*.18+1.6*(r()-.5))));
+    const fundas=cfg.cavernasFundas!=null?max(0,round(cfg.cavernasFundas)):(q=>{const m=cfg.cavernasProfundas??1;return m===1?q:m<=0?0:min(caves.length,max(1,round(q*m)))})(min(4,max(1,round(caves.length*.18+1.6*(r()-.5)))));
     for(const c of [...caves].map(c=>({c,v:c.alt+.25*r()})).sort((p,q)=>q.v-p.v).slice(0,fundas))c.c.prof=3;
     for(const c of caves)delete c.alt;
   }else{
