@@ -99,10 +99,10 @@ const Direito = (() => {
     for (const [x, y, list] of [[a, b, p.ta], [b, a, p.tb]]) for (const c of list) {
       const o = c.obj && s.objects.get(c.obj); if (!o || !tipo(o)) continue;
       const quem = c.verb === 'abstain' ? x : c.verb === 'grant' ? y : null, outro = quem === x ? y : x; if (!quem) continue;
-      const dn = dono(s, o); if (dn && deDentro(s, outro, dn)) { marca(s, quem, o, PACTO, dn); tally(s, 'direitoPacto') }
+      const dn = dono(s, o); if (dn && deDentro(s, outro, dn)) { marca(s, quem, o, PACTO, dn); tally(s, 'direitoPacto'); if(typeof Cartorio!=='undefined')Cartorio.witness(s,o,x) }
     }
   }
-  function testemunha(s, o, lugar = o) { if (!on(s)) return; for (const b of s.agents) if (!b.dead && b.adult && d(b, lugar) < 250) { marca(s, b, o, TESTEMUNHA); tally(s, 'direitoTestemunha') } }
+  function testemunha(s, o, lugar = o) { if (!on(s)) return; if(typeof Cartorio!=='undefined'){Cartorio.witness(s,o,lugar);if(o.parentLandUid)Cartorio.movement(s,o,o.tenure==='freehold'?'venda':'divisao',null,dono(s,o))} for (const b of s.agents) if (!b.dead && b.adult && d(b, lugar) < 250) { marca(s, b, o, TESTEMUNHA); tally(s, 'direitoTestemunha') } }
 
   // ---------- Efeitos ----------
   // Freio próprio, sem medo: quanto custa a esta pessoa usar ou tomar o que reconhece como de outro.
@@ -117,7 +117,7 @@ const Direito = (() => {
     for (const l of s.lands || []) if (!l.dead && l.group == null && !l.commons && l.owner === a.id && l.parentLandUid == null) {
       const v = heir ? aceito(s, l) : 0; tally(s, 'direitoMorte');
       if (v < .1) continue;
-      l.owner = heir.id; l.recog *= v; tally(s, 'direitoHerda');
+      l.owner = heir.id; l.recog *= v; tally(s, 'direitoHerda'); if(typeof Cartorio!=='undefined'){Cartorio.movement(s,l,'heranca',velho,novo);Cartorio.witness(s,l)}
       s.emit('rule', heir.id, heir.name + ' herdou a terra de ' + a.name + ', com o reconhecimento dos vizinhos.', 1, l.x, l.y);
     }
     if (novo) for (const b of s.agents) if (b.direito?.size && (d(b, a) < 250 || Social.familiarity(b, heir, s.frame) > .3)) for (const [k, m] of [...b.direito]) if (m.dono === velho) {
