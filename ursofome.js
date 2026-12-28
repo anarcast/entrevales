@@ -25,7 +25,7 @@ const UrsoFome = (() => {
     if (!angry(s, n)) { if (n.den) n.den = null; return }
     if (!n.den) { n.den = { x: n.x, y: n.y }; tally(s, 'ursoFuria') }
     let best = null, bd = LEASH;
-    for (const a of s.agents) { if (a.dead || s.walled?.(a)) continue; const d = dist(a, n.den); if (d < bd) { bd = d; best = a } }
+    for (const a of s.agents) { if (a.dead || s.walled?.(a) || a.dentro && Dentro.escondida(a, n)) continue; const d = dist(a, n.den); if (d < bd) { bd = d; best = a } }
     n.prey = best;
     if (!best) { n.tx = n.den.x; n.ty = n.den.y }
   }

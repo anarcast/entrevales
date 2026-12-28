@@ -1,0 +1,10 @@
+{
+  "de": "m:dentro.js",
+  "para": "m:combate.js",
+  "tipo": "trava",
+  "estado": "existe",
+  "via": "quem está dentro da caverna não é alvo de quem está fora, nem de fera comum",
+  "porque": "Só interage quem está no mesmo lugar; o urso que escolheu a caverna entra.",
+  "tarefas": [554],
+  "autor": "claude"
+}

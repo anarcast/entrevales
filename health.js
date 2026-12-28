@@ -190,7 +190,7 @@ const Health = (() => {
       const site=a.task?.kind==='sleep'?a.task.site:null;
       for(const b of list){
         if(b===a||abs(b.x-a.x)>60||abs(b.y-a.y)>60)continue;
-        const near=dist(a,b)<45,same=site&&b.task?.kind==='sleep'&&b.task.site===site;
+        const near=dist(a,b)<45&&!((a.dentro||b.dentro)&&Dentro.separados(a,b)),same=site&&b.task?.kind==='sleep'&&b.task.site===site;
         if(g>=.1&&(near||same))expose(s,b,'gripe',.1*g*(same?1.6:1));
         if(d>=.2&&same)expose(s,b,'disenteria',.035*d);
       }
