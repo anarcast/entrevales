@@ -178,7 +178,7 @@ const Works = (() => {
       if(typeof Climate!=='undefined')for(const a of s.agents){if(a.dead||!a.adult||!a.cave)continue;a.grainMem=(a.grainMem||0)*.995;if(!a.cave.silo&&((a.cave.stock.g||0)+(a.cave.stock.y||0))>3&&Climate.at(s,a.cave.x,a.cave.y).rain>.55)a.grainMem=min(3,a.grainMem+.12)}}
     s.recentDeaths=.7*(s.recentDeaths||0)+(s.acc.deaths||0);
     // Superlotação (SPEC §25.1): acima de 1 de lotação, cansaço (1/(1+.35·(L-1)) de rendimento), contágio de gripe (+.25·(L-1)) e rancor por espaço.
-    if(s.cfg.lotacao!==0){const T=s.tot??={};s.lotMax=0;for(const c of new Set(s.agents.filter(b=>!b.dead).map(b=>b.cave))){const L=crowdOf(s,c);if(L>s.lotMax)s.lotMax=L;if(L<=1)continue;T.lotMin=(T.lotMin||0)+1;
+    if(s.cfg.lotacao!==0&&s.cfg.urbanReal===0){const T=s.tot??={};s.lotMax=0;for(const c of new Set(s.agents.filter(b=>!b.dead).map(b=>b.cave))){const L=crowdOf(s,c);if(L>s.lotMax)s.lotMax=L;if(L<=1)continue;T.lotMin=(T.lotMin||0)+1;
       const mates=s.agents.filter(b=>!b.dead&&b.cave===c&&dist(b,c)<70);
       for(const b of mates){b.energy=max(0,b.energy-.35*(1-1/(1+.35*(L-1))));if(typeof Health!=='undefined'&&rng()<.02)Health.expose(s,b,'gripe',.25*(L-1));
         if(rng()<.01*(L-1)&&mates.length>1){const o=mates[floor(rng()*mates.length)];if(o!==b&&typeof Social!=='undefined')Social.grudge(b,o.id,.05)}}}}
@@ -260,8 +260,8 @@ const Works = (() => {
   }
   // ---------- Opções ----------
   // Lotação do pouso: moradores a <70 px da caverna sobre a capacidade (10 + bônus da caverna + capBonus das obras prontas a <70 px).
-  const capOf=(s,c)=>10+4+Math.min(2,Math.floor((c.level||0)/3))+s.works.reduce((v,w)=>v+(w.done&&DESIGNS[w.type]?.capBonus&&dist(w,c)<70?DESIGNS[w.type].capBonus*(w.q??1):0),0);
-  const crowdOf=(s,c)=>s.agents.reduce((v,b)=>v+(!b.dead&&b.cave===c&&dist(b,c)<70?1:0),0)/capOf(s,c);
+  const capOf=(s,c)=>s.cfg.urbanReal!==0&&typeof Urbano!=='undefined'?Urbano.capacity(s,c):10+4+Math.min(2,Math.floor((c.level||0)/3))+s.works.reduce((v,w)=>v+(w.done&&DESIGNS[w.type]?.capBonus&&dist(w,c)<70?DESIGNS[w.type].capBonus*(w.q??1):0),0);
+  const crowdOf=(s,c)=>s.cfg.urbanReal!==0&&typeof Urbano!=='undefined'?Urbano.crowd(s,c):s.agents.reduce((v,b)=>v+(!b.dead&&b.cave===c&&dist(b,c)<70?1:0),0)/capOf(s,c);
   function benefit(s,a,type){
     if(DESIGNS[type].mix)return ObraNova.benefit(s,a,type);
     const W=s.world,bio=W.biome(a.cave.x,a.cave.y);

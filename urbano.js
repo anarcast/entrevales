@@ -1,41 +1,73 @@
-/* Urbano: limite físico de aglomeração em espaço aberto (SPEC #193 Etapas 1–2).
-     contagem   (sempre, só leitura) por célula de 70 px: quantos estão fora de abrigo; s.urban = {cellMax, cellsOver, agentesAcima} e s.tot.urbanOverMin (pessoa-minuto acima do teto);
-     teto       cap = 10 + Σ capBonus (praça +10, templo +8, fundo construído +6, casa de comércio +8); abrigo próprio (<30 px do abrigo) não conta;
-     custo      (só com cfg.urbanReal=1) acima do teto: engarrafamento (a.wait), cansaço (stamina), disputa (rancor entre vizinhos); sem sorteio de regime.
-   cfg.urbanReal=0 (padrão) deixa tudo só como medidor. Não cria prédios: usa os que existem (works.js, fundos). Casa de comércio/consignação fica para depois. */
+/* Capacidade fisica urbana: todos os agentes presentes contam. Obras concluidas
+   ampliam a capacidade da celula onde foram construidas. urbanReal=0 desliga
+   o bloqueio e os efeitos fisicos, mantendo os indicadores. */
 const Urbano = (() => {
   'use strict';
   const {min,max,floor,hypot}=Math;
-  const CELL=70,BONUS={praca:10,templo:8,casacomercio:8};
+  const CELL=70,BASE=10,BONUS={praca:10,templo:8,casacomercio:8,feira:10,
+    ferrariaColetiva:4,arquivoColetivo:3};
   const key=(x,y)=>floor(x/CELL)+','+floor(y/CELL);
-  function capOf(s,cx,cy,bonus){return 10+(bonus.get(cx+','+cy)||0)}
-  function minute(s){
+  const spaces=new WeakMap();
+  function snapshot(s){
+    const cached=spaces.get(s);if(cached?.frame===s.frame)return cached;
     const cells=new Map(),bonus=new Map();
-    for(const w of s.works||[]){const b=BONUS[w.type];if(b&&w.done){const k=key(w.x,w.y);bonus.set(k,(bonus.get(k)||0)+b)}}
-    for(const f of s.world.funds||[])if(f.built){const k=key(f.x,f.y);bonus.set(k,(bonus.get(k)||0)+6)}
-    for(const a of s.agents){
-      if(a.dead||hypot(a.x-a.cave.x,a.y-a.cave.y)<30)continue;
-      const k=key(a.x,a.y);let c=cells.get(k);if(!c)cells.set(k,c=[]);c.push(a);
+    const add=(o,n)=>{const k=key(o.x,o.y);bonus.set(k,(bonus.get(k)||0)+n)};
+    for(const c of s.world.caves||[])if(!c.camp)add(c,2+min(2,floor((c.level||0)/3)));
+    for(const w of s.works||[])if(w.done){
+      const b=BONUS[w.type]||Works.DESIGNS[w.type]?.capBonus||0;
+      if(b)add(w,max(0,floor(b*(w.q??1))));
     }
-    let cellMax=0,over=0,agents=0;
-    for(const [k,list] of cells){
-      const cap=capOf(s,0,0,{get:()=>bonus.get(k)||0});
-      cellMax=max(cellMax,list.length);
-      if(list.length<=cap)continue;
-      over++;agents+=list.length-cap;
-      if(!(s.cfg.urbanReal>0))continue;
-      const ex=min(1,(list.length-cap)/cap);
+    for(const f of s.world.funds||[])if(f.built)add(f,6);
+    for(const a of s.agents){
+      if(a.dead)continue;
+      const k=key(a.x,a.y);let c=cells.get(k);if(!c)cells.set(k,c=new Set());c.add(a);
+    }
+    const space={frame:s.frame,cells,bonus};spaces.set(s,space);return space;
+  }
+  const cap=(space,k)=>BASE+(space.bonus.get(k)||0);
+  function capacity(s,p){return cap(snapshot(s),key(p.x,p.y))}
+  function crowd(s,p){const space=snapshot(s),k=key(p.x,p.y);return (space.cells.get(k)?.size||0)/cap(space,k)}
+  function canEnter(s,a,p){
+    if(s.cfg.urbanReal===0)return true;
+    if(key(a.x,a.y)===key(p.x,p.y))return true;
+    const space=snapshot(s),k=key(p.x,p.y);
+    return (space.cells.get(k)?.size||0)<cap(space,k);
+  }
+  // Chamado antes de alterar as coordenadas: atualiza a ocupacao dentro do mesmo frame.
+  function move(s,a,p){
+    if(s.cfg.urbanReal===0)return true;
+    if(!canEnter(s,a,p)){
+      const t=s.tot??={};t.urbanBlocked=(t.urbanBlocked||0)+1;return false;
+    }
+    const from=key(a.x,a.y),to=key(p.x,p.y);if(from===to)return true;
+    const space=snapshot(s);space.cells.get(from)?.delete(a);
+    let c=space.cells.get(to);if(!c)space.cells.set(to,c=new Set());c.add(a);
+    return true;
+  }
+  function recovery(s,a){return s.cfg.urbanReal===0?1:1/(1+.55*max(0,crowd(s,a)-1))}
+  function minute(s){
+    spaces.delete(s);
+    const space=snapshot(s);
+    let cellMax=0,over=0,agents=0,peak=0;
+    for(const [k,members] of space.cells){
+      const list=[...members].filter(a=>!a.dead),limit=cap(space,k);
+      cellMax=max(cellMax,list.length);peak=max(peak,list.length/limit);
+      if(list.length<=limit)continue;
+      over++;agents+=list.length-limit;
+      if(s.cfg.urbanReal===0)continue;
+      const ex=min(1,(list.length-limit)/limit);
+      const ill=list.filter(a=>a.ills?.gripe).length;
       for(const a of list){
-        a.wait=max(a.wait||0,Math.round(20*ex));
-        a.stamina=max(0,(a.stamina??100)-6*ex);
+        a.stamina=max(0,(a.stamina??100)-2*ex);
+        if(ill&&typeof Health!=='undefined')Health.expose(s,a,'gripe',.02*ex*ill/list.length);
       }
-      // Disputa: um par ao acaso na célula perde um pouco de laço e ganha rancor.
       if(list.length>=2){const a=list[floor(s.rng()*list.length)],b=list[floor(s.rng()*list.length)];if(a!==b){Social.grudge?.(a,b.id,.1*ex);Social.grudge?.(b,a.id,.1*ex)}}
     }
     // Etapa 1: crença institucional (reify.js, a.instBelief[chave].s): quantos pares agente×instituição passam de 0,55 (tratada como ente real).
     let real=0,pairs=0;for(const a of s.agents){if(a.dead||!a.instBelief)continue;for(const k in a.instBelief){pairs++;if((a.instBelief[k]?.s||0)>=.55)real++}}
     s.urban={cellMax,cellsOver:over,acima:agents,crencaReal:real,crencaPares:pairs};
-    const t=s.tot??={};t.urbanOverMin=(t.urbanOverMin||0)+agents;
+    const t=s.tot??={};if(s.cfg.urbanReal!==0){s.lotMax=peak;t.lotMin=(t.lotMin||0)+over}
+    t.urbanOverMin=(t.urbanOverMin||0)+agents;
     if(cellMax>(t.urbanPeak||0))t.urbanPeak=cellMax;
   }
   // Casa de comércio (works.js 'casacomercio'): consignação. Quem passa com sobra (>=3 de um bem) deixa 1 unidade com o guardião (morador mais
@@ -132,7 +164,7 @@ const Urbano = (() => {
       const o=c.owner;if(!o||o===a||o.dead||c.abandoned||c.status==='hibernating'||(c.level||0)<1||!o.adult)continue;
       const d=Math.hypot(a.x-c.x,a.y-c.y);if(d>480)continue;
       const g=(c.guests??=new Map());for(const [id,f] of g)if(s.frame-f>3*120*24)g.delete(id);
-      if(!g.has(a.id)&&g.size>=1+c.level)continue;
+      if(!g.has(a.id)&&(g.size>=1+c.level||!canEnter(s,a,c)))continue;
       const ok=Life.kin(a,o)||(a.group>=0&&a.group===o.group)||Social.rel(o,a.id)>=.15||(a.ties.get(o.id)||0)>.2;
       if(!ok)continue;
       const v=.1*c.level-d/1500+(rent?0:-.05);
@@ -149,7 +181,7 @@ const Urbano = (() => {
     else{cave.guardedUntil=s.frame+8*120;T.lodgingGuard=(T.lodgingGuard||0)+1;if(o&&!o.dead)Social.tie?.(o,a,.04)}
     T.lodgingNights=(T.lodgingNights||0)+1;if(typeof Migrante!=='undefined')Migrante.hosted(s,a,o);a.lodge=null;
   }
-  return {lodge,lodged,minute:(s,m)=>{
+  return {capacity,crowd,canEnter,move,recovery,lodge,lodged,minute:(s,m)=>{
       _min(s,m);
       // Posto vago de dia com mercadoria à espera: tempo em que a casa não atende (custo de não ter quem fique).
       if(!Life.isNight(s))for(const w of s.works)if(w.type==='casacomercio'&&w.done&&w.cons?.length&&!posto(s,w)){const T=s.tot??={};T.dutyVago=(T.dutyVago||0)+1}
