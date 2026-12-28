@@ -1426,10 +1426,12 @@ const Social = (() => {
     if(typeof Doentes!=='undefined')out.push(...Doentes.designs(s,a,b));
     // Uniões: as mesmas cláusulas para qualquer um dos dois lados; o que é aceito depende de quem ganha o quê.
     if(a.sex!==b.sex&&a.adult&&b.adult&&!Life.kin(a,b)&&exclusivePartner(s,a)==null&&exclusivePartner(s,b)==null&&(typeof Reproducao==='undefined'||Reproducao.unionAllowed(s,a,b))){
-      out.push({kind:'union',make:()=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('exclusive',0,{to:a.id})]})});
-      out.push({kind:'union',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id}),C('care',x)],tb:[C('exclusive',0,{to:a.id}),C('care',y)]})});
-      out.push({kind:'pledge',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('care',y)]})});
-      out.push({kind:'pledge',grid:true,make:(x,y)=>({ta:[C('care',x)],tb:[C('exclusive',0,{to:a.id})]})});
+      // R1-5 (#510): a união dura de 25 a 50 min e rende por minuto; compara-se o total de ao menos metade do mínimo (dur 12), como o sustento (dur 8). cfg.uniaoDuracao=0 volta a contar 1 min.
+      const dU=s.cfg.uniaoDuracao===0?undefined:12;
+      out.push({kind:'union',dur:dU,make:()=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('exclusive',0,{to:a.id})]})});
+      out.push({kind:'union',dur:dU,grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id}),C('care',x)],tb:[C('exclusive',0,{to:a.id}),C('care',y)]})});
+      out.push({kind:'pledge',dur:dU,grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('care',y)]})});
+      out.push({kind:'pledge',dur:dU,grid:true,make:(x,y)=>({ta:[C('care',x)],tb:[C('exclusive',0,{to:a.id})]})});
       out.push({kind:'custody',grid:true,make:(x,y)=>({ta:[C('exclusive',0,{to:b.id})],tb:[C('protect',y*.4,{obj:a.uid})]})});
       out.push({kind:'custody',grid:true,make:(x,y)=>({ta:[C('protect',x*.4,{obj:b.uid})],tb:[C('exclusive',0,{to:a.id})]})});
     }
