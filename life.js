@@ -231,6 +231,7 @@ const Life = (() => {
   function die(s,a,cause,killer=null){
     if(a.dead)return;
     a.dead=true;a.hp=0;a.cause=cause;a.diedAt=s.frame;
+    if(typeof ArmasDistancia!=='undefined')ArmasDistancia.death(s,a);
     const i=s.agents.indexOf(a);if(i>=0)s.agents.splice(i,1);
     if(a.task){s.release?.(a,a.task);a.task=null}
     a.queue=[];

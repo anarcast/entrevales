@@ -4,8 +4,9 @@ const AtaqueRapido = (() => {
   function mobile(s,t) {
     return s.cfg.fastStrike !== 0 && !!t.site && (t.kind === 'hunt' || t.kind === 'assault' || t.kind === 'raid' && t.site.kind === 'agent');
   }
-  function inRange(a,t) {
-    const range=t.kind==='hunt'?60:t.kind==='raid'?85:80;
+  function inRange(a,t,s) {
+    const base=t.kind==='hunt'?60:t.kind==='raid'?85:80;
+    const range=s&&typeof ArmasDistancia!=='undefined'?ArmasDistancia.range(s,a,t,base):base;
     return Math.hypot(a.x-t.site.x,a.y-t.site.y)<=range;
   }
   function prepare(s, t) {
