@@ -61,7 +61,7 @@ const Health = (() => {
   // dura a vida toda, e a do episódio. Mediana .75 (um pouco mais brando que antes, em média ~.88), quase sempre entre .25 e 2,2.
   // Os sorteios saem da semente do mundo, da pessoa e do momento: não gastam s.rng. cfg.enfermidade=0 volta ao efeito igual para todos.
   // peso: quanto cada doença debilita no auge; LEVE: a partir de que nível a pessoa conta como doente para regras e condições.
-  const LEVE=.1;
+  let LEVE=.025; // cfg.nivelDoente ajusta; com .025 cerca de 4 em 10 minutos de doença contam (com .1, 1 em 10)
   const peso=D=>clamp((D.drain/9+(1-D.work)+D.harm/12)/2);
   function normal(semente){const r=World.random(semente),u=max(1e-9,r()),v=r();return sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
   function sortear(s,a,k){
@@ -307,5 +307,5 @@ const Health = (() => {
     for(const k in best)V[k]=max(V[k]||0,(.15+.8*need*best[k])*exp(-stock(a,k)/2));
   }
   // Fé: quem está muito doente procura o templo; o efeito sobre a doença é só o do descanso e do ânimo.
-  return {init,minute,expose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,LEVE,prep};
+  return {init:(s,...r)=>{LEVE=s.cfg.nivelDoente??.025;return init(s,...r)},minute,expose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,get LEVE(){return LEVE},prep};
 })();
