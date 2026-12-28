@@ -1,0 +1,12 @@
+{
+  "de": "x:tipos-de-pedido",
+  "para": "m:agro.js",
+  "tipo": "reforca",
+  "estado": "futura",
+  "via": "plantar, replantar, adubar e colher por pedido",
+  "passa_por": [
+    "x:pedido-levado"
+  ],
+  "tarefas": [],
+  "autor": "claude4"
+}

@@ -1,0 +1,12 @@
+{
+  "de": "m:oportunidade.js",
+  "para": "x:ir-atras-de-informacao",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "a busca só vale quando a dúvida custa mais do que a ida",
+  "porque": "A antiga ação de explorar andava sem pergunta e nunca vencia.",
+  "tarefas": [
+    516
+  ],
+  "autor": "claude4"
+}

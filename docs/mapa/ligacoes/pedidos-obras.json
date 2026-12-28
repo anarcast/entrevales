@@ -1,0 +1,14 @@
+{
+  "de": "x:tipos-de-pedido",
+  "para": "m:works.js",
+  "tipo": "reforca",
+  "estado": "futura",
+  "via": "construir ferraria, abrigo, mercado ou casa de tabuletas por pedido",
+  "passa_por": [
+    "m:promessa.js"
+  ],
+  "tarefas": [
+    530
+  ],
+  "autor": "claude4"
+}

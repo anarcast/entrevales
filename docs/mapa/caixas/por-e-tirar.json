@@ -1,0 +1,10 @@
+{
+  "nome": "Regras de pôr e tirar",
+  "texto": "Uma frase votada: quem pode, deve ou não pode pôr ou tirar, quanto, em quanto tempo, quando e senão. O quanto pode depender do que a pessoa tem, pôs ou precisa.",
+  "dentro": "s:pacto",
+  "tarefas": [
+    528,
+    529
+  ],
+  "autor": "gemini, claude4"
+}

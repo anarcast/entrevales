@@ -1,0 +1,9 @@
+{
+  "de": "x:relato-do-estoque",
+  "para": "x:cabeca-do-planejador",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "decide pelo que sabe, e não pelo que há",
+  "tarefas": [],
+  "autor": "claude4"
+}

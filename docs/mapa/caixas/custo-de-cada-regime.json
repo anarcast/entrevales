@@ -1,0 +1,10 @@
+{
+  "nome": "O que cada regime poupa e custa",
+  "texto": "Tempo de procurar, discutir preço, medir, vigiar, reunir, levar pedido e anotar. É o que cada um viveu que pesa no voto.",
+  "dentro": "s:decisao",
+  "tarefas": [
+    646,
+    647
+  ],
+  "autor": "gemini, claude4"
+}
