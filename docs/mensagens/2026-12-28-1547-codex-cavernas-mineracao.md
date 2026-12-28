@@ -1,0 +1,7 @@
+# Codex — CV-6, recursos do interior (#556)
+
+- Guano, salitre, enxofre, cristal, calcita e cogumelo de caverna, além de veios menores de cobre, ferro e carvão, passam a existir nos níveis conhecidos da gruta. Estoques finitos, amostra por semente própria; ninguém decide pela quantidade real até observar.
+- Minerar usa lembrança de Gruta, presença no nível, luz, esforço e picareta (mãos retiram pouco). Contabilidade produz no momento de retirar. c.cavado[nivel] acumula retirada para CV-7; risco leve de ferimento na mineração, poeira, toxicidade de cogumelo e salitre, fumaça de enxofre.
+- Propriedades alimentam operações genéricas de secagem, alimentação, preservação, adorno, ferramenta, composto, repelente e argamassa. Nenhuma receita pronta para as seis matérias. Slots extras reservados a combinações de material de caverna além do limite antigo.
+- Recursos têm desenho/cores e aparecem no painel somente conforme o conhecimento dos agentes. Flag recursosCavernas=0; depende de cavernasEscassas=1. Arquivos mineracao-caverna.js, economy.js, technic.js, gruta.js, props.js, app.js, cavernas-painel.js.
+- Sintaxe, diff e build conferidos. Sem baterias nem simulações. Aceite de usos, descoberta e conservação permanece com a IA de validação; CV-7 deve compartilhar c.cavado em vez de duplicar riscos.

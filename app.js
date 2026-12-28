@@ -314,6 +314,8 @@ function render(now,alpha){
     }else if(it.kind==='cave'){
       Art.draw(ctx,'cave',o.x,o.y,o.id,0,qty(o.stock));
       Props.shelter(ctx,o);
+      const mining=sim.agents.find(a=>a.dentro?.caverna===o&&a.task?.kind==='mineCave'&&a.task.phase==='work');
+      if(mining)Props.deposit(ctx,{res:mining.task.r,x:o.x+13,y:o.y-22,stock:1,max:1},now);
       if(overlay&&o.owner&&groupColor(o.owner.group))ring(o.x,o.y,26,groupColor(o.owner.group));
       if(o.guards?.size)shield(o.x+14,o.y-26);
       sinalDentro(o);
@@ -496,7 +498,7 @@ function packKey(a){
   return best;
 }
 // A ferramenta principal: a que serve para o que a pessoa faz agora; sem tarefa que peça ferramenta, a última usada.
-const TASKTOOL={gather:t=>t.r==='w'||t.site?.type==='wood'?'axe':null,clear:()=>'axe',mine:()=>'pick',plant:()=>'hoe',harvest:()=>'hoe',fence:()=>'axe',
+const TASKTOOL={gather:t=>t.r==='w'||t.site?.type==='wood'?'axe':null,clear:()=>'axe',mine:()=>'pick',mineCave:()=>'pick',plant:()=>'hoe',harvest:()=>'hoe',fence:()=>'axe',
   hunt:()=>'spear',assault:()=>'spear',raid:()=>'spear',guard:()=>'spear',slaughter:()=>'spear',build:()=>'axe',upgrade:()=>'pick',extract:()=>'pick'};
 const equipMemo=new WeakMap();
 function mainTool(a){

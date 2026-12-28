@@ -31,7 +31,10 @@ const Economy = (() => {
     // Fibras, peles e tinturas: matéria das roupas.
     al:{name:'algodão',rot:.01},la:{name:'lã',rot:.01},pe:{name:'pele crua',rot:.12},cc:{name:'couro curtido',rot:.004},
     tu:{name:'urucum',rot:.05},ta:{name:'anil',rot:.05},tj:{name:'açafroa',rot:.05},co:{name:'cocos',food:1.2,rot:.06},sm:{name:'sal marinho',rot:.01},fl:{name:'flores',rot:.12},rs:{name:'resina',rot:.002},ce:{name:'cera',rot:.002},pp:{name:'própolis',rot:.004},pu:{name:'púrpura',rot:.02},es:{name:'especiarias',rot:.04},
-    // Peças feitas na forja e pelo carpinteiro.
+    // Materiais finitos do interior das cavernas; so entram no estoque ao minerar.
+    gu:{name:'guano',rot:.04,caveRaw:true},sl:{name:'salitre',rot:0,caveRaw:true},ex:{name:'enxofre',rot:0,caveRaw:true},
+    cq:{name:'cristal',rot:0,caveRaw:true},ct:{name:'calcita',rot:0,caveRaw:true},cg:{name:'cogumelo de caverna',rot:1.4,caveRaw:true},
+    // Pecas feitas na forja e pelo carpinteiro.
     kf:{name:'machado de ferro',tool:'axe',tier:3,forge:true},pf:{name:'picareta de ferro',tool:'pick',tier:3,forge:true},
     hf:{name:'enxada de ferro',tool:'hoe',tier:3,forge:true},lf:{name:'lança de ferro',tool:'spear',tier:3,forge:true},
     ac:{name:'couraça de couro',rot:.004,unit:true,armor:.22},am:{name:'armadura de ferro',rot:0,unit:true,armor:.45,forge:true},
@@ -39,7 +42,7 @@ const Economy = (() => {
   };
   if(typeof Seda!=='undefined')GOODS.cs=Seda.good;
   // Espaços para bens que ainda não existem: a técnica os preenche quando alguém descobre uma combinação.
-  const SLOT_N=30,INACTIVE={name:'—',inactive:true,rot:0};
+  const SLOT_N=42,INACTIVE={name:'—',inactive:true,rot:0};
   for(let i=0;i<SLOT_N;i++)GOODS['x'+i]=INACTIVE;
   const BASEGOODS=Object.keys(GOODS).filter(k=>!GOODS[k].inactive);
   const KEYS=Object.keys(GOODS), TOOLS=KEYS.filter(k=>GOODS[k].tool), FOOD=['m','f','g','p'], ROTTING=[], DECAYING=[], PACKS=[];
@@ -1123,7 +1126,7 @@ const Economy = (() => {
     return {x:site.x,y:site.y+6};
   }
   const frames=h=>Math.round(30+36*h);
-  const HEAVY=new Set(['gather','mine','clear','build','hunt','raid','assault','plant','harvest','fence','upgrade','extract','install','pave','extinguish','slaughter']);
+  const HEAVY=new Set(['gather','mine','mineCave','clear','build','hunt','raid','assault','plant','harvest','fence','upgrade','extract','install','pave','extinguish','slaughter']);
   // ---------- Andar, correr, tropeçar ----------
   // O caminho contorna troncos e pedras. Quem é distraído (gene de atenção) pode não reparar num obstáculo
   // longe e tromba nele; quem tem o passo mais solto serpenteia mais (gene de errância).
