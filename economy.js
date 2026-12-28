@@ -539,9 +539,9 @@ const Economy = (() => {
   // ---------- Utilidades ----------
   // Tirar de um estoque: bens unitários saem só em unidades inteiras (2,7 pedidos → 2).
   const draw=(b,r,v)=>{let t=clamp(v,0,b[r]);if(unit(r))t=floor(t+1e-9);b[r]-=t;return t};
-  const stock=(a,r)=>a.stock[r]+a.cave.stock[r];
+  const stock=(a,r)=>CavernaUso.available(a,r);
   const k0=stock;
-  function use(a,r,v){const d=draw(a.stock,r,v);return d+draw(a.cave.stock,r,v-d)}
+  function use(a,r,v){const d=draw(a.stock,r,v),home=CavernaUso.localBag(a);return d+(home?draw(home,r,v-d):0)}
   // Passar bens de um estoque a outro. Se a origem fica sem nenhuma unidade, o desgaste vai junto com a última.
   function move(from,to,r,v){
     const x=draw(from,r,v);if(x<=0)return 0;
@@ -551,7 +551,7 @@ const Economy = (() => {
   function transfer(from,to,r,n){const x=use(from,r,n);to.stock[r]+=x;if(x>1e-9&&typeof Regras!=='undefined')Regras.flow(from,to,r,x);return x}
   // Desgaste de um bem unitário em uso: soma ao desgaste da unidade; ao passar de 1, uma unidade inteira quebra.
   function wearUnit(s,a,k,amount){
-    const box=a.stock[k]>=1?a.stock:a.cave.stock[k]>=1?a.cave.stock:null;if(!box)return 0;
+    const box=a.stock[k]>=1?a.stock:CavernaUso.localBag(a)?.[k]>=1?a.cave.stock:null;if(!box)return 0;
     const w=wearOf(box);w[k]=(w[k]||0)+amount;let broke=0;
     while(w[k]>=1&&box[k]>=1){w[k]-=1;box[k]-=1;s.acc.input[k]+=1;broke++}
     if(broke&&s.rng()<.35)s.emit('tool',a.id,a.name+' quebrou '+(GOODS[k].name.startsWith('tocha')?'a ':'')+word(k)+'.',0);
@@ -600,7 +600,7 @@ const Economy = (() => {
     const hungerP=a.nut?clamp((.7-a.nut.prot)/.7):0,wantP=1+1.6*hungerP*(s.cfg.proteinNeed??1);
     const V={};for(const k of KEYS)V[k]=0;V.f=fv;V.g=fv*1.04;V.m=fv*1.45*wantP;V.p=fv*1.3*wantP;
     const toolsN=TOOLS.reduce((v,k)=>v+stock(a,k),0);
-    const upNeed=a.cave.level<CAVE_UP.length-1&&quantity(a.cave.stock)>(CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0))*.6?.45:0;
+    const upNeed=a.cave.level<CAVE_UP.length-1&&quantity(a.cave.stock)>CavernaUso.capacity(s,a.cave,CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0))*.6?.45:0;
     V.w=.05+1.35*exp(-stock(a,'w')/2.05-toolsN/4)+upNeed;
     V.s=.04+1.05*exp(-stock(a,'s')/2.2)+(a.cave.level>=1?upNeed:0);
     const use={axe:1.15,pick:.55+.5*(a.nearRocks?1:0),hoe:.5+.45*(a.planted?1:0),spear:.45+.6*min(1,a.threat+(a.danger||0))};
@@ -636,7 +636,7 @@ const Economy = (() => {
     // na mesma proporção do passo (cfg.loadSlow). cfg.carryRisk=0 desliga; sem excesso de carga o fator é exatamente 1.
     if(site.kind==='agent')return site.strength*(1+.35*toolTier(site,'spear'))*(s.cfg.carryRisk===0||site.task?.phase!=='walk'?1:1/(1+.15*max(0,quantity(site.carry)-1-(PACKS.length&&packOf(site)?GOODS[packOf(site)].aff.pack||0:0))));
     let d=0;
-    if(site.kind==='cave'&&!site.abandoned){const o=site.owner;d+=.55*o.strength*(dist(o,site)<70?1:.45)+.35*site.level}
+    if(site.kind==='cave'&&!site.abandoned){const o=site.owner;if(o)d+=.55*o.strength*(dist(o,site)<70?1:.45);d+=.35*site.level}
     if(s.wallAt)d+=s.wallAt(site);
     d+=Social.access(s,a,site,'raid').resist+FundoGrupo.guardFence(s,site);
     return d;
@@ -881,7 +881,7 @@ const Economy = (() => {
       if(ob.length&&quantity(a.cave.stock)/CAVE_CAP[lvl]>.5)clearOption(ob[0],.6);
     }
     if(lvl<CAVE_UP.length-1&&!a.cave.camp&&!obstacles(s,a.cave,CLEAR_R.cave+4*lvl).length){
-      const cost=CAVE_UP[lvl+1],fill=quantity(a.cave.stock)/CAVE_CAP[lvl];
+      const cost=CavernaUso.cost(s,CAVE_UP[lvl+1]),fill=quantity(a.cave.stock)/CavernaUso.capacity(s,a.cave,CAVE_CAP[lvl]);
       if(Object.entries(cost).every(([r,n])=>stock(a,r)>=n)&&fill>.55)
         consider({kind:'upgrade',site:a.cave,t:.8},1.1*fill*(1+V.f*.3)-work(.8)-.25*travel(a.cave));
     }
@@ -1021,7 +1021,7 @@ const Economy = (() => {
       if(tg)consider({kind:'burn',site:tg.tree,t:.3,motive:tg.motive,enemy:tg.enemy,warArson:tg.motive==='attack'&&s.cfg.warFireReform!==0&&typeof FogoGuerra!=='undefined'},tg.value-work(.3)-travel(tg.tree)-Social.arsonCost(s,a,tg.tree,tg.motive)-(torch?0:.12+.6*travel(a.cave)));
     }
     // Quem ainda mora no abrigo dos pais pode ocupar um abrigo abandonado.
-    if(a.adult&&(a.cave.owner!==a||a.cave.camp)){
+    if(!CavernaUso.on(s)&&a.adult&&(a.cave.owner!==a||a.cave.camp)){
       const homeless=a.cave.camp;
       let cv=null,cd=homeless?1100:650;
       for(const x of W.caves)if(x.abandoned&&x.status!=='hibernating'){const d=dist(a,x);if(d<cd){cd=d;cv=x}}
@@ -1436,10 +1436,11 @@ const Economy = (() => {
         s.emit('fence',a.id,a.name+' cercou um terreno.',1,obj.x,obj.y);a.detail='Ergueu uma cerca em volta do terreno.';
       }
     }else if(t.kind==='upgrade'){
-      const lvl=a.cave.level,cost=CAVE_UP[lvl+1];
+      const lvl=a.cave.level,cost=CavernaUso.cost(s,CAVE_UP[lvl+1]);
       if(cost&&Object.entries(cost).every(([r,n])=>stock(a,r)>=n)){
         for(const [r,n] of Object.entries(cost)){m.input[r]+=use(a,r,n)}
         a.cave.level++;
+        if(CavernaUso.on(s))Social.claim(s,a,a.cave,.45);
         s.emit('build',a.id,a.name+' ampliou o abrigo para o nível '+a.cave.level+'.',1,a.cave.x,a.cave.y);
         a.detail='Ampliou o abrigo. Agora cabem '+CAVE_CAP[a.cave.level]+' unidades.';
       }
@@ -1484,7 +1485,7 @@ const Economy = (() => {
       s.emit('raid',a.id,a.name+(loot>0?' tomou '+fmt(loot)+' de '+word(t.r):escaped?' não alcançou '+obj.name:' falhou na disputa')+(escaped?'':' '+source)+'.',loot);
       a.detail=(loot>0?'Tomou '+fmt(loot)+' de '+word(t.r):'Não obteve recursos')+' '+source+'.';
     }else if(t.kind==='guard'){
-      m.guarding+=t.h;
+      m.guarding+=t.h;CavernaUso.defended(s,a,t.site,t.h);
       if(t.claim)Social.claim(s,a,obj,.35*t.h);
       a.detail='Dedicou '+fmt(t.h)+' h vigiando '+(obj===a.cave?'a caverna':obj.kind==='tree'?'uma árvore':obj.kind==='plot'?'um terreno':obj.kind==='rock'?'uma jazida':obj.kind==='animal'?'um animal':'o local')+'.';
     }else if(t.kind==='redeem'){
@@ -1574,7 +1575,8 @@ const Economy = (() => {
         a.lastObj=null;
       }
     }else if(t.kind==='settle'){
-      if(obj.abandoned){
+      if(CavernaUso.on(s)){got=CavernaUso.settle(s,a,obj)?1:0;}
+      else if(obj.abandoned){
         const old=obj.owner,prev=a.cave;obj.abandoned=false;obj.owner=a;a.cave=obj;
         // Ao ocupar uma caverna, leva-se o que estava no pouso improvisado, que deixa de existir.
         if(prev.camp){for(const k of KEYS){obj.stock[k]+=prev.stock[k];prev.stock[k]=0}prev.dead=true;prev.abandoned=true;prev.owner=null}
@@ -1625,12 +1627,12 @@ const Economy = (() => {
     for(const p of plan.parcels){
       let n=0;
       for(const [r,x] of Object.entries(p.goods)){
-        const src=p.src==='cave'?a.cave.stock:a.stock;
-        const y=draw(src,r,x);a.carry[r]+=y;n+=y;p.goods[r]=y;
+        const src=p.src==='cave'?CavernaUso.localBag(a):a.stock;
+        const y=src?draw(src,r,x):0;a.carry[r]+=y;n+=y;p.goods[r]=y;
       }
       if(n<EPS)continue;
       const target=p.to.kind==='agent'?p.to.cave:p.to;
-      const far=dist(a,target)>300;
+      const far=!CavernaUso.on(s)&&dist(a,target)>300;
       a.queue.push(task(s,a,{kind:'deliver',to:p.to,site:null,parcel:p,dur:far?34:14,dest:far?null:spot(s,a,target)}));
     }
     for(const k of KEYS)if(a.production[k]>EPS)a.promised[k]=.64*(a.promised[k]||0)+.36*(plan.shared[k]||0)/a.production[k];
@@ -1701,7 +1703,8 @@ const Economy = (() => {
         return;
       }
       const dest=isFund?p.to:p.to.cave;
-      const room=isFund?max(0,FUND_CAP[dest.level]-load(dest.stock)):Infinity;
+      const room=isFund?max(0,FUND_CAP[dest.level]-load(dest.stock)):CavernaUso.on(s)?max(0,CavernaUso.capacity(s,dest,Infinity)-load(dest.stock)):Infinity;
+      if(CavernaUso.on(s)&&!isFund&&!CavernaUso.inside(a,dest)){for(const [r,n] of Object.entries(p.goods))a.stock[r]+=draw(a.carry,r,n);return;}
       let n=0,left=room,cut=0;
       for(const r of KEYS){
         const want=p.goods[r]||0;if(want<=EPS)continue;
@@ -1712,7 +1715,7 @@ const Economy = (() => {
         a.stock[r]+=held-x;
         dest.stock[r]+=x;n+=x;left-=x*wt;
         if(isFund){m.deposits+=x;if(x>0)Social.put(s,a,p.to,r,x)}
-        else{m.flows[p.flow||'gift']+=x;if(typeof ContasIdade!=='undefined')ContasIdade.fluxo(a,p.to,r,x)}
+        else{CavernaUso.deposited(s,a,dest,r,x);m.flows[p.flow||'gift']+=x;if(typeof ContasIdade!=='undefined')ContasIdade.fluxo(a,p.to,r,x)}
       }
       const total=quantity(p.goods);
       const ok=n>=total*.98-EPS;
@@ -1724,16 +1727,17 @@ const Economy = (() => {
       a.detail=(isFund?'Depositou ':'Entregou ')+fmt(n)+' em bens'+(isFund?' no fundo '+(p.to.id+1):' para '+p.to.name)+(ok?'.':cut>EPS?' (fundo cheio).':' (parte estragou ou se perdeu no caminho).');
       if(isFund)upgradeFund(s,p.to);
     }else if(t.kind==='guard'){
-      m.guarding+=t.h;m.labor+=t.h;a.extra+=t.h;
+      m.guarding+=t.h;m.labor+=t.h;a.extra+=t.h;CavernaUso.defended(s,a,t.site,t.h);
       Social.fulfill(s,a,t.pledge,true);
       a.detail='Dedicou '+fmt(t.h)+' h à proteção prometida.';
     }else if(t.kind==='store'){
-      const cap=CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0);
+      if(CavernaUso.on(s)&&!CavernaUso.inside(a))return;
+      const cap=CavernaUso.capacity(s,a.cave,CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0));
       let room=max(0,cap-load(a.cave.stock)),n=0;
       for(const r of KEYS){
         const wt=unit(r)?.3:1;
         const x=move(a.stock,a.cave.stock,r,min(a.stock[r],room/wt));
-        room-=x*wt;n+=x;
+        room-=x*wt;n+=x;CavernaUso.deposited(s,a,a.cave,r,x);
       }
       // O que não cabe nas mãos nem no abrigo se perde.
       let over=load(a.stock)-hand(a)*.75;

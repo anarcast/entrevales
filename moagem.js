@@ -30,7 +30,7 @@ const Moagem = (() => {
   // ---- grão cru e leva do dia (#598) ----
   const DIA = 5, LIVRE = .5, CHEIO = 2, PERDA = .35, LEVA = 4;
   const clamp = (x, l = 0, h = 1) => Math.min(h, Math.max(l, x));
-  const own = (a, k) => (a.stock[k] || 0) + (a.cave.stock[k] || 0);
+  const own = (a, k) => CavernaUso.available(a,k);
   const cru = k => typeof Cuisine !== 'undefined' && (k === 'g' || k === 'y') && Cuisine.ING[k]?.starch > 0;
   // parte do grão cru que não alimenta, para quem comeu q dele no último dia
   // Com a: dente gasto mastiga pior, e a parte que se perde cresce ×(1 − .25·dentes) no que sobra (cfg.graoDente=0 desliga).
@@ -116,7 +116,7 @@ const Moagem = (() => {
   }
   const hasFlour = (s, a) => {
     const G = s.econ.GOODS;
-    for (const k of s.econ.KEYS) if (G[k].derived && G[k].props?.ground && ((a.stock[k] || 0) + (a.cave.stock[k] || 0)) >= .2) return true;
+    for (const k of s.econ.KEYS) if (G[k].derived && G[k].props?.ground && (CavernaUso.available(a,k)) >= .2) return true;
     return false;
   };
   function minute(s) {

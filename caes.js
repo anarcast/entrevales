@@ -21,7 +21,7 @@ const Caes = (() => {
   // Carne assada que a pessoa tem à mão ou em casa.
   function roast(s, a) {
     let best = null, q = CARNE - 1e-6;
-    for (const k of s.econ.KEYS) { const p = s.econ.GOODS[k].props; if (!p?.cooked || !p.proteinRot) continue; const v = (a.stock[k] || 0) + (a.cave.stock[k] || 0); if (v > q) { q = v; best = k; } }
+    for (const k of s.econ.KEYS) { const p = s.econ.GOODS[k].props; if (!p?.cooked || !p.proteinRot) continue; const v = CavernaUso.available(a,k); if (v > q) { q = v; best = k; } }
     return best;
   }
   // Onde o cão fica: o abrigo ou o fundo da casa, o que guardar mais comida.

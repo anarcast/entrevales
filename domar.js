@@ -10,7 +10,7 @@ const Domar = (() => {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const T = s => s.tot ??= {};
   const tally = (s, k, n = 1) => { const t = T(s); t[k] = (t[k] || 0) + n; };
-  const stockOf = (a, k) => (a.stock[k] || 0) + (a.cave.stock[k] || 0);
+  const stockOf = (a, k) => CavernaUso.available(a,k);
   function options(s, a, ctx) {
     if (!a.adult) return;
     const V = ctx.V, W = s.world;

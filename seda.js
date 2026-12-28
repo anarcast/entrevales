@@ -7,7 +7,7 @@ const Seda=(()=>{
   const good={name:'casulos de seda',rot:.02};
   const stats=s=>s.seda??={hospedeiras:0,casulos:0,descobertas:0,fio:0,presentes:0};
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  const amount=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const amount=(a,k)=>CavernaUso.available(a,k);
   const learned=(s,a,op)=>[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op===op);
   const skilled=(s,a)=>learned(s,a,'trancar')&&learned(s,a,'fiar');
   const operation={

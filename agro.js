@@ -44,7 +44,7 @@ const Agro = (() => {
     if(m?.crops)for(const k of m.crops)a.crops.add(k);
   }
   const neighbors=(s,c)=>{const W=s.world,C=s.agro.cols,out=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const x=W.cells[(c.r+dr)*C+(c.c+dc)];if(x&&abs(x.c-c.c)<=1)out.push(x)}return out};
-  const stock=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const stock=(a,k)=>CavernaUso.available(a,k);
   function fit(s,k,c){
     const C=CROPS[k],cl=typeof Climate!=='undefined'?Climate.at(s,c.x,c.y):{temp:.5,rain:.5};
     const w=C.hardy?.45:.3;

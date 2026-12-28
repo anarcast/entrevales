@@ -9,7 +9,7 @@ const Knowledge=(()=>{
   const zero=s=>active(s)&&s.cfg.knowledgeZero===1;
   const level=(s,a)=>typeof Lang!=='undefined'&&Lang.level?Lang.level(s,a):(a.langLevel??(a.writing_system?4:3));
   const state=s=>s.knowledge??={records:[],apprentices:[],serial:0,stats:{maps:0,reads:0,manuals:0,manualReads:0,tallies:0,ledgers:0,recitations:0,fireControl:0,flint:0,losses:0}};
-  const have=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const have=(a,k)=>CavernaUso.available(a,k);
   const MATERIAL={wood:{w:.15},clay:{a:.1,w:.05},reed:{j:.4,cv:.05},leather:{cc:.3,cv:.05},stone:{s:.5}};
   const LIFE={wood:600,clay:10000,reed:1500,leather:1500,stone:Infinity};
   const affordable=(a,support)=>!!MATERIAL[support]&&Object.entries(MATERIAL[support]).every(([k,n])=>have(a,k)>=n);

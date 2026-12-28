@@ -4,7 +4,7 @@ const Racao=(()=>{
   'use strict';
   const {min,max,exp}=Math;
   const active=s=>s.cfg.racaoCurada!==0;
-  const amount=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const amount=(a,k)=>CavernaUso.available(a,k);
   const stats=s=>s.racao??={descobertas:0,produzida:0,consumida:0,consumidaGuerra:0,homensMin:0};
   const operation={
     n:3,t:.5,y:.85,amt:[1,.3,.15],situated:true,

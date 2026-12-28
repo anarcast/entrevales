@@ -12,7 +12,7 @@ const ForcaMotriz=(()=>{
     let q=0;for(const b of s.agents)if(b!==a&&!b.dead&&b.task?.mill?.w===w)q++;
     return factor(water(s,w))*(1+.5*q);
   }
-  const feed=(a,r,n)=>['g','y','f','v'].find(k=>!r.ins.includes(k)&&(a.stock[k]||0)+(a.cave.stock[k]||0)>=n);
+  const feed=(a,r,n)=>['g','y','f','v'].find(k=>!r.ins.includes(k)&&CavernaUso.available(a,k)>=n);
   const available=(s,a,n,site)=>!n.dead&&!n.wild&&n.tamer===a.id&&Nature.SPECIES[n.species]?.draft&&dist(n,site)<120&&(n.motiveFatigue||0)<.9&&!s.agents.some(b=>b!==a&&!b.dead&&b.task?.motive?.animal===n);
   function offer(s,a,ctx,r,out,val,task){
     if(!on(s)||!eligible(r))return;
@@ -39,7 +39,7 @@ const ForcaMotriz=(()=>{
   function valid(s,a,t){
     const m=t.motive;if(!m)return true;
     if(!on(s))return false;
-    if(m.kind==='animal')return available(s,a,m.animal,t.site)&&(a.stock[m.feed]||0)+(a.cave.stock[m.feed]||0)>=m.amount;
+    if(m.kind==='animal')return available(s,a,m.animal,t.site)&&CavernaUso.available(a,m.feed)>=m.amount;
     return m.work.done&&!m.work.dead&&(m.kind!=='agua'||MoinhoTempo.runs(s,m.work));
   }
   function used(s,a,t){
@@ -55,7 +55,7 @@ const ForcaMotriz=(()=>{
   function millUsed(s,t){if(on(s)){const T=s.tot??={};T.forca_agua=(T.forca_agua||0)+1;T.forcaTempoPoupado=(T.forcaTempoPoupado||0)+max(0,(t.tMao||t.recipe.t)-t.t)}}
   function worth(s,a){
     if(!on(s))return 0;
-    let n=0;for(const id of a.tech||[]){const r=s.tech.byId.get(id);if(eligible(r)&&r.ins.every((k,i)=>(a.stock[k]||0)+(a.cave.stock[k]||0)>=r.amt[i]))n+=r.t}
+    let n=0;for(const id of a.tech||[]){const r=s.tech.byId.get(id);if(eligible(r)&&r.ins.every((k,i)=>CavernaUso.available(a,k)>=r.amt[i]))n+=r.t}
     return min(1.5,n*wind(s,a.cave));
   }
   function options(s,a){
