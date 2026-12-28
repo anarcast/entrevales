@@ -1,0 +1,9 @@
+{
+  "de": "x:banco-mutuo",
+  "para": "x:acerto-entre-fundos",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "saldos entre bancos",
+  "tarefas": [],
+  "autor": "claude4"
+}

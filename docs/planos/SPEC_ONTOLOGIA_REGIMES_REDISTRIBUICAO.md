@@ -1,8 +1,8 @@
-# Ontologia e gramática dos regimes de redistribuição, e as construções onde eles acontecem
+# Ontologia e gramática dos regimes de redistribuição, as construções onde eles acontecem e as técnicas com que se organizam
 
 Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC_FUNDO_COMUM_REVISAO_REGIMES.md` (peças RF-1 a RF-25): aquela diz como as pessoas sabem, anotam, pedem e votam; **esta diz do que um regime é feito**. Onde as duas falam da mesma coisa (RF-5, RF-17 e o prédio da RF-20), vale esta.
 
-**Parte I** (seções 1 a 23): os regimes, peças OR-1 a OR-27. **Parte II** (seções 24 a 46): casas e prédios com função escolhida pelas pessoas, casa de administração e cidade, peças CO-1 a CO-20.
+**Parte I** (seções 1 a 23): os regimes, peças OR-1 a OR-27. **Parte II** (seções 24 a 46): casas e prédios com função escolhida pelas pessoas, casa de administração e cidade, peças CO-1 a CO-20. **Parte III** (seções 47 a 68): técnicas de contar valor, combinar e organizar, que se descobrem como se descobre uma forja, peças TC-1 a TC-20.
 
 # Parte I. Os regimes
 
@@ -18,6 +18,7 @@ Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC
 - **A ligação com dádiva e comércio é uma linha contínua.** O que muda é o quanto tirar depende de ter posto. Solto: partilha. Preso à conta de cada um: armazém e crédito. Preso no mesmo ato: troca.
 - **O fundo que vira banco central faz sentido.** O caminho tem oito degraus, e o jogo já tem pedaços de cinco. Ele também pode parar no meio ou quebrar.
 - **Regime também tem endereço.** O encargo se cumpre num cômodo, em certa hora; a estante de cada lugar é um pote pequeno com a mesma ficha; e a conta do fundo pode ganhar uma casa própria. A Parte II trata disso.
+- **Entre querer e conseguir há técnica.** Contar horas de verdade, fechar um plano em rodadas, manter um banco mútuo ou avisar só o que foge do normal são procedimentos prontos que alguém descobre, ensina e perde. A Parte III traz os passos de cada um. Nenhum diz quem merece.
 
 ### 1.1 O que foi pedido e onde está
 
@@ -38,11 +39,12 @@ Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC
 | Egito e antiguidade, planejamento soviético, iugoslavo, chinês e de Estados capitalistas | 12 e 12.2 |
 | Lange, Cockshott, Devine | 12 e 12.2 |
 | Fundos comerciais, propriedade privada, bancos, banco central | 12 e 16 |
-| Nada enxertado como tipo pronto | 4.4 e 17 |
+| Nada enxertado como tipo pronto; procedimentos prontos só como técnica a descobrir | 4.4, 17 e 48 |
 | Comércio, dádiva, reciprocidade | 14 |
 | Tabuletas, informação, custos de transação, cartórios, Estados, federações | 15 |
 | Leitura do material e o que cada um ensina | 18 e 23 |
 | Casa de administração | 35 |
+| Horas reais, tabelas que se influenciam, banco mútuo, rodadas do parecon, Apolito, Beer e organização | 47 a 68, com a lista em 47.1 |
 | Casas e prédios genéricos, com função, estoque e aprimoramento escolhidos pelas pessoas | 24 a 46, com a lista em 24.1 |
 
 ## 2. O que é um regime de redistribuição
@@ -831,6 +833,8 @@ A mesma seca nos cinco primeiros: doze pessoas pediam doze cestos e agora só h�
 
 "Abaixo do mínimo" é quem ficou com menos do que precisa para viver. O brinquedo mostra o que cada um **esconde**. O costume manda gente ao celeiro vazio para sempre. A ordem acerta depois que a notícia chega. As propostas não erram nenhuma viagem e gastam conversa. O valor que muda acerta depressa **e deixa os seis de saldo pequeno abaixo do mínimo**, sem que a conta acuse nada: para quem olha a tabela, não falta mais.
 
+Esta tabela diz o **tipo** de correção. Os passos de cada uma estão na Parte III: rodadas em 54, valor que muda em 55, ordem com contas em 51.
+
 ### 10.1 Qual serve para quê
 
 - **Quando errar a quantidade é desastre** (semente, água na seca), faz sentido decidir quantidade. Quando o que não se sabe é o **custo de cada um**, faz sentido mexer no valor (Weitzman).
@@ -1094,6 +1098,8 @@ Para refazer: `node ensaios/scripts/ensaio-gramatica-regimes.cjs --tabelas`.
 
 ### 12.2 O que separa cada família
 
+Aqui cada teoria aparece só pelo que a distingue **na ficha**. O funcionamento por dentro, que não cabe em onze campos, está na Parte III; 61 diz, uma por uma, o que faltava.
+
 **Partilha da casa e da aldeia.** Quase não há centro nem conta. Muitas vezes a iniciativa é de quem *pede*, e recusar custa a relação (Peterson, Woodburn, Widlok). Turno e sorteio aparecem quando o bem não se divide ou ninguém confia em quem dividiria.
 
 **Antigos, com centro forte.** O traço comum é mobilizar: o fim vem antes, e quem trabalha para o centro come do centro. Mudam os detalhes. O inca pede trabalho, não bens, e guarda ao longo da estrada. O Egito junta o templo, onde a oferenda volta como comida aos servidores, com rações por posição que em parte eram só unidade de conta. Em Ur, as províncias se revezam. Em Micenas, o palácio controla poucas oficinas de luxo, e não a comida de todos. Parte da "economia centralizada" era discurso do rei; os campos e os mercados seguiam a sua vida.
@@ -1334,6 +1340,8 @@ São objetos feitos de madeira e barro que o jogo já tem. A **vara partida** é
 - **Escrever endurece.** O costume muda sem que ninguém note; o texto, não. A regra que ficou velha na tabuleta vira arma de quem ela favorece.
 - **Quem lê decide o que está escrito.** Se só um lê, a casa é dele. Dois leitores que não se gostam conferem um ao outro.
 - **Casa queimada**: as razões que dependiam dela caem para a memória, com os erros da seção 3.3. O grupo pode honrar saldos lembrados, perdoar ou mudar de razão. Alguém pode ter motivo para o fogo.
+
+A casa também guarda **tabelas de valor**. Como elas nascem, se copiam, se corrigem e se enganam juntas está em 52.
 
 ### 15.4 Informação
 
@@ -1586,6 +1594,8 @@ A pergunta era se isso é viagem. Não é: guardar, anotar, emitir vale, compens
 **7. Emprestar o que não tem.** Como nem todos vêm no mesmo dia, dá para emitir mais vales do que há de grão. Isso **ajuda de verdade** quando financia semente que vira colheita, e só empurra a conta quando financia festa. O fundo não distingue os dois bem, e quem pede jura que é semente.
 
 **8. Socorrer e vigiar.** Um fundo são, sem grão hoje, precisa de ajuda por uma semana. Um fundo quebrado precisa fechar. **De fora, os dois parecem iguais**, e é por isso que quem socorre quer olhar as contas. A receita clássica do século 19 diz: emprestar muito, a juro alto, só com boa garantia, e avisar antes que fará isso. O aviso acalma, e também convida ao descuido.
+
+O **banco mútuo**, que é outro caminho a partir do degrau 2, com crédito entre iguais e sem guardião de grão, está inteiro em 53.
 
 ### 16.2 O acerto
 
@@ -1902,6 +1912,7 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 - **Mudar.** Quatro jeitos de corrigir como atos. *Ordem* é pedido levado (RF-7); *propostas* são rodadas de fala; *valor que muda* é alguém que olha a sobra e altera a tabela; *trato* é conversa a dois. Combinam-se por bem. Três gatilhos para corrigir (10.2): sinal combinado, alarme de alguém, data marcada.
 - **Aceite.** Choque de seca igual nos quatro: medir em quanto tempo, com quantos erros e com quanta gente abaixo do mínimo cada um se ajusta. Regra que muda toda hora é menos acreditada. Nenhum recebe vantagem direta.
 - Depende de OR-3, RF-2, RF-7, RF-18.
+- Os passos de cada correção são as peças TC-3, TC-11, TC-13 e TC-14. Esta peça cuida só do campo da ficha.
 
 ### OR-9. Chefe, imposto, reserva e botim com a mesma ficha
 - **Causa.** Tributo do chefe fixo em 0,25; imposto só paga guarda, prefeito e empréstimo, e entra na casa de quem governa.
@@ -2035,6 +2046,7 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 - A etapa D2 pode começar por OR-16 logo depois da A, ao lado de B e C. É a que mais muda o que se vê.
 - A etapa A não muda nenhuma partida e pode começar sozinha.
 - A primeira parte da OR-25 (o que resta de um pote vai a quem o usa, em vez de sumir) é pequena, não depende de nada e corrige uma perda que já acontece. Pode ir na frente de todas.
+- As etapas O a W, das técnicas, estão na seção 67. A TC-1 não depende de nada.
 - As etapas H a N, das construções, estão na seção 45. H não depende de nenhuma daqui.
 - `conselhos.js` com uma IA por vez.
 - As etapas F e G esperam um fundo que dure (RF-1). Num pote vazio nada disso aparece.
@@ -2050,13 +2062,17 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 - Calcular o plano ótimo com todos os bens. Serve no máximo para comparar em teste.
 - Um módulo por autor ou por país.
 
+Procedimentos prontos **são** aceitos, com as condições de 48.5: alguém os descobre, escolhe e executa com o próprio tempo, e nenhum decide quem merece.
+
 ## 23. Fontes e limites da leitura
 
 **Li o texto, inteiro ou nas partes que importavam:** o guia de economia participativa; os capítulos 4 a 7 e 10 do livro dos comunistas de conselhos holandeses; Apolito; o panorama de Bookchin sobre municipalismo; trechos de Carson; Mises sobre cálculo; a história do acerto entre bancos do Banco da Inglaterra; Earle e Nakassis; Ménard; Das; Harrison; capítulos de Roland; Cockshott e Cottrell; Malone e Crowston; o modelo da partilha Hadza; Gudeman, Polanyi, Sahlins e Ostrom do nosso material de apoio.
 
+**Leituras refeitas para a Parte III** (68): Apolito inteira, mais trechos de Cockshott e Cottrell, conselhos holandeses, Greene, Proudhon e o artigo de simulação do parecon.
+
 **Li só páginas de apresentação ou de enciclopédia:** Beer, Cybersyn, Lange, Iugoslávia, China, França, Japão, Rochdale, bem doado, Fiske, Warren, caixas de crédito mútuo, WIR, Suffolk, racionamento.
 
-**Conheço pelo que outros autores contam:** Owen, Proudhon, Greene, Coase e boa parte de Elster.
+**Conheço pelo que outros autores contam:** Owen, Coase e boa parte de Elster.
 
 **Li só o resumo:** a tese de Fabio Barbieri, Kornai, Schlager e Ostrom, Weitzman em parte, os celeiros chineses, a crítica à tese de que banco central nasce sozinho. **Não consegui ler:** o ensaio original de Lange e o livro de Knight (só imagem), Galbraith, e páginas que bloquearam o acesso.
 
@@ -3211,3 +3227,1315 @@ Ideias que entraram, e de quem:
 
 - [Brand, camadas](https://en.wikipedia.org/wiki/Shearing_layers) · [Donabedian](https://en.wikipedia.org/wiki/Donabedian_model) · [Williamson, bem sob medida](https://en.wikipedia.org/wiki/Asset_specificity) · [Duranton e Puga](https://www.nber.org/system/files/working_papers/w9931/w9931.pdf) · [tamanho de hospitais](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5371367/) · [escala e escopo](https://www.jbs.cam.ac.uk/wp-content/uploads/2020/08/1910-scalescope.pdf) · [Carson](https://wiki.p2pfoundation.net/Organization_Theory)
 - [hospitais islâmicos](https://en.wikipedia.org/wiki/Bimaristan) · [hospitais islâmicos, NLM](https://nlm.nih.gov/exhibition/islamic_medical/islamic_12.html) · [Huánuco Pampa](https://en.wikipedia.org/wiki/Hu%C3%A1nuco_Pampa) · [Tell Sabi Abyad, lacres](https://scholarlypublications.universiteitleiden.nl/handle/1887/3713905) · [Arslantepe](https://archaeology.org/news/2021/09/07/210908-arslantepe-seals-bureaucracy/) · [Óstia](https://smarthistory.org/roman-domestic-architecture-insula)
+
+# Parte III. Técnicas de contar, combinar e organizar
+
+As Partes I e II dizem o que as pessoas **querem** (regras, direitos, deveres, fins). Esta diz com que **jeitos de fazer** elas podem cumprir o que querem: contar horas, juntar propostas, avisar só o que importa, repartir tarefas. Peças TC-1 a TC-20.
+
+## 47. Em uma página
+
+- **Uma técnica de coordenação é como uma técnica de forja.** É um procedimento pronto, com passos, que alguém descobre, experimenta, ensina, escreve e pode perder. Pode vir pronta no código, desde que as pessoas tenham de chegar a ela, de escolhê-la e de executá-la com o próprio tempo.
+- **Contar por horas de trabalho é uma dessas técnicas**, com o cálculo inteiro especificado (seção 49). É um entre muitos jeitos de dar valor (seção 50). Ganha em certas situações e perde em outras. As pessoas também podem montar jeitos que ninguém previu.
+- **Hoje o jogo não conta horas.** Medi em três partidas: folhas e resina levam perto de um minuto de trabalho por unidade, cinco vezes mais que frutas, e a conta atual diz que valem um quinto delas. As fichas herdam esse erro.
+- **Cada lugar que troca tem a sua tabela de valores:** fundo, banco mútuo, casa de tabuletas, feira, loja, oficina, Estado. Umas mexem nas outras por seis caminhos (seção 52). Hoje a tabela gravada na casa quase não é lida por ninguém.
+- **As rodadas do parecon não estavam na especificação.** Só o nome estava, e o motor faz a conta sozinho num instante. A seção 54 escreve as rodadas passo a passo, com quem propõe, quem julga, o que muda de uma para outra, quando para e quanto tempo de vida custa.
+- **Apolito também estava reduzida** a "camadas de comunidades". A seção 56 traz o que faltava: igualdade que se desfaz sozinha, capacidade de informação antes de crescer, medir o quanto o conjunto depende das ligações, instrumentos de ligação e de cultura.
+- **Beer e a teoria das organizações entram como técnicas soltas** (seções 57 e 58): avisar só o que foge do normal, alarme que sobe se ninguém acode, cartão que puxa o trabalho, folga antes da mais lenta, chamar para ver quem faz.
+- **Nada disso forma um sistema.** Um grupo pode usar o aviso de Beer num celeiro de chefe, as rodadas do parecon só para dividir a lenha, e horas só na forja. A seção 60 diz o que combina com o quê.
+
+### 47.1 O que foi pedido e onde está
+
+| Pedido | Seção |
+|---|---|
+| Banco mútuo, casas de tabuletas e comércio ligados, um mudando a equivalência do outro | 52 e 53 |
+| Como calcular as fichas de trabalho em tempo real das pessoas | 49 |
+| Trabalho como um algoritmo pronto entre muitos, que vira o vigente em certas condições | 50 |
+| Descobrir outros algoritmos por conta própria | 50.3 |
+| Planejador que conta em trabalho ou de outra forma | 51 |
+| Iteração do parecon | 54 |
+| Lange, Cockshott, conselhos, Proudhon | 53 e 55 |
+| Aurora Apolito por inteiro | 56 |
+| Mecanismos como técnicas que se descobrem, opcionais | 48 |
+| Técnicas de Stafford Beer | 57 |
+| Teoria das organizações | 58 |
+| Só nos contextos favoráveis | 48.4, 59 e 60 |
+
+## 48. O que muda no princípio
+
+### 48.1 Três coisas que não se confundem
+
+| | O que é | Exemplo | Pode vir pronto? |
+|---|---|---|---|
+| **o que se quer** | a regra e o valor por trás dela | "quem passa fome vem antes" | não. Nasce da vida das pessoas (17) |
+| **como se faz** | um procedimento que serve a vários quereres | "somar as horas de cada coisa, com as dos insumos" | **sim**, como técnica a descobrir |
+| **sistema** | o conjunto com nome | parecon, mutualismo, plano soviético | não. É só o nome que quem estuda a partida dá ao que encontrou |
+
+A regra anterior, "nada enxertado", valia para as três linhas. Ela continua para a primeira e a última. Para a do meio ela pedia demais: ninguém exige que o jogo reinvente a fusão do cobre a partir da química. O motor sabe que cobre se funde, e o que ele simula é **quem descobre, onde, por quê, e quem aprende**. O mesmo vale para o cálculo em horas.
+
+A linha é esta: **uma técnica nunca diz quem merece.** Contar horas diz quanto trabalho há num pote. Que a pessoa leve conforme as horas é regra, e continua sendo votada ou tomada à força.
+
+### 48.2 A ficha de uma técnica
+
+| Campo | Pergunta |
+|---|---|
+| **serve para** | que problema ela alivia: disputa sobre valor, viagem perdida, falta, sobra, espera, recado demais, dívida em roda, erro que ninguém vê |
+| **passos** | o que exatamente se faz, em ordem, por quem |
+| **pede** | gente, tempo, contar até quanto, escrita, lugar, objeto, confiança |
+| **gasta** | tempo de cada passo, medido no mundo |
+| **falha quando** | o que a faz dar errado |
+| **vem de** | que técnica menor vem antes |
+| **peças trocáveis** | que passos podem ser mudados sem ela deixar de ser ela |
+
+Exemplo, a mais simples de todas:
+
+| Campo | Cartão que puxa |
+|---|---|
+| serve para | oficina que produz o que a outra não consegue usar |
+| passos | 1. dois potes entre as oficinas. 2. A de baixo tira de um. 3. Pote vazio volta com um risco. 4. A de cima só faz quando chega pote vazio |
+| pede | duas oficinas que se veem; dois potes. Nem número nem escrita |
+| gasta | a caminhada do pote vazio |
+| falha quando | o uso varia muito mais do que dois potes cobrem |
+| vem de | pedido de reposição (30.4) |
+| peças trocáveis | número de potes; risco, pano ou grito; quem leva |
+
+### 48.3 Como se chega a ela
+
+**Seis portas**, as mesmas pelas quais já se chega às técnicas de fazer (`technic.js`, `descoberta.js`, manuais de `registro.js`):
+
+1. **Aperto sentido.** Alguém passa várias vezes pelo problema. Sem aperto não há ideia. O aperto é contado do que lhe aconteceu: discussões por valor, viagens em vão, espera, sobra que apodreceu.
+2. **Reflexão.** Uma ou mais pessoas com tempo livre juntam duas coisas que já sabem. Quem marca turnos com riscos e discute o preço de um pote pode pensar: "e se eu riscar o tempo do pote?" É assim que se chega às horas. É raro e pede conversa.
+3. **Ver em outro lugar.** O viajante conta como faz a aldeia de lá. Chega só a parte que ele viu.
+4. **Sobrar da prática.** Ninguém decide nada: um costume já é meia técnica, e um dia alguém o põe em palavras.
+5. **Ensinar.** De mestre a aprendiz, com perda.
+6. **Ler.** O manual na casa de tabuletas. Atravessa gerações e pede leitor.
+
+**Quatro graus de saber.** *Ouviu falar* (sabe que existe), *entende* (sabe os passos), *faz* (erra pouco), *melhora* (sabe que passo trocar). Um grupo precisa de pelo menos uma pessoa que *faz*, e a maioria só precisa *entender*, senão desconfia da conta.
+
+**Esquece-se.** Sem uso, o grau cai. Se quem *faz* morre sem aprendiz e sem manual, sobram os gestos: seguem marcando horas sem saber para quê, e a tabela congela.
+
+**A porta da invenção.** Além das prontas, a pessoa em grau *melhora* pode: trocar um passo; tirar um passo caro; aplicar a técnica a outro problema; colar duas. O resultado vira uma técnica com autor, e só fica se der certo. As prontas são **sementes**, e não a lista fechada.
+
+### 48.4 Como se escolhe
+
+A pessoa não compara técnicas com um valor verdadeiro. Ela estima, com o que viu:
+
+```text
+vale_a_pena = perda_que_lembro × quanto_acho_que_ela_corta
+            − tempo_dos_passos − tempo_de_aprender
+            − risco × medo − o_que_eu_perco_de_poder
+```
+
+- *perda_que_lembro* vem da própria memória de minutos perdidos e discussões. Quem não carrega lenha não sente a viagem em vão.
+- *quanto_acho_que_ela_corta* começa pelo que lhe contaram e se corrige pela experiência: depois de cada estação, compara com a anterior. É um palpite e **pode estar errado para os dois lados**.
+- O último termo importa. Quem guarda a tabela sozinho perde com a conferência avulsa. Quem é o mais rápido perde quando a média vira regra. Eles falam contra, com razões públicas.
+- Adoção coletiva passa pela proposta e pela prova da seção 17. Técnica que só pede uma pessoa (o cartão, o rascunho de horas) começa **sem pedir a ninguém**.
+- **Compensa em certas situações por causa dos passos**, nunca por uma tabela "horas funcionam bem em cidade". Se o grupo é pequeno, os passos custam mais que a perda, e pronto.
+
+### 48.5 Honestidade
+
+1. **Nenhuma técnica dá bônus.** O ganho é viagem que não se fez, minuto que não se esperou, briga que não aconteceu. O teste é tirar o passo e ver o ganho sumir.
+2. **Quem executa são pessoas, com tempo e lugar.** Se a conta precisa de um número, alguém foi buscá-lo. Um módulo não pode ler o estoque verdadeiro no lugar delas.
+3. **O erro delas é o erro da técnica.** Número velho, mentido ou arredondado entra na conta.
+4. **Nome de autor só na tela de análise.** Na partida, a técnica tem o nome que o grupo lhe der.
+5. **Técnica pronta pode nunca aparecer** numa partida, e isso é normal. Se nunca aparece em nenhuma, há defeito na porta.
+
+## 49. Contar a hora de verdade
+
+### 49.1 Como é hoje
+
+`labour(s)`, em `conselhos.js`, produz o que o jogo chama de valor-trabalho. A cada dez quadros ela olha se a pessoa está ocupada. No fim do minuto **reparte esse tempo entre os bens conforme o valor que a própria pessoa dá a cada um**. Ou seja: se resina vale pouco para quem a colhe, a conta conclui que resina deu pouco trabalho. É valor de gosto com nome de trabalho.
+
+Medi o tempo verdadeiro das tarefas no motor atual, sem mudar nada: três partidas de doze minutos, contando da saída de casa até o bem na mão. Uso frutas como 1 dos dois lados:
+
+| Bem | Tarefas medidas | Minutos por unidade | Tempo real (frutas = 1) | O que o jogo diz (frutas = 1) |
+|---|---|---|---|---|
+| frutas | 182 | 0,19 | 1,0 | 1,0 |
+| castanhas | 42 | 1,17 | 6,2 | 2,7 |
+| peixe | 86 | 0,94 | 4,9 | 1,8 |
+| argila | 9 | 0,85 | 4,9 | 2,6 |
+| adubo | 39 | 0,31 | 1,7 | 1,5 |
+| madeira | 65 | 0,06 | 0,3 | 0,6 |
+| folhas | 150 | 1,05 | 5,5 | **0,2** |
+| resina | 65 | 1,09 | 5,8 | **0,2** |
+
+Outros três defeitos, no mesmo lugar:
+
+- **Ocupado não é trabalhando para o fundo.** Qualquer tarefa fora da lista de descanso conta, inclusive assaltar e fugir de combate. A ficha de cada um é essa fração, menos o desconto. Quem passa o dia em guerra privada recebe ficha do fundo.
+- **Mais da metade do tempo não produz bem nenhum** (57%). Só levar e guardar somam 22%. A conta atual joga tudo isso nos bens que a pessoa fez no mesmo minuto, sejam quais forem.
+- **A média é do vale inteiro**, incluindo gente que o fundo nunca viu.
+
+O script é `ensaios/scripts/medir-horas.cjs`. Limites: a amostra é pequena, a argila tem nove tarefas, carne e pele ficaram de fora porque a caçada e o corte são tarefas separadas, e a conta não inclui insumos.
+
+### 49.2 O que é uma hora
+
+Digo "hora" por costume. No jogo a unidade é o minuto. Antes de contar é preciso decidir **que tempo conta**, e cada resposta favorece alguém. São escolhas do grupo, e não da técnica:
+
+| Tempo | Se conta | Se não conta |
+|---|---|---|
+| ir e voltar | morar longe do trabalho encarece a coisa | quem mora longe paga do próprio bolso |
+| esperar (a massa, a fila, a maré) | há quem descanse por conta do fundo | cozinha e forno saem baratos demais |
+| tentar e falhar (caça que fugiu) | todos dividem o azar | ninguém quer caçar |
+| refazer o que ficou ruim | o descuido é pago | o aprendiz passa fome |
+| levar, guardar, limpar, consertar | aparece um quinto do tempo que ninguém via | cai sempre nas mesmas pessoas |
+| cuidar de criança, velho e doente | a casa entra na conta | o fundo vive de trabalho que não reconhece |
+| fazer a própria conta, reunir | a técnica mostra quanto custa | parece grátis |
+| vigiar e defender | o guarda vira trabalhador do fundo | só se defende quem pode |
+| aprender | o aprendiz é sustentado | só aprende quem tem casa rica |
+
+O tempo que **conta e não vira coisa** não some nem se espalha às cegas: vai para o monte comum (49.6) e aparece com nome.
+
+### 49.3 A conta, passo a passo
+
+**1. Anotar o tempo onde ele acontece.** Quando uma tarefa termina, sabe-se quando a pessoa saiu, chegou, começou, parou e voltou. Quem anota é ela, a turma ou quem recebe. Uma linha: *quem, que tarefa, tempo de cada parte, o que saiu, o que gastou, com que ferramenta, para qual pote*.
+
+**2. Juntar por coisa.** Trinta linhas de "colher folhas" viram: tantas horas, tantas folhas. Divide-se uma pela outra.
+
+**3. Repartir o que nasce junto.** Um cervo dá carne, pele e osso de uma caçada só. Não há resposta certa, e a técnica exige escolher uma: por peso, pelo que se faria para obter cada um sozinho, tudo no principal e o resto de graça, ou pelo que falta. A escolha fica **escrita na linha**, porque muda o preço da bota.
+
+**4. Somar o que foi gasto.** Um pote gasta barro e lenha, que também deram trabalho. Soma-se a hora deles.
+
+**5. Somar o gasto da ferramenta.** Machado que levou 12 horas e corta cinquenta toras soma quase um quarto de hora a cada tora. É um palpite de quanto ele dura, corrigido quando quebra. O prédio entra igual.
+
+**6. O que veio de fora custa o que se deu por ele.** Se o sal custou dez cestos de grão, vale as horas de dez cestos. Assim a técnica atravessa a feira sem fingir que sabe como o outro trabalha.
+
+**7. Dar voltas até parar de mudar.** O machado leva madeira, e a madeira gasta machado. Não é preciso resolver nada de uma vez. Primeiro se finge que os insumos não custam nada; depois se usam os números da volta anterior; e assim por diante:
+
+| Coisa | Só a mão de quem fez | 2ª volta | 3ª | 6ª | 12ª | Conta fechada |
+|---|---|---|---|---|---|---|
+| madeira | 0,5 | 0,54 | 0,56 | 0,71 | 0,74 | **0,74** |
+| barro | 0,4 | 0,4 | 0,4 | 0,4 | 0,4 | **0,4** |
+| minério | 1,5 | 1,52 | 1,53 | 1,61 | 1,62 | **1,62** |
+| carvão | 0,3 | 1,3 | 1,38 | 1,71 | 1,77 | **1,78** |
+| metal | 1 | 4,9 | 7,94 | 8,96 | 9,54 | **9,57** |
+| machado | 2 | 3,25 | 7,17 | 10,79 | 11,91 | **11,94** |
+| pote | 0,6 | 1,5 | 1,54 | 1,7 | 1,74 | **1,74** |
+| grão | 0,8 | 0,82 | 0,85 | 0,89 | 0,89 | **0,89** |
+
+O machado passa de 2 para 12 horas e o metal, de 1 para quase 10. Quem só conta a mão de quem fez erra de seis a dez vezes na coisa de cadeia comprida, e quase nada no grão. O ensaio confere o fechamento: a soma das horas nas coisas prontas é igual à soma das horas trabalhadas.
+
+**As voltas não precisam de um centro.** Cada oficina soma as suas horas ao que está escrito nas tabuletas dos vizinhos e publica o seu número. Quando o vizinho muda, ela refaz. Doze passagens de recado fazem o que uma casa faria numa tarde. Se um elo da cadeia não publica, os de cima ficam errados e não sabem.
+
+### 49.4 De onde tirar a média
+
+Uma pessoa faz em uma hora e meia o que outra faz em três. Qual é o número da coisa?
+
+| Como se sabe o tempo | Erro comum | Puxa para |
+|---|---|---|
+| ver uma pessoa uma vez | 28% | +1% |
+| perguntar a três, que dizem a verdade | 15% | +0% |
+| perguntar a três, que ganham pela hora | 32% | +30% |
+| anotar três vezes de cada um dos doze | 3% | +0% |
+| tomar o mais rápido como medida | 51% | -51% |
+| tabela boa, mas de antes da ferramenta nova | 35% | +35% |
+
+- **A média do que o grupo de fato gastou** é a única que faz as horas fecharem. Quem é mais lento recebe pelas horas que pôs, e a coisa sai pelo tempo médio.
+- **A do mais rápido** parece exigente e só mente: promete coisas mais baratas do que são, e as fichas não encontram bens.
+- **Perguntar a quem ganha pela hora** puxa 30% para cima sem que ninguém minta muito.
+- **Poucos com pouca escrita** erram 15%, o que basta para quase tudo.
+
+A tabela diz quantas tarefas a sustentam e de quando são. Uma linha com três tarefas velhas é palpite, e quem compra pode apontar isso.
+
+### 49.5 Quando as horas não são iguais
+
+A técnica é a mesma, mas o grupo decide se uma hora vale uma hora:
+
+| Ajuste | Conta | Quem costuma querer |
+|---|---|---|
+| **nenhum** | 1 hora = 1 hora | quem quer acabar com diferença de paga |
+| **ofício** | horas de aprender e de ensinar, divididas pelas horas de trabalho que a pessoa ainda fará. Quarenta aprendendo e dez do mestre, para quatrocentas de ofício: 50 ÷ 400, cada hora conta 1,125 | mestres; planejador que precisa saber quanto custa formar gente |
+| **penoso** | acréscimo por juízo comum, que sobe enquanto faltar voluntário e desce quando sobrar | quem faz o serviço ruim |
+| **ritmo** | três faixas em torno da média, com o total de fichas igual ao total de horas | quem faz mais |
+| **esforço** | os colegas dão nota ao empenho, e não ao resultado | quem tem corpo fraco ou terra ruim |
+
+Duas separações evitam confusão. **O custo da coisa e a paga da pessoa são contas diferentes**: o forjador pode custar 1,125 na tabela e receber 1, se foi o fundo que o sustentou enquanto aprendia. E o acréscimo por serviço ruim sai do monte comum, para não fazer a coisa parecer mais trabalhosa do que é.
+
+### 49.6 Das horas às fichas
+
+Uma estação inteira, com os números da tabela acima. As pessoas trabalharam 450 horas:
+
+| Para onde vão as horas | Horas | Parte |
+|---|---|---|
+| levado por quem trabalhou (300 de grão, 30 potes) | 320,5 | 71% |
+| comida de crianças, velhos e doentes (60 de grão) | 53,7 | 12% |
+| 3 machados para abrir terra nova | 35,8 | 8% |
+| cuidar, guardar e fazer a conta (não vira coisa) | 40 | 9% |
+| **total trabalhado** | **450** | 100% |
+
+As coisas que quem trabalhou vai levar valem 320,5 horas. Então **cada hora dá direito a 0,71 hora em bens**:
+
+| Pessoa | Horas | Fichas | O que pode levar |
+|---|---|---|---|
+| A | 30 | 21,4 | 23,9 de grão, ou 12,3 potes |
+| B | 18 | 12,8 | 14,3 de grão, ou 7,4 potes |
+
+Passo a passo:
+
+1. Somar todas as horas contadas da estação.
+2. Decidir, pela regra do grupo, o que vai para o comum: quem não trabalha, obra nova, cuidado, conta, semente, reserva.
+3. Calcular as horas dentro disso.
+4. O resto, dividido pelo total, é **quanto cada hora dá direito a levar**. É o número que os conselhos holandeses publicavam.
+5. Cada um recebe horas × esse número. Pode ser anotado na conta ou entregue como ficha.
+6. Cada coisa na estante traz as suas horas, com insumos e desgaste.
+7. Ao levar, a ficha **morre**: risca-se ou devolve-se. Se ela pode passar adiante, já é outra técnica (o vale, 16.1).
+8. No fim da estação confere-se: fichas vivas contra horas nas estantes.
+
+**Quando não bate.** Um depósito queimou, ou se produziu o que ninguém quis. Há quatro saídas, e cada uma escolhe quem perde: baixar o número da próxima estação (todos os que trabalham), subir o valor do que falta (quem quer aquela coisa), dar prazo à ficha (quem guardou), honrar tudo e fazer fila (quem chega tarde). Esconder o furo é a quinta, e é o começo da corrida (16.3).
+
+**Quanto mais coisas saem de graça, menor o número por hora.** Se a comida das crianças vira direito, a ficha de A cai. Isso fica à vista, e é aí que a discussão começa.
+
+### 49.7 Quem mente, e onde
+
+| Quem | Como | O que o denuncia |
+|---|---|---|
+| quem trabalhou | estica a hora | a turma viu; a média do mesmo serviço |
+| a turma | todos esticam juntos | a coisa fica cara e o vizinho faz por menos |
+| quem anota | esquece o desafeto | cópia com a pessoa, vara partida |
+| quem recebe | põe na conta peça ruim | quem levou reclama; conferência avulsa |
+| o grupo | não conta a cozinha | quem cozinha para de cozinhar |
+
+Hora é fácil de esticar e difícil de esconder: o corpo estava em algum lugar, e alguém viu. É o contrário da colheita, fácil de medir e de esconder.
+
+### 49.8 Com o que se tem
+
+| Meio | O que dá para contar | Erro de costume |
+|---|---|---|
+| nada | "um pote é uma tarde" | grande; serve entre vizinhos |
+| riscos, varas, sombra do sol | manhãs e tardes por tarefa | só a mão; insumo de cabeça |
+| conta em barro, por oficina | horas e insumos diretos | uma ou duas voltas |
+| casa de tabuletas | cadeia inteira, média de muitos, desgaste | o que ninguém trouxe |
+| várias casas que se copiam | o vale inteiro | versões de datas diferentes |
+
+A técnica **nasce torta**: primeiro se conta a mão, depois alguém pergunta pela lenha. Cada pergunta que melhora a conta é uma descoberta da porta 48.3.
+
+### 49.9 O que a hora não vê
+
+- **O que acaba.** Derrubar a última mata leva as mesmas horas que derrubar a primeira. Cockshott e Cottrell admitem isso e dizem que o caso pede exame e voto, e não preço. No jogo: cota, resguardo ou o acréscimo de escassez de 50.1.
+- **O gosto.** Um pote feio dá tanto trabalho quanto um bonito (55.4).
+- **O dano.** Fumaça na casa do vizinho não gasta hora de ninguém.
+- **A pressa.** Lenha hoje, na nevasca, não é lenha de verão.
+- **Quem não pode.** A conta é justa entre quem trabalha. Quem não pode entra pela regra (3.1).
+
+Por isso nenhuma teoria séria usa **só** horas. A técnica diz a verdade sobre uma coisa, e o grupo precisa de outra ao lado para o resto.
+
+## 50. Muitos jeitos de dar valor
+
+### 50.1 A família
+
+Dizer que um pote vale dois cestos exige um **jeito de comparar**. Cada um é uma técnica, com passos, e responde a uma pergunta diferente:
+
+| Jeito | Pergunta que responde | O que precisa saber | Onde engana |
+|---|---|---|---|
+| **combinar na hora** | quanto nós dois queremos isto agora? | nada | quem tem pressa perde; leva tempo sempre |
+| **costume** | quanto sempre valeu? | memória comum | não vê a mudança |
+| **preço da feira** | por quanto os outros trocaram? | trocas recentes, muitas | só conta quem tinha com que pagar; segue pânico |
+| **uma coisa que todos aceitam** (grão, concha, metal) | quantas dessas? | que ela seja aceita | se ela sobra ou falta, tudo parece mudar |
+| **horas de mão** | quanto tempo levou para fazer? | tempo da tarefa | esquece lenha, ferramenta e mestre |
+| **horas com tudo dentro** | quanto trabalho o grupo pôs nisto? | cadeia inteira (49.3) | não vê o que acaba nem o gosto |
+| **horas e mais falta ou sobra** | quanto trabalho, e quanto se quer? | o de cima e a estante | quem tem pouca ficha perde o que ficou caro |
+| **sustento** | quantos dias alguém come com isto? | quanto cada comida alimenta | serve mal para bota e canto |
+| **penosidade** | quanto custou ao corpo e ao ânimo? | juízo de quem faz | cada um acha o seu pior |
+| **o que se deixou de fazer** | que outra coisa sairia daqui? | os usos possíveis do insumo | conta pesada; só com poucos insumos apertados |
+| **o que demora a voltar** | em quanto tempo a natureza repõe? | mata, barreiro, cardume | ninguém sabe ao certo |
+| **posição** | quem o usa, e que laço ele faz? | histórias | não se compara com grão, e quem tenta ofende (14.4) |
+
+Nenhum é "o certo". Horas com tudo dentro têm uma qualidade rara: **qualquer um pode conferir**, porque a unidade é a vida de cada um. Também têm um custo raro: é preciso contar a cadeia inteira.
+
+### 50.2 Onde cada um compensa
+
+Soma do tempo gasto para saber o valor com o estrago de errar, em oito lugares inventados. Menor é melhor:
+
+| Lugar | combinar na hora | costume | preço da feira perto | horas de mão | horas com tudo dentro | horas e mais falta ou sobra |
+|---|---|---|---|---|---|---|
+| estranhos que se cruzam uma vez | **0,7** | não dá | não dá | 0,8 | 8 | não dá |
+| dez pessoas, quatro bens, nada muda | 2,6 | **0,7** | não dá | 1,7 | 9,2 | não dá |
+| trinta pessoas, dez bens, clima que muda | 13,2 | 18,2 | não dá | **10,6** | 22,3 | não dá |
+| idem, com quarenta bens, muitos de fora, ao lado de uma feira | 13,2 | 18,8 | **12,2** | 20,5 | 44,1 | não dá |
+| oitenta pessoas com oficinas em cadeia, sem escrita | 57,2 | **31,6** | não dá | 77,3 | 69,7 | não dá |
+| idem, com casa de tabuletas | 57,2 | 31,6 | não dá | 77,3 | 23,2 | **19,6** |
+| idem, e nada muda nem falta | 57,2 | **12,8** | não dá | 75,2 | 15,3 | 18,8 |
+| com tabuletas, mas com bem que acaba e gosto que muda | 57,2 | 125,2 | não dá | 87,7 | 47,1 | **23,8** |
+
+A tabela sai de hipóteses minhas sobre custo e erro, e serve para ver a **lógica**, não para prever o jogo:
+
+- Entre estranhos que não voltarão a se ver, não há costume nem conta que se pague.
+- Em aldeia parada, o costume ganha de tudo.
+- Horas de mão servem ao grupo médio, com coisas simples e clima que muda.
+- A feira vence quando há muitos bens feitos longe, cujas horas ninguém viu.
+- **Oficinas em cadeia sem escrita ficam no costume**, porque a conta inteira custa caro demais. A casa de tabuletas é que abre a porta das horas.
+- Horas puras quase nunca vencem sozinhas. Com mudança, ganham as horas corrigidas pela falta. **Sem mudança, alguém faz a conta uma vez e o costume a guarda**, e daí a cem anos ninguém saberá de onde veio o número.
+
+### 50.3 Inventar outro
+
+Um jeito de dar valor também tem gramática. Com cinco respostas se descrevem os doze de cima e muitos que ninguém batizou:
+
+```text
+VALOR := parte de:  tempo de mão | tempo com insumos | grão | sustento | última troca | costume | juízo
+         soma:      nada | desgaste | caminho | risco | penoso | aprendizado
+         corrige:   nada | falta e sobra | prazo de voltar da natureza | dano ao vizinho | quem compra
+         tira de:   uma pessoa | a turma | muitos | o mais rápido | o último de quem precisou
+         refaz:     nunca | por estação | por troca | quando alguém reclama
+```
+
+`parte de = tempo de mão, soma = caminho, corrige = prazo da natureza, refaz = por estação` é um jeito de dar valor à lenha que não conheço em livro nenhum. Uma aldeia sem mata por perto pode chegar nele por dois passos pequenos.
+
+**Como se inventa.** Alguém que *entende* o jeito em uso sente um erro repetido **sempre para o mesmo lado**: a lenha acaba, o sal nunca é trazido, ninguém quer ferver couro. Troca **uma** resposta por vez, a que tem a ver com o erro. Experimenta num bem só. Se o erro diminui, conta aos outros. O pior caso também existe: um jeito que favorece o autor e só parece justo.
+
+O motor não avalia se o invento é bom. O bem falta, sobra ou é disputado, e isso basta.
+
+### 50.4 Como um vira o vigente
+
+Vigente é **o jeito a que as pessoas recorrem quando não concordam**. Ninguém precisa votar nele. Ele ganha terreno por quatro vias:
+
+1. **Poupa conversa.** A troca que levava três rodadas de regateio passa a levar uma frase.
+2. **Encerra a briga.** Na disputa, o juiz ou os vizinhos citam a tabela.
+3. **Dá para conferir.** Quem suspeita refaz a conta e chega perto.
+4. **Os outros já usam.** Quem adota outro precisa traduzir a cada trato.
+
+E perde terreno quando a estante contradiz a tabela, quando quem conta é pego mentindo, quando chega gente de fora em número, quando a escrita some, ou quando muda quem manda. Quem propõe horas costuma ser quem trabalha muito e vê o outro levar mais; quem propõe a feira costuma ter bens escassos na mão. As razões públicas de cada um são a parte interessante de ouvir.
+
+### 50.5 Vários ao mesmo tempo
+
+O normal é haver mais de um. O mesmo fundo pode usar horas para potes, sustento para grão, juízo comum para limpar latrina e recusar qualquer número para os objetos dos mortos. A ficha do regime já aceita uma regra por bem (`bens`). O jeito de dar valor acompanha: cada linha da tabela diz com que medida foi feita.
+
+## 51. O planejador e as suas contas
+
+### 51.1 Contar em quê
+
+Quem planeja (8.2) decide quanto se faz de cada coisa. Para comparar "um machado a mais" com "vinte cestos a mais" precisa de uma conta, e **escolhe a técnica com que a faz**:
+
+| Conta | O que ele vê | O que lhe escapa | O que pede |
+|---|---|---|---|
+| **em coisas** | tem barro e lenha para trinta potes? | se vale a pena | lista do que há e do que cada coisa gasta |
+| **em comida** | quantos dias o grupo aguenta | tudo que não é comida | medida e gente que coma |
+| **em horas** | quem ficará sem tempo; qual jeito de fazer poupa trabalho | o que acaba; o que se quer | 49 |
+| **em gente por ofício** | faltam dois forjadores | se dá para formar mais | lista de quem sabe |
+| **em grão ou concha** | o que se paga a quem é de fora | trabalho que ninguém paga | tesouro |
+| **por meta do ano passado** | se cumpriu | se a meta fazia sentido | nada |
+
+Ele chega com a que aprendeu. Se conhece as horas, pode usá-las no primeiro dia: **é uma alternativa pronta**. Se não conhece, usa coisas e metas, e pode chegar às horas pela porta 48.3, porque o planejador é justamente quem mais sente o aperto. Também pode copiar a de outro planejador ou inventar pela 50.3.
+
+A conta em horas lhe dá três perguntas que as outras não dão. *Cabe?* As horas pedidas são mais que as horas de gente que existem. *Qual jeito?* O arado custa 60 horas e poupa 200. *O que largar?* A obra que menos rende por hora. Também o tenta: horas somadas parecem exatas e escondem que faltam **forjadores**, e não horas. Por isso o planejador que presta usa a conta de gente por ofício ao lado.
+
+### 51.2 Quando não dá para tudo
+
+Quatro bens usam lenha, e só há seis décimos da necessária:
+
+| Regra | A (gasta 1) | B (gasta 2) | C (gasta 3) | D (gasta 1) | Pior atendido | Aperto somado |
+|---|---|---|---|---|---|---|
+| quem chega primeiro leva | 10 | 10 | 4 | 0 | 0% | 1,36 |
+| corta igual de todos | 6 | 6 | 6 | 6 | 60% | 0,64 |
+| o que poupa mais lenha primeiro | 10 | 10 | 0,7 | 10 | 7% | 0,87 |
+| aperta mais quem gasta mais, sem zerar ninguém | 8,1 | 6,3 | 4,4 | 8,1 | 44% | 0,52 |
+
+"Aperto" é uma medida que Cockshott e Cottrell usam: estar abaixo da meta dói cada vez mais; passar dela alegra cada vez menos. A quarta regra é uma técnica com passos simples: achar quem está pior, tirar um pouco de quem está melhor e gasta aquele insumo, repetir até ninguém ganhar com a troca. Dá o menor aperto somado e, repare, **deixa o bem que gasta muita lenha em pior situação do que o corte igual** (44% contra 60%). Qual é melhor é assunto da regra `mira`, e não da técnica.
+
+### 51.3 As quatro técnicas de quem planeja
+
+1. **Folha de um lado e do outro.** Para cada bem, de onde vem e para onde vai. Se um lado passa do outro, mexe-se e refaz-se. É como o plano soviético fechava as contas, em número limitado de voltas, e por isso com erros nas pontas da cadeia.
+2. **Achar o aperto.** Um insumo só costuma mandar em tudo. Melhorar qualquer outro não adianta.
+3. **Igualar o aperto** (51.2).
+4. **Poupar sem discutir o fim.** Dado o que se quer, achar o jeito que gasta menos. Kantorovich fez isso com tábuas. Apolito nota que é a parte **fácil de concordar**; o difícil é o que se quer.
+
+O planejador erra como qualquer um. Trabalha com o que lhe contaram (15.4), na data em que contaram, e a sua técnica não melhora a notícia.
+
+## 52. Como as tabelas se influenciam
+
+### 52.1 Quem tem uma tabela
+
+Toda porta por onde coisas diferentes trocam de mão carrega uma lista de quanto vale o quê, escrita ou na cabeça:
+
+| Onde | Como nasce | Em que medida costuma vir | O que acontece se estiver errada |
+|---|---|---|---|
+| **fundo** | votada, contada ou imposta | horas, comida, costume | uma estante esvazia e outra encalha |
+| **oficina** | das próprias horas e insumos | horas | trabalha de graça ou ninguém leva |
+| **banco mútuo** | do que aceita como penhor | a medida em que escreve os saldos | calote, ou ninguém consegue crédito |
+| **casa de tabuletas** | copia as trocas que viu e as listas que lhe trouxeram | várias, lado a lado | todos erram juntos |
+| **feira** | de trocas feitas | grão, concha | alguém compra barato e vende caro |
+| **loja** | do que pagou, mais o seu tempo | qualquer uma | encalha |
+| **outro fundo** | da vida de lá | a de lá | saldo sempre do mesmo lado |
+| **Estado** | por ordem, para cobrar | a do imposto | todos entregam o que está avaliado alto demais |
+
+Hoje existem quatro pedaços soltos: a conta `λ` do conselho, a conta de ração (comida sempre 1), os preços internos das rodadas e a tabela que a casa grava com as trocas dos últimos trinta minutos. Os dois primeiros não olham a feira. **A tabela da casa só é consultada pelos selos sagrados**; a função feita para lê-la, `mandateRef`, não é chamada por ninguém. Por isso você não via a ligação: ela não existe.
+
+### 52.2 Uma linha da tabela
+
+```text
+linha = { bem, valor, medida, origem, data, lugar, amostras, quem_escreveu, copiado_de }
+```
+
+`copiado_de` parece burocracia e é a peça mais importante desta seção (52.5).
+
+### 52.3 Seis caminhos
+
+**1. Copiar.** Quem não sabe o valor de um bem olha a tabela mais próxima em que confia. É o caminho comum e o mais barato.
+
+**2. Levar vantagem.** O fundo entrega por horas, a feira troca por grão. Compare o que cada bem custa nos dois lugares:
+
+| Bem | No fundo (horas) | Na feira (cestos de grão) | Cestos por hora | Diferença da linha |
+|---|---|---|---|---|
+| grão | 0,89 | 1 | 1,12 | 0 |
+| pote | 1,74 | 1,5 | 0,86 | −23% |
+| machado | 11,94 | 20 | 1,68 | +49% |
+
+Quem tem fichas tira um machado por 12 horas, vende por vinte cestos e, com eles, tem o que no fundo valeria quase 18. Repete-se até a estante de machados esvaziar. Ninguém roubou nada. **As duas tabelas conversaram pelos pés das pessoas.** O fundo tem cinco respostas: subir o valor do machado, limitar a dois por casa, proibir levar para fora, fazer mais machados, ou deixar. Cada uma é uma regra já existente na ficha (4.3, 14.5).
+
+**3. Aceitar promessa.** Se o fundo aceita a nota do banco, precisa dizer quantas horas ela vale. No mesmo instante a tabela do banco passa a mandar um pouco na do fundo, e o contrário também.
+
+**4. Cobrar.** Se o Estado só aceita cevada e avalia o cesto em duas horas, muita gente planta cevada. O valor de cobrar puxa todos os outros.
+
+**5. Notícia.** O viajante conta que rio abaixo o pote vale o dobro. A linha chega velha, com lugar e nome de quem contou.
+
+**6. Ensinar o jeito.** Aqui não viaja o número, mas a **técnica**. A oficina do vizinho aprende a somar a lenha, refaz a sua lista, e as duas se aproximam sem que uma tenha copiado a outra. É a única influência que melhora a verdade em vez de só espalhá-la.
+
+### 52.4 Juntar duas opiniões
+
+Passos de quem mantém uma tabela e recebe outra:
+
+1. **Achar o câmbio.** Horas e cestos não se somam. Para os bens que aparecem nas duas listas, divide-se uma pela outra e toma-se a razão **do meio** (acima, 1,12 cesto por hora). A do meio, e não a média, para um bem estranho não entortar tudo.
+2. **Traduzir** a lista de fora com esse câmbio.
+3. **Olhar as diferenças de linha.** Até um quarto é ruído. Acima, há uma razão a procurar: insumo esquecido, bem que falta, preço de amigo, mentira.
+4. **Pesar.** Conta mais a linha nova, de perto, com muitas trocas, de quem já acertou. Linha que foi **copiada de mim** vale zero. Duas linhas com a mesma origem valem uma.
+5. **Mudar um pouco** na direção da mistura, na velocidade que a regra permite. Tabela que muda todo dia assusta quem guardou fichas.
+6. **Escrever a origem.**
+
+Isso custa tempo de quem faz, e quem não tem tempo pula o passo 4.
+
+### 52.5 O eco
+
+Se a casa copia a feira, e a feira usa a tabela da casa como ponto de partida, um erro antigo se confirma sozinho. Um fundo com seis bens; no meio do caminho um deles passa a custar o dobro de trabalho:
+
+| Como o fundo faz a sua tabela | Tempo com bem esgotado | Tempo com bem encalhado | Erro médio da tabela | Passos até notar o custo novo |
+|---|---|---|---|---|
+| gravada uma vez, em horas | 14% | 9% | 17% | não corrige |
+| horas medidas de novo de tempo em tempo | 0% | 1% | 7% | 2,4 |
+| copia a troca de fora | 0% | 0% | 8% | 7,6 |
+| metade horas novas, metade troca de fora | 0% | 0% | 7% | 3,1 |
+| horas novas, e muda conforme falta ou sobra | 0% | 0% | 10% | 3,6 |
+| copia a feira, que copia o fundo | 0% | 0% | 23% | não corrige |
+| idem, mas cada linha diz de onde veio | 0% | 1% | 7% | 2,9 |
+
+Leituras:
+
+- **Gravar uma vez** deixa estante vazia e estante cheia ao mesmo tempo. É o risco de toda casa de troca por hora; a de Owen fechou entre brigas sobre o valor das coisas.
+- **O eco é o pior de todos**: erra 23%, não corrige nunca, e **nenhuma estante acusa**, porque as duas tabelas concordam. O erro só aparece fora: alguém trabalha dobrado e não sabe por quê.
+- Com a origem escrita, o mesmo arranjo erra 7%.
+- A que muda conforme falta ou sobra "erra" mais, de propósito: ela se afasta das horas para esvaziar a estante cheia. A distância dela até as horas é um aviso útil (55.2).
+
+### 52.6 Uma história
+
+1. O fundo da várzea conta em horas. O banco mútuo do vau escreve saldos em cestos. A feira troca como dá.
+2. O banco aceita potes como penhor e precisa saber quanto valem. Copia da feira.
+3. A casa de tabuletas da várzea grava a tabela do fundo ao lado da feira. Quem passa vê as duas.
+4. Neva sobre o caminho da mina. Na feira o machado dobra. No fundo, ninguém contou nada de novo, porque o trabalho é o mesmo.
+5. Somem os machados do fundo. Rui, que cuida da estante, escreve "falta" e não sabe a causa.
+6. O banco, que tinha emprestado contra machados, descobre que os seus penhores valem o dobro e empresta mais. A notícia ruim virou crédito fácil.
+7. A assembleia discute. Lina diz que o trabalho não mudou e o preço é abuso. Rui mostra a estante vazia. Votam limite de um por casa e **não** mexem na tabela.
+8. A neve derrete. O machado cai na feira, e o banco fica com penhor que vale metade do que emprestou. Dois devedores somem.
+9. O banco passa a aceitar como valor de penhor **o menor** entre feira e horas do fundo. Uma técnica nova, nascida de um prejuízo.
+10. Dez estações depois, três vizinhos fazem igual. Ninguém ali sabe dizer o que é um regime.
+
+### 52.7 Aproximar, afastar, capturar
+
+- **Aproximam-se** quando há gente passando, bens em comum, notícia fresca e o mesmo jeito de contar.
+- **Afastam-se** quando o caminho custa mais que a diferença. Dois vales podem conviver para sempre com valores opostos, e isso não é erro.
+- **Alguém quer mandar na tabela de todos.** O Estado grava um padrão; o banco maior recusa os outros; o escriba cobra para mudar uma linha. Uma tabela só poupa muita conversa e faz com que um erro seja de todos.
+- **Tabela secreta.** O gerente do fundo que compra na feira tem motivo para esconder o câmbio.
+
+## 53. O banco mútuo por dentro
+
+Na Parte I ele era meia linha de tabela. Aqui estão os passos. O que segue junta Proudhon, Greene e as caixas de crédito mútuo de hoje, que não são iguais; onde diferem, a diferença vira **escolha do grupo**.
+
+### 53.1 A ideia
+
+Beto tem couro e quer pote. Ana tem pote e quer lenha. Dario tem lenha e quer couro. Ninguém tem grão para pagar. **Não falta riqueza, falta um jeito de um confiar no outro.** O banco mútuo transforma "eu te devo" em "o grupo te deve", e o grupo cobra de mim.
+
+### 53.2 Duas formas
+
+| | **Saldo no livro** | **Nota contra penhor** |
+|---|---|---|
+| começa | todos em zero | cada um traz algo de valor ou um trato assinado |
+| comprar | o meu saldo desce, o do outro sobe | entrego a nota |
+| o que a sustenta | os saldos somam zero; quem está embaixo promete vender | penhor, fiador, dívida já aceita por alguém |
+| limite | um tanto abaixo de zero | uma parte do penhor: metade, em Greene; de metade a quatro quintos, em Proudhon |
+| quem é obrigado a aceitar | os membros, até certo ponto | os membros, até o valor do que penhoraram |
+| sair | voltar a zero | quitar e levar o penhor |
+| pede | livro à vista e gente que se conhece | objeto difícil de copiar; lugar para guardar |
+
+Nenhuma das duas promete grão a quem chegar com a nota. Ela vale **trabalho e coisa de membro**. É o que a protege da corrida e o que a torna inútil longe dali.
+
+### 53.3 Os passos
+
+1. **Entrar.** O grupo olha o que a pessoa faz e o que outros querem dela. Quem não tem o que vender não deveria poder dever muito.
+2. **Avaliar o penhor ou a oferta** com uma tabela, a sua ou a de alguém (52).
+3. **Escrever o limite** e o motivo.
+4. **Trocar.** Um recado ao banco, ou a nota de mão em mão.
+5. **Cobrar o custo do serviço, e só ele.** Quem escreve, o barro, o que se perde com quem some. É daí que vem a ideia de crédito quase sem juro: se não há dono do dinheiro, não há a quem pagar por ele. Greene falava em menos de 1%; Proudhon, em 2% no começo e cair.
+6. **Olhar os saldos.** Quem passou do limite só vende. Quem acumulou muito é lembrado de comprar.
+7. **Quando não paga:** conversa; fiador; venda do penhor com o que sobrar devolvido; e o prejuízo que resta é dividido entre todos.
+8. **Boletim.** Lista de quem oferece, quem procura, a que valor. No banco de Proudhon isso cabia a um órgão ao lado do crédito, que juntava pedidos, publicava valores e procurava produtor para o que faltava. É a metade de que se fala menos e a que faz o crédito circular.
+
+### 53.4 Quanto deixar dever
+
+Vinte casas trocando ao acaso; umas são mais procuradas que outras; de vez em quando uma vai embora devendo:
+
+| Limite para dever | Trocas que puderam ser feitas | Perda em cada 100 trocadas | Saldo parado na mão de quem só vende |
+|---|---|---|---|
+| 1 cesto | 31% | 0,4 | 5,9 |
+| 3 cestos | 69% | 0,4 | 19,2 |
+| 8 cestos | 89% | 0,8 | 55,3 |
+| sem limite | 100% | 0,9 | 91,2 |
+
+O calote é o medo que todos têm, e no modelo ele é o menor problema. O maior é a última coluna: **saldo parado na mão de quem só vende**. Quem é muito procurado junta crédito que não consegue gastar, e um dia deixa de aceitar. Foi o que a página sobre as redes de troca locais descreve em outras palavras: pouca variedade de ofertas. Remédios que o grupo pode achar: boletim, teto para cima, pagar imposto do fundo com a nota, trazer gente de outro ofício.
+
+### 53.5 O que o liga ao resto
+
+| Com | O que passa | O que muda nos dois |
+|---|---|---|
+| **fundo** | o fundo aceita a nota pela estante; o banco aceita a ficha do fundo como penhor | precisam de câmbio entre as medidas; se o fundo quebra, o penhor some |
+| **casa de tabuletas** | guarda o livro, a lista de penhores, as tabelas | quem escreve sabe quem está mal |
+| **feira** | quem é de fora quer grão e não nota | o banco precisa de uma reserva, ou aceita só entre membros |
+| **outro banco** | saldos de um no outro | dia de acerto (16.2); a tabela mais prudente puxa a outra |
+| **loja** | aceita nota, compra para revender | dá destino ao saldo parado |
+| **cartório** | penhor da casa e da faixa | o marco de penhor (OR-14) |
+| **Estado** | aceita ou recusa a nota no imposto | aceitar a faz circular; recusar a mata |
+
+### 53.6 Como um critério muda o outro
+
+- O banco escreve saldos numa **unidade**. Se for "uma hora", cada compra ensina a todos o valor em horas. Se for "um cesto", ensina cestos. A unidade da conta é propaganda silenciosa de um jeito de dar valor.
+- Ao avaliar penhor, o banco pergunta *por quanto isso se vende rápido*; o fundo pergunta *quanto trabalho deu*. As duas listas lado a lado mostram o que está escasso.
+- Se empresta mais para quem faz o que falta, o banco vira um planejador sem saber.
+- Se todos os membros são potreiros, o valor do pote no banco sobe por amizade. A feira desmente.
+
+### 53.7 O que pode matá-lo
+
+Saldo parado; avaliar por simpatia; aceitar o que ninguém quer; crescer além de quem se conhece; um membro grande demais; o senhor que proíbe; quem cuida emprestar a si mesmo. O banco de Proudhon não chegou a funcionar: ele foi preso e o fechou. Isso não prova nada sobre a ideia, para nenhum lado.
+
+## 54. Rodadas de propostas
+
+### 54.1 Como é hoje
+
+O motor tem um regime chamado `jfi`, inspirado no parecon. `runJfi` faz **sozinho, num instante e sem que ninguém fale**, até seis voltas de cálculo: sobe o preço do que falta, baixa o do que sobra, escolhe por cada pessoa. Não há proposta, facilitador, justificativa, vizinho que discorda, nem tempo gasto. Na Parte I, "propostas em rodadas" é uma palavra num campo da ficha. **A iteração, que é o coração da ideia, não estava coberta.**
+
+### 54.2 Quem é quem
+
+- **Cada pessoa** propõe duas coisas: quanto quer trabalhar e em quê; o que quer levar.
+- **O conselho de moradores** junta, discute e responde pelo pedido da vizinhança. Inclui o que é de todos ali: poço, forno.
+- **A oficina** propõe o que fará e o que precisa receber.
+- **As federações** juntam os conselhos, e tratam do que passa de um lugar.
+- **Quem ajuda a fechar a conta** soma, publica e sugere valores de referência. **Não decide nada.** Pode ser uma pessoa sorteada, a casa de tabuletas ou a de administração.
+
+### 54.3 Uma rodada, passo a passo
+
+1. **Antes de tudo**, quem facilita publica: o plano da estação passada, como ele terminou, os valores finais de então, o que mudou (nasceu gente, a mata acabou) e uma previsão. Isso poupa mais trabalho do que qualquer outro passo.
+2. **Cada um propõe.** Quem quer levar mais do que a média do seu esforço diz se está pedindo emprestado da estação seguinte; quem quer levar menos, se está guardando.
+3. **A vizinhança junta** e aprova, ou devolve ao vizinho com uma pergunta.
+4. **A oficina junta** as propostas dos seus.
+5. **Soma-se tudo**, bem por bem, insumo por insumo, ofício por ofício. Na primeira rodada quase sempre se pede mais do que se oferece.
+6. **Mudam os valores de referência.** O que falta sobe, o que sobra desce. A regra que os próprios autores publicaram, para uma sobra ou falta de tamanho *v*:
+
+```text
+mudança = min(v; 0,25) elevado a (1,05 − 0,5 × v)
+```
+
+   Falta de 5% muda o valor em uns 5%. Falta de 25%, em uns 28%. Ela anda depressa longe do alvo e devagar perto dele.
+7. **Cada um vê três coisas:** os valores novos, quanto a sua proposta está acima ou abaixo da média, e o que os outros escreveram sobre os próprios casos.
+8. **Refaz.** Troca o que ficou caro, corta, trabalha mais ou **explica** por que a média não serve ao seu caso.
+9. **Volta ao passo 5.**
+
+### 54.4 Julgar a proposta do outro
+
+Uma oficina pede insumos e gente, e promete coisas. O que promete, medido pelos valores de referência, dividido pelo que pede, dá um número. Acima de 1, ela dá mais do que custa. Se fica bem abaixo das outras, tem de melhorar, mudar de fim ou convencer. **O número abre a conversa e não a fecha.** Uma oficina que ensina aprendizes parece ruim na conta e pode ser a mais útil do vale.
+
+Com o consumo é igual: um pedido muito acima do esforço médio daquela casa pede explicação. Doença é explicação. A vizinha saber da doença é o custo disso, e no parecon é uma crítica séria. A técnica admite responder só "motivo de saúde" a uma pessoa de confiança.
+
+### 54.5 As regras mudam de uma rodada para outra
+
+Aqui está a parte que se perde quando se diz "e repete até fechar". Todas estas são peças trocáveis, e o livro do parecon as trata como escolha de cada lugar:
+
+| Da rodada… | O que pode mudar |
+|---|---|
+| 1 para 2 | quem pede muito acima da média corta ou explica; oficina muito abaixo da média melhora ou explica |
+| 2 para 3 | há um limite para quanto um pedido pode crescer ou uma oferta encolher |
+| 3 em diante | já não falam as pessoas, e sim os conselhos, cada um como um só |
+| 4 ou 5 | quem facilita desenha uns poucos planos que fecham, diferentes no tanto de trabalho e de obra, e **vota-se entre eles** |
+| depois do voto | cada um ajusta o seu pedido ao plano escolhido |
+
+### 54.6 Quando fecha, e quando não
+
+Os autores simularam trinta mil conselhos de cada lado e centenas de bens. Partindo de valores sem sentido, foram perto de 12 rodadas até que nenhuma sobra ou falta passasse de 5%. Partindo dos valores do ano anterior, entre 5 e 8. Eles chamam os resultados de preliminares, e ali os conselhos são calculadoras que respondem sempre bem.
+
+Fiz um pequeno, com seis oficinas e quatro bairros e a mesma regra:
+
+| Como | Rodadas | Maior sobra ou falta no fim | Não fechou em 40 | Quem pede a mais leva | Horas de fala (24 pessoas, 15 min cada) |
+|---|---|---|---|---|---|
+| começa de valores sem sentido | 4 | 3% | 0% | — | 23,7 |
+| começa dos valores do ano passado | 3,8 | 3% | 0% | — | 23 |
+| idem, dois bairros pedem a mais de propósito | 3,8 | 3% | 0% | +15% | 22,5 |
+| idem, e quem passa da média explica ou corta | 4,5 | 3% | 0% | +2% | 27,2 |
+| do ano passado, mas as oficinas reagem demais ao valor | 39,7 | 27% | 99% | — | 238,1 |
+| idem, e cada rodada pode mudar menos que a anterior | 23,7 | 6% | 16% | — | 142,1 |
+| para na terceira e vota entre planos que quase fecham | 3 | 7% | 0% | — | 18 |
+
+O que aprendi com ele:
+
+- Num lugar pequeno, quatro ou cinco rodadas bastam. **O custo é a fala:** cada rodada de 24 pessoas falando quinze minutos são seis horas de trabalho.
+- **Exagerar compensa** a quem exagera: 15% a mais. Ter de se explicar corta isso para 2% e custa quase uma rodada a mais.
+- **Pode não fechar nunca.** Se as oficinas mudam demais a cada notícia, a regra passa do ponto e volta, para sempre. Aconteceu em 99% dos sorteios desse caso. Obrigar cada rodada a mudar menos que a anterior resolve quase sempre, e devagar.
+- **Parar na terceira e votar** deixa sobra ou falta de uns 7% e economiza um quinto do tempo. Para um celeiro, é um ótimo negócio.
+
+### 54.7 O que não tem preço de prateleira
+
+- **Coisas de todos.** Quem quer um poço propõe no nível de quem o usará. A proposta sobe, os vizinhos que ganham são chamados a dividir, e quem sofre o barulho pode emendá-la. Depois disso é que entra nas somas, **antes** dos pedidos de cada um, porque muda o que sobra para eles.
+- **Dano.** A fumaça da oficina entra na conta dela como custo. O valor vem de quem respira: a vizinhança diz quanto aceitaria para conviver com aquilo, ou que não aceita. A oficina pede licença para tanta fumaça e a paga como paga a lenha. O dano sem dono (o rio lá embaixo) precisa de alguém que fale por ele.
+- **Obra grande e futuro.** Vota-se antes, à parte, porque decide quanto de trabalho sobra para a estação.
+- **Quem não está na sala.** Crianças, os que virão, o grupo rio abaixo.
+
+### 54.8 Esforço, necessidade, guardar e dever
+
+- As horas são o primeiro palpite do esforço. Os colegas corrigem: era pesado, ele estava doente, ela puxou os outros. Colega amigo dá nota alta. Remédio simples: a turma recebe um tanto de pontos e divide, de modo que elogiar um custa ao outro.
+- Quem levou mais do que o seu fica devendo; quem levou menos, guarda. Isso não é banco e não rende.
+- Necessidade vem de fora da conta: o grupo aprova exceções ou põe um piso para todos.
+
+### 54.9 Durante a estação
+
+O plano é um palpite combinado. O gosto muda, o telhado cai. Passos: a estante avisa quando sai do previsto (57.3); quem facilita sugere valores novos; oficinas trocam entre si; no fim, cobra-se pelos valores finais, e alguém recebe ou deve a diferença. Se o plano só muda em rodada geral, ele envelhece, e a troca por fora cresce.
+
+### 54.10 Dividir as tarefas
+
+Parte do parecon é que ninguém fique só com o trabalho bom. Passos: dar a cada tarefa duas notas, de *gosto* e de *quanto ensina e dá voz*; juntar tarefas em pacotes; trocar tarefas entre pacotes até que as duas médias fiquem parecidas; refazer quando alguém reclamar. **Custa ofício.** Quem forja um dia em cinco forja pior (31.2). O grupo que quer igualdade de voz pode aceitar isso, e o que quer mais machados não vai.
+
+### 54.11 As peças soltas
+
+Quase nenhum grupo adotará tudo, e cada peça serve sozinha:
+
+| Peça | Serve num grupo que não tem nada de parecon |
+|---|---|
+| mural com o plano passado | qualquer um que repete uma colheita |
+| propor, somar, refazer | dividir lenha entre três casas; escala de vigia; sociedade de comerciantes |
+| quem passa da média se explica | celeiro com fila |
+| cada volta muda menos | negociação entre dois chefes |
+| parar e votar entre três planos | conselho cansado |
+| notas de gosto e de voz | cozinha comum |
+| pagar pelo dano a quem o sofre | curtume perto de casa |
+| pontos divididos na turma | turma que desconfia de um |
+
+## 55. Valores por tentativa, horas com falta, e contas abertas
+
+### 55.1 Lange: tentar e corrigir
+
+Passos: o encarregado anuncia um valor qualquer para cada bem; as pessoas levam o que querem por esse valor; cada oficina **só faz enquanto fazer mais uma peça custar menos do que o valor anunciado**, e escolhe o jeito mais barato de fazer; o encarregado olha as estantes; sobra baixa, falta sobe; de novo.
+
+O que a Parte I deixou de fora:
+
+- **As duas ordens ao gerente** são a técnica. Sem elas, mexer no preço não muda a produção.
+- **Ele não precisa conhecer custo nenhum**: só olhar a estante. Por isso é barata em informação e cabe a um encarregado que mal sabe contar.
+- **O ganho comum** do que é de todos (terra, forno) volta dividido por pessoa, separado da paga.
+- **Quanto guardar para o futuro** é decisão à parte, do grupo ou de quem manda.
+- **Onde quebra:** o gerente que ganha por parecer bom esconde o custo; o bem feito uma vez só não tem estante; o valor chega tarde. É a objeção que sempre fizeram a ele, e o jogo a faz nascer de graça, porque o encarregado anda a pé.
+
+### 55.2 Cockshott e Cottrell: dois números em cada coisa
+
+Cada bem leva **as horas que custou** e **o valor que esvazia a estante**. Em geral são iguais. Quando o segundo passa do primeiro, o bem é mais querido do que o trabalho nele: faz-se mais. Quando fica abaixo, faz-se menos.
+
+```text
+razão = valor na estante ÷ horas
+acima da média do conjunto  → mais gente e insumo ali
+abaixo                      → menos
+diferença pequena           → é só o estoque respirando
+```
+
+Outras peças deles, cada uma uma técnica à parte:
+
+- **A ficha não circula** e tem prazo: não vira poupança nem dinheiro.
+- **O que é comum sai de um desconto igual**, à vista.
+- **Quando cobrar e quando repartir.** Se falta muito e as rendas são desiguais, reparte-se por cabeça. Se as rendas são parecidas, o valor que esvazia a estante é justo.
+- **Contar horas inteiras faz poupar gente.** Onde o trabalho é mal pago, a conta em paga esconde o desperdício: parece barato cavar com cem pessoas. Em horas, vê-se.
+- **O que a natureza não repõe vai a exame e voto**, e não ao preço.
+- **Três faixas de ritmo**, sem humilhar ninguém, com o total de fichas igual às horas.
+
+### 55.3 Os conselhos: conta aberta sem comando
+
+A técnica dos conselhos holandeses cabe em três linhas: cada oficina publica `(desgaste + insumos) + horas = tantas peças`; o que passa entre oficinas é anotado e não pago; a soma geral aponta e não manda. O número que resolve tudo é o da ficha por hora (49.6), igual para todos e publicado, e que **vai caindo** à medida que mais coisas passam a sair de graça.
+
+Diferença para o planejador: a mesma conta, com outra mão. Quem lê o número é a oficina, e não o encarregado.
+
+### 55.4 O gosto muda
+
+Cinco bens; a certa altura um passa a ser querido o dobro, e outro, a metade:
+
+| Como se lida | Pedido sem atender | Encalhou | Passos até produzir o que se quer | O mais querido chegou a custar, sobre as horas |
+|---|---|---|---|---|
+| preço = horas, produz-se o costume (Owen) | 16% | 16% | não acerta | 1 vez |
+| preço = horas, produz-se conforme a fila | 3% | 3% | 7 | 1 vez |
+| encarregado mexe no preço, oficinas seguem o preço (Lange) | 3% | 4% | 5 | 1,4 vezes |
+| mostra horas e preço; produz-se mais do que passa de 1 (Cockshott) | 0% | 0% | 4 | 1,8 vezes |
+
+- Valor preso às horas com produção de costume **nunca acerta**. A fila cresce de um lado e o entulho do outro.
+- **Preso às horas e com a oficina olhando a fila** resolve bem e sem mexer no valor. É a opção que ninguém batizou.
+- Mexer no valor acerta mais depressa, e por um tempo o bem mais querido custa quase o dobro. Num lugar de rendas desiguais, isso decide quem come.
+
+### 55.5 Warren: o custo é o limite
+
+A loja de Warren é outra técnica: valor = o que se pagou + horas + um tanto pelos gastos + **o tempo que o freguês tomou**, medido por um relógio à vista. As notas prometiam horas de um ofício dado. O serviço desagradável valia mais. Um mural dizia quem precisava de quê e um livro mostrava estimativas de tempo de cada coisa. Pede um lojista em quem confiem e serve onde há muitos serviços pequenos.
+
+## 56. Apolito, por inteiro
+
+### 56.1 O problema dela
+
+O texto não começa por um regime ideal. Começa por grupos que **já funcionam pequenos**, comunas e cooperativas, e pergunta por que não crescem. A resposta dela: no pequeno, todos sabem de todos. O que falta é chegar ao tamanho em que se sustenta transporte, saúde, saber e abastecimento **para todos**, porque o ganho dessas coisas é espalhado e indireto. Ninguém lucra diretamente com a estrada, e por isso o mercado faz de menos. O Estado faz, e junto traz a polícia, como se fossem a mesma coisa.
+
+Ela compara o mercado a uma bola que rola para o buraco mais próximo: acha depressa onde o custo é menor e larga pelo caminho tudo que tem valor e não dá lucro. E deixa claro que o seu texto é um **esboço de direção**, e não um modelo pronto. As técnicas abaixo são tradução minha.
+
+### 56.2 O que tinha ficado de fora
+
+A Parte I dizia: "camadas de comunidades que se cruzam, cada uma com um retrato do que falta". Faltavam sete coisas:
+
+1. a igualdade que se desfaz sozinha;
+2. capacidade de informação **antes** de crescer;
+3. poupar é fácil de combinar; o que buscar é que é difícil;
+4. a medida de quanto o conjunto é mais do que as partes;
+5. dois tipos de instrumento: os que ligam e os que dão riqueza de formas;
+6. comunidades que se sobrepõem, como degrau entre o pequeno e o grande;
+7. o que é bom depende do tamanho de onde se olha.
+
+### 56.3 A igualdade se desfaz sozinha
+
+Quinze grupos iguais. Um tem uma colheita um pouco melhor. Os outros preferem lidar com ele; ele cresce; mais gente prefere. **Ninguém fez nada de errado.** Se cada ligação nova vai para quem já rende mais, uma diferença pequena vira grande. A igualdade, para ela, é como lápis em pé: exige correção constante, e não só boa partida.
+
+**Técnica: freio da bola de neve.** De tempos em tempos, alguém olha *de onde vêm as ligações novas*, e não só quem tem mais. Se todas vão ao mesmo lugar, o grupo escolhe o que fazer: abrir caminho entre dois outros, mudar o lugar da feira, repartir o ganho da ponte. Pede uma lista de quem troca com quem.
+
+### 56.4 Camadas
+
+Os mesmos grupos se ligam por redes diferentes: comida, remédio, ensino, transporte, festa, defesa. Cada rede tem o seu tamanho certo e as suas distâncias. Caminhar custa conforme a distância; notícia quase não custa. Tentar uma organização só para tudo dá grande demais para o forno e pequena demais para a estrada.
+
+**Técnica: mapa de camadas.** Para cada serviço, uma lista de quem depende de quem. Passos: escolher um serviço; perguntar a cada grupo a quem recorre; desenhar; comparar as listas. Se duas redes ligam exatamente os mesmos, uma briga derruba as duas. Se ligam pessoas diferentes, uma socorre a outra. Quando a rede da comida e a da amizade não têm nada em comum, a comida depende de estranhos.
+
+**O que uma camada empurra na outra.** Quem conhece Ana e Beto acaba apresentando um ao outro (fechar o triângulo). O caminho aberto pelo sal leva depois o curandeiro. Isso já acontece no jogo entre pessoas. Falta entre fundos.
+
+### 56.5 Capacidade antes de tamanho
+
+Ela usa um estudo histórico de muitos povos: crescer esbarra num teto até que a escrita e a conta aumentem, e só então se cresce de novo. Lê nisso um aviso. Quem cresce **sem** capacidade de informação resolve de um jeito só: manda. Menos gente decide, tudo é simplificado, e a desigualdade vem junto.
+
+**Técnica: abrir antes de crescer.** Antes de aceitar mais gente ou se unir a outro grupo, conferir três números simples:
+
+| Pergunta | Como se mede com o que se tem |
+|---|---|
+| quantos assuntos esperam decisão? | os do mural sem resposta |
+| quanto demora um recado de ponta a ponta? | dias desde o aviso até alguém agir |
+| quantos entendem a conta? | quem saberia refazê-la |
+
+Se pioram, primeiro se ensina a ler, se abre outra casa, se divide o grupo em dois que se falam, e depois se cresce. O caminho curto é pôr um chefe. **As duas respostas devem estar à mão, e a segunda é mais rápida.** A dela é que custa e que dura.
+
+O jogo já tem a sobrecarga do conselho (`capacity`, que cita Apolito). Ela só mede; falta alguém poder reagir de outro modo que não o mando.
+
+### 56.6 Quanto o todo depende das ligações
+
+Ela propõe olhar para quanto o conjunto **sabe e faz que os pedaços, separados, não fariam**. Compara o todo com a melhor maneira de cortá-lo em partes: se dá para cortar sem perder nada, eram coisas soltas lado a lado; se todo corte dói, há um conjunto de verdade. Cooperação aumenta isso. Segredo, competição que separa e tudo passar por um só diminuem. Ela também distingue estar muito ligado de estar **igual**: todos fazendo a mesma coisa têm muita ordem e pouca riqueza. O interessante está entre a repetição e o acaso.
+
+A versão que cabe no jogo é simples: **achar o corte que menos dói**. Entre todas as formas de separar a rede em duas, a mais fraca diz onde o conjunto está solto. Quinze cooperativas em três lugares, com o mesmo número de ligações:
+
+| Onde nasce a ligação nova | Elo mais fraco | Alcançados em três passos | Idem, se a mais ligada cai | Parte das três mais ricas |
+|---|---|---|---|---|
+| com quem já rende mais | 0,6 | 94% | 73% | 46% |
+| tudo passa por um centro | 1 | 100% | 22% | 59% |
+| só com quem é do lugar | 0 | 52% | 29% | 37% |
+| onde o conjunto está mais solto | 0,86 | 93% | 90% | 28% |
+
+- **Tudo por um centro** é o mais curto e o mais ligado enquanto o centro vive. É também onde a riqueza mais se junta: três ficam com 59%. Quando ele cai, só 22% ainda se alcançam.
+- **Só entre vizinhos** parece seguro e deixa três ilhas.
+- **Ligar com quem já rende mais** junta quase metade da riqueza em três.
+- **Ligar onde está solto** quase não perde nada quando alguém cai, e a riqueza fica mais espalhada.
+
+**Técnica: ligar onde está solto.** As pessoas não calculam cortes. Elas perguntam: *se esta pessoa for embora, com quem deixamos de falar?* A casa com mais respostas para isso é um ponto fraco. A ligação seguinte vai aonde o corte dói menos. É escolha contra o interesse imediato de cada um, que é ligar-se ao mais rico, e por isso precisa ser combinada.
+
+A medida completa é cálculo pesado e fica só na tela de análise.
+
+### 56.7 Dois tipos de instrumento
+
+| Tipo | O que aumenta | No jogo |
+|---|---|---|
+| **de ligação** | quem alcança quem | caminho, ponte, barca, hospedagem, feira, fogueira de sinal, tabuleta copiada, língua comum, receita à vista, fronteira aberta |
+| **de riqueza de formas** | quantas coisas diferentes se sabe, se conta, se canta | rito, história, escola, adorno, jogo, técnica nova, objeto dos mortos |
+
+Investir só no primeiro deixa todos ligados e iguais. Só no segundo, ilhas interessantes que não se falam. Um fundo que cuida apenas de grão nunca põe trabalho em nenhum dos dois, porque o ganho não aparece na estante.
+
+**Técnica: conta do que não dá lucro.** Ao lado do pedido, escrever *quem ganha sem pagar*: a ponte poupa a viagem de quarenta que nunca puseram uma pedra. Somam-se minutos poupados de todos, e não só os de quem construiu. Para um canto, não há minuto a somar, e o honesto é escrever isso e deixar que decidam.
+
+### 56.8 Gente em dois grupos
+
+Entre a aldeia e a grande federação, ela põe comunidades que se **sobrepõem**. Quem pertence a duas leva notícia, jeito de fazer e desconfiança razoável de uma para a outra, sem cargo.
+
+**Técnica: gente emprestada.** Dois grupos trocam uma ou duas pessoas por algumas estações. Passos: escolher quem quer ir; combinar o que comem e o que aprendem; na volta, contar. Custa trabalho perdido em casa. Serve para juntar grupos sem fundi-los e é barata comparada com um delegado permanente. O jogo já tem quem se muda por casamento e por fome: a novidade é voltar.
+
+### 56.9 O bom depende do tamanho
+
+O moinho é ótimo para o vale e péssimo para quem mora embaixo da represa. Ela insiste que **uma avaliação não sobe de tamanho sem mudar**. Consequência prática: quando um nível decide algo que outro sofre, os dois avaliam, e as duas respostas aparecem lado a lado, sem se fazer média.
+
+**Técnica: decidir no menor lugar que contém o efeito.** Pergunta-se até onde chega o cheiro. É ali que se decide.
+
+### 56.10 O que é dela e o que é meu
+
+São dela: o diagnóstico, as camadas, a sobreposição, a instabilidade, o limite de informação, a medida pelo corte, os dois tipos de instrumento, a separação entre poupar e buscar. São meus: os nomes das técnicas, os passos, as medidas simples e o ensaio. Ela não propõe que ninguém conte cortes numa aldeia.
+
+## 57. Técnicas de Beer
+
+### 57.1 Cinco trabalhos, e não cinco chefes
+
+Beer estudou o que qualquer organização que se mantém viva precisa fazer:
+
+| Trabalho | O que é | Numa aldeia | Quando falta |
+|---|---|---|---|
+| **1. fazer** | grupos que dão conta de um pedaço, por si | roça, forja, cozinha | — |
+| **2. não se atropelar** | escala, calendário, quem usa o quê quando | o forno é da cozinha de manhã e do oleiro à tarde | briga pelo mesmo forno todo dia |
+| **3. cuidar do agora** | repartir o que há entre os grupos, combinar o que cada um dará | conselho da estação | cada grupo puxa para si |
+| **3b. dar uma olhada** | visita sem aviso, de vez em quando | alguém vai ver o silo | só se sabe o que contam |
+| **4. olhar para fora e adiante** | o vizinho, o clima, a técnica nova | o viajante, quem lê os sinais do céu | o grupo funciona bem até o dia em que acaba |
+| **5. saber quem se é** | o que não se faz nem com fome; decide quando 3 e 4 brigam | assembleia, rito, história | muda-se de rumo a cada susto |
+
+**São trabalhos, e não cargos.** A mesma pessoa faz vários, e podem ser revezados. Leituras anarquistas de Beer, como a de Swann, insistem nisso: a ordem entre os trabalhos é de *assunto*, e não de *mando*; o grupo inteiro pode fazer o quinto, e quem hoje planta amanhã planeja. Um chefe pode ficar com o 3, o 4 e o 5. A técnica é a mesma, e a ficha do regime diz quem.
+
+**Técnica: a pergunta dos cinco.** Numa crise, perguntar em roda quem está fazendo cada um. Quase sempre um está vazio.
+
+### 57.2 Repete-se para dentro e para fora
+
+A forja também tem os seus cinco. O vale também. **O de cima só trata do que o de baixo não consegue**, e o trabalho de um nível não cabe na cabeça do outro. Quando um nível some, os dois ao lado sentem.
+
+### 57.3 Avisar só o que foge
+
+Dez oficinas, que variam 10% de um dia para o outro. De vez em quando uma cai de verdade, e fica assim até alguém ir ver. Quem cuida só consegue olhar um caso por dia:
+
+| O que chega a quem cuida | Dias até acudir | Avisos por dia | Alarmes à toa em 200 dias |
+|---|---|---|---|
+| conta tudo, todo dia | 9 | 10 | não separa |
+| a média do mês | 21,6 | 0,3 | 0 |
+| só o que passou do risco, já no primeiro dia | 0,1 | 0,1 | 10,9 |
+| só se passou do risco dois dias seguidos | 1 | 0,04 | 1,2 |
+
+Passos: durante algumas estações, anotar o normal de cada lugar; riscar na parede a faixa do costume; **enquanto estiver dentro, silêncio**; fora por dois dias, um aviso. Contar tudo todo dia dá dez recados e ainda demora nove dias para acudir, porque o caso importante se perde no meio. A média do mês é a pior: três semanas de atraso.
+
+O risco na parede é um objeto que qualquer um entende. Alguém pode mexer nele, e o silêncio pode ser de quem fugiu.
+
+### 57.4 Três números
+
+Cada oficina compara o que **faz**, o que **poderia fazer hoje** com o que tem e o que **poderia fazer** se se resolvesse o que atrapalha. Faz 40, poderia 60, e 100 com um forno novo:
+
+- 40 ÷ 60 = 0,67: aproveita dois terços do que já tem. Falta gente, ordem ou vontade.
+- 60 ÷ 100 = 0,6: o que falta é obra.
+- 40 ÷ 100 = 0,4: os dois juntos.
+
+Serve para não responder com forno novo a um problema de escala, nem com bronca a um problema de forno. O segundo e o terceiro números são palpites, e quem os dá tem interesse neles.
+
+### 57.5 O alarme que sobe
+
+Um aviso vem com **prazo**. Se o grupo resolve, ninguém mais fica sabendo. Se passa o prazo, o aviso sobe um nível sozinho. O de dor (fome, incêndio, ataque) sobe direto até todos. Não depende da coragem de ninguém para contar ao chefe. Passos: combinar o prazo por assunto; o aviso é um objeto com risco por dia; quem o carrega é sorteado.
+
+**Alarme demais adormece.** Se metade é à toa, ninguém corre no próximo.
+
+### 57.6 Quando o de cima pode entrar
+
+Regra combinada **antes**: a oficina se vira, salvo se ficar abaixo de um tanto por tantos dias, ou se puser em risco os outros. Então o conselho entra, com fim marcado. Fora disso, não entra. Sem essa frase, ou ninguém acode, ou acodem todo dia. O número é escolhido por cada grupo.
+
+### 57.7 Uma olhada sem aviso
+
+Raro, curto, sem culpado: alguém sorteado passa no silo e conta os potes. Não substitui a conta, só impede que ela se descole da estante. Se vira diário, é vigilância, e as pessoas começam a esconder.
+
+### 57.8 Quanto cabe em quem regula
+
+Quem cuida precisa enxergar tantos tipos de situação quantos existam (15.4). Dois jeitos de equilibrar: **diminuir o que chega** (faixas, categorias, deixar decidir embaixo) e **aumentar o que se consegue tratar** (mais olhos, mais gente, regra para o caso comum). Cada recado também é traduzido no caminho, e a tradução precisa caber: não adianta um mapa fino para quem só pode responder sim ou não.
+
+### 57.9 Cinco doenças
+
+| Doença | Como se vê | O que costuma ser |
+|---|---|---|
+| todos se dão bem e brigam pelo forno | a mesma discussão toda semana | falta o 2; confia-se na boa vontade |
+| o conselho refaz o trabalho da oficina | ninguém decide sem perguntar | o 3 sem regra de entrar |
+| contas lindas, silo vazio | surpresa na abertura | falta o 3b |
+| tudo certo até a seca | ninguém lembra de ter pensado nisso | falta o 4, ou é só uma reunião por ano |
+| muda de rumo a cada mês | os mais velhos dizem "não somos assim" | falta o 5 |
+
+Um guia prático para cooperativas, baseado em Beer, conta que nelas os mais fracos costumam ser o 4 e o 2.
+
+### 57.10 Assembleia em rede
+
+Para grupos grandes demais para uma roda só, Beer desenhou um encontro sem mesa principal: cada pessoa participa de **dois** assuntos, e cada assunto tem gente de vários outros. Em poucas voltas, o que se disse num canto chega a todos. O formato conhecido tem trinta pessoas e doze assuntos, na forma de um sólido de vinte faces: as pessoas são as arestas; os assuntos, as pontas.
+
+Dá para reduzir pela mesma geometria: **seis pessoas e quatro assuntos** (três em cada); **doze pessoas e seis assuntos** (quatro em cada). Passos: juntar o que preocupa; escolher os assuntos; cada um entra em dois; três voltas de conversa, contando em cada uma o que ouviu no outro assunto; escrever uma frase por assunto. As reduções são conta minha. Não consegui ler o procedimento original, inclusive o papel de quem só critica.
+
+Decide menos do que esclarece. Serve antes de um voto difícil.
+
+## 58. Técnicas de organizar o trabalho
+
+### 58.1 Três jeitos de depender
+
+Antes de escolher a técnica, olha-se como as tarefas se prendem:
+
+| Como se prendem | Exemplo | O que costuma bastar | O que é demais |
+|---|---|---|---|
+| **só dividem o mesmo pote** | duas roças, um silo | regra igual para todos | reunião diária |
+| **uma espera a outra** | argila → pote → forno | calendário, cartão, folga | assembleia |
+| **vai e volta** | parto, casa em obra, caça em grupo | falar o tempo todo, juntos no mesmo lugar | plano escrito |
+
+É também uma razão para pôr perto quem vai e volta e deixar longe quem só divide o pote (34).
+
+### 58.2 Seis jeitos de combinar
+
+Mintzberg lista como as pessoas acertam o trabalho: **falando entre si**; **alguém olhando e dizendo**; combinando **o passo** (sempre assim); **o resultado** (faça como quiser, desde que segure água); **o que a pessoa sabe** (é parteira, não se explica); **o que se acredita** (aqui não se deixa ninguém sozinho). À medida que cresce, um grupo costuma sair do primeiro, passar pelo segundo e chegar aos outros. Pequeno de novo, volta. São os mesmos **custos de transação** de 15.5 vistos por dentro.
+
+### 58.3 A caixa de ferramentas
+
+| Técnica | Passos, em uma frase | Compensa quando | Atrapalha quando |
+|---|---|---|---|
+| **cartão que puxa** | pote vazio volta e é a ordem de encher | uso regular | uso aos saltos |
+| **a mais lenta dá o passo** | achar quem atrasa a fila; não deixá-la parar; todos seguem o ritmo dela; só então ajudá-la | trabalho em fila | cada peça tem um caminho |
+| **folga no lugar certo** | um monte só, antes da mais lenta | chegada irregular | coisa que apodrece |
+| **caminho que manda no prazo** | listar passos e esperas; o mais comprido decide a data; ajudar só nele | obra com muitas partes | rotina |
+| **turma que anda** | cada turma faz uma etapa e passa à casa seguinte | casas iguais em série | cada casa é diferente |
+| **ensaio geral de trás para a frente** | da colheita para a semente | data que não muda | futuro incerto |
+| **medida combinada** | todos os potes com a mesma boca | muitas mãos | quando se quer variar |
+| **lista do que não esquecer** | cinco riscos na parede da parteira | passos raros e graves | coisa que se faz todo dia |
+| **chamar para ver quem faz** | dizer a tarefa; cada um responde quanto levaria; escolher; avisar | tarefa grande, jeitos muito diferentes | tarefa pequena |
+| **tarefa à vista** | a pilha de lenha mostra o que falta; faz quem passa | muita gente, coisa simples | ninguém passa ali |
+| **turma completa** | um grupo com tudo de que precisa, do começo ao fim | muito recado entre oficinas | ofício raro teria de se repetir |
+| **pessoa de ligação** | alguém que senta nas duas oficinas | duas que se desentendem | vira porteiro |
+| **dois elos** | um vem de cima e outro vai de baixo, na mesma roda | conselho que não escuta | gente de menos |
+| **decidir sem objeção forte** | "dá para viver com isso?" (8.2) | urgência média | mudança de rumo |
+| **rodízio** | trocar de posto por estação | tédio, segredo, dono de cargo | ofício fino |
+| **aprender depois de feito** | a turma conta o que aconteceu, sem culpado | erro que se repete | vira tribunal |
+| **metas combinadas** | cada grupo diz a sua | trabalho que se mede | o que se mede vira tudo |
+| **dois cadernos** | cada saída tem uma entrada em outro lugar; no fim as somas batem | muita coisa mudando de mão | poucos tratos |
+| **repartir o gasto pelo que o causa** | o calor do forno se divide por fornada, e não por cabeça | gastos comuns grandes | conta mais cara do que o gasto |
+
+"Dois cadernos" é um pedaço de escrita que muda o mundo: um erro ou roubo deixa **de um lado** e aparece do outro. Pede quem escreva e quem confira.
+
+### 58.4 Trabalho em fila
+
+Três oficinas, a do meio um pouco mais lenta:
+
+| Regra | Entregue por dia | Parado no meio do caminho |
+|---|---|---|
+| cada uma faz o máximo (cota) | 1,02 | 85,4 |
+| só faz se há lugar no balde seguinte (cartão) | 0,97 | 3 |
+| a primeira segue o passo da mais lenta, com uma folga antes dela | 1,01 | 4,6 |
+
+"Cada uma dá o máximo" entrega 5% mais que o cartão e deixa uma montanha no meio do caminho, que cresce sem parar. Se é grão, estraga; se é adobe, ocupa o pátio. Seguir a mais lenta entrega quase o mesmo com quase nada parado.
+
+### 58.5 Quem faz
+
+Doze tarefas, oito pessoas com jeitos e distâncias diferentes:
+
+| Como se reparte | Horas de trabalho | O mais carregado | Horas de recado | Soma | Soma, com tarefas três vezes maiores |
+|---|---|---|---|---|---|
+| cada um na sua vez | 18 | 3,9 | 0 | 18 | 54 |
+| um encarregado que conhece três | 12,7 | 3,9 | 0,6 | 13,3 | 38,6 |
+| tarefa à vista, faz quem passa e acha que pode | 11,8 | 2,7 | 0 | 11,8 | 35,3 |
+| chama, todos respondem quanto levam, escolhe-se | 9,1 | 1,9 | 5,4 | 14,5 | 32,7 |
+
+Chamar todos acha a melhor pessoa e **gasta em recado o que ganhou**, quando a tarefa é pequena. Com tarefas três vezes maiores, vence. Tarefa à vista vence nas pequenas, sem ninguém organizar nada. É o tipo de resultado que o jogo deve deixar aparecer sozinho.
+
+### 58.6 Recado demais
+
+Quando as notícias passam do que se consegue tratar, só há dois tipos de saída. **Precisar de menos recado:** deixar folga e estoque (gasta coisa), ou turma completa (repete ofício). **Aguentar mais recado:** casa de registros melhor (gasta escriba) ou gente que se fala direto, de lado, sem subir (gasta tempo e às vezes confunde quem responde). Quem não escolhe já escolheu a primeira: atrasa tudo.
+
+## 59. Qual técnica para qual aperto
+
+A pessoa não consulta esta tabela. Ela serve a quem programa, para conferir se cada aperto tem mais de uma saída, e se a mais simples está perto:
+
+| Aperto sentido | Mais simples | Depois | Só com escrita ou lugar próprio |
+|---|---|---|---|
+| discussão por quanto vale | combinar, costume | horas de mão; preço da feira | horas com tudo dentro; tabela com origem |
+| estante vazia de um lado e cheia do outro | olhar a fila | valor que muda | dois números por coisa |
+| viagem em vão | sinal na porta | mural | plano por rodadas |
+| falta insumo | corte igual | igualar o aperto | folha de um lado e do outro |
+| quero trocar e não tenho o que o outro quer | fiado | saldo no livro | nota contra penhor; dia de acerto |
+| ninguém acode a tempo | grito | alarme com prazo | faixa do costume na parede |
+| oficina parada esperando | combinar o dia | cartão; folga | a mais lenta dá o passo |
+| recado demais | decidir embaixo | turma completa | casa de administração |
+| sempre os mesmos no serviço ruim | rodízio | pontos na turma | pacotes de tarefas |
+| só se sabe o que contam | olhada sem aviso | dois cadernos | conferência por outra casa |
+| um grupo cresce e os outros somem | nada: ninguém vê | freio da bola de neve | mapa de camadas |
+| se ela for embora, ninguém mais fala com eles | visita | gente emprestada | ligar onde está solto |
+| obra boa que ninguém quer pagar | mutirão | conta do que não dá lucro | proposta que sobe de nível |
+| roda grande demais | delegado | dois elos | assembleia em rede |
+
+## 60. O que casa com o quê
+
+### 60.1 Técnica e ficha do regime
+
+Uma técnica aprimora algo **que o grupo já decidiu**. Encaixa num campo da ficha (4.1):
+
+| Se a ficha já diz… | combina com | briga com |
+|---|---|---|
+| `sai = contribuir`, medido em trabalho | horas; ficha que morre; ofício e penoso | nota que circula: quem comprou ficha passa por trabalhador |
+| `sai = contribuir`, por conta de bens | saldo no livro; horas ou feira para somar bens diferentes | — |
+| `sai = precisar` | faixa do costume; alarme; estante à vista; horas **só para planejar** | dois números por coisa: quem precisa não tem ficha |
+| `sai = vez` | calendário; mural | cartão |
+| `sai = pagar` | valor que muda; loja de custo; banco mútuo | corte igual |
+| `sai = posição` | dois cadernos, contra o mordomo | olhada sorteada: o chefe não quer |
+| `acerta = ordem` | folha de dois lados; igualar o aperto; horas; faixa e alarme | turma que decide sozinha |
+| `acerta = propostas` | rodadas; mural; votar entre poucos planos | segredo de ofício |
+| `acerta = costume` | lista do que não esquecer; medida combinada | valor que muda todo dia |
+| `faz = todos` | sem objeção forte; assembleia em rede; os cinco trabalhos revezados | pressa |
+| `faz = um só` | faixa, alarme, três números | freio da bola de neve |
+| `fora = conta entre fundos` | tabela com origem; dia de acerto; ligar onde está solto | tabela secreta |
+
+Repare que **o chefe também ganha** com Beer, e o comerciante com as horas. Nenhuma técnica pertence a um lado.
+
+### 60.2 Umas puxam as outras
+
+- Horas com tudo dentro pede medida combinada e alguma escrita; abre dois números por coisa, planejador em horas, conta aberta entre oficinas.
+- Saldo no livro abre dia de acerto; o dia de acerto abre fundo de fundos.
+- Mural abre propostas em rodadas; quem já propõe abre o voto entre planos.
+- Faixa do costume abre alarme e regra de entrar.
+
+São **facilidades**, e não árvore obrigatória: quem já paga um passo por outro motivo acha barato o seguinte.
+
+### 60.3 Contradições que rendem história
+
+Um fundo que paga por horas numa aldeia ao lado de uma feira forte: o forjador vende fora e deixa a fila. Um celeiro de chefe com contas perfeitas: agora ele sabe quem esconde. Rodadas num grupo em que dois falam bem: o plano é deles. Um banco mútuo dentro de um fundo por necessidade: quem deve no banco é de dentro na panela?
+
+## 61. Onde a gramática não alcançava
+
+| Teoria | O que a ficha já dizia | O que faltava | Onde está agora |
+|---|---|---|---|
+| **parecon** | contribuição por esforço; corrige por propostas; todos fazem a regra | as rodadas; explicar-se; julgar oficina; dano; coisa coletiva; parar e votar; guardar e dever; pacotes de tarefas; tempo | 54 |
+| **Apolito** | necessidade em todos os níveis; potes dentro de potes | igualdade que se desfaz; capacidade antes de tamanho; medida do conjunto; dois instrumentos; sobreposição; escala da avaliação | 56 |
+| **Lange** | centro anuncia valor e corrige | as duas ordens ao gerente; ganho comum; guardar para o futuro | 55.1 |
+| **Cockshott e Cottrell** | horas com valor ajustado | cálculo da cadeia; dois números; igualar o aperto; ofício e ritmo; quando repartir e quando cobrar | 49, 51.2, 55.2 |
+| **conselhos** | repor antes, grátis depois, o resto por horas | a conta por oficina; o número da ficha por hora | 49.6, 55.3 |
+| **Proudhon e Greene** | crédito mútuo tenta tirar o juro | penhor, limite, obrigação de aceitar, saída, calote, boletim, câmbio | 53 |
+| **Warren e Owen** | custo como limite; notas de horas | tempo do lojista, mural, serviço ruim; por que encalha | 52.5, 55.4, 55.5 |
+| **Beer** | quem regula precisa enxergar tanto quanto existe | os cinco trabalhos, faixa, alarme, três números, regra de entrar, olhada, assembleia em rede | 57 |
+| **organizações** | custos de transação | dependência entre tarefas; seis jeitos de combinar; a caixa de ferramentas | 58 |
+
+**A ficha não ganha campo novo.** Ganha um **caderno de técnicas**: para cada campo, qual procedimento o grupo usa, em que versão, quem sabe. Dois grupos com a mesma ficha e cadernos diferentes vivem de modo diferente, e a tela deve mostrar isso.
+
+## 62. Duas histórias
+
+**Horas sem ninguém querer um sistema.** O fundo da várzea reparte por conta de bens: quem põe, tira. Bia traz resina e leva pouco, e Caio traz frutas e leva muito. A discussão se repete seis vezes. Lina, que risca turnos do forno, risca também uma manhã de resina: cinco vezes a das frutas. Conta na fogueira. Caio diz que ninguém mandou Bia gostar de resina; ela responde que, sem resina, o barco dele afunda. Provam só com resina e folha. Seis minutos depois as discussões por esses dois bens acabaram, e folha aparece na estante. A forja pede para entrar, e a conta fica errada, porque ninguém somou o carvão. Dora, que faz o carvão, protesta. Nasce o insumo. Quando a casa de tabuletas queima, sobram os números, e quem sabia refazê-los tinha morrido. Por três gerações a resina vale cinco frutas "porque sempre valeu".
+
+**Beer no celeiro do chefe.** O chefe recebe conta de dez aldeias, e a aldeia que passou fome avisou no meio das outras nove. Morrem doze. O mordomo risca uma faixa em cada silo e manda que só venha recado de quem sair dela. Funciona. O tempo que sobra ele usa para visitar aldeias que nunca pediram nada. Elas aprendem a ficar dentro da faixa. O alarme de dor, que devia subir sozinho, passa pela mão dele, e um dia ele o segura. Uma das aldeias copia a ideia e a usa contra ele: agora o risco é público, e são os vizinhos que correm.
+
+## 63. Falhas que devem poder acontecer
+
+- Contar horas com número velho, depois da ferramenta nova.
+- Turma inteira esticando a hora.
+- Fichas demais para as estantes, escondidas até a corrida.
+- O serviço da casa fora da conta, e quem cozinha para.
+- Técnica imitada pela metade: faixas sem ninguém que acuda; notas sem penhor.
+- Eco entre duas tabelas que concordam no erro.
+- Rodadas que nunca fecham; rodadas em que os mesmos ganham; todos fingindo concordar por cansaço.
+- Alarme demais, e ninguém corre.
+- Saldo parado na mão de quem vende bem.
+- Escriba que vende uma linha da tabela.
+- A medida vira o fim: potes finos porque contam peças; horas longas porque contam horas.
+- Técnica boa abandonada porque tirava poder de alguém.
+- Ninguém percebe que o aperto era de ferramenta, e troca-se de técnica três vezes.
+- Quem sabia morreu.
+
+## 64. Medidas
+
+| Medida | Para que serve |
+|---|---|
+| tempo real por unidade, por bem, contra a linha de cada tabela | saber se alguém conta certo |
+| parte do tempo que não vira coisa, e quem a faz | a cozinha invisível |
+| horas dentro das fichas vivas contra horas nas estantes | furo |
+| técnicas: ouviu, entende, faz, melhora; origem; versão; perda | difusão |
+| quantas pessoas recusaram, e por qual motivo | se há escolha de verdade |
+| aperto antes e depois da técnica; tempo que ela gastou | se valeu |
+| câmbio entre medidas e diferença por linha, entre lugares | quanto as tabelas se falam |
+| linhas copiadas, contadas, votadas, impostas | de onde vem o valor |
+| rodadas, minutos de fala, sobra e falta no fim, quem mudou o pedido | propostas |
+| trocas feitas, perda, saldo parado | banco mútuo |
+| corte mais fraco da rede, por serviço; quem some se X sair | conjunto |
+| dias até acudir; avisos; alarmes à toa | cuidado |
+| técnicas que nunca apareceram em nenhuma partida | defeito de porta |
+
+## 65. Como fica no código
+
+### 65.1 Uma lista de técnicas
+
+```js
+Tecnicas.def('horas-mao', {
+  serve: ['disputa-valor'], vem: ['riscar-turno'], pede: { contar: 20 },
+  passos: ['anotar', 'juntar', 'dividir', 'publicar'],      // cada passo é um ato, com tempo e lugar
+  troca: { base: ['mao', 'mao+insumo'], soma: ['nada', 'desgaste', 'caminho'], tira: ['um', 'turma', 'muitos'], refaz: ['nunca', 'estacao'] }
+});
+pessoa.tec[id]  = { grau, versao, de_quem, usos, perda_antes, perda_depois };
+fundo.caderno   = { valor: {id, versao}, acerta: {id, versao}, avisa: …, reparte: … };
+```
+
+- A lista é **dado**. Módulo novo registra as suas técnicas por conta própria, como já faz com `EntrevalesMods`.
+- O aperto é contado por evento: discussão por valor, viagem em vão, espera, sobra estragada, calote, demora em acudir. Dez contadores por pessoa, que esquecem com o tempo.
+- Descobrir usa a semente da partida, uma vez por minuto, para quem tem aperto e tempo livre.
+- `versao` é a lista das trocas feitas. A mesma versão em dois lugares é reconhecida como a mesma.
+
+### 65.2 O livro de horas
+
+- Escrito quando a tarefa termina (`finishMain`, `finishAux`), e não por amostra. O quadro de início fica em `begin`; a chegada, na mudança de caminho para trabalho. Uma linha por tarefa concluída **ou desistida**.
+- Insumos, quantidades e resultado já estão nas receitas de `technic.js`.
+- Há dois livros. O **verdadeiro** só serve à tela de análise e aos testes. O **das pessoas** contém o que alguém anotou, e é o único que as decisões podem ler.
+- Uma volta da conta (49.3, passo 7) por oficina e por minuto, com os números publicados das outras. Dezenas de bens com poucos insumos cada: custo pequeno.
+- `labour(s)` e `lam(s,k)` passam a ser um dos jeitos da família ("cada um diz quanto gosta"), com o nome verdadeiro, e deixam de se chamar valor-trabalho. As fichas (`C.tokens`) só recebem horas de tarefas **aceitas pelo fundo**.
+
+### 65.3 Tabelas
+
+- Um formato de linha (52.2) para fundo, casa, banco, loja e Estado. `lam`, `ContaRacao.price`, `C.price` e `h.mandate` viram origem ou cópia dessas linhas.
+- `Registro.mandateRef` ganha leitores: regateio, penhor, fundo que aceita vale de outro, disputa.
+- Juntar opiniões é um ato de quem cuida da tabela, com tempo.
+
+### 65.4 Cuidados
+
+- Cada técnica tem chave própria (`cfg.horasReais`, `cfg.tabelas`, `cfg.rodadas`, `cfg.bancoMutuo`, `cfg.organizar`). Com tudo em 0 a partida é idêntica à de hoje, e isso é testado.
+- Nenhum teto de técnicas por grupo no código. Cada uma gasta tempo de alguém, e o limite deve surgir daí. Se não surgir, há técnica de graça, e isso é defeito.
+- Opção nova na lista de escolhas já muda a semente mesmo sem ser usada. Comparar partidas pela média de várias.
+- Uma IA por vez em `conselhos.js`.
+
+## 66. Peças para construir
+
+### TC-1. O tempo verdadeiro
+- **Causa.** `labour(s)` reparte o tempo pelo gosto. Comparadas com frutas, folhas saem mais de vinte vezes mais baratas do que são.
+- **Mudar.** Livro de tempo por tarefa (ir, fazer, refazer, voltar, falhar), por evento. Só para análise e testes nesta peça.
+- **Aceite.** A soma dos tempos do livro é igual ao tempo ocupado das pessoas, com folga de um quadro por tarefa. A tabela de 49.1 sai da análise da partida. Nenhuma partida muda.
+- Não depende de nada. Pode ir na frente de todas.
+
+### TC-2. Conta em horas
+- **Mudar.** O cálculo de 49.3 como ato de gente: anotar, juntar, insumos, desgaste, voltas, com escolha do que conta e do que nasce junto.
+- **Aceite.** Com linhas completas, horas nas coisas = horas trabalhadas, erro menor que 1%. Sem o insumo de uma oficina, o erro aparece só na cadeia dela. Turma que estica é pega por outra turma, e não pelo código.
+- Depende de TC-1, TC-4. Relacionadas: OR-4, OR-27.
+
+### TC-3. Fichas que fecham
+- **Mudar.** Ficha por hora aceita, número por hora publicado, desconto comum à vista, ficha que morre, quatro respostas ao furo.
+- **Aceite.** Fichas vivas e horas nas estantes batem dentro de 5% num fundo sem perdas. Assalto e luta particular não geram ficha. Uma estante queimada gera uma das quatro respostas, com quem perdeu escrito.
+- Depende de TC-2. Substitui parte da OR-8; toca `C.tokens` e `C.work`.
+
+### TC-4. Técnica como coisa que se sabe
+- **Mudar.** Lista de técnicas, quatro graus, seis portas, esquecer, ensinar, manual, versão.
+- **Aceite.** Sem aperto não há descoberta em dez partidas. Quem sabe morre sem aprendiz e a técnica congela. Um viajante leva uma versão incompleta. Nenhuma técnica muda número nenhum sem que alguém gaste tempo.
+- Relacionadas: `descoberta.js`, `technic.js`, manuais em `registro.js`.
+
+### TC-5. Escolher a técnica
+- **Mudar.** O cálculo de 48.4, com memória do próprio aperto, palpite, custo de aprender e perda de poder; prova por prazo; largar.
+- **Aceite.** Grupo de oito não adota horas com tudo dentro. O guarda da tabela fala contra a olhada sem aviso, com razão pública. Pelo menos uma técnica ruim é adotada e largada.
+- Depende de TC-4, OR-5.
+
+### TC-6. Jeitos de dar valor
+- **Mudar.** A gramática de 50.3; os doze jeitos como versões; vigente é o que se usa na disputa; um por bem, se quiserem.
+- **Aceite.** Nas partidas de teste aparecem pelo menos quatro vigentes diferentes, e nenhum passa de dois terços delas. Horas não vencem em aldeia parada. O jeito em vigor muda depois de um erro repetido.
+- Depende de TC-2, TC-5.
+
+### TC-7. Inventar um jeito
+- **Mudar.** Trocar uma resposta por vez, conforme o lado do erro; provar num bem.
+- **Aceite.** Surge um jeito que não está em 50.1 e dura uma estação; surge outro que favorece o autor e é contestado.
+- Depende de TC-6.
+
+### TC-8. Um formato de tabela, com origem
+- **Mudar.** A linha de 52.2 para todos; leitores para `mandateRef`; origem e cópia escritas.
+- **Aceite.** Dá para perguntar de onde veio qualquer valor usado num trato. O regateio perto de uma casa com tabela gasta menos rodadas, porque começa mais perto.
+- Relacionadas: RF-18, #198, `registro.js`.
+
+### TC-9. Tabelas que se mexem
+- **Mudar.** Os seis caminhos de 52.3; juntar opiniões; câmbio pela razão do meio; cinco respostas do fundo à drenagem.
+- **Aceite.** Dois lugares com gente passando se aproximam, e dois isolados não. Alguém compra num e vende no outro por conta própria. O eco acontece sem origem escrita e some com ela.
+- Depende de TC-8.
+
+### TC-10. Banco mútuo
+- **Mudar.** As duas formas, entrada, penhor, limite, custo do serviço, calote dividido, boletim, saída.
+- **Aceite.** Saldos somam zero em todo minuto. Trocas entre quem não tem grão aumentam. Aparece saldo parado, e alguém propõe algo. Um banco fecha sem sumir com penhor nenhum.
+- Depende de TC-8. Relacionadas: OR-13, OR-14, `compensacao.js`, #176, #198.
+
+### TC-11. Rodadas
+- **Mudar.** 54.3 a 54.6 como fala de gente: publicar, propor, somar, mudar valores, explicar, limites que apertam, votar entre planos.
+- **Aceite.** Cada rodada gasta tempo de quem participa. Quem exagera leva mais se ninguém se explica. Um grupo para antes de fechar e vive com a diferença. `runJfi` deixa de decidir por todos.
+- Depende de TC-4, RF-21. Uma IA por vez em `conselhos.js`.
+
+### TC-12. Dano, coisa de todos e obra que vem antes
+- **Mudar.** Proposta que nasce num nível e sobe; quem sofre emenda; licença com valor; piso; guardar e dever.
+- **Aceite.** Um curtume muda de lugar, paga ou para, por decisão de quem respira. Um poço é dividido por dois grupos conforme o uso.
+- Depende de TC-11. Relacionadas: CO-10, OR-18.
+
+### TC-13. Valores por tentativa e dois números
+- **Mudar.** As duas ordens ao gerente; valor na estante ao lado das horas; razão que move gente; ganho comum.
+- **Aceite.** Depois de uma mudança de gosto, a produção acompanha nos dois jeitos. Gerente que esconde custo engana por um tempo. Quem tem pouca ficha sente o valor subir, e isso aparece na tela.
+- Depende de TC-3. Completa a OR-8.
+
+### TC-14. As contas de quem planeja
+- **Mudar.** Seis contas de 51.1 como escolha do planejador; folha de dois lados; igualar o aperto; jeito que gasta menos.
+- **Aceite.** Dois planejadores com o mesmo estoque e contas diferentes mandam fazer coisas diferentes. Um troca de conta depois de falhar. Nenhum lê o estoque verdadeiro sem que alguém lhe tenha contado.
+- Depende de TC-5, RF-2. Toca `runPlan`.
+
+### TC-15. A rede vista por serviço
+- **Mudar.** Mapa de camadas; "se ela sair, com quem deixamos de falar?"; ligar onde está solto; freio da bola de neve; gente emprestada.
+- **Aceite.** A análise mostra o corte mais fraco de cada serviço. Sem técnica, a ligação nova vai mais ao rico. Um grupo que a adota perde menos quando alguém some.
+- Relacionadas: OR-12, `federacao.js`, `works.js` (caminhos e pontes).
+
+### TC-16. Capacidade antes de tamanho
+- **Mudar.** Os três números de 56.5 percebidos pelas pessoas; respostas: ensinar, abrir casa, dividir-se, recusar gente, chefe.
+- **Aceite.** Grupos sobrecarregados tomam pelo menos três caminhos diferentes nas partidas. O do chefe é mais rápido.
+- Relacionadas: `capacity`, OR-23, OR-25.
+
+### TC-17. Conta do que não dá lucro
+- **Mudar.** Minutos poupados a quem não pagou, na proposta de obra; instrumentos de ligação e de riqueza de formas como fins possíveis; decidir no menor lugar que contém o efeito.
+- **Aceite.** Uma ponte recusada pela conta estreita passa com a larga, e às vezes é recusada nas duas.
+- Depende de CO-18.
+
+### TC-18. Faixa, alarme e olhada
+- **Mudar.** Faixa do costume riscada no lugar; aviso só fora dela; prazo que sobe; regra de entrar; olhada sorteada; três números.
+- **Aceite.** Menos avisos e ajuda mais cedo que a conta diária. Alarme à toa faz correr menos. Alguém segura o aviso de dor numa partida.
+- Depende de TC-4. Relacionadas: CO-13, OR-24, RF-20.
+
+### TC-19. A caixa de ferramentas do trabalho
+- **Mudar.** Começar com cartão, folga antes da mais lenta, chamar, tarefa à vista, dois cadernos, pessoa de ligação. As outras de 58.3 em segunda leva. Os cinco trabalhos como pergunta do grupo.
+- **Aceite.** Cada uma muda minutos ou erros medidos, e o ganho some quando o passo é tirado. Chamar vence em tarefa grande e perde em pequena.
+- Depende de TC-4, CO-3.
+
+### TC-20. Mostrar, e a prova final
+- **Mudar.** Caderno de técnicas do grupo na tela; de onde veio cada valor; minutos gastos e poupados; semelhança com teorias só na análise.
+- **Aceite.** Em um minuto dá para responder: com que se mede valor aqui, quem inventou, quem discorda. Nas partidas de prova há grupos com técnicas de três teorias diferentes ao mesmo tempo, e nenhum foi montado de uma vez.
+- Relacionadas: OR-15, CO-19.
+
+## 67. Ordem
+
+| Etapa | Peças | Junto com | Sugestão | O que se vê |
+|---|---|---|---|---|
+| O. Medir | TC-1 | OR-1 | Claude 4 | o jogo sabe quanto trabalho cada coisa dá |
+| P. Saber fazer | TC-4, TC-5 | OR-5, RF-13 | Claude 1 | alguém descobre, ensina, esquece |
+| Q. Valer | TC-8, TC-2, TC-6 | OR-4, RF-18 | Claude 2; Codex | tabelas com origem; horas de verdade |
+| R. Ligar | TC-9, TC-10 | OR-10, OR-13 | Codex | uma tabela mexe na outra; crédito entre pobres |
+| S. Fichas e planos | TC-3, TC-13, TC-14 | OR-8 | Claude 2 | fichas que fecham; planejador que escolhe a conta |
+| T. Propor | TC-11, TC-12 | OR-7, RF-21 | Claude 3 | rodadas de verdade |
+| U. Cuidar e trabalhar | TC-18, TC-19 | CO-3, CO-13 | Claude 1; Codex | avisos, cartões, chamadas |
+| V. Rede | TC-15, TC-16, TC-17 | OR-12, CO-18 | Claude 3; Claude 4 | grupos que crescem sem chefe, ou com |
+| W. Inventar e provar | TC-7, TC-20 | OR-15, CO-20 | Claude 4 | um jeito que ninguém previu |
+
+- **TC-1 não depende de nada e não muda partida.** É a primeira.
+- TC-19 pode começar cedo, por ser a que menos depende de regime.
+- Tudo que toca `conselhos.js` (TC-3, TC-11, TC-13, TC-14) vai em fila, e não ao mesmo tempo.
+
+### 67.1 O que não entra
+
+- Opção de menu "economia participativa", "plano em horas" ou "mutualismo".
+- Bônus por usar uma técnica, ou pena por não usar.
+- Módulo que calcula o equilíbrio e entrega o resultado às pessoas.
+- As trinta e tantas técnicas de uma vez.
+- Números dos ensaios como valores de partida.
+- A medida completa do conjunto de Apolito dentro da decisão de alguém.
+
+## 68. Fontes da Parte III e limites
+
+**Li o texto, inteiro ou nas partes usadas:** Apolito, inteiro; Cockshott e Cottrell, os trechos sobre fichas, horas, ofício, plano, bens de consumo e ambiente; os capítulos dos conselhos holandeses sobre horas e fichas; o artigo de simulação dos autores do parecon, inteiro; o capítulo de alocação do livro de Albert, em parte; um texto curto de Swann, inteiro, e outro em parte; Greene, sobre o banco mútuo; o guia de Walker para cooperativas, nas páginas usadas; os estatutos do banco de Proudhon, em parte e em grande medida por resumo; Warren, em parte.
+
+**Só enciclopédia ou página de apresentação:** Lange, o modelo de Beer, crédito mútuo, WIR, redes de troca locais, Mintzberg, cartão, gargalo, caminho crítico, linha de balanço, sociocracia, balanço de materiais, chamada de propostas, custo por atividade, Galbraith. Da assembleia em rede tenho só a forma geral.
+
+**Sem fonte lida, de conhecimento geral:** Thompson (três jeitos de depender) e as quatro saídas de Galbraith em 58.6, das quais a página lida cita três. **Não consegui abrir:** a crítica de Marx às notas de tempo de Gray, a crítica de Dapprich, o procedimento da assembleia em rede e os detalhes da nota de esforço. **Antes de usar um deles como argumento, abrir a fonte.**
+
+**Escolhas minhas, e não dos autores:** os nomes das técnicas; os passos de Apolito; as reduções da assembleia em rede; juntar as formas de Proudhon, Greene e das caixas atuais numa ficha só; a regra de juntar tabelas; os pontos divididos na turma.
+
+**Os ensaios.** `ensaio-tecnicas.cjs` tem doze modelos de brinquedo, com números meus. Confere que horas fecham e saldos somam zero, e mostra em que situação cada técnica ajuda ou atrapalha. **Não prova** que o jogo ficará assim. A tabela de 50.2 é a mais frágil: sai direto das hipóteses. `medir-horas.cjs` mede o motor de verdade, em três partidas curtas; os números servem para dizer que a conta atual está muito errada, e não para fixar valores.
+
+**Links**
+
+- Horas e plano: [Cockshott e Cottrell](https://users.wfu.edu/cottrell/socialism_book/new_socialism.pdf) · [conselhos holandeses](https://www.marxists.org/subject/left-wing/gik/1930/index.htm) · [Lange](https://en.wikipedia.org/wiki/Lange_model) · [balanço de materiais](https://en.wikipedia.org/wiki/Material_balance_planning) · [notas de trabalho](https://en.wikipedia.org/wiki/Labour_voucher)
+- Rodadas: [simulações do parecon](https://www.aeaweb.org/conference/2021/preliminary/paper/TG2sZNR5) · [livro, texto integral](https://archive.org/stream/parecon-life-after-capitalism/Parecon_%20Life%20After%20Capitalism_djvu.txt) · [quem facilita](https://en.wikipedia.org/wiki/Facilitation_board)
+- Crédito e custo: [Greene](https://theanarchistlibrary.org/library/william-batchelder-greene-mutual-banking) · [banco de Proudhon](https://anarchistfaq.org/pit/bank-people.html) · [Proudhon, textos](https://theanarchistlibrary.org/library/pierre-joseph-proudhon-the-solution-of-the-social-problem) · [Dana sobre Proudhon](https://theanarchistlibrary.org/library/charles-a-dana-proudhon-and-his-bank-of-the-people) · [crédito mútuo](https://en.wikipedia.org/wiki/Mutual_credit) · [WIR](https://en.wikipedia.org/wiki/WIR_Bank) · [redes locais](https://en.wikipedia.org/wiki/Local_exchange_trading_system) · [Warren](https://theanarchistlibrary.org/library/josiah-warren-equitable-commerce) · [loja de Cincinnati](https://en.wikipedia.org/wiki/Cincinnati_Time_Store)
+- Rede e cuidado: [Apolito](https://c4ss.org/content/52970) · [Beer, modelo](https://en.wikipedia.org/wiki/Viable_system_model) · [guia para cooperativas](https://www.esrad.org.uk/resources/vsmg_3/screen.php?page=1qguide) · [Swann](https://theanarchistlibrary.org/library/thomas-swann-anarchist-cybernetics) · [Swann, artigo](https://theanarchistlibrary.org/library/thomas-swann-towards-an-anarchist-cybernetics) · [assembleia em rede](https://metaphorum.org/?p=8518)
+- Trabalho: [Mintzberg](https://en.wikipedia.org/wiki/Henry_Mintzberg) · [cartão](https://en.wikipedia.org/wiki/Kanban) · [gargalo](https://en.wikipedia.org/wiki/Theory_of_constraints) · [caminho crítico](https://en.wikipedia.org/wiki/Critical_path_method) · [turma que anda](https://en.wikipedia.org/wiki/Linear_scheduling_method) · [chamada](https://en.wikipedia.org/wiki/Contract_Net_Protocol) · [dois elos](https://en.wikipedia.org/wiki/Sociocracy) · [rastro no lugar](https://en.wikipedia.org/wiki/Stigmergy) · [dois cadernos](https://en.wikipedia.org/wiki/Double-entry_bookkeeping) · [custo por atividade](https://en.wikipedia.org/wiki/Activity-based_costing) · [Galbraith](https://jaygalbraith.com/?p=57)

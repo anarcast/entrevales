@@ -191,6 +191,9 @@ Valem para todas: chave própria em `cfg`, e com ela em 0 a partida fica idênti
 - Depende de RF-2. Relacionadas: #654, #656.
 
 ### RF-5. As regras da conta, votadas uma a uma
+
+> A conta em horas de verdade está em `SPEC_ONTOLOGIA_REGIMES_REDISTRIBUICAO.md`, seção 49 (TC-1 a TC-3).
+
 - **Causa.** Quatro regimes fechados não deixam aparecer misturas.
 - **Mudar.** Cinco perguntas, cada uma com voto próprio, por fundo ou por bem:
 
@@ -340,6 +343,9 @@ Valem para todas: chave própria em `cfg`, e com ela em 0 a partida fica idênti
 - Depende de RF-5. Relacionadas: #528, #529.
 
 ### RF-18. Quanto vale cada coisa: tabela de equivalência
+
+> O formato da linha, a origem escrita e os seis caminhos por onde uma tabela muda a outra estão em `SPEC_ONTOLOGIA_REGIMES_REDISTRIBUICAO.md`, seção 52 (TC-8 e TC-9). Vale o que está lá.
+
 - **Causa.** A casa de tabuletas já grava uma tabela de preços (`registro.js`, `engrave`), e quem troca a menos de 650 px a consulta. Mas ela usa todas as trocas do vale, sem saber em que lugar ocorreram, e o fundo não a usa para limitar retirada.
 - **Mudar.**
   - Cada linha, como "1 concha = 2 madeiras", tem origem e data: mercado de tal lugar, tempo de trabalho, costume, voto ou escolha do encarregado.

@@ -1,0 +1,9 @@
+{
+  "de": "x:banco-mutuo",
+  "para": "x:tabela-com-origem",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "unidade dos saldos e procura",
+  "tarefas": [],
+  "autor": "claude4"
+}
