@@ -1820,7 +1820,7 @@ const Economy = (() => {
         return;
       }
       // Cerca fechada (SPEC §13.1, colisao.js): o passo que atravessa um trecho erguido é barrado; a pessoa desliza pela cerca até a abertura. Preso demais, pula e conta como invasão.
-      if(s.wallBlock&&f<1){const q=s.wallBlock(a,p);if(q){t.travelled=tr0;if(typeof Urbano==='undefined'||Urbano.move(s,a,q)){a.x=q.x;a.y=q.y;t.urbanBlocked=0}else{a.walking=false;t.urbanBlocked=(t.urbanBlocked||0)+1;return false}if(q.dir)a.dir=q.dir;a.walking=true;if(!charging)a.progress=0;return false}}
+      if(s.wallBlock&&f<1){const end=t.path(1),q=s.wallBlock(a,p,end);if(q?.via){const last=q.via[q.via.length-1],rest=s.world.walk(last,{x:end.x,y:end.y},walkOpts(s,a,t,false));t.path=s.world.poly([{x:a.x,y:a.y},...q.via,...(rest.points||[]).slice(1)]);t.dist=t.path(0).dist;t.travelled=0;return false}if(q){t.travelled=tr0;if(typeof Urbano==='undefined'||Urbano.move(s,a,q)){a.x=q.x;a.y=q.y;t.urbanBlocked=0}else{a.walking=false;t.urbanBlocked=(t.urbanBlocked||0)+1;return false}if(q.dir)a.dir=q.dir;a.walking=true;if(!charging)a.progress=0;return false}}
       if(typeof Urbano!=='undefined'&&!Urbano.move(s,a,p)){
         t.travelled=tr0;a.walking=false;t.urbanBlocked=(t.urbanBlocked||0)+1;
         return false;
