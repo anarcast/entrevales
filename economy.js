@@ -1110,7 +1110,7 @@ const Economy = (() => {
       const phase=angle+j*.7854,range=site.kind==='agent'||site.kind==='animal'?10:site.kind==='plot'?6+((a.id*5)%14):13+((a.id*7)%11);
       const x=Math.round(clamp(site.x+Math.cos(phase)*range,9,s.world.w-9));
       const y=Math.round(clamp(site.y+8+Math.sin(phase)*range*.66,17,s.world.h-6));
-      if(s.world.bank(x,y)>4)return {x,y};
+      if(s.world.bank(x,y)>4&&(typeof Urbano==='undefined'||Urbano.canEnter(s,a,{x,y})))return {x,y};
     }
     return {x:site.x,y:site.y+6};
   }
@@ -1231,7 +1231,7 @@ const Economy = (() => {
     const c=caretaker(s,a);
     if(Life.isNight(s)){
       const site=c?.task?.kind==='sleep'?c.task.site:a.cave;
-      return task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:spot(s,a,site),main:true});
+      return task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:site?spot(s,a,site):null,main:true});
     }
     if(c&&dist(c,a)>16)return task(s,a,{kind:'follow',site:c,t:0,dur:18,dest:{x:c.x+6,y:c.y+5},aim:{x:c.x,y:c.y},main:true});
     return task(s,a,{kind:'follow',site:c||a.cave,t:0,dur:26+floor(s.rng()*26),main:true});
@@ -1594,7 +1594,7 @@ const Economy = (() => {
     }else if(t.kind==='pause'){
       a.detail='Descansou um pouco sem dormir. Fôlego em '+Math.round(a.stamina??100)+'%.';
     }else if(t.kind==='sleep'){
-      a.detail=obj?.kind==='fund'?'Dormiu no abrigo coletivo do fundo '+(obj.id+1)+'.':'Dormiu no abrigo.';
+      a.detail=obj?.kind==='fund'?'Dormiu no abrigo coletivo do fundo '+(obj.id+1)+'.':obj?'Dormiu no abrigo.':'Dormiu ao relento.';
       if(a.lodge&&obj&&typeof Urbano!=='undefined')Urbano.lodged(s,a,obj);
       if(a.adult===false&&s.agents.some(b=>b.adult&&dist(b,a)<40))a.protectedNow=true;
     }
@@ -1800,7 +1800,7 @@ const Economy = (() => {
       const goal=t.aim||t.dest;
       if(hit&&!(goal&&dist(hit.o,goal)<hit.r+12)&&dist(a,hit.o)>hit.r+3){
         const o=hit.o,d=Math.hypot(a.x-o.x,a.y-o.y)||1,r=hit.r+2;
-        if(d>=r){a.x=o.x+(a.x-o.x)/d*r;a.y=o.y+(a.y-o.y)/d*r}
+        if(d>=r){const q={x:o.x+(a.x-o.x)/d*r,y:o.y+(a.y-o.y)/d*r};if(typeof Urbano==='undefined'||Urbano.move(s,a,q)){a.x=q.x;a.y=q.y}}
         a.bumped=s.frame;a.walking=false;a.wait=(a.running?10:4)+floor(s.rng()*6);
         if(a.running){a.running=false;a.stamina=max(0,a.stamina-4);if(s.rng()<.12)Life.hurt?.(s,a,1+2*s.rng(),'queda')}
         s.acc.bumps=(s.acc.bumps||0)+1;
@@ -1808,7 +1808,12 @@ const Economy = (() => {
         return;
       }
       // Cerca fechada (SPEC §13.1, colisao.js): o passo que atravessa um trecho erguido é barrado; a pessoa desliza pela cerca até a abertura. Preso demais, pula e conta como invasão.
-      if(s.wallBlock&&f<1){const q=s.wallBlock(a,p);if(q){t.travelled=tr0;a.x=q.x;a.y=q.y;if(q.dir)a.dir=q.dir;a.walking=true;if(!charging)a.progress=0;return false}}
+      if(s.wallBlock&&f<1){const q=s.wallBlock(a,p);if(q){t.travelled=tr0;if(typeof Urbano==='undefined'||Urbano.move(s,a,q)){a.x=q.x;a.y=q.y;t.urbanBlocked=0}else{a.walking=false;t.urbanBlocked=(t.urbanBlocked||0)+1;return false}if(q.dir)a.dir=q.dir;a.walking=true;if(!charging)a.progress=0;return false}}
+      if(typeof Urbano!=='undefined'&&!Urbano.move(s,a,p)){
+        t.travelled=tr0;a.walking=false;t.urbanBlocked=(t.urbanBlocked||0)+1;
+        return false;
+      }
+      t.urbanBlocked=0;
       a.x=p.x;a.y=p.y;a.dir=p.dir;a.walking=true;if(!charging)a.progress=0;
       return f>=1;
   }
@@ -1824,6 +1829,18 @@ const Economy = (() => {
     }
     if(t.phase==='walk'){
       const arrived=walkStep(s,a,t);
+      if(t.urbanBlocked>=90){
+        // A entrada continua bloqueada. Escolhe outra atividade sem concluir
+        // a tarefa a distancia nem perder mercadorias em transporte.
+        if(t.site?.uid)(a.unreach??=new Map()).set(t.site.uid,s.frame);
+        if(t.kind==='deliver')for(const [r,n] of Object.entries(t.parcel.goods))a.stock[r]+=draw(a.carry,r,n);
+        release(s,a,t);a.task=null;
+        if(t.kind==='sleep'){
+          a.lodge?.cave?.guests?.delete(a.id);a.lodge=null;
+          assign(s,a,task(s,a,{kind:'sleep',site:null,t:0,dur:Life.untilMorning(s),main:true}));
+        }else a.wait=12;
+        return;
+      }
       if(arrived||pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t)){
         t.phase='work';t.started=true;a.running=false;begin(s,a,t);
       }
@@ -1848,8 +1865,8 @@ const Economy = (() => {
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
     if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);
     if(a.stamina==null)a.stamina=100;
-    if(t.kind==='pause'||t.kind==='rest')a.stamina=min(100,a.stamina+.45);
-    else if(t.kind==='sleep')a.stamina=min(100,a.stamina+.9);
+    if(t.kind==='pause'||t.kind==='rest')a.stamina=min(100,a.stamina+.45*(typeof Urbano!=='undefined'?Urbano.recovery(s,a):1));
+    else if(t.kind==='sleep')a.stamina=min(100,a.stamina+.9*(typeof Urbano!=='undefined'?Urbano.recovery(s,a):1));
     else if(HEAVY.has(t.kind))a.stamina=max(0,a.stamina-.06*(typeof AtaqueRapido!=='undefined'?AtaqueRapido.staminaFactor(t):1));
     else a.stamina=min(100,a.stamina+.04);
     if(!t.started){t.started=true;begin(s,a,t)}
