@@ -588,6 +588,7 @@ function drawAgent(a,x,y,now){
   const tone=a.look?.tone??a.id%tones.length,dir=a.dir<0?-1:1;
   const running=a.running&&a.walking,sitting=a.task?.kind==='pause'&&a.task.phase==='work';
   const run=running?Math.floor(now/70+a.id)%4:walk;
+  Aparencia.fundo(ctx,sim,a,x,y-(sitting?0:bob),k,dir,groupColor,sitting?k*.78:k);
   // Mochila nas costas (atrás do corpo).
   const pk=packKey(a);
   if(pk&&a.adult){const g=Economy.GOODS[pk],big=(g.aff?.pack||1)>1.4;ctx.fillStyle='#3d2420';ctx.fillRect(Math.round(x-dir*7-3),Math.round(y-17+(sitting?4:0)),6,big?10:8);ctx.fillStyle=g.props?.Z>.3?'#b9874f':'#8a5a3c';ctx.fillRect(Math.round(x-dir*7-2),Math.round(y-16+(sitting?4:0)),4,big?8:6);if(g.props&&GOODS_FRAME(g)){ctx.fillStyle='#c79a5a';ctx.fillRect(Math.round(x-dir*7-3),Math.round(y-19),1,13)}}
@@ -605,6 +606,7 @@ function drawAgent(a,x,y,now){
   }else if(k<1){ctx.save();ctx.translate(Math.round(x),Math.round(y-bob));ctx.scale(k,k);actor(ctx,0,0,tone,walk,a.dir,blink);ctx.restore()}
   else actor(ctx,x,y-bob,tone,walk,a.dir,blink);
   if(!sitting&&(a.outfit||sim.armorOf?.(a)))drawOutfit(a,x,y-bob,k);
+  Aparencia.desenhar(ctx,sim,a,x,y-(sitting?0:bob),k,dir,now,groupColor,sitting?k*.78:k);
   if(a.adult&&!sitting)drawHeld(a,x,y-bob,dir,now);
   {const po=Poses.de(a,now);if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now)}}
   // Trombou num tronco ou pedra: estrelinhas girando.
@@ -739,6 +741,7 @@ function describe(o){
       ${line('Força',fmt(o.strength,2))}${line('Confiança',pc(o.trust))}${line('Solidariedade',fmt(o.solidarity,2))}
       ${line('Status',pc(o.status||0))}${line('Grupo',group?`<span style="color:${groupColor(group.id)}">●</span> ${esc(group.name)} · ${group.members.length} pessoas · liderança ${who(group.leader)}`:'sem grupo')}
       ${adopt.length?line('Segue também as regras de',adopt.map(esc).join(', ')):''}
+      ${(t=>t?line('Papel agora',esc(t)):'')(Aparencia.texto(sim,o))}
       ${o.roles?.length?line('Posições sociais',o.roles.map(esc).join(' · ')):''}
       ${o.service?line('Vínculo com '+who(o.service.patron),esc(o.service.kind)+' · '+pc(o.service.share)+' da produção'):''}
       ${Estratos.views(sim,o).slice(0,5).map(r=>line('Trocas de '+esc(Economy.GOODS[r.k].name),r.seen+' vistas · '+r.heard+' relatadas · liquidez '+pc(Math.min(1,r.liquid)))).join('')}
@@ -910,7 +913,7 @@ function showTip(sx,sy){
   const tip=$('tooltip');
   if(!hover||hover===pinned){tip.hidden=true;return}
   const d=describe(hover);
-  tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
+  tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`${(t=>t?`<p class="subtle"><b>${esc(t)}</b></p>`:'')(Aparencia.texto(sim,hover))}<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
   tip.hidden=false;
   const w=tip.offsetWidth,h=tip.offsetHeight;
   tip.style.left=Math.min(innerWidth-w-8,sx+16)+'px';
