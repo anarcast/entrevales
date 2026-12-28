@@ -73,13 +73,60 @@ const Urbano = (() => {
   // Casa de comércio (works.js 'casacomercio'): consignação. Quem passa com sobra (>=3 de um bem) deixa 1 unidade com o guardião (morador mais
   // próximo); quem está sem um bem e tem sobra de outro compra 1 unidade, pagando 1 do bem que sobra ao dono e 1 de comissão ao guardião.
   // Tudo por s.econ.give (conservação preservada); sem preço em moeda, sem sorteio de sucesso além de quem passa por lá.
+  // No modo de pilhas fisicas, as mercadorias ficam na casa de comercio.
+  // Uma venda cria credito em bem fisico, retirado quando o consignante volta.
+  function physicalConsign(s,w,K,t){
+    const E=s.econ,B=w.consStock??=E.bag(),now=s.frame,near=s.agents.filter(a=>!a.dead&&a.adult&&hypot(a.x-w.x,a.y-w.y)<65);
+    if(!near.includes(K)){t.consFechada=(t.consFechada||0)+1;return}
+    const records=w.cons.filter(e=>e.q>0);
+    for(const e of records)if(s.all[e.o]?.dead)e.o=K.id;
+    // Distribui perda de armazenagem entre as entregas do mesmo bem.
+    for(const k of E.KEYS){
+      const list=records.filter(e=>e.k===k),total=list.reduce((n,e)=>n+e.q,0);
+      if(total<=0)continue;
+      let remaining=B[k]||0;
+      for(const e of list){const q=E.whole(k,min(e.q,E.unit(k)?remaining:e.q*min(1,(B[k]||0)/total)));remaining-=q;e.q=q}
+    }
+    w.cons=records.filter(e=>e.q>1e-8);
+    for(const a of near){
+      for(const e of w.cons){
+        if(e.o!==a.id||!e.credit&&now-e.t0<10*120)continue;
+        const q=E.whole(e.k,min(e.q,CavernaUso.handRoom(s,a,e.k)));
+        if(q<=0)continue;
+        const x=E.draw(B,e.k,q);a.stock[e.k]+=x;e.q-=x;t.consReturn=(t.consReturn||0)+x;
+      }
+      if(a===K)continue;
+      if(E.load(B)>18)continue;
+      let bought=false;
+      for(const e of w.cons){
+        if(e.o===a.id||e.credit||e.q<=0||now-e.t0>=10*120||CavernaUso.available(a,e.k)>=.5)continue;
+        const g=E.KEYS.find(k=>k!==e.k&&(a.stock[k]||0)>=3);
+        if(!g)continue;
+        const q=E.whole(e.k,min(1,e.q,CavernaUso.handRoom(s,a,e.k)));
+        if(q<=0||E.load(B)>18)continue;
+        const pay=E.unit(g)?1:q;
+        const x=E.draw(B,e.k,q);a.stock[e.k]+=x;e.q-=x;
+        a.stock[g]-=pay;B[g]+=pay;
+        const owner=s.all[e.o];w.cons.push({o:owner&&!owner.dead?owner.id:K.id,k:g,q:pay,credit:true,t0:now});
+        if(CavernaUso.handRoom(s,K,g)>=pay){a.stock[g]-=pay;K.stock[g]+=pay;t.consFee=(t.consFee||0)+pay}
+        t.consSale=(t.consSale||0)+x;bought=true;break;
+      }
+      w.cons=w.cons.filter(e=>e.q>1e-8);
+      if(bought||w.cons.length>=12||E.load(B)>=18)continue;
+      const k=E.KEYS.find(k=>(a.stock[k]||0)>=3&&!E.GOODS[k]?.symbolic);
+      if(k&&s.rng()<.3&&!(Social.cheater?.(a,K.id))){
+        const q=E.draw(a.stock,k,1);B[k]+=q;w.cons.push({o:a.id,k,q,t0:now});t.consDep=(t.consDep||0)+q;
+      }
+    }
+    w.cons=w.cons.filter(e=>e.q>1e-8);
+  }
   function consign(s){
     const G=s.econ.give,KEYS=s.econ.KEYS,t=s.tot??={},FPM=120;
     const PRAZO=10*FPM,MANDATO=40*FPM;
     // Quebra do contrato (SPEC §10.3): o guardião desvia ou não devolve. Reputação junto ao consignante, rancor, contagem que pesa na escolha do próximo guardião.
     const quebra=(O,K)=>{t.consBreach=(t.consBreach||0)+1;K.consBreach=(K.consBreach||0)+1;if(O&&!O.dead&&typeof Social!=='undefined'){Social.observe?.(s,O,K.id,false,1);Social.grudge?.(O,K.id,.3)}};
     for(const w of s.works){
-      if(w.type!=='casacomercio'||!w.done)continue;
+      if(w.type!=='casacomercio'||!w.done||w.dead)continue;
       w.cons??=[];
       let K=w.keeper!=null?s.all[w.keeper]:null;
       // Cargo com mandato: guardião dura 40 min (rodízio) e é revogado ao passar de 1 quebra; o sucessor é o vizinho com menos quebras, depois o mais perto.
@@ -90,9 +137,10 @@ const Urbano = (() => {
         if(!K&&velho&&!velho.dead&&hypot(velho.cave.x-w.x,velho.cave.y-w.y)<=160)K=velho;
         if(K&&K!==velho){t.consRevezamento=(t.consRevezamento||0)+1;
           // Troca de guardião: o que estava consignado passa ao abrigo do novo (ou volta ao dono se o velho já não pode).
-          if(velho&&!velho.dead)for(const e of w.cons){if((velho.cave.stock[e.k]||0)>=1){velho.cave.stock[e.k]-=1;K.cave.stock[e.k]=(K.cave.stock[e.k]||0)+1}}}
+          if(!CavernaUso.on(s)&&velho&&!velho.dead)for(const e of w.cons){if((velho.cave.stock[e.k]||0)>=1){velho.cave.stock[e.k]-=1;K.cave.stock[e.k]=(K.cave.stock[e.k]||0)+1}}}
         w.keeper=K?K.id:null;w.keeperSince=s.frame;if(!K)continue;
       }
+      if(CavernaUso.on(s)){physicalConsign(s,w,K,t);continue}
       // Devolução no prazo (prestação de contas): o que não vendeu volta ao dono; se o guardião já gastou, é desvio.
       w.cons=w.cons.filter(e=>{
         e.t0??=s.frame;
@@ -164,7 +212,7 @@ const Urbano = (() => {
       const o=c.owner;if(!o||o===a||o.dead||c.abandoned||c.status==='hibernating'||(c.level||0)<1||!o.adult)continue;
       const d=Math.hypot(a.x-c.x,a.y-c.y);if(d>480)continue;
       const g=(c.guests??=new Map());for(const [id,f] of g)if(s.frame-f>3*120*24)g.delete(id);
-      if(!g.has(a.id)&&(g.size>=1+c.level||!canEnter(s,a,c)))continue;
+      if(!g.has(a.id)&&(g.size>=1+c.level||!canEnter(s,a,c)||!CavernaUso.canSleep(s,a,c)))continue;
       const ok=Life.kin(a,o)||(a.group>=0&&a.group===o.group)||Social.rel(o,a.id)>=.15||(a.ties.get(o.id)||0)>.2;
       if(!ok)continue;
       const v=.1*c.level-d/1500+(rent?0:-.05);
@@ -177,7 +225,7 @@ const Urbano = (() => {
   function lodged(s,a,cave){
     const L=a.lodge;if(!L||L.cave!==cave)return;
     const o=cave.owner,T=s.tot??={};
-    if(L.mode==='rent'&&(a.stock[L.k]||0)>=.3){a.stock[L.k]-=.3;cave.stock[L.k]=(cave.stock[L.k]||0)+.3;s.acc.flows.rent+=.3;T.lodgingRent=(T.lodgingRent||0)+.3}
+    if(L.mode==='rent'&&(a.stock[L.k]||0)>=.3&&(!CavernaUso.on(s)||CavernaUso.inside(a,cave)&&CavernaUso.room(s,cave)>=.3)){a.stock[L.k]-=.3;cave.stock[L.k]=(cave.stock[L.k]||0)+.3;s.acc.flows.rent+=.3;T.lodgingRent=(T.lodgingRent||0)+.3}
     else{cave.guardedUntil=s.frame+8*120;T.lodgingGuard=(T.lodgingGuard||0)+1;if(o&&!o.dead)Social.tie?.(o,a,.04)}
     T.lodgingNights=(T.lodgingNights||0)+1;if(typeof Migrante!=='undefined')Migrante.hosted(s,a,o);a.lodge=null;
   }

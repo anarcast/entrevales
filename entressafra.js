@@ -13,9 +13,10 @@ const Entressafra = (() => {
   const clamp=(x,l=0,h=1)=>min(h,max(l,x));
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const L=s=>s.safra??={loans:[],serial:0};
-  const food=(s,a)=>s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
+  const food=(s,a)=>CavernaUso.on(s)?s.econ.FOOD.reduce((n,k)=>n+CavernaUso.available(a,k),0):s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
   function move(s,from,to,amt){
     let left=amt,done=0;
+    if(CavernaUso.on(s)){for(const k of s.econ.FOOD){if(left<=1e-9)break;const x=CavernaUso.handoff(s,from,to,k,left);left-=x;done+=x}return done;}
     for(const k of s.econ.FOOD){if(left<=1e-9)break;const x=s.econ.give(from,to,k,min(left,from.stock[k]||0));left-=x;done+=x}
     // o que está só na caverna do credor
     for(const k of s.econ.FOOD){if(left<=1e-9)break;const have=from.cave.stock[k]||0;if(have<=1e-9)continue;const x=min(left,have);from.cave.stock[k]-=x;to.stock[k]=(to.stock[k]||0)+x;left-=x;done+=x}
