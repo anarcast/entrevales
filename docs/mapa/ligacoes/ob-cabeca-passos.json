@@ -1,0 +1,9 @@
+{
+  "de": "x:cabeca-do-planejador",
+  "para": "x:passos-do-plano",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "só usa os passos que viu ou aprendeu",
+  "tarefas": [],
+  "autor": "claude4"
+}

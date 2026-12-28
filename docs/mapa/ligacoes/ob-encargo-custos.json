@@ -1,0 +1,11 @@
+{
+  "de": "x:encargo",
+  "para": "m:custos.js",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "dividir, cobrar e conferir gastam tempo",
+  "tarefas": [
+    647
+  ],
+  "autor": "claude4"
+}
