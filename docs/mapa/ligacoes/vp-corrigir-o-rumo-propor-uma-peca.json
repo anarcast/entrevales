@@ -1,0 +1,9 @@
+{
+  "de": "x:corrigir-o-rumo",
+  "para": "x:propor-uma-peca",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "quando mexer no quanto não basta, muda-se a regra",
+  "tarefas": [],
+  "autor": "claude4"
+}

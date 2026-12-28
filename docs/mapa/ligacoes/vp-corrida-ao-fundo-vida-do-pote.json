@@ -1,0 +1,9 @@
+{
+  "de": "x:corrida-ao-fundo",
+  "para": "x:vida-do-pote",
+  "tipo": "trava",
+  "estado": "futura",
+  "via": "fundo que paga por fila pode acabar num dia",
+  "tarefas": [],
+  "autor": "claude4"
+}

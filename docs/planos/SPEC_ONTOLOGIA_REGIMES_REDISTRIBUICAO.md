@@ -4,10 +4,11 @@ Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC
 
 ## 1. Em uma página
 
-- **Um regime não é um nome, é uma ficha de dez respostas.** De quem são os bens, por que entram, por que saem, **quem deve fazer o quê, o que se busca primeiro**, como se corrige o erro, quem faz a regra, quem a aplica, como se sabe do que aconteceu e como o pote se liga ao resto.
+- **Um regime não é um nome, é uma ficha de onze respostas.** **Quem é de dentro e o que leva quem sai**, de quem são os bens, por que entram, por que saem, **quem deve fazer o quê, o que se busca primeiro**, como se corrige o erro, quem faz a regra, quem a aplica, como se sabe do que aconteceu e como o pote se liga ao resto.
 - **O coração são duas perguntas. A primeira: o que dá direito a tirar?** Achei oito razões: pertencer, precisar, ter contribuído, ter um papel, ter a vez, ter uma parte, pagar, servir a um fim. São os **tipos primitivos**. Cada razão precisa saber um fato diferente, e é isso que as separa de verdade.
 - **A segunda: por que alguém deve trabalhar pelo pote?** São nove razões, quase o espelho das primeiras: ser daqui, poder mais, ter recebido, ter o papel, a vez, uma parte, ter combinado, ter se oferecido, ter causado. Com elas o fundo tem objetivos, metas e tarefas de curto, médio e longo prazo (seção 6).
 - **Tudo o mais são misturas.** Oito formas de juntar razões ("primeiro isto, depois aquilo", "só se as duas", "um para cada bem"…) geram os regimes conhecidos e outros que ninguém batizou.
+- **Uma regra vive ou morre pelo que há em volta dela.** Quem entra e quem sai, quem manda e como se tira quem manda, quem confere, o que acontece com quem falha, como se corrige o rumo e como o pote racha, se junta e acaba (seções 7 a 11).
 - **Testei.** Escrevi nessa ficha 52 regimes: caça partilhada, Egito, incas, soviético, iugoslavo, chinês, Lange, Cockshott, parecon, conselhos, comunalismo, Apolito, Warren, mutualismo, cooperativa, sociedade por partes, banco central e outros. Todos cabem e não há dois iguais. **Nenhum deles entra no jogo como opção.** Servem de prova de que a linguagem alcança todos.
 - **O jogo já tem treze potes, cada um com regra própria e fixa no código.** O fundo comum sozinho obedece a quatro máquinas de regra ao mesmo tempo. A gramática serve para juntá-las, e não para somar mais uma.
 - **A ligação com dádiva e comércio é uma linha contínua.** O que muda é o quanto tirar depende de ter posto. Solto: partilha. Preso à conta de cada um: armazém e crédito. Preso no mesmo ato: troca.
@@ -18,19 +19,24 @@ Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC
 | Pedido | Seção |
 |---|---|
 | Gramática ampla, abstrata e simples, com muitas combinações | 4 e 5 |
-| Tipos primitivos, específicos e mistos | 3, 5 e 7 |
+| Tipos primitivos, específicos e mistos | 3, 5 e 12 |
 | Diferença essencial de cada um, na própria gramática | 3.2 |
 | Ontologia dos regimes | 2 e 3 |
 | Obrigações, tarefas, objetivos e metas de curto, médio e longo prazo | 6 |
-| Outros regimes possíveis | 8 |
-| Anarquismo de mercado, neomutualismo, comunalismo, conselhos, parecon, Apolito | 7 e 7.2 |
-| Egito e antiguidade, planejamento soviético, iugoslavo, chinês e de Estados capitalistas | 7 e 7.2 |
-| Lange, Cockshott, Devine | 7 e 7.2 |
-| Fundos comerciais, propriedade privada, bancos, banco central | 7 e 11 |
-| Nada enxertado como tipo pronto | 4.4 e 12 |
-| Comércio, dádiva, reciprocidade | 9 |
-| Obrigações, tabuletas, informação, custos de transação, cartórios, Estados, federações | 10 |
-| Leitura do material e o que cada um ensina | 13 e 18 |
+| Quem entra, quem sai e quem é posto para fora | 7 |
+| Como se decide, cargos, captura e freios | 8 |
+| Conferir, cobrar, perdoar e julgar | 9 |
+| Como se corrige o rumo | 10 |
+| Nascer, crescer, rachar, juntar e acabar | 11 |
+| Outros regimes possíveis | 13 |
+| Anarquismo de mercado, neomutualismo, comunalismo, conselhos, parecon, Apolito | 12 e 12.2 |
+| Egito e antiguidade, planejamento soviético, iugoslavo, chinês e de Estados capitalistas | 12 e 12.2 |
+| Lange, Cockshott, Devine | 12 e 12.2 |
+| Fundos comerciais, propriedade privada, bancos, banco central | 12 e 16 |
+| Nada enxertado como tipo pronto | 4.4 e 17 |
+| Comércio, dádiva, reciprocidade | 14 |
+| Tabuletas, informação, custos de transação, cartórios, Estados, federações | 15 |
+| Leitura do material e o que cada um ensina | 18 e 23 |
 
 ## 2. O que é um regime de redistribuição
 
@@ -64,7 +70,7 @@ Chamo de **elo** o quanto o que alguém tira depende do que ele mesmo pôs.
 | por título | tiro conforme uma parte que é minha | obra feita em cotas, sociedade por partes |
 | no mesmo ato | só sai se entrar algo na hora | loja, mercado. Aqui o pote virou balcão |
 
-O elo pode ser **medido** no jogo sem saber o nome do regime: é a relação entre o que cada membro pôs e tirou em certo tempo. Subir ou descer por essa linha é o que liga dádiva, fundo e comércio (seção 9).
+O elo pode ser **medido** no jogo sem saber o nome do regime: é a relação entre o que cada membro pôs e tirou em certo tempo. Subir ou descer por essa linha é o que liga dádiva, fundo e comércio (seção 14).
 
 ### 2.3 Princípios que não mudam
 
@@ -123,18 +129,66 @@ Vinte e cinco pessoas podem saber de vista quem é daqui. Ninguém lembra trezen
 
 ### 3.4 Quando não dá para todos
 
-Se o que se pede passa do que há, a razão sozinha não resolve. Há seis partilhas possíveis:
+Se o que se pede passa do que há, a razão sozinha não resolve. Há seis partilhas possíveis. Um exemplo: há seis cestos; Ana tem direito a dois, Beto a quatro, Caio a seis.
 
-| Partilha | Como é | Quem costuma defender |
-|---|---|---|
-| igual | todos levam o mesmo, até o que pediram | quem pede pouco |
-| proporcional | cada um leva a mesma fração do seu pedido | quem pede muito |
-| perdas iguais | cada um deixa de levar o mesmo tanto | quem tem os maiores direitos |
-| prioridade | uns antes dos outros | quem está na frente; os mais fracos, se a ordem os protege |
-| fila | quem chegou antes | quem mora perto |
-| sorteio | sorte | quem não confia em quem decide |
+| Partilha | Ana pediu 2 | Beto pediu 4 | Caio pediu 6 |
+|---|---|---|---|
+| igual | 2 | 2 | 2 |
+| proporcional | 1 | 2 | 3 |
+| perdas iguais | 0 | 2 | 4 |
+| prioridade (Caio, Ana, Beto) | 0 | 0 | 6 |
+| fila (Beto, Ana, Caio) | 2 | 4 | 0 |
+| sorteio, na média | 1 | 2 | 3 |
 
-A escolha é um voto próprio, e só aparece quando a falta aparece. Abandonar o caso mais grave para salvar mais gente rende mais no papel e pode quebrar a confiança do grupo: o jogo deve deixar as duas coisas acontecerem.
+| Partilha | Como é | Quem costuma defender | O que ela esconde |
+|---|---|---|---|
+| igual | todos levam o mesmo, até o que pediram | quem pede pouco | a casa de oito e a casa de dois |
+| proporcional | cada um leva a mesma fração do seu pedido | quem pede muito | premia quem exagera o pedido |
+| perdas iguais | cada um deixa de levar o mesmo tanto | quem tem os maiores direitos | quem pedia pouco fica com nada |
+| prioridade | uns antes dos outros | quem está na frente; os mais fracos, se a ordem os protege | quem fez a lista |
+| fila | quem chegou antes | quem mora perto | tempo gasto em pé; medo faz chegar cedo |
+| sorteio | sorte | quem não confia em quem decide | a necessidade de cada um |
+
+- **Fila, prioridade e sorteio** dão tudo a alguns e nada a outros. As três primeiras dão um pouco a todos. Quando um pouco não serve (meia dose de remédio, um terço de um boi de arado), repartir por igual desperdiça, e aí a vez ou o sorteio fazem mais sentido.
+- **O mínimo antes.** Muitos grupos juntam duas: primeiro o que mantém vivo, depois a partilha escolhida. Na linguagem, `depois(precisar/igual, contribuir/proporcional)`.
+- **O pedido muda com a regra.** Proporcional ensina a pedir a mais; fila ensina a correr; prioridade ensina a parecer pior. A pessoa aprende isso vendo o que rendeu, e o jogo não deve avisar.
+- **Quando aparece.** A escolha é um voto próprio, e só surge quando a falta surge. A primeira falta quase sempre se resolve no susto, por quem está com a mão no pote. O que foi feito nessa hora tende a virar costume.
+- Abandonar o caso mais grave para salvar mais gente rende mais no papel e pode quebrar a confiança do grupo: o jogo deve deixar as duas coisas acontecerem.
+
+### 3.5 Sete jeitos de entrar
+
+O que entra também tem razão, e ela prende ou solta o que vem depois. Quem *deu* não cobra; quem *depositou* cobra; quem *vendeu* já recebeu.
+
+| Entrada | A frase | O que fica pendente | Quando seca |
+|---|---|---|---|
+| **dar** | "tome" | nada dito; às vezes gratidão, renome, ou a esperança da volta | quem dá empobrece, cansa ou não é visto |
+| **dever** | "é a cota" | quem não pôs, deve | colheita ruim; ninguém confere; a cota deixa de parecer justa |
+| **devolver** | "trouxe o que levei" | acaba quando quita, com ou sem acréscimo | a safra não veio; quem deve é importante demais para ser cobrado |
+| **depositar** | "guarda para mim" | o pote deve de volta | o guardião perde a confiança |
+| **vender** | "fico com o preço" | nada, se pagou na hora | o preço de fora é melhor |
+| **ser tomado** | "leve e me deixe vivo" | rancor, fuga, esconderijo | não há mais o que tomar |
+| **trabalhar no pote** | "fiz aqui, é daqui" | sustento de quem trabalha, e a pergunta de quem fica com a sobra | quem faz mais prefere fazer em casa |
+
+Quatro coisas a deixar soltas no jogo:
+
+1. **A mesma cesta pode ter duas leituras.** Quem dá acha que emprestou; quem recebe acha que ganhou. Enquanto ninguém pergunta, está tudo bem. Guardar o que **cada lado** entendeu é o que permite a briga.
+2. **Uma entrada vira outra sem voto.** O presente de todo ano vira cota no dia em que alguém reclama que faltou. A cota de quem tem medo vira tomada. O depósito que ninguém busca vira do pote.
+3. **O que entra muda o que se pode propor na saída.** É difícil defender "por igual" num pote de depósitos, e difícil defender "por conta" num pote de presentes. Não há proibição: há gente que diz "mas isto é meu".
+4. **Cota tem forma.** Uma quantia fixa por casa pesa na safra ruim e deixa o ganho com quem se esforça. Uma parte da colheita divide o risco com o pote e pede que alguém veja a colheita. Dias de trabalho servem a quem não tem bens. São três frases da RF-17, com vítimas diferentes.
+
+### 3.6 De quem são os bens no pote
+
+| Guarda | Quem pode dizer "não" | Se o pote quebra | Quem costuma questionar |
+|---|---|---|---|
+| **de todos** | os de dentro, pela regra | reparte-se | quem pôs mais |
+| **de quem manda** | ele | fica com ele, ou com quem o derrubar | quem paga e não vê volta |
+| **dos donos de partes** | eles, conforme a parte | cada um leva a sua fração do que sobrou | quem trabalha ali e não tem parte |
+| **de quem deixou** | cada dono, sobre o seu | cada um busca o seu, se ainda estiver lá | os outros, na fome |
+| **de ninguém** | quem fala pelo fim ou pelo deus | não se reparte; muda de guardião | quem passa fome ao lado |
+
+A diferença só aparece **em três horas**: na falta, na saída e no fim. Num ano bom, celeiro de todos e celeiro do chefe parecem iguais. Por isso as pessoas podem viver anos discordando sobre de quem é, sem saber que discordam. A pergunta deve surgir quando uma dessas horas chega, e a resposta sai do que cada um lembra, do que está escrito e de quem tem força.
+
+*De ninguém* é a guarda mais forte contra o consumo e a mais fácil de desviar, porque o dono não reclama. *De quem deixou* tem um problema próprio: grão é igual a grão. Misturado, o meu cesto deixa de existir e vira **direito a um cesto**. É o primeiro passo do banco (seção 16), e ninguém o decide: acontece ao despejar.
 
 ## 4. A gramática
 
@@ -142,18 +196,19 @@ A escolha é um voto próprio, e só aparece quando a falta aparece. Abandonar o
 
 | Campo | Pergunta | Respostas |
 |---|---|---|
+| **dentro** | Quem é de dentro, e o que leva quem sai? | mora aqui, nasceu ou casou, foi aceito, pôs a entrada, trabalha aqui, é obrigado, qualquer um; sai sem nada, com o que pôs, com a sua parte, depois de quitar, ou não pode sair (seção 7) |
 | **guarda** | De quem são os bens enquanto estão no pote? | de todos; de quem manda; dos donos de partes; de quem deixou; de ninguém (sagrado, intocável) |
 | **entra** | Por que alguém põe? | dar, dever, devolver, depositar, vender, ser tomado, trabalhar no pote |
 | **sai** | O que dá direito a tirar? | as oito razões, sozinhas ou juntas (4.2) |
 | **deve** | Por que alguém trabalha pelo pote, e quem responde? | nove razões, sozinhas ou juntas (6.3); cada um, a casa, a turma, todos juntos |
 | **mira** | O que vem antes quando não dá para tudo? | a ordem entre comer hoje, próxima safra, obra que dura, o que passa aos filhos (6.6) |
-| **acerta** | Como se corrige o que está errado? | olhar o pote, repetir o costume, ordem, propostas em rodadas, valor que muda, trato a dois |
+| **acerta** | Como se corrige o que está errado? | olhar o pote, repetir o costume, ordem, propostas em rodadas, valor que muda, trato a dois (seção 10) |
 | **faz** | Quem faz a regra? | costume, todos, delegado, quem guarda, donos de partes, um só, centro de fora |
 | **aplica** | Quem a põe em prática? | as mesmas |
 | **prova** | Como se sabe? | vista, memória, testemunha, objeto (ficha, talha), registro escrito, registro conferido por outro |
 | **fora** | Como se liga a outros potes e pessoas? | fechado, dádiva, troca, tributo, conta entre fundos, fundo de fundos |
 
-Separar quem **faz** de quem **aplica** é barato e explica muito. Conselho de moradores que decide e delegado que só executa, com mandato que se retira a qualquer hora, é uma ficha. Quando o delegado passa a fazer a regra, a ficha muda sem que ninguém tenha votado: foi captura.
+Separar quem **faz** de quem **aplica** é barato e explica muito. Conselho de moradores que decide e delegado que só executa, com mandato que se retira a qualquer hora, é uma ficha. Quando o delegado passa a fazer a regra, a ficha muda sem que ninguém tenha votado: foi captura. **Como** se decide e como se tira alguém do cargo está na seção 8.
 
 ### 4.2 A linguagem das saídas
 
@@ -187,16 +242,28 @@ Exemplos lidos em português:
 
 Cada razão pode levar marcas, votadas uma a uma. São as perguntas da RF-5, agora com lugar fixo.
 
-| Marca | Efeito | O que muda |
-|---|---|---|
-| passa adiante | o direito vai para outra pessoa | vira vale, e pode circular como dinheiro |
-| fica devendo | tira antes de pôr, até um limite | vira crédito |
-| vence | perde valor com o tempo ou na próxima safra | impede juntar; atrapalha guardar para a velhice |
-| acaba ao usar | o vale morre quando entregue | não vira dinheiro |
-| rende | cresce com o tempo parado | vira juro ou dividendo |
-| garantia | algo fica preso até devolver | permite emprestar a quem não se conhece |
+| Marca | Efeito | O que muda | Quem costuma pedir | Quando quebra |
+|---|---|---|---|---|
+| **passa adiante** | o direito vai para outra pessoa | vira vale, e pode circular como dinheiro | quem tem direito e não precisa do bem agora | junta-se em poucas mãos; quem necessita vende barato |
+| **fica devendo** | tira antes de pôr, até um limite | vira crédito | quem planta e ainda não colheu | o limite sobe sempre um pouco; ninguém cobra o importante |
+| **vence** | perde valor com o tempo ou na próxima safra | impede juntar | quem guarda bens que estragam | atrapalha guardar para a velhice; todos correm na véspera |
+| **acaba ao usar** | o vale morre quando entregue | não vira dinheiro | quem teme atravessador | alguém reaproveita; outro bem vira o dinheiro |
+| **rende** | cresce com o tempo parado | vira juro ou dividendo | quem tem de sobra | cresce mais que a colheita; ver 9.6 |
+| **garantia** | algo fica preso até devolver | permite emprestar a quem não se conhece | quem empresta | tomam a terra ou o filho; o mais pobre não tem o que deixar |
 
 O vale de horas do comunismo de conselhos e a nota de trabalho de Owen têm a mesma razão, contribuir. Diferem numa marca: o primeiro acaba ao usar, a segunda passa adiante. Dessa marca sai quase toda a diferença entre um registro de consumo e uma moeda.
+
+**As marcas mexem umas com as outras.**
+
+- *Passa adiante* + *vence*: ninguém quer ser o último a segurar; o vale corre.
+- *Passa adiante* + *rende*: guardar é melhor que usar; o vale some das trocas.
+- *Fica devendo* + *garantia*: empresta-se mais e perde-se mais quando dá errado.
+- *Fica devendo* + *rende*: a conta pode passar do que a pessoa consegue pagar na vida.
+- *Fica devendo* sem *passa adiante*: crédito de vizinho. O limite é a paciência de quem empresta.
+
+**O que faz as vezes de garantia** quando a pessoa não tem nada: a palavra de outros. Em grupos de crédito solidário, meia dúzia de pessoas que se escolheram aprovam o pedido umas das outras; funciona melhor onde todos se conhecem. Nos montes de piedade italianos, deixava-se um objeto e recebia-se cerca de dois terços do valor. São duas frases prontas para o jogo descobrir: *alguém responde por mim* e *deixo isto com você*.
+
+**Marca que ninguém pôs.** Um direito passa adiante na prática no dia em que alguém aceita o vale do primo. O grupo pode proibir, fingir que não viu ou regular. A marca **dita** e a **feita** se comparam como o resto da ficha.
 
 As frases de **pôr e tirar** da RF-17 (quem · pode, deve ou não pode · quanto · em quanto tempo · quando · senão) são o detalhe fino dentro de cada razão. A ficha diz o *porquê*; a frase diz o *quanto* e o *senão*.
 
@@ -211,8 +278,10 @@ A gramática aceita quase tudo. Só recusa contradição de fato:
 5. O que é **de ninguém** não tem dono de parte.
 6. **Conta entre fundos** pede objeto ou registro.
 7. **Dever por ter recebido** pede ao menos lembrança.
+8. **Não deixar sair** pede quem obrigue.
+9. **Sair com a sua parte** pede que exista parte.
 
-E avisa, sem recusar, quando há **meta longa sem dizer do que vive quem trabalha nela**, ou guardada só na cabeça de alguém.
+E avisa, sem recusar, quando há **meta longa sem dizer do que vive quem trabalha nela**, ou guardada só na cabeça de alguém. Também avisa quando **qualquer um é de dentro**, porque aí pertencer não separa ninguém, e quando alguém pode levar o que pôs **sem que haja nem testemunha** de quanto foi.
 
 Contribuição e parte sem escrita não são proibidas: valem pelo que se vê e se lembra, e erram. Das fichas simples possíveis, três em cada quatro passam. O número grande não é meta; ele mostra que a gramática não escolhe por nós.
 
@@ -224,6 +293,7 @@ Um só formato, para qualquer pote:
 
 ```js
 pote.regra = {
+  dentro: { t: 'aceito', espera: quadros }, sair: 'pos',  // cinco direitos por pessoa: entrar, tirar, gerir, excluir, passar
   guarda: 'todos',
   entra:  [{ t: 'dever', frase: idDaRegra }],          // RF-17 dá o quanto, o quando e o senão
   sai:    { op: 'depois', a: [ { t: 'precisar' }, { t: 'contribuir', r: 'proporcional', marcas: ['vence'] } ] },
@@ -231,7 +301,10 @@ pote.regra = {
   mira:   ['hoje', 'safra', 'obra'],
   metas:  [ { tipo: 'juntar', bem: 's', falta: 8, ate: quadro, depois: [], para: idDoObjetivo, sustento: 'finalidade' } ],
   acerta: ['proposta'],
-  faz: 'todos', aplica: 'delegado',
+  faz: 'todos', decide: { modo: 'maioria', peso: 'pessoa', bastam: .5 },
+  aplica: 'delegado', cargo: { ate: quadro, recebe: idDaRegra, contas: 'todos' },
+  falta:  ['lembrar', 'repor', 'perder a vez'],         // degraus votados; pode ser vazio
+  fim:    'proporcional',                               // para quem vai o que restar
   prova: 'registro',                                    // lida do que existe, não votada (OR-4)
   fora:  ['troca'],
   desde: quadro, rever: quadro, autor: id
@@ -240,6 +313,7 @@ pote.regra = {
 
 - Uma função, `Potes.direito(s, pessoa, pote, bem)`, responde quanto a pessoa pode tirar e **por qual razão**. Ela recebe o que a pessoa que aplica a regra *acredita* (RF-2), não o estado exato.
 - `Potes.poe` e `Potes.tira` registram o fato com a razão usada. Sem a razão gravada não dá para medir o elo nem explicar uma briga.
+- `decide`, `cargo`, `falta` e `fim` não são respostas novas: são o detalhe de quem faz, de quem aplica e de quem é de dentro (seções 8, 9 e 11). Todos podem ficar vazios, e um pote novo começa com quase todos vazios.
 - Profundidade: sem limite artificial. Cada junção é mais uma coisa a lembrar e a explicar na assembleia (OR-5).
 
 ## 5. Do primitivo ao misto
@@ -258,7 +332,7 @@ pote.regra = {
 Três observações que saíram do teste:
 
 - **Quase todo regime grande é misto.** Dos 52, 31 usam mais de uma razão. Os puros são pequenos ou muito especializados.
-- **Regimes parentes estão a poucos passos.** Socorro mútuo e banco de cereais diferem em três campos dos dez. É por aí que um grupo caminha: muda uma resposta, vê o que acontece, muda outra.
+- **Regimes parentes estão a poucos passos.** Socorro mútuo e banco de cereais diferem em quatro campos dos onze. É por aí que um grupo caminha: muda uma resposta, vê o que acontece, muda outra.
 - **Inimigos políticos podem ser vizinhos.** Parecon e o plano em horas de Cockshott dividem a mesma estrutura de saída: primeiro o que é de todos ou de quem precisa, depois por contribuição. Separam-se em quem faz a regra e em como se corrige: rodadas de propostas ou contas centrais com valores ajustados.
 
 ## 6. A outra metade: o que o pote pede
@@ -445,11 +519,425 @@ Cruzando as fichas do teste:
 
 As casas vazias são combinações sem exemplo aqui: dever por ter causado e tirar pela vez, por exemplo.
 
-## 7. O teste: 52 regimes na mesma ficha
+## 7. Quem é de dentro
+
+Toda regra de repartir começa por "nós". Quem é "nós" decide mais do que parece: com a mesma frase, `pertencer`, um pote alimenta oito pessoas ou some na primeira seca. É a primeira condição que Ostrom achou nos comuns que duram, e ela própria avisa que sozinha não basta.
+
+### 7.1 Como é hoje
+
+- É membro do fundo o adulto que mora a até 560 passos e já depositou um pouco, ou que escolheu aquele fundo (`conselhos.js`). **Ninguém aceita, ninguém recusa, ninguém é posto para fora do fundo.**
+- O *grupo* expulsa, depois de quatro faltas com recusa de pagar (`polity.js`). O efeito é nos laços. O fundo não fica sabendo.
+- Quem se muda perde o acesso e deixa tudo o que pôs. Quem chega e deposita um punhado vota no dia seguinte.
+- O migrante (`migrante.js`) e o doente expulso (`doentes.js`) já existem, mas não passam por nenhuma porta do pote.
+
+### 7.2 Sete jeitos de ser de dentro
+
+| Jeito | A frase | Bom quando | Como quebra |
+|---|---|---|---|
+| **morar aqui** | "dorme aqui, come aqui" | todos se veem | chega gente por causa do pote |
+| **nascer ou casar** | "é filho da casa" | terra, ofício, nome de família | o de fora trabalha a vida toda e nunca entra; o casamento vira negócio |
+| **ser aceito** | "nós queremos" | o grupo é pequeno e a confiança pesa | panelinha; aceitam parente e recusam quem precisa |
+| **pôr a entrada** | "traga sua parte" | obra cara, seguro, cooperativa | quem mais precisa não tem com que entrar |
+| **trabalhar aqui** | "quem faz decide" | oficina, turma, roça comum | velho, doente e criança ficam sem voz |
+| **ser obrigado** | "é daqui, então deve" | imposto, terra presa, cativeiro | foge, esconde, faz mal feito |
+| **qualquer um** | "a porta é aberta" | saber, água farta, loja | alguém enche o saco e vai embora |
+
+Podem se somar por bem, com a mesma junção `bens`: a água é de quem mora, o forno é de quem ajudou a erguer, o conselho é de quem foi aceito.
+
+### 7.3 Ser de dentro não é tudo ou nada
+
+Schlager e Ostrom separaram cinco direitos que as pessoas costumam receber em ordem. O pote deve guardar cada um à parte:
+
+| Direito | Exemplo | Quem costuma ter |
+|---|---|---|
+| **entrar** | chegar ao poço | até o visitante |
+| **tirar** | levar grão | membro, aprendiz |
+| **gerir** | votar a cota | membro pleno |
+| **excluir** | recusar um pedido de entrada | quem está há mais tempo, ou todos |
+| **passar adiante** | dar o lugar ao filho ou vender | só onde se aceita |
+
+Daí saem posições intermediárias sem ninguém inventar cargos: o **visitante** que come três dias, o **aprendiz** que tira e não vota, o **morador da beira**, que planta na borda da terra alheia em troca de dias de trabalho. Gudeman conta um povo dos Andes em que o "da beira" virou categoria herdada, e o filho dele ficou com ainda menos. No jogo isso pode aparecer: um prazo de espera que ninguém revoga vira casta.
+
+### 7.4 Entrar
+
+Entrar é um ato com dois lados, e segue a mesma corrente de pedido da RF-7:
+
+1. **Alguém pede ou é convidado.** O motivo fica com o pedido: fome, casamento, ofício que falta, briga no outro grupo.
+2. **Quem decide olha o que conhece.** Laço, o que se conta do pedinte, quanto o pote aguenta, que ofício traz. Quem não sabe nada pergunta a quem sabe.
+3. **A resposta não é só sim ou não.** Sim, sim com espera, sim sem voto, sim se trouxer algo, não agora.
+4. **Muda o cálculo de todos.** Um a mais é uma boca, dois braços, uma voz e uma história nova.
+
+O quanto o pote aguenta depende do que ele é. Saber e muro não acabam se vier mais um. Grão acaba. Turno de forno fica mais longo. Por isso o mesmo grupo pode abrir uma coisa e fechar outra, e a pergunta certa é: **o que piora para nós se ele entrar?**
+
+### 7.5 Sair
+
+| Quem sai sai… | Efeito |
+|---|---|
+| **sem nada** | segura as pessoas pelo que é comum; quem quer sair fica preso ao que não pode levar |
+| **com o que pôs** | sair é fácil e justo; o pote precisa ter com que pagar no dia |
+| **com a sua parte, ou a vende** | entra um estranho no lugar; alguém pode juntar muitas partes |
+| **depois de quitar** | protege quem emprestou; pode virar prisão por dívida |
+| **não pode sair** | o pote dura pela força e pede vigia |
+
+O estudo de Abramitzky sobre os kibutzim ajuda aqui. Eles repartiam por igual, e quem produzia mais saía mais. O que segurava era a **riqueza comum que não se leva embora**: onde havia mais, havia menos saída e mais igualdade. Quando muitos empobreceram, nos anos 1980, a saída cresceu e vários passaram a pagar por trabalho. A crença na igualdade também segurava. O tamanho do grupo, não.
+
+Para ver o mecanismo, um modelo de brinquedo, com vinte pessoas que fazem de 0,6 a 1,6 por dia:
+
+| Reparte por igual | O que a obra comum rende a cada um | Quem sai leva | Ficam (de 20) | O que faz, em média, quem ficou |
+|---|---|---|---|---|
+| tudo | 0 | nada | 4 | 0,7 |
+| tudo | 0,3 | nada | 16 | 1 |
+| tudo | 0,6 | nada | 20 | 1,1 |
+| tudo | 0,6 | a sua parte da obra | 4 | 0,7 |
+| metade | 0 | nada | 8 | 0,8 |
+| metade | 0,3 | nada | 20 | 1,1 |
+| metade | 0,3 | a sua parte da obra | 8 | 0,8 |
+
+Três leituras, que valem para o desenho e não como previsão:
+
+- Repartir **tudo** por igual sem nada em comum que valha a pena esvazia o pote pelo lado de quem faz mais.
+- Uma obra comum boa segura todo mundo **sem mudar a partilha**. É mais uma razão para a seção 6: canal e forno não só rendem, também dão motivo para ficar.
+- Deixar levar a parte é mais livre e desfaz a trava. Não há resposta certa: há um grupo que decide e vive com ela.
+
+### 7.6 Pôr para fora
+
+Expulsar é tirar todos os direitos de uma vez. Antes dela cabem perdas menores: a vez, o voto, um bem, uma temporada. O que precisa estar na regra, porque é aí que dói:
+
+- **Quem pode propor e quem decide.** Um só, a maioria, todos menos o acusado.
+- **O que ele leva.** Nada, o que pôs, a ferramenta.
+- **O que acontece com a casa.** Os filhos continuam de dentro?
+- **Se pode voltar**, e como.
+
+Existe também a expulsão que ninguém votou: parar de cumprimentar, esquecer de chamar, servir por último. Boehm descreve esse tipo de coisa como a forma comum de baixar a bola de quem quer mandar. No jogo já há zombaria de quem concentra demais (`polity.js`), e ela deve poder valer para quem abusa do pote.
+
+### 7.7 Grupos dentro e em volta
+
+- **Dois potes, uma pessoa.** Posso ser do celeiro do lugar, da turma da forja e da caixa do templo. Os deveres brigam (6.9), e a notícia passa por mim.
+- **Meio de dentro.** O genro que mora noutro grupo; o ferreiro que atende três aldeias. A regra `dentro(…, …)` trata os dois lados; falta permitir uma terceira faixa: conhecido com quem se tem trato.
+- **Porta por pacto.** Dois grupos podem combinar que os membros de um tiram no pote do outro na seca. É a federação menor que existe (15.8).
+
+## 8. Quem manda no pote
+
+A ficha tem dois campos, `faz` e `aplica`. Eles dizem **quem**. Esta seção diz **como** se decide, como alguém ganha e perde o cargo, e como o poder escorrega sem que ninguém note.
+
+### 8.1 Como é hoje
+
+- A assembleia do fundo (`conselhos.js`) só conta quem está perto na hora: três pessoas e 40% dos membros, no mínimo. Troca de regime com 55% dos votos, ou 65% quando o planejador se entrincheirou.
+- **O voto já pesa diferente:** vale mais o de quem põe e tira mais. Ninguém votou isso; é uma linha do código.
+- O planejador é escolhido junto com o regime. Para tirá-lo é preciso trocar o regime inteiro.
+- O delegado da federação cai sozinho quando tira muito mais que a média ou perde a confiança. Bom mecanismo, feito por conta e não por pessoas.
+- O grupo já tem peças melhores que o fundo não usa: limiar e quórum que mudam com a experiência (`regras.js`), iniciativa de uma minoria que contribui, voto separado por assunto (`social.js`).
+
+### 8.2 Seis jeitos de decidir
+
+| Jeito | A pergunta | Forte em | Falha típica |
+|---|---|---|---|
+| **todos de acordo** | "todos querem?" | grupo pequeno que vai conviver depois | um só segura tudo; a decisão sai fora da reunião |
+| **ninguém com objeção grave** | "alguém não consegue viver com isso?" | experimentar e rever | o tímido não fala; "grave" vira discussão |
+| **maioria** | "mais gente quer que não quer?" | grupo grande, assunto claro | quem perde sempre para de cumprir |
+| **sorteados** | "o que estes cinco acham, em nome de todos?" | assunto que pede tempo; medo de panelinha | os sorteados podem não saber |
+| **delegado** | "você decide por nós, dentro disto" | rotina, urgência | sabe mais que os outros e passa a decidir além |
+| **um só** | "o que eu acho?" | guerra, incêndio, viagem | decide pelo que lhe serve |
+
+Graeber lembra um motivo prático para o acordo de todos: onde ninguém pode obrigar, contar votos só mostra quem perdeu e o convida a ir embora. Onde há força, a maioria é mais barata.
+
+O mesmo conjunto de propostas, metade boa e metade ruim para o conjunto, passando por cada jeito:
+
+| Como decide | Boas que passam: 6 pessoas | 30 pessoas | Ruins que passam: 6 pessoas | 30 pessoas | Tempo gasto: 6 pessoas | 30 pessoas |
+|---|---|---|---|---|---|---|
+| todos de acordo | 26% | 0% | 0% | 0% | 72 | 1800 |
+| ninguém com objeção grave | 97% | 83% | 67% | 15% | 36 | 900 |
+| maioria | 75% | 96% | 4% | 1% | 36 | 180 |
+| cinco sorteados | 92% | 84% | 8% | 15% | 25 | 25 |
+| delegado | 92% | 84% | 7% | 15% | 6 | 6 |
+| um só | 69% | 66% | 32% | 32% | 0 | 0 |
+
+O modelo é de brinquedo, mas mostra o formato do problema. O acordo de todos quase não erra e **para de decidir** quando o grupo cresce. A maioria melhora com mais gente e custa cada vez mais tempo. O delegado é barato e bom enquanto conhece as pessoas; em grupo maior, erra como cinco sorteados. Por isso é razoável esperar que os grupos **mudem de jeito ao crescer**, e o jogo deve deixar isso acontecer pela conta do tempo gasto, sem limite escrito.
+
+### 8.3 O que vai na regra de decidir
+
+| Peça | Pergunta | Quando falta |
+|---|---|---|
+| **quem conta** | membro pleno, casa, parte, quem veio | briga sobre o voto do aprendiz |
+| **peso** | igual, por casa, por parte, por quanto pôs | quem põe mais quer mais voz |
+| **quantos bastam** | presença mínima e votos a favor | decisão de três numa tarde de chuva |
+| **assunto** | o que se decide assim e o que não | delegado muda a cota sozinho |
+| **quem põe em pauta** | qualquer um, uns tantos juntos, só quem preside | nunca se discute o que incomoda o chefe |
+| **aviso** | com que antecedência e a quem | votaram enquanto eu pescava |
+| **prazo** | até quando vale | a medida da seca continua na fartura |
+
+Nenhum grupo começa com essa lista. Cada peça aparece quando a falta dela dói, como a regra de aviso depois da votação escondida. Escrever ajuda: sem registro, "até a colheita" vira "sempre foi assim".
+
+**Mudar a regra de decidir** é outro andar. Se 55% podem mudar para "só o chefe decide", uma tarde basta para sempre. Muitos grupos pedem mais gente ou duas reuniões separadas para mexer nisso. É voto deles, e pode faltar.
+
+### 8.4 Chegar ao cargo
+
+Eleição, sorteio, rodízio, herança, saber fazer, ter fundado, ter dado muito, ter sido posto por fora, ou simplesmente **fazer sem que ninguém reclame**. Este último é o começo mais comum e já cabe no jogo: quem abre o celeiro toda manhã acaba com a chave.
+
+O cargo tem quatro partes que se votam em separado: **o que pode**, **até quando**, **o que recebe** e **a quem presta conta**. Um guarda de colheita escolhido por um ano, pago com parte das multas e que cai se dormir em serviço é a junção das quatro.
+
+### 8.5 Segurar quem manda
+
+| Freio | Como funciona | O que pede | Quando falha |
+|---|---|---|---|
+| **prazo e rodízio** | sai no dia certo | lembrar o dia; ter quem substitua | só ele sabe fazer |
+| **não repetir** | outro tem de aprender | gente suficiente | grupo pequeno |
+| **conta na saída** | não larga o cargo sem mostrar o que entrou e saiu | registro, ou o pote à vista | ninguém entende a conta |
+| **tirar a qualquer hora** | alguns pedem, os outros decidem | reunião fácil | ele controla a pauta |
+| **mandato preso** | leva a decisão pronta, não vota por si | saber o que foi combinado | aparece um caso novo |
+| **dois com a chave** | um não abre sem o outro | dois que não sejam cúmplices | viram amigos ou parentes |
+| **rir, desobedecer, evitar** | o chefe manda e ninguém vai | um grupo que combine só com o olhar | ele tem força paga |
+| **ir embora** | a casa se muda | ter para onde ir | terra cheia, cativeiro |
+
+Atenas usava vários ao mesmo tempo: sorteio, um ano, sem repetir, e exame das contas na saída. Os Haudenosaunee, segundo o que li em resumo, deixavam às mulheres mais velhas do clã tirar o chefe que não as ouvia: **quem escolhe não é quem ocupa**. O jogo não recebe nenhum desses arranjos; recebe os freios, soltos.
+
+**Falar ou sair** (Hirschman). Quem não gosta do rumo tem duas saídas. Se ir embora é fácil, os que mais entendem vão primeiro e o pote perde quem reclamaria melhor. Se é impossível, sobra falar, fingir ou sabotar. O apego ao lugar segura a saída e dá força à fala, ou a cala. O jogo já tem laço, rancor e êxodo (`regras.js`); falta ligar isso ao pote.
+
+### 8.6 Como o poder escorrega
+
+Michels dizia que toda organização grande acaba na mão de poucos. É tendência, não lei: há associações que resistiram porque os membros participavam, a notícia corria por fora da direção e o cargo rodava. No jogo, a captura deve sair de passos pequenos, todos razoáveis:
+
+1. Ana cuida do celeiro porque mora perto.
+2. Ela sabe o que há, e os outros perguntam a ela.
+3. A reunião aceita o que ela propõe, porque ninguém tem número melhor.
+4. Ela guarda um pouco para a emergência, sem contar.
+5. Alguém pede para ver, e ouve que está tudo certo.
+6. O filho dela aprende a tarefa.
+
+**Nenhum passo é uma ação "capturar".** São atos comuns, e cada um muda o que os outros sabem. O grupo sem regra nenhuma não está a salvo: Freeman mostrou que, quando se diz que não há chefe, há um grupo de amigos que decide e a quem ninguém pode cobrar.
+
+**A medida que fica.** Seca, guerra e incêndio pedem um só mandando. Depois, a emergência acaba e o cargo não: há guardas para sustentar, hábito, e quem ganhou com ele. A regra `se(crise, …)` precisa dizer **quem declara o começo, quem declara o fim** e o que acontece se ninguém declarar. Se quem declara o fim é quem perde o poder, o fim demora.
+
+### 8.7 O que se vê
+
+Quem decidiu, com quantos, em quanto tempo; quem propôs e quem ficou calado; há quanto tempo a mesma pessoa tem a chave; o que ela tirou comparado com os outros. É o bastante para o jogador perceber a captura antes dos personagens, ou depois.
+
+## 9. Conferir, cobrar e julgar
+
+Regra sem isto é desejo. As pessoas cumprem por hábito, por acharem justo, por vergonha e por medo, mas quase sempre com uma condição: **cumpro se os outros cumprem** (Levi, Ostrom). Conferir serve menos para pegar o ladrão do que para mostrar aos honestos que não são bobos.
+
+### 9.1 Como é hoje
+
+- A cota do fundo é um limite que **não se consegue passar**. Quem quer mais saqueia, que é outra ação. Não há como levar um pouco a mais, anotar errado ou esquecer de devolver.
+- O grupo já tem uma escada em `polity.js`: advertência, multa que dobra, suspensão do poço, expulsão. Quem está faminto é perdoado, e quem flagra fica com a multa. A escada é a **mesma para todos** e não foi votada.
+- Há mediador (`mediacao.js`), juiz com autoridade de grupo e tipos de resposta moral, de vingança a tribunal (`moral.js`).
+- `conduct.js` já guarda prova, desculpa e "senão" para cada cláusula. O pote não usa.
+
+### 9.2 Quem olha
+
+| Quem confere | Por que faria | Custa | Falha |
+|---|---|---|---|
+| **quem vem depois** | o meu turno começa quando o seu acaba | quase nada | os dois combinam |
+| **todos, de passagem** | vejo o pote quando venho buscar | nada | ninguém soma |
+| **a turma** | se um falta, os outros carregam | pouco | proteger o amigo |
+| **alguém pago por isso** | parte da multa, quinhão, comida | sustento | inventa falta, aceita agrado |
+| **alguém de fora** | não é parente de ninguém | viagem e tempo | não entende o que vê |
+| **a conta** | o que entrou menos o que saiu tem de estar lá | escrita e tempo | sabe que falta, não sabe quem |
+
+A lição mais útil de Ostrom é que **a boa regra se confere sozinha**. No rodízio de água, quem espera vigia quem usa, sem ninguém pagar. Isso vira um critério na cabeça de quem propõe: "e quem vai ver se cumprem?". Uma regra fácil de ver (um cesto por casa, na praça) pode vencer uma mais justa que ninguém consegue conferir.
+
+O que se confere também muda o que se faz. Conferir horas dá gente parada no lugar certo; conferir peso dá pedra ruim. É a falha das metas (6.5) vista do outro lado. Quando a tarefa tem um lado fácil de contar e outro difícil, cobrar só o fácil estraga o difícil.
+
+### 9.3 A falta tem tipos
+
+| O que aconteceu | O que o outro pode ver | Resposta que costuma fazer sentido |
+|---|---|---|
+| não pôde (doença, seca) | a pessoa e a roça | nada, ou ajuda |
+| esqueceu ou não entendeu | ela se espanta | lembrar, explicar |
+| discorda da regra | ela diz por quê | discutir a regra |
+| levou um pouco a mais | o estoque não fecha | cobrar, repor |
+| fez de novo | já aconteceu antes | aumentar |
+| vive disso | muitos contam o mesmo | tirar o acesso |
+
+**A pessoa que confere não vê o tipo.** Vê um fato e supõe. Aí entram laço, fama e preconceito: o mesmo punhado é esquecimento no primo e roubo no forasteiro.
+
+### 9.4 Cobrar em degraus
+
+Lembrar → cobrar diante dos outros → repor o que tirou → repor com trabalho → perder a vez ou o voto por um tempo → sair. Cada degrau é votável, e o grupo pode não ter nenhum.
+
+Sorteei 400 povos, que variam em quanto toleram, quantos espertos têm e quanto se ofendem, e comparei quatro penas:
+
+| Pena | Cumprem, na média: conferindo 6 de 30 | Povos em que quase ninguém cumpre mais | Conferindo 15 de 30 | Povos em que quase ninguém cumpre mais |
+|---|---|---|---|---|
+| nenhuma | 75% | 14% | 75% | 14% |
+| leve sempre | 75% | 14% | 75% | 14% |
+| pesada já na primeira | 55% | 39% | 35% | 64% |
+| em degraus | 80% | 13% | 75% | 15% |
+
+O resultado é mais modesto do que a fama dos degraus:
+
+- **A pena pesada logo na primeira falta foi a pior.** Ela atinge quem falhou por aperto, e essa pessoa e os seus deixam de colaborar. Conferir mais **piorou** as coisas nesse caso.
+- Os degraus ajudaram pouco. Sem pena nenhuma, três quartos continuaram cumprindo.
+- O modelo **supõe** que pena injusta ofende. Quem discordar disso discorda do resultado. O jogo deve tirar a ofensa do rancor e do laço, que já existem.
+
+Além da pena, conta o que acontece com **quem cobra**. Cobrar cansa, faz inimigo e o ganho é de todos. As pessoas cobram quando ficam com parte da multa, quando ganham respeito ou quando o prejuízo é delas. O espelho também precisa existir: quem acusa sem ver ou aceita agrado responde por isso.
+
+### 9.5 Quando os dois têm razão
+
+Muita briga não é falta: a regra é que serve aos dois. "Primeiro quem precisa" não diz se precisa mais a grávida ou o ferido.
+
+| Caminho | Como é | Bom quando | Risco |
+|---|---|---|---|
+| **os dois se acertam** | conversa, às vezes com comida | têm laço | o mais forte leva |
+| **um conhecido no meio** | propõe, não manda | os dois confiam nele | não acaba nunca |
+| **alguém decide** | juiz, mais velho, chefe | precisa terminar | favorece os seus |
+| **o grupo decide** | reunião | o caso interessa a todos | vira torcida |
+| **ler o que ficou escrito** | registro, título | os dois confiam na casa | texto velho para caso novo |
+| **sorte ou juramento** | varinha, altar | não há prova e é preciso seguir | quem perde não aceita |
+| **separar** | cada um para um lado | nada mais funciona | o pote racha |
+
+Barato, rápido e perto: é o que Ostrom acha nos comuns que duram. Um julgamento justo a dois dias de viagem não resolve briga de água.
+
+**A decisão vira regra.** O caso resolvido é lembrado, e o próximo será comparado com ele. É por aí que `precisar` ganha detalhes que ninguém votou: ferido antes de grávida, porque foi assim com Caio. Se a memória diverge, volta a briga.
+
+**Quem julga quem julga?** Quando a briga é entre um membro e quem aplica, o caminho não pode passar por quem aplica. Sem outro caminho, sobra calar, sair ou se juntar contra.
+
+### 9.6 Perdão, reparo e esquecimento
+
+- **Aperto geral** muda tudo. Numa vila japonesa contada por Ostrom, na crise dos anos 1930, quase todos tiravam lenha às escondidas, os vigias fingiam não ver, e o mato se salvou porque cada um se segurava. Noutra, na seca, os homens todos vigiavam a água juntos toda noite. A diferença: se um só puder arruinar os outros, não há tolerância.
+- **Reparar** é melhor que pagar quando o dano é no pote: repor, consertar, ensinar.
+- **Vencer.** Falta velha deixa de contar? Quem decide? Sem isso, uma ficha suja dura a vida toda, sobretudo se alguém a escreveu.
+- **Zerar as contas.** Quando metade deve mais do que consegue pagar, cobrar esvazia o grupo. Reis da Mesopotâmia anulavam dívidas de consumo de tempos em tempos, e deixavam as dos comerciantes. O jubileu já está em `regras.js`; o pote deve poder votar o seu.
+
+## 10. Corrigir o rumo
+
+O campo `acerta` da ficha tem seis respostas. Aqui está o que cada uma é como **ato de gente**, e não como fórmula.
+
+| Jeito | Quem faz o quê | O que precisa chegar a quem decide | Erro típico |
+|---|---|---|---|
+| **olhar o pote** | cada um vê e se segura, ou corre | nada, basta ir lá | quem mora longe se engana |
+| **costume** | repete o ano passado | nada | não vê a mudança |
+| **ordem** | um junta as notícias e manda | o que há, quem pode, o que falta | meta falsa, notícia velha |
+| **propostas** | cada um diz o que quer, vê a soma e refaz | o pedido de todos, várias vezes | tempo; quem fala melhor ganha |
+| **valor que muda** | alguém olha a sobra e mexe na tabela | só se sobrou ou faltou | não vê quem não pode pagar |
+| **trato a dois** | dois acertam entre si | o que os dois sabem | quem está fora paga o efeito |
+
+A mesma seca nos cinco primeiros: doze pessoas pediam doze cestos e agora só há sete.
+
+| Como corrige | Viagens perdidas até acertar | Acertou na vez | Falas gastas | Abaixo do mínimo no fim |
+|---|---|---|---|---|
+| costume | 150 | não acertou | 0 | 0 |
+| olhar o pote | 37 | 14 | 0 | 0 |
+| ordem | 15 | 4 | 0 | 0 |
+| propostas | 0 | 1 | 96 | 0 |
+| valor que muda | 10 | 7 | 0 | 6 |
+
+"Abaixo do mínimo" é quem ficou com menos do que precisa para viver. O brinquedo mostra o que cada um **esconde**. O costume manda gente ao celeiro vazio para sempre. A ordem acerta depois que a notícia chega. As propostas não erram nenhuma viagem e gastam conversa. O valor que muda acerta depressa **e deixa os seis de saldo pequeno abaixo do mínimo**, sem que a conta acuse nada: para quem olha a tabela, não falta mais.
+
+### 10.1 Qual serve para quê
+
+- **Quando errar a quantidade é desastre** (semente, água na seca), faz sentido decidir quantidade. Quando o que não se sabe é o **custo de cada um**, faz sentido mexer no valor (Weitzman).
+- **Quando uma tarefa depende da outra** (lenha, forja, enxada, roça), alguém precisa ver a corrente toda, ou os vizinhos da corrente precisam se avisar (Malone e Crowston).
+- **Quando o mundo muda devagar**, o costume é o mais barato e quase sempre certo.
+- **Quando se conhece todo mundo**, olhar e conversar resolvem. É por isso que vila pequena não tem plano nem tabela.
+- **Misturar é o normal.** Costume no dia a dia, ordem na enchente, valor para o que vem de fora, propostas para a obra grande. Na ficha, `bens` e `se` cuidam disso.
+
+Ninguém no jogo recebe essa lista. Ela serve para conferir, nas medidas, se os grupos que duram tendem a isso.
+
+### 10.2 Quando corrigir
+
+Corrigir custa, então a pessoa espera até doer. Três gatilhos, todos vividos:
+
+- **Sinal combinado.** "Quando a pilha baixar desta marca, reunimos." É barato, à vista de todos, e já vale sem escrita. Um risco na parede do celeiro faz o trabalho de um relatório.
+- **Alarme de alguém.** Quem viu fala mais alto do que o costume permite. Funciona se quem grita à toa perde crédito, e quem viu e calou também.
+- **Data marcada.** Depois da colheita se revê tudo. Protege contra a preguiça de rever e contra quem não quer rever.
+
+### 10.3 Corrigir demais
+
+Mudar a cota a cada notícia faz o pote balançar: sobra, abre; falta, fecha; e as pessoas passam a adivinhar a próxima mudança em vez de plantar. Quem espera corte corre para tirar antes. Por isso grupos escolhem **mexer pouco, mexer em data certa ou avisar antes**. No jogo, isso sai de graça se as pessoas lembrarem quantas vezes a regra mudou e confiarem menos nela.
+
+### 10.4 Aprender
+
+Corrigir muda o **quanto**. Aprender muda a **regra**. O segundo só acontece quando alguém liga o resultado à regra ("não foi a chuva, foi a semente que comemos"), e pode ligar errado. `causal.js` já guarda causas que a pessoa supõe. Dois grupos com a mesma seca podem tirar lições opostas, e as duas viram regra. Grupo que se fala compara; grupo isolado repete o erro com convicção.
+
+## 11. A vida de um pote
+
+Potes nascem, incham, racham, se juntam, quebram e acabam. Hoje o fundo tem só duas pontas: alguém constrói, ou ele apodrece.
+
+### 11.1 Como é hoje
+
+- **Nascimento.** Num grupo de três ou mais, alguém põe o depósito no meio dos abrigos (`fundogrupo.js`). Não há conversa sobre a regra: o fundo nasce com a cota do código.
+- **Racha.** O grupo se divide por laços (`social.js`, com lembrança em `subgrupos.js`). **O fundo não se divide.** Ele fica onde está, e quem mora perto continua usando.
+- **Fim.** Sem conserto, o depósito cai. **Tudo o que havia dentro se perde**, e os membros ficam sem fundo e sem nada nas mãos. Ninguém pensou em repartir antes.
+- **Tamanho.** Acima de oito pessoas, uma fração do estoque se perde por desencontro (`coordenacao.js`). É uma conta aplicada de cima, e não gente que se desencontra.
+
+### 11.2 Nascer
+
+| Como começa | Primeira ficha, sem ninguém votar | Primeira briga |
+|---|---|---|
+| cansaram de levar comida um ao outro | pertencer, olhando o pote | quem nunca põe |
+| sobrou colheita demais para uma casa | quem deixou pode reaver | alguém comeu o que era de outro |
+| um homem de posses dá a todos | o que ele quiser | ele para de dar |
+| uma obra precisa de comida para quem trabalha | servir a um fim | acabou a obra e sobrou comida |
+| medo de assalto | guardar juntos, cada um com o seu | quem fica de guarda |
+| um templo recebe oferendas | de ninguém | quem fala em nome do deus |
+| alguém de fora manda juntar | dever | a quem isto serve? |
+
+A origem **marca, mas não prende**. Quem fundou espera voz maior, e o motivo vira história contada. Mudar depois custa mais do que teria custado no começo, porque já há quem viva daquilo. É a dependência do caminho de North, sem precisar de fórmula: basta que as pessoas lembrem e que alguém ganhe com o que está.
+
+### 11.3 Crescer
+
+Cada boca a mais traz um pouco de tudo: mais braços, mais fila, mais gente que não se conhece. O que aperta primeiro é a **conversa**. Com seis pessoas há 15 pares; com trinta, 435. Estudos sobre grupos que decidem juntos acham tensão já perto de meia dúzia de decisores. Nas colônias huteritas, um estudo achou o ponto de virada perto de 127 pessoas. Os números mudam de povo para povo, e **não devem entrar no código**; o que entra é o tempo gasto e a briga entre quem não se fala.
+
+Há mais de uma saída, e é bom que o jogo mostre todas:
+
+1. **Dividir** o pote.
+2. **Juntar por dentro**: as casas decidem, cada uma manda alguém. Seis casas de cinco conversam como seis pessoas.
+3. **Pôr um cargo** e aceitar o preço dele (8.6).
+4. **Festa, refeição comum, rito**: todos se veem num lugar só, e a notícia corre.
+5. **Escrever**, para não depender de todos lembrarem.
+6. **Encolher o assunto**: o pote grande cuida só da semente e da água; o resto volta às casas.
+
+### 11.4 Rachar
+
+Um pote racha por briga, por distância, por herança, por tamanho ou por escolha. A divisão planejada dos huteritas é o caso limpo: constroem antes o lugar novo, separam as famílias em dois grupos parecidos, dividem as tarefas e só na véspera sorteiam **quem vai**. Como ninguém sabe em que lado cairá, todos têm interesse em dividir direito.
+
+O que precisa ser respondido, e hoje não é:
+
+| Pergunta | Respostas possíveis |
+|---|---|
+| Quem fica com o lugar? | os mais numerosos, os que moram perto, quem fundou, sorteio |
+| Como se divide o estoque? | por boca, por quanto cada um pôs, metade, quem corre primeiro |
+| E o que não se divide? | forno por turno, venda e partilha do preço, um paga ao outro |
+| E as dívidas? | seguem a pessoa, ficam no lugar, são perdoadas |
+| E a regra? | os dois levam a mesma; em um ano já serão duas |
+| Continuam ligados? | nada, pacto de socorro, conta entre os dois, um fundo de fundos |
+
+"Um corta, o outro escolhe" é uma resposta que não pede juiz e que duas pessoas brigadas conseguem usar.
+
+### 11.5 Juntar
+
+Dois potes se juntam porque um não aguenta sozinho, porque há obra grande demais, por casamento, por conquista ou porque trocam tanto que cansaram de acertar. Cada um chega com sua ficha, e **alguém perde regra**. Caminhos: vale a do maior; vale a mais simples; cada bem fica com a melhor das duas; ou juntam só um bem e o resto continua à parte. O último é o mais barato de propor e de desfazer. O que era conta de um lado precisa ser reconhecido pelo outro, ou os que puseram mais recomeçam do zero e se lembram disso.
+
+### 11.6 Crise
+
+| Crise | O que se vê antes | Saídas | O que decide |
+|---|---|---|---|
+| **pote vazio** | viagens perdidas | cortar, pedir fora, fechar, emprestar | reserva e vizinhos |
+| **ninguém põe** | sempre os mesmos carregam | cobrar, trocar a razão de dever, menor | se viram os outros pondo |
+| **todos querem tirar hoje** | notícia ruim que corre | fila, parte igual, quem precisa antes, fechar, socorro (16.3) | confiança em quem guarda |
+| **briga sobre a regra** | duas versões contadas | ler, votar, dividir por bem, rachar | se há versão escrita |
+| **quem cuidava morreu** | só ele sabia | aprender de novo, chamar de fora, simplificar | se ensinou alguém |
+| **captura** | reunião vazia, conta que não abre | tirar, sair, outro pote ao lado | se há para onde ir |
+
+A crise é a hora em que a ficha mais muda, porque o custo de continuar igual ficou à vista. Também é a hora de poder extraordinário (8.6).
+
+### 11.7 Acabar
+
+Acabar bem é possível, e o jogo deve permitir. Alguém percebe que ninguém mais usa, propõe fechar, e o grupo decide o destino do que resta:
+
+- volta a quem pôs, na proporção; por boca; a quem mais precisa; a outro pote; à festa de despedida;
+- as dívidas se quitam, se perdoam ou passam ao pote que herdar;
+- o lugar vira de alguém, de ninguém ou volta a ser terra aberta;
+- a história fica: quem viu um fundo quebrar é mais difícil de convencer no próximo, e quem viu um dar certo o propõe.
+
+**Mudar de natureza** também é um fim: o pote que virou balcão, templo ou tesouro do chefe continua no mesmo lugar, com o mesmo nome e outra ficha. Quase sempre foi aos poucos. Comparar a ficha de hoje com a da fundação mostra o quanto andou.
+
+## 12. O teste: 52 regimes na mesma ficha
 
 **Isto é prova de alcance, não catálogo do jogo.** Cada linha simplifica um caso que variou no tempo e no lugar. As porcentagens são ilustrativas. A parte entre colchetes é comentário.
 
-### 7.1 As fichas
+### 12.1 As fichas
 
 **No jogo**
 
@@ -540,64 +1028,64 @@ As casas vazias são combinações sem exemplo aqui: dever por ter causado e tir
 
 O outro lado da mesma ficha: quem deve, o que vem antes quando não dá para tudo e quem responde.
 
-| Regime | Quem deve | O que vem antes | Quem responde |
-|---|---|---|---|
-| Cota do fundo | `ofereceu` | hoje | cada um |
-| Fichas | `ofereceu` | hoje | cada um |
-| Plano | `poder[quem produz melhor o que falta]` | hoje | cada um |
-| Rodadas de proposta | `combinou` | hoje | cada um |
-| Panela da casa | `depois(posição, poder)` | hoje › safra › geração | a casa |
-| Partilha da caça (Hadza) | `poder` | hoje | a turma |
-| Mutirão com festa (minka) | `escolhe(recebeu, ofereceu)` | safra › obra | a casa |
-| Homem de renome | `escolhe(recebeu, ofereceu)` | safra | cada um |
-| Água por turno (huerta) | `parte[terra que rega]` | safra › obra | a casa |
-| Sorte do pinhal (Soria) | `pertencer` | geração | a casa |
-| Eira com quinhões (jajmani) | `posição` | hoje › safra › geração | a casa |
-| Caixa rotativa | `combinou` | safra | cada um |
-| Socorro mútuo | `combinou` | safra | cada um |
-| Banco de cereais da aldeia | `recebeu` | safra | a casa |
-| Chefia (Havaí) | `depois(posição, pertencer)` | safra › obra › geração | a turma |
-| Armazéns incas | `depois(posição, vez)` | obra › safra › geração | a turma |
-| Celeiros e templos do Egito | `depois(posição, vez)` | safra › geração › obra | a turma |
-| Rodízio das províncias (Ur III) | `vez` | hoje › safra | todos juntos |
-| Palácio de Micenas | `posição` | safra | a turma |
-| Bem doado para sempre (waqf) | `posição` | geração | cada um |
-| Tesouro da comunidade (zakat) | `poder[acima do mínimo]` | hoje › safra | cada um |
-| Celeiro de preço estável (China antiga) | `poder` | safra | a casa |
-| Despojo repartido | `posição` | hoje | a turma |
-| Planejamento soviético | `depois(posição, pertencer)` | obra › safra › geração › hoje | a turma |
-| Equipe da comuna chinesa | `depois(pertencer, posição)` | hoje › safra › obra | a turma |
-| Cota por casa e duas vias (China) | `parte[terra que usa]` | safra | a casa |
-| Autogestão iugoslava | `combinou` | safra › obra | a turma |
-| Plano indicativo (França) | `ofereceu` | obra › geração | a turma |
-| Licença por desempenho (Japão) | `combinou` | obra | a turma |
-| Racionamento por pontos | `pertencer` | hoje | a casa |
-| Previdência pública | `poder` | geração | cada um |
-| Socialismo de Lange | `combinou` | hoje › obra | cada um |
-| Plano em horas (Cockshott) | `combinou` | hoje › obra › geração | cada um |
-| Coordenação negociada (Devine) | `combinou` | hoje › obra | a turma |
-| Economia participativa (parecon) | `bens(estrago:causou, resto:depois(pertencer[parte igual do trabalho ruim], ofereceu))` | hoje › obra | a turma |
-| Comunismo de conselhos (GIK) | `combinou` | hoje › obra | a turma |
-| Comunalismo (Bookchin) | `depois(vez, ofereceu)` | hoje › obra › geração | todos juntos |
-| Comunismo em rede (Apolito) | `ofereceu` | hoje › geração | a turma |
-| Loja do tempo (Warren) | `combinou` | hoje | cada um |
-| Bolsa de trabalho (Owen) | `combinou` | hoje | cada um |
-| Crédito mútuo (LETS) | `recebeu` | hoje | cada um |
-| Banco mútuo (Greene) | `recebeu` | safra › obra | cada um |
-| Mutualismo de hoje e anarquismo de mercado | `combinou` | hoje › obra | cada um |
-| Cooperativa de consumo (Rochdale) | `escolhe(ofereceu, posição)` | hoje › geração | cada um |
-| Sociedade por partes | `parte` | obra | cada um |
-| Oficina com salário | `combinou` | hoje › obra | cada um |
-| Guarda de bens alheios | `combinou` | safra | cada um |
-| Celeiro com vales (Egito grego) | `depois(pertencer[imposto], combinou)` | safra | a casa |
-| Consignação | `combinou` | hoje | cada um |
-| Casa de compensação | `pertencer[os membros]` | hoje | todos juntos |
-| Banco central | `posição` | safra › obra | a turma |
-| Banco de alimentos com cotas | `ofereceu` | hoje | a turma |
+| Regime | Quem deve | O que vem antes | Quem responde | Quem é de dentro | Quem sai, sai |
+|---|---|---|---|---|---|
+| Cota do fundo | `ofereceu` | hoje | cada um | mora aqui | sem nada |
+| Fichas | `ofereceu` | hoje | cada um | mora aqui | sem nada |
+| Plano | `poder[quem produz melhor o que falta]` | hoje | cada um | mora aqui | sem nada |
+| Rodadas de proposta | `combinou` | hoje | cada um | mora aqui | sem nada |
+| Panela da casa | `depois(posição, poder)` | hoje › safra › geração | a casa | nasceu ou casou | sem nada |
+| Partilha da caça (Hadza) | `poder` | hoje | a turma | mora aqui | sem nada |
+| Mutirão com festa (minka) | `escolhe(recebeu, ofereceu)` | safra › obra | a casa | mora aqui | sem nada |
+| Homem de renome | `escolhe(recebeu, ofereceu)` | safra | cada um | foi aceito | sem nada |
+| Água por turno (huerta) | `parte[terra que rega]` | safra › obra | a casa | mora aqui | com a sua parte, ou a vende |
+| Sorte do pinhal (Soria) | `pertencer` | geração | a casa | nasceu ou casou | sem nada |
+| Eira com quinhões (jajmani) | `posição` | hoje › safra › geração | a casa | nasceu ou casou | sem nada |
+| Caixa rotativa | `combinou` | safra | cada um | foi aceito | depois de quitar |
+| Socorro mútuo | `combinou` | safra | cada um | pôs a entrada | sem nada |
+| Banco de cereais da aldeia | `recebeu` | safra | a casa | mora aqui | depois de quitar |
+| Chefia (Havaí) | `depois(posição, pertencer)` | safra › obra › geração | a turma | nasceu ou casou | sem nada |
+| Armazéns incas | `depois(posição, vez)` | obra › safra › geração | a turma | é obrigado | não pode sair |
+| Celeiros e templos do Egito | `depois(posição, vez)` | safra › geração › obra | a turma | é obrigado | não pode sair |
+| Rodízio das províncias (Ur III) | `vez` | hoje › safra | todos juntos | é obrigado | não pode sair |
+| Palácio de Micenas | `posição` | safra | a turma | é obrigado | não pode sair |
+| Bem doado para sempre (waqf) | `posição` | geração | cada um | qualquer um | sem nada |
+| Tesouro da comunidade (zakat) | `poder[acima do mínimo]` | hoje › safra | cada um | nasceu ou casou | sem nada |
+| Celeiro de preço estável (China antiga) | `poder` | safra | a casa | é obrigado | não pode sair |
+| Despojo repartido | `posição` | hoje | a turma | foi aceito | sem nada |
+| Planejamento soviético | `depois(posição, pertencer)` | obra › safra › geração › hoje | a turma | é obrigado | não pode sair |
+| Equipe da comuna chinesa | `depois(pertencer, posição)` | hoje › safra › obra | a turma | é obrigado | não pode sair |
+| Cota por casa e duas vias (China) | `parte[terra que usa]` | safra | a casa | é obrigado | não pode sair |
+| Autogestão iugoslava | `combinou` | safra › obra | a turma | trabalha aqui | sem nada |
+| Plano indicativo (França) | `ofereceu` | obra › geração | a turma | foi aceito | com o que pôs |
+| Licença por desempenho (Japão) | `combinou` | obra | a turma | foi aceito | sem nada |
+| Racionamento por pontos | `pertencer` | hoje | a casa | é obrigado | não pode sair |
+| Previdência pública | `poder` | geração | cada um | é obrigado | sem nada |
+| Socialismo de Lange | `combinou` | hoje › obra | cada um | trabalha aqui | sem nada |
+| Plano em horas (Cockshott) | `combinou` | hoje › obra › geração | cada um | trabalha aqui | com o que pôs |
+| Coordenação negociada (Devine) | `combinou` | hoje › obra | a turma | trabalha aqui | sem nada |
+| Economia participativa (parecon) | `bens(estrago:causou, resto:depois(pertencer[parte igual do trabalho ruim], ofereceu))` | hoje › obra | a turma | foi aceito | sem nada |
+| Comunismo de conselhos (GIK) | `combinou` | hoje › obra | a turma | trabalha aqui | sem nada |
+| Comunalismo (Bookchin) | `depois(vez, ofereceu)` | hoje › obra › geração | todos juntos | mora aqui | sem nada |
+| Comunismo em rede (Apolito) | `ofereceu` | hoje › geração | a turma | qualquer um | sem nada |
+| Loja do tempo (Warren) | `combinou` | hoje | cada um | qualquer um | sem nada |
+| Bolsa de trabalho (Owen) | `combinou` | hoje | cada um | qualquer um | com o que pôs |
+| Crédito mútuo (LETS) | `recebeu` | hoje | cada um | foi aceito | depois de quitar |
+| Banco mútuo (Greene) | `recebeu` | safra › obra | cada um | pôs a entrada | depois de quitar |
+| Mutualismo de hoje e anarquismo de mercado | `combinou` | hoje › obra | cada um | foi aceito | com o que pôs |
+| Cooperativa de consumo (Rochdale) | `escolhe(ofereceu, posição)` | hoje › geração | cada um | pôs a entrada | com o que pôs |
+| Sociedade por partes | `parte` | obra | cada um | pôs a entrada | com a sua parte, ou a vende |
+| Oficina com salário | `combinou` | hoje › obra | cada um | foi aceito | sem nada |
+| Guarda de bens alheios | `combinou` | safra | cada um | qualquer um | com o que pôs |
+| Celeiro com vales (Egito grego) | `depois(pertencer[imposto], combinou)` | safra | a casa | qualquer um | com o que pôs |
+| Consignação | `combinou` | hoje | cada um | qualquer um | com o que pôs |
+| Casa de compensação | `pertencer[os membros]` | hoje | todos juntos | foi aceito | depois de quitar |
+| Banco central | `posição` | safra › obra | a turma | foi aceito | depois de quitar |
+| Banco de alimentos com cotas | `ofereceu` | hoje | a turma | foi aceito | sem nada |
 
 Para refazer: `node ensaios/scripts/ensaio-gramatica-regimes.cjs --tabelas`.
 
-### 7.2 O que separa cada família
+### 12.2 O que separa cada família
 
 **Partilha da casa e da aldeia.** Quase não há centro nem conta. Muitas vezes a iniciativa é de quem *pede*, e recusar custa a relação (Peterson, Woodburn, Widlok). Turno e sorteio aparecem quando o bem não se divide ou ninguém confia em quem dividiria.
 
@@ -625,13 +1113,24 @@ Para refazer: `node ensaios/scripts/ensaio-gramatica-regimes.cjs --tabelas`.
 
 **Comerciais.** O elo é por conta ou por título. A cooperativa de consumo devolve a sobra a quem comprou; a sociedade por partes, a quem investiu. A diferença entre as duas é uma palavra na ficha, `contribuir` ou `parte`, e uma na regra: um voto por pessoa ou por parte.
 
-### 7.3 O que a gramática não resolve
+**O que favorece e o que trava cada família.** Serve para ler as partidas, e nunca para empurrá-las:
+
+| Família | Costuma aparecer onde | Costuma travar quando | Primeira peça que muda |
+|---|---|---|---|
+| casa e aldeia | poucos, vizinhos, bem que não dura | chega gente que ninguém conhece | quem é de dentro |
+| antigos, com centro | terra boa e difícil de largar, grão que se guarda, ameaça | o centro não protege, ou há para onde fugir | a finalidade engole o resto |
+| Estado moderno | escrita, obra encadeada, pressa | quem informa é quem será cobrado | trocas por fora |
+| modelos de plano | contas confiáveis e gente que lê | bens demais, gostos que mudam | valor que muda entra ao lado |
+| sem Estado | confiança, tempo para falar, saída livre | o grupo cresce mais que a conversa | delegado, depois cargo |
+| comerciais | gente de fora, bens variados, registro | quem precisa não tem com que pagar | regra de fome |
+
+### 12.3 O que a gramática não resolve
 
 - **Não diz quem ganha.** Duas fichas iguais dão resultados diferentes conforme gente, lugar e memória.
 - **Não captura o nome que as pessoas dão.** Um chefe pode chamar de dádiva o que é tributo. A crença sobre a regra vive em `reify.js` e em `ideology.js`, e a distância entre o nome e o fato deve ser visível.
 - **Não substitui a história.** Um regime é também quem o fundou, a quem prejudicou e o que veio antes.
 
-## 8. Regimes que ninguém batizou
+## 13. Regimes que ninguém batizou
 
 Cruzando a entrada principal com a razão de saída, contando quantas fichas do catálogo ocupam cada casa:
 
@@ -658,9 +1157,9 @@ As casas vazias são combinações sem exemplo aqui. Várias fazem sentido, e se
 
 Cruzar com as outras peças abre mais: conferência feita por outro fundo; regra de fome que liga sozinha quando três pessoas dizem ter visto falta; delegado que recebe por sorteio; vale que vence para quem está saciado e não vence para quem guarda para a velhice.
 
-## 9. Dádiva, reciprocidade, partilha, redistribuição e troca
+## 14. Dádiva, reciprocidade, partilha, redistribuição e troca
 
-### 9.1 Cinco práticas, três perguntas
+### 14.1 Cinco práticas, três perguntas
 
 | Prática | Há pote? | Dar e receber são… | Quem decide o quanto |
 |---|---|---|---|
@@ -672,7 +1171,26 @@ Cruzar com as outras peças abre mais: conferência feita por outro fundo; regra
 
 Reunir é uma relação *dentro* de um círculo; reciprocidade é *entre* dois lados (Sahlins). Por isso o mesmo povo partilha em casa e troca na borda, e o jogo não deve pedir uma prática por povo.
 
-### 9.2 Como uma vira outra
+**Como distinguir pelos atos, sem perguntar o nome.** Quatro perguntas que o registro da partida responde:
+
+| | A volta foi combinada? | Quanto tempo até a volta? | O que acontece se não vier? | Vale para qualquer um? |
+|---|---|---|---|---|
+| dádiva | não | qualquer | mágoa, menos convites | não |
+| reciprocidade | por costume | uma safra | cobrança, depois distância | não |
+| partilha sob pedido | não | nunca, ou outro devolve | nada | os que estão perto |
+| redistribuição | pela regra | a do pote | o "senão" da regra | os de dentro |
+| troca | sim | na hora ou com prazo | briga, fama, registro | quase sempre |
+
+### 14.2 A distância muda a prática
+
+Sahlins desenha círculos: casa, linhagem, aldeia, povo, estranhos. Perto, dá-se sem contar. No meio, a volta deve equivaler. Longe, pechincha-se e até se engana. **A mesma moral julga diferente conforme o outro**: enganar o irmão é falta, enganar o estranho pode render elogio.
+
+- **A distância não é só parentesco.** Irmão que mora longe se trata como primo; vizinho antigo vira parente. No jogo ela já existe em pedaços: laço, casa, grupo, língua, rancor. Não precisa de um número novo.
+- **O pote encurta a distância.** Comer junto e trabalhar junto aproxima gente que se tratava como estranha. É um efeito de `pertencer` que não aparece na conta de grãos.
+- **Pessoas de posição fogem à regra.** De quem tem muito se espera que dê sem volta, mesmo a quem está longe. Dar assim faz o outro dever, e é um dos caminhos para o mando.
+- **Na fome os círculos mudam.** Às vezes se abrem (todos dividem), às vezes se fecham até a casa. Depende do quanto falta e de quanto tempo se espera que dure.
+
+### 14.3 Como uma vira outra
 
 Cada passagem nasce de algo vivido. Nenhuma é promoção, e todas têm volta.
 
@@ -689,18 +1207,46 @@ Cada passagem nasce de algo vivido. Nenhuma é promoção, e todas têm volta.
 | tributo | redistribuição | quem paga exige volta, ou o chefe precisa de lealdade | o centro tem força e não precisa agradar | `chiefly.js`, `estado.js` |
 | redistribuição | tributo | a volta encolhe e ninguém consegue sair | saída, revolta, conta aberta | `elite.js`, OR-9 |
 
-### 9.3 O que um pote faz com o comércio
+**A passagem mais delicada é a primeira conta.** Entre amigos, dizer "você me deve dois cestos" muda a relação, mesmo que seja verdade. Contar pode ofender, e não contar pode cansar. Pode-se contar por dentro e não dizer. O jogo tem as três coisas: a conta que a pessoa faz, a que ela diz e a que está escrita.
+
+**E a volta existe.** Dois mercadores que se dão bem param de acertar cada carga. Um pote de contas, depois de um incêndio, perdoa tudo e recomeça por boca. Quem ganhou muito dá uma festa para voltar a ser vizinho.
+
+### 14.4 Bens que não se misturam
+
+Em muitos lugares nem tudo troca por tudo. Entre os Tiv, descritos por Bohannan, havia três círculos: comida e panelas; barras de latão, gado e tecido branco; e casamentos. Trocar dentro de um círculo era comum. Subir de comida para latão dava orgulho; descer de latão para comida, vergonha. O dinheiro que servia para tudo, trazido pela colônia, desgastou as separações.
+
+Para o pote, isso serve de três maneiras:
+
+1. **Proteção.** Se comida não compra terra, quem junta comida não vira dono de tudo.
+2. **Desvio.** Quem achar a passagem entre dois círculos ganha muito, e o grupo vai chamar isso de esperteza ou de sujeira.
+3. **Regra.** É uma frase com `bens` e com quem: "sal e cobre se trocam com qualquer um; grão, só na fome; terra, nunca". Não precisa de peça nova. Precisa que o grupo possa **recusar uma troca entre dois bens**, o que hoje não existe.
+
+### 14.5 O que um pote faz com o comércio
 
 - **Atrapalha** quando garante o que se compraria, ou quando proíbe levar para fora.
 - **Ajuda** quando junta excedente que uma casa sozinha não junta, guarda para vender na falta, dá preço de referência ou garante a volta de quem viaja.
 - **Segura** o preço quando compra na fartura e vende na carestia. Perde se o estoque apodrece ou se o vendedor sabe quando ele vai comprar.
-- **Separa as esferas**: o grupo pode vetar pechincha de comida entre os seus e trocar cobre com estranhos. É uma frase com `bens` e `dentro`.
+- **Separa as esferas** (14.4).
 
 O comércio também mexe no pote. Cada bem que se vende fora ganha um custo de ser dado dentro, e quem tem o que vender pressiona por regra de contribuição ou por saída. Pessoas que recebem o mesmo vale e querem coisas diferentes trocam entre si, e desses acertos nasce um preço que quem planeja não pode ignorar (Mises). O jogo não precisa impedir: basta que isso exista e seja visível.
 
-## 10. Ligações com o resto do jogo
+**Preço justo.** Na fome, a multidão inglesa do século 18 não pedia comida de graça: exigia que se vendesse ao preço de costume e que o grão não saísse da região (Thompson). É `precisar` falando a língua de `pagar`. No jogo, quem vive isso pode propor teto de preço, proibição de levar para fora ou abertura do celeiro. O Estado já tem controle de preço (`estado.js`); o grupo, não.
 
-### 10.1 Os treze potes que o jogo já tem
+### 14.6 Trocar com estranhos sem se matar
+
+| Arranjo | Como protege | Parte do pote |
+|---|---|---|
+| **troca muda** | um deixa os bens e se afasta; o outro põe o que oferece; ninguém se vê | nenhuma |
+| **lugar neutro** | cidade ou praia onde nenhum lado manda e as contas têm testemunha, às vezes um deus | quem guarda o lugar cobra pouco para não perder a neutralidade |
+| **amigo do outro lado** | cada um tem um parceiro que responde por ele | o pote hospeda e alimenta |
+| **quem viaja em nome de todos** | o fundo junta a carga e divide o ganho e a perda | reúne o risco |
+| **dia marcado** | muita gente vê, e quem engana fica conhecido | cede o terreno e a paz |
+
+Para quem viaja com bens alheios, os contratos italianos da Idade Média são um bom exemplo de regra simples que responde à pergunta mais difícil, **quem perde se o barco afunda**. Num deles, quem ficou em terra pôs tudo, leva três quartos do ganho e sofre toda a perda. No outro, o viajante pôs um terço, os dois racham o ganho e cada um perde na proporção do que pôs. Na ficha: `parte` com perda dividida, sem juro. O jogo já tem viagem e consignação; faltam o capital de vários e a regra da perda.
+
+## 15. Ligações com o resto do jogo
+
+### 15.1 Os treze potes que o jogo já tem
 
 Cada um foi feito separado, com regra escrita no código. Na gramática ficam assim:
 
@@ -724,11 +1270,11 @@ O que isso mostra:
 
 - **O fundo comum obedece a quatro máquinas ao mesmo tempo**: a cota de `social.js`, o regime de `conselhos.js`, o critério de `partilha.js` e a ajuda de `previdencia.js`. Cada uma é votada, ou não, por conta própria. Podem se contradizer sem que ninguém no jogo perceba.
 - **O chefe sempre recolhe 0,25 e devolve pela mesma fórmula.** O grupo não pode propor outra coisa.
-- **O imposto sustenta guardas e prefeito.** Não há como os súditos votarem que ele vá para um canal ou para a fome.
+- **O imposto sustenta guardas e prefeito, e empresta a quem produz.** Não há como os súditos votarem que ele vá para um canal ou para a fome.
 - **Fundos aceitam fichas uns dos outros sem nada anotado.** O ensaio acusa: é a única ficha do motor que foge da gramática. O saldo entre fundos (`clearIn`, `clearOut`) é somado e pesa no voto de sair, mas **nunca é acertado em bens**.
 - **O vale do fundo já circula**, em `conta-racao.js`, mas fica fora da compensação de `compensacao.js`, que só junta dívida entre pessoas.
 
-### 10.2 Obrigações que nascem do direito
+### 15.2 Obrigações que nascem do direito
 
 Uma obrigação é o avesso de um direito: se alguém pode tirar, alguém deve deixar. A ficha gera as duas pontas.
 
@@ -745,78 +1291,220 @@ Uma obrigação é o avesso de um direito: se alguém pode tirar, alguém deve d
 
 As obrigações de **fazer** estão na seção 6. As duas usam a mesma gramática de `conduct.js` e `cond.js`. Um pacto entre duas pessoas pode apontar para o pote ("faço a tua parte nesta safra"), um pacto entre grupos pode ser um encargo em turma, e um dever para com o fundo pode virar pacto quando alguém só confia em palavra dada. O imposto em trabalho do Estado é a mesma coisa com outro dono.
 
-### 10.3 Casas de tabuletas e escrita
+### 15.3 Casas de tabuletas e escrita
+
+**O que se escreve** cresce por partes, e cada tipo muda uma razão diferente:
+
+| Escrito | Exemplo | Que razão fica possível em grupo grande | Quem pode torcer |
+|---|---|---|---|
+| **marca de dono** | sinal no pote ou no animal | depositar | quem copia a marca |
+| **recibo** | "entrou um cesto, de Beto" | contribuir | quem escreve a menos |
+| **saldo** | "Beto tem três" | contribuir com dívida | quem não anota a saída |
+| **lista** | quem é de dentro, quem precisa | pertencer, precisar | quem deixa um nome fora |
+| **trato** | "devolvo quatro na colheita" | devolver, garantia | quem guarda a única cópia |
+| **título** | "esta faixa é de Ana" | parte | quem registra primeiro |
+| **regra** | a ficha, com data | todas | quem lê para os outros |
+| **conta do conjunto** | entrou, saiu, deve sobrar | conferir quem aplica | quem fecha a conta |
+
+As primeiras tabuletas que se conhecem são quase todas assim: contas de grão, cerveja, ovelhas e gente. Histórias vieram muito depois. O jogo já segue essa ordem, com o recado curto antes do registro público (`prova-escrita.js`).
+
+**Contra a trapaça, antes de saber ler:**
+
+- **Vara partida.** Riscam-se os cortes e racha-se a vara; cada um fica com metade. Só encaixam uma na outra, e quem riscar mais um corte se entrega. Não precisa de escrita nem de casa.
+- **Bola de barro fechada.** As fichas ficam dentro e a marca delas por fora. Só se quebra se houver briga.
+- **Selo.** Diz quem fechou. Protege enquanto o selo não for copiado ou trocado.
+- **Duas cópias.** Uma na casa, outra com a pessoa.
+- **Testemunhas nomeadas** no próprio texto, que é escrito e memória ao mesmo tempo.
+- **Medo do deus.** Marcos de pedra da Babilônia traziam a doação e a maldição a quem a violasse. Vale para quem crê.
+
+São objetos feitos de madeira e barro que o jogo já tem. A **vara partida** é a peça que falta entre a memória e a tabuleta: permite dívida a dois sem escriba, e circula se alguém a aceitar.
+
+**O que a casa faz com o regime:**
 
 - O campo **prova** é lido do que existe, e não votado: sem objeto não há ficha, sem casa não há registro conferido.
 - A **regra** também se perde. Sem escrita, ela é o que cada um lembra dela. Duas pessoas podem ter versões diferentes de `depois(precisar, contribuir)`, e a briga é sobre a ordem. Escrita na casa, a versão tem data e autor.
 - Quem cuida da casa ganha poder sobre toda razão que depende de conta: contribuir, parte, pagar. Quase nenhum sobre pertencer e vez. O interesse do escriba num ou noutro regime sai daí.
-- Casa queimada: as razões que dependiam dela caem para a memória, com os erros da seção 3.3. O grupo pode honrar saldos lembrados, perdoar ou mudar de razão.
+- **Escrever endurece.** O costume muda sem que ninguém note; o texto, não. A regra que ficou velha na tabuleta vira arma de quem ela favorece.
+- **Quem lê decide o que está escrito.** Se só um lê, a casa é dele. Dois leitores que não se gostam conferem um ao outro.
+- **Casa queimada**: as razões que dependiam dela caem para a memória, com os erros da seção 3.3. O grupo pode honrar saldos lembrados, perdoar ou mudar de razão. Alguém pode ter motivo para o fogo.
 
-### 10.4 Informação
+### 15.4 Informação
 
-| Correção | O que precisa chegar a quem decide | Erro típico |
-|---|---|---|
-| olhar o pote | nada, basta ir lá | quem mora longe se engana |
-| costume | nada | não vê a mudança |
-| ordem | o que há, quem pode, o que falta | meta falsa, notícia velha |
-| propostas | o pedido de todos, várias vezes | tempo; quem fala melhor ganha |
-| valor que muda | só se sobrou ou faltou | não vê quem não pode pagar |
-| trato a dois | o que os dois sabem | quem está fora paga o efeito |
+A seção 10 diz o que cada jeito de corrigir precisa saber. Aqui, **por onde a notícia passa** e o que acontece com ela no caminho.
 
-Valor que muda não exige mercado: pontos ou horas que sobem quando o bem falta fazem o mesmo (Lange, racionamento). Quando errar a **quantidade** é desastre (semente, água na seca), faz sentido decidir quantidade. Quando o desconhecido é o **custo** de cada um, faz sentido mexer no valor (Weitzman). Ninguém no jogo recebe essa lição: ela serve para conferir, nas medidas, se os grupos que sobrevivem tendem a isso.
+| Por onde passa | O que leva bem | O que estraga | Já existe |
+|---|---|---|---|
+| **ver com os olhos** | quanto há, quem trabalha | só de perto e só agora | em parte: quem aplica o regime sabe o estoque exato |
+| **conversa e boato** | quem fez o quê, onde há | aumenta, encurta, muda de dono | sim, para pessoas; para o pote, não |
+| **reunião** | o que muitos sabem um pouco | fala quem tem voz | assembleia |
+| **sinal no lugar** (risco na parede, bandeira, fumaça) | uma coisa só, muito clara | quem não conhece o sinal | fumaça de aviso |
+| **mural** | ofertas e pedidos | fica velho; quem não lê | não (RF-22) |
+| **mercado** | o que falta e o que sobra | só mostra quem pode pagar | trocas, dia de feira |
+| **batedor, viajante** | o que há longe | conta o que interessa a ele | viagens |
+| **registro** | números e datas | o que ninguém pensou em anotar | casa de tabuletas |
 
-As instituições de informação (casa de registros, mural, batedor, mercado como lugar de notícia) são as mesmas da RF-13 à RF-22. A ficha diz quais fatos cada regime *precisa*; elas dizem quais ele *tem*. A diferença entre os dois é o tamanho do erro.
+**Cinco estragos, cada um com causa própria:**
 
-### 10.5 Custos de transação
+1. **Velha.** Era verdade ontem.
+2. **Arredondada.** "Está cheio" vira "sobra comida".
+3. **Interessada.** Quem será cobrado conta menos; quem quer verba conta mais. Carson: quanto mais alto o degrau, mais agradável a notícia.
+4. **Parcial.** Todos sabem que a casa de Beto passa fome, menos quem decide.
+5. **Que ninguém pôs em palavras.** Lina sabe quando a argila está boa e não sabe explicar. Só se passa fazendo junto.
+
+O remédio de cada uma é diferente: mais viagens; medida combinada; conferir sem depender de quem informa; dar voz a quem sabe; deixar decidir **quem está no lugar**. A quinta é a razão mais forte para um regime com decisão espalhada, e nenhuma escrita a resolve.
+
+**Quem precisa de quê.** A ficha diz quais fatos cada regime *precisa*; as instituições de informação dizem quais ele *tem*. A diferença entre os dois é o tamanho do erro. É uma medida só, e serve para comparar regimes sem dar vantagem a nenhum.
+
+**Variedade.** Quem regula precisa enxergar tantos tipos de situação quantos existirem (Ashby). Um centro com três categorias de casa decide mal numa aldeia com dez. Ele pode ganhar mais olhos, simplificar o mundo (uma só medida, uma só cultura, um só nome por pessoa) ou deixar parte da decisão embaixo. Scott conta o que acontece quando o Estado escolhe a segunda.
+
+**Segredo também é informação.** Esconder o pote cheio do coletor, o pote vazio do inimigo, o saber da forja do aprendiz. Regimes que exigem tudo à vista pagam isso em segurança.
+
+As instituições são as da RF-13 à RF-22: relato, mural, casa de registros, coletor, leitura das contas. Esta seção não acrescenta nenhuma; diz para que servem na ficha.
+
+### 15.5 Custos de transação
 
 Cada campo gasta um tipo de tempo, e `custos.js` já mede o tempo por pessoa.
 
-| Ato | Quem mais gasta |
-|---|---|
-| **falar** e reunir | propostas em rodadas; regra feita por todos |
-| **acertar valor** | pagar, trato a dois |
-| **conferir** | contribuir, finalidade, papel |
-| **provar que precisa** | precisar, entre quem não convive |
-| **vigiar a entrada** | pertencer, vez |
-| **cobrar** | dever, devolver |
-| **anotar e ler** | contribuir, parte, conta entre fundos |
+| Ato | Quem mais gasta | O que o encurta |
+|---|---|---|
+| **achar** com quem | trato a dois, pagar | dia e lugar marcados, mural |
+| **falar** e reunir | propostas em rodadas; regra feita por todos | delegado, costume, casas que mandam um |
+| **acertar valor** | pagar, trato a dois | tabela, medida comum |
+| **conferir** | contribuir, finalidade, papel | regra que se confere sozinha (9.2) |
+| **provar que precisa** | precisar, entre quem não convive | conviver; alguém que responda por mim |
+| **vigiar a entrada** | pertencer, vez | muro, lista, um só portão |
+| **cobrar** | dever, devolver | garantia, laço, fama |
+| **anotar e ler** | contribuir, parte, conta entre fundos | casa perto, vara partida |
 
-Não há tabela de custo por regime. O custo é o que cada um gastou, e entra no voto de manter ou trocar (RF-25). Um pote pode encarecer com o tamanho até compensar dividi-lo, e as metades continuam ligadas por `potes`.
+Não há tabela de custo por regime. O custo é o que cada um gastou, e entra no voto de manter ou trocar (RF-25).
 
-### 10.6 Cartório
+**Quem paga o custo não é quem ganha com ele.** Uma hora de reunião custa mais a quem tem criança pequena; conferir cansa o guarda e protege a todos; provar necessidade pesa sobre quem já está mal. Um regime pode sair barato na soma e caro para os mais fracos. A medida deve mostrar os dois.
 
-Não existe ainda como coisa no jogo; está desenhado em seis degraus na tarefa #653 (CT-9): testemunha, marco, tabuleta em casa, título, movimento e disputa. Liga-se aos regimes em quatro pontos:
+**Onde cada família economiza:**
 
-1. **Registro de partes.** A razão *parte* só vira herança, venda ou garantia com título lido por terceiros.
-2. **Fundação do pote.** Quem fundou, quem pode entrar, que ficha vale e desde quando. É a certidão do fundo.
-3. **Garantia.** Terra ou animal presos a uma dívida; sem isso o banco mútuo só empresta a conhecidos.
-4. **Bem sem dono.** O que foi doado para sempre a um fim precisa de alguém que lembre o fim depois que o doador morre.
+- *Casa e aldeia* quase não gasta em nada, porque a convivência já paga conferir, provar e cobrar. Perde isso quando cresce.
+- *Troca* poupa reunião e gasta em achar, acertar e conferir cada vez.
+- *Plano* poupa cada trato a dois e gasta em juntar notícia e em vigiar.
+- *Assembleia* poupa vigilância, porque quem decidiu cumpre mais, e gasta em fala.
+- *Contas* poupam discussão sobre quem fez, e gastam em anotar tudo, até o que não teria briga.
 
-O perigo também é regime: registrar como parte de um só a terra que era de todos muda a ficha sem voto. O título é prova, não cria direito sozinho.
+**Virada.** Um pote pode encarecer com o tamanho até compensar dividi-lo, e as metades continuam ligadas por `potes`. O contrário também: vizinhos que tratam todo dia do mesmo assunto poupam tempo juntando. É a pergunta de Coase, feita por gente cansada e sem fórmula: *quanto tempo perdi nisto este mês?*
 
-### 10.7 Estado
+**Custo que alguém fabrica.** Quem vive de resolver um problema não tem pressa de acabar com ele: o escriba que complica a conta, o guarda que inventa risco, o mercador que esconde o preço do outro lado do rio. Deve poder acontecer, e aparece como tempo gasto que sobe sem que nada em volta tenha mudado.
 
-O Estado é, na ficha, um pote que **não deixa sair** e que cobra. Quatro ligações:
+### 15.6 Cartório
 
-- **Deve** a ele: imposto em bens, em trabalho ou em vale próprio. Cobrar no próprio vale cria procura por ele (seção 11).
+Não existe ainda como coisa no jogo; está desenhado em seis degraus na tarefa #653 (CT-9): testemunha, marco, tabuleta em casa, título, movimento e disputa. Aqui, o que ele muda nos regimes.
+
+**Anotar o ato ou garantir o direito.** É a diferença mais importante, e vem da história do registro de terras:
+
+| | Guarda os papéis | Garante o dono |
+|---|---|---|
+| O que diz | "no dia tal, Ana disse que vendeu a Beto" | "o dono é Beto" |
+| Se Ana não era a dona | Beto perde; a casa só anotou | Beto fica; a casa repara quem perdeu |
+| Trabalho antes | pouco | conferir tudo para trás |
+| Trabalho depois | cada comprador pesquisa de novo | basta ler |
+| Precisa de | um lugar que não perca papéis | força, dinheiro para reparar erro, confiança |
+| Perigo | papéis que se contradizem | um erro vira verdade |
+
+A maioria das casas começaria pelo primeiro tipo. O segundo pede alguém que **responda pelo erro**, e isso é um pote: parte das taxas fica guardada para indenizar.
+
+**Cinco coisas que o cartório pode registrar de um pote:**
+
+1. **Fundação.** Quem fundou, quem pode entrar, que ficha vale e desde quando.
+2. **Partes.** A razão *parte* só vira herança, venda ou garantia com título lido por terceiros.
+3. **Garantia.** Terra ou animal presos a uma dívida. O que protege o próximo comprador não é a dívida existir, é ela **estar à vista**: na Ática antiga, uma pedra no campo avisava que aquela terra estava empenhada. Serve sem casa nenhuma.
+4. **Fim sem dono.** O que foi doado para sempre precisa de alguém que lembre o fim depois que o doador morre.
+5. **Mudança de regra e de cargo.** Quem pode assinar pelo pote hoje. Sem isso, o ex-guardião continua vendendo.
+
+**Como erra, ou é usado:**
+
+- Registrar como de um só a terra que era de todos muda a ficha sem voto. Quem escreve e chega primeiro ganha.
+- O costume que não cabe no formulário some: quem catava lenha no campo alheio nunca teve papel.
+- A venda sem registro continua acontecendo, e o papel se afasta do campo.
+- Duas casas, dois donos. Vence a mais ouvida.
+- O registro caro protege só quem pode pagar.
+
+O título é prova, não cria direito sozinho. Se ninguém em volta reconhece, é barro (`reify.js`, `direito.js`).
+
+### 15.7 Estado
+
+O Estado é, na ficha, um pote de que **não se sai** e que cobra. O que já existe: sete origens, imposto sobre a sobra de comida, guardas pagos, repasse a prefeitos, empréstimo com juro a súdito que produz, licença, pedágio, controle de preço e legitimidade (`estado.js`). O que não existe é o súdito propor **para que** serve o tesouro.
+
+**Cinco jeitos de arrecadar.** Hoje só há algo parecido com o primeiro, sobre a comida que passa de certo tanto em casa:
+
+| Jeito | O centro precisa saber | Quem carrega a safra ruim | Falha típica |
+|---|---|---|---|
+| **parte do que se colhe** | quanto cada um colheu | os dois | esconder a colheita; coletor em cada roça |
+| **quantia fixa** | quem existe | o súdito | arruína o pobre no ano ruim |
+| **dias de trabalho** | quem existe e está são | o súdito, em tempo | chamam na colheita |
+| **a aldeia responde** | só a aldeia | os vizinhos de quem faltou | o forte joga a conta no fraco; fugir prejudica quem fica |
+| **vender a cobrança** | quem paga mais pelo direito de cobrar | quem é cobrado | o cobrador espreme e vai embora; com o tempo, vira senhor |
+
+Cada um troca **informação por risco**. Quanto menos o centro sabe, mais empurra o risco para baixo ou a cobrança para terceiros. Na comuna russa, a aldeia toda respondia pelo imposto e redistribuía a terra entre as casas: **a conta comum e a terra comum se sustentavam uma à outra**. É um bom exemplo de regime que nasce de como o de cima cobra.
+
+**Por que alguém paga.** Medo, costume e uma troca: pago se recebo algo e se vejo os outros pagando (Levi). O saqueador que fica tem motivo para tirar menos e proteger mais, porque volta amanhã (Olson); quem teme cair amanhã volta a tirar tudo. No jogo, a frase cabe no que já existe: legitimidade, falta de dinheiro do governo e ameaça.
+
+**A barganha.** Quem tem para onde ir, esconde bem ou é indispensável consegue algo em troca:
+
+- que uma parte do tesouro vá por `precisar`, ou para o canal;
+- que a cobrança tenha teto e data;
+- que alguém deles veja a conta;
+- que o guarda não more na aldeia.
+
+Quem não tem nada disso paga e recebe pouco. **O tesouro acaba refletindo quem pode ameaçar ir embora**, e não quem mais precisa. É um resultado que o jogo pode mostrar sem escrevê-lo.
+
+**Quatro ligações com os potes de baixo:**
+
+- **Deve** a ele: imposto em bens, em trabalho ou em vale próprio. Cobrar no próprio vale cria procura por ele (seção 16).
 - **Faz a regra** de outros potes: licença, cota, preço, confisco. No campo `faz` aparece "centro de fora", e os membros podem obedecer, fingir ou esconder o pote.
-- **Usa os potes** como degraus: o conselho da aldeia recolhe por ele, como nas comunas e nas turmas do Egito.
+- **Usa os potes** como degraus: o conselho da aldeia recolhe por ele.
 - **Compete** com eles: a ração do Estado esvazia o socorro mútuo; o socorro mútuo tira do Estado a razão de existir.
 
-A origem do Estado (`estado.js` já tem sete) não fixa a ficha do tesouro. Súditos com força podem conseguir que uma parte vá por `precisar` ou para uma obra; é a barganha que move a legitimidade.
+**Como se escapa.** Celeiro escondido, colheita que não se conta (raiz que fica na terra em vez de grão), mudança para longe, mentira combinada, trabalho malfeito, casamento com o coletor. Cada uma tem custo e já tem quase todas as peças no jogo.
 
-### 10.8 Federações
+**Quem sucede.** Tesouro do governante ou tesouro do cargo? Hoje a comida do imposto entra na casa de quem governa. Enquanto for assim, a morte dele mistura herança e Estado. Separar os dois potes é uma mudança que alguém pode propor, e é uma das mais importantes que existem.
 
-`potes(A, B)` é uma federação: A reparte entre fundos, B dentro de cada um. O que se vota:
+### 15.8 Federações
 
-- **O que sobe.** Só informação; excedente; cota fixa; tudo.
-- **Quem senta em cima.** Delegado que se retira a qualquer hora, com mandato, por sorteio ou de cargo longo.
-- **O que desce, e por qual razão.** Um fundo pobre pode receber por precisar e dar por contribuir, e aí está a discussão entre regiões ricas e pobres, que a Iugoslávia viveu.
-- **Como sai.** `federacao.js` já tem saída livre. Falta acertar o que se deve ao sair.
+`potes(A, B)` é uma federação: A reparte entre fundos, B dentro de cada um. Hoje `conselhos.js` liga fundos **só de dois em dois**, faz valer a ficha um do outro e tem delegado que cai quando perde a confiança; `federacao.js` dá saída livre. Não há federação de três, nem nada que suba.
 
-Uma pessoa pode estar em potes que não coincidem: o do lugar, o do ofício, o da crença. Essas camadas cruzadas seguram a rede quando um nó cai (Apolito) e são o contrário de uma pirâmide.
+**O que pode subir**, do mais leve ao mais pesado:
 
-### 10.9 Outras ligações
+| Sobe | O de cima pode fazer | O de baixo perde |
+|---|---|---|
+| **notícia** | avisar quem tem sobra | segredo |
+| **conta** | acertar saldos (16.2) | poder dever sem que saibam |
+| **um pouco da sobra** | socorrer | um pouco de folga |
+| **cota fixa** | pagar gente, fazer obra | escolher no ano ruim |
+| **a regra** | igualar todos | o jeito próprio |
+| **tudo** | planejar | ser um pote |
+
+**Juntar ajuda quando a desgraça é de um só.** Quatro fundos, um deles de terra pobre, duzentas safras:
+
+| O que sobe | Seca num lugar só: falta por safra | Seca em todos | Falta no fundo pobre (seca num lugar) | O que cada fundo rico dá a mais do que recebe, por safra |
+|---|---|---|---|---|
+| nada | 1,4 | 2,8 | 1,3 | 0 |
+| um quinto da sobra | 0 | 0,9 | 0 | 1,5 |
+| toda a sobra | 0 | 1,3 | 0 | 2,1 |
+
+- Com seca num lugar só, subir **um quinto** da sobra já bastou. Subir tudo não ajudou mais: o celeiro de cima encheu, e o resto estragou.
+- Quando a seca é de todos, ninguém tem o que mandar. Só ajuda o que foi guardado antes. Rede de fundos vizinhos com o mesmo clima **parece** seguro e não é.
+- Os três ricos dão mais do que recebem, sempre. O pobre depende deles. É o começo da conversa sobre sair.
+
+**Dar sempre, por quê?** As respostas possíveis usam as mesmas razões da seção 3: porque somos o mesmo povo (*pertencer*), porque falta a eles (*precisar*), porque amanhã pode ser eu (*combinei*), porque compram o meu cobre, porque guardam a minha fronteira. Se nenhuma pega, os ricos pedem uma regra: teto do que se dá, prazo, obra que faça o pobre deixar de precisar. Países de hoje brigam com isso, e cada um mede "pobre" de um jeito: pelo que arrecada, pelo que gasta, ou pelos dois.
+
+**Quem senta em cima.** Delegado com mandato preso, rodízio, sorteio, o do fundo que hospeda, ou o do mais forte. Dois cuidados: quem **escolhe** o delegado pode ser diferente de quem **o tira**, e o hóspede do celeiro comum manda mais que os outros sem ter pedido.
+
+**O que fica embaixo.** Uma frase resolve metade das brigas: *o de cima só faz o que o de baixo não consegue fazer sozinho.* A outra metade é decidir quem diz que o de baixo não consegue.
+
+**Como uma liga de iguais vira império.** A liga de Delos mostra o caminho em passos pequenos: todos se juntam contra um inimigo; cada um pode mandar navios ou pagar; quase todos preferem pagar; quem recebe o dinheiro constrói a única frota; o tesouro se muda para a casa dele; quem tenta sair é trazido de volta à força. Ninguém votou "seremos tributários". O ponto que decidiu foi **trocar serviço por pagamento**: quem paga desaprende a se defender. No jogo, é a passagem de *contribuir* para *tributo*, com a mesma ficha dita e outra ficha feita.
+
+**Como sai.** Avisando, quitando, e com alguém que faça a conta. Quem sai devendo, quem sai com crédito e quem sai na véspera da seca são três brigas diferentes. O que foi construído em comum segue a tabela de 11.4.
+
+**Camadas que se cruzam.** Uma pessoa pode estar em potes que não coincidem: o do lugar, o do ofício, o da crença. Essas camadas seguram a rede quando um nó cai (Apolito) e são o contrário de uma pirâmide. Custam mais conversa, e a mesma pessoa acaba levando a notícia de um lado para o outro, com o poder que isso dá.
+
+### 15.9 Outras ligações
 
 | Parte do jogo | Do pote para ela | Dela para o pote |
 |---|---|---|
@@ -830,9 +1518,25 @@ Uma pessoa pode estar em potes que não coincidem: o do lugar, o do ofício, o d
 | Classe e elite | quem aplica come antes | quem tem mais quer *parte* e *pagar*; quem tem menos, *precisar* |
 | Facções | candidatos defendem fichas | racha do grupo racha o pote |
 
-## 11. Do fundo ao banco, e talvez ao banco central
+**Guerra.** Um pote cheio é motivo de ataque e meio de defesa. A guerra põe três perguntas à ficha: quem come antes (o guarda ou a criança), de quem é o que se trouxe e quem sustenta a família de quem não voltou. A partilha do saque é um regime inteiro, votado às pressas por gente armada; `exercito.js` já separa primeiro as famílias dos mortos, por regra fixa. O fundo que passa a alimentar um grupo armado o ano todo criou uma *posição* que não se demite facilmente (8.6). E vencer traz um pote novo: o dos vencidos, com gente que não pode sair.
+
+**Crença e rito.** O rito faz ao menos quatro serviços: reúne todos num dia certo, mostra quem veio, guarda bens que ninguém ousa tocar e dá motivo para cumprir sem vigia. Há estudos que ligam **exigências caras** (jejum, roupa, tempo) à duração de comunidades: quem não acredita de verdade não paga esse preço, e os que ficam confiam mais uns nos outros. No jogo, o custo do rito já existe em tempo e comida; a confiança que ele traz deve sair de **ver o outro pagar**, e nunca de um bônus. O dízimo já entra no fundo do templo por voto dos fiéis (`relig.js`): é uma entrada *dever* que só vale para quem crê, no meio de um fundo de todos. Quem não crê come dela?
+
+**Moral.** A mesma ficha é justa ou injusta conforme o que a pessoa preza. Quem preza igualdade tolera carona e odeia sobra na casa do guarda. Quem preza retribuição sente o contrário. Quem preza obediência não discute a cota, discute quem a mudou. A moral entra em **três lugares**: no que alguém propõe, no que alguém cumpre sem vigia e na raiva que sente da falta alheia. Também muda com a prática: criança criada em panela comum estranha conta.
+
+**Parentesco.** É o pote mais antigo, e concorre com todos. Quem guarda o celeiro tem irmão com fome. Favorecer os seus é falta para o fundo e dever para a casa, e os dois têm razão. Regras contra isso (cargo longe de casa, dois guardas de famílias diferentes) são propostas por quem não é parente. Casar pode juntar dois potes ou abrir a porta de um. Herdar levanta a pergunta que `pertencer` nunca responde: o lugar no pote passa ao filho?
+
+**Classe e elite.** Quem tem para onde ir negocia melhor. O dono de terra boa pode sair do fundo, e o fundo sabe. Por isso regras "de todos" se inclinam para quem ameaça sair, até o ponto em que os outros percebem que são mais (Roemer). A elite pode querer o pote forte (paga guarda, evita revolta) ou fraco (as pessoas precisam dela). `estratos.js` e `elite.js` já medem quem depende de quem; falta que isso apareça no que cada um **propõe**.
+
+**Facções.** Duas fichas defendidas por dois grupos que se odeiam deixam de ser fichas e viram bandeiras. As pessoas votam contra a peça certa porque foi o outro lado que propôs. Sinal disso: propostas iguais com sorte diferente conforme quem fala.
+
+**Ofícios.** O ferreiro que vive do pote depende dele, e o pote depende do ferreiro. Se só ele sabe, a regra é dele. Aprendizes baixam esse poder, e ele sabe disso. O fundo que paga por *formar* (6.5) está comprando a própria liberdade.
+
+## 16. Do fundo ao banco, e talvez ao banco central
 
 A pergunta era se isso é viagem. Não é: guardar, anotar, emitir vale, compensar e socorrer são os mesmos atos, um em cima do outro. Também não é destino. Houve câmaras de compensação que cumpriram parte do papel e nunca viraram banco central, e muitos bancos centrais nasceram do dinheiro que o rei precisava, e não da necessidade dos bancos.
+
+### 16.1 Oito degraus
 
 | Degrau | O que muda na ficha | O que pede | O que o jogo já tem | Como quebra |
 |---|---|---|---|---|
@@ -845,20 +1549,80 @@ A pergunta era se isso é viagem. Não é: guardar, anotar, emitir vale, compens
 | 7. **Emprestar o que não tem** | *devolver*; vales acima do estoque | medir risco, garantia | parte: `moeda.js` mede cobertura e corrida | corrida: todos pedem de uma vez |
 | 8. **Socorrer e vigiar** | `se(crise, ambos(parte[garantia], precisar), …)` | poder de olhar as contas dos outros | não | salva quem não devia, ou recusa e a crise se espalha |
 
-**Regras de honestidade para o jogo:**
+**1. Guardar.** Beto tem grão demais e casa molhada; Ana tem silo. O guardião vive da confiança e da taxa. A tentação nasce no mesmo dia: há vinte cestos que ninguém vem buscar. O primeiro empréstimo do guardião costuma ser **para ele mesmo**. Peças que alguém pode pedir: marca de dono, vara partida, testemunha na entrada, silo separado.
+
+**2. Passar no livro.** Beto deve a Caio, e os dois guardam com Ana. Em vez de carregar grão, dizem a ela. Pede que os três confiem na mesma anotação. É barato demais para não aparecer onde há escrita e muita dívida. O erro novo: Ana anota de um lado e esquece do outro.
+
+**3. Vale que circula.** Beto paga com o direito ao grão que está na casa de Ana. Caio aceita **porque acha que outro aceitará dele**. Aqui o pote ganha um poder que não tinha, e quem o segura pode não ser membro. Se o vale vale um cesto "de qualquer coisa boa", alguém entregará o pior cesto.
+
+**4. Aceitar o vale do vizinho.** Quem aceita está emprestando ao outro fundo, mesmo sem saber. Os vales ruins são gastos primeiro e os bons se guardam. Freios possíveis: desconto conforme a distância, limite, ir buscar o grão de tempos em tempos.
+
+**5. Acertar entre muitos.** Ver 16.2.
+
+**6. Guardar a reserva dos fundos.** Cansados de carregar grão nos dias de acerto, os fundos deixam um tanto no centro e pagam com isso. O centro passa a saber quem está mal antes de todos. Se ele também empresta e vende, usa o que sabe.
+
+**7. Emprestar o que não tem.** Como nem todos vêm no mesmo dia, dá para emitir mais vales do que há de grão. Isso **ajuda de verdade** quando financia semente que vira colheita, e só empurra a conta quando financia festa. O fundo não distingue os dois bem, e quem pede jura que é semente.
+
+**8. Socorrer e vigiar.** Um fundo são, sem grão hoje, precisa de ajuda por uma semana. Um fundo quebrado precisa fechar. **De fora, os dois parecem iguais**, e é por isso que quem socorre quer olhar as contas. A receita clássica do século 19 diz: emprestar muito, a juro alto, só com boa garantia, e avisar antes que fará isso. O aviso acalma, e também convida ao descuido.
+
+### 16.2 O acerto
+
+Dívidas em roda se anulam sem mover um grão. Fundos que se devem ao acaso, de três maneiras de acertar:
+
+| Fundos | Levar cada dívida: bens · viagens | De dois em dois | Todos num lugar |
+|---|---|---|---|
+| 3 | 20 · 5 | 10 · 3 | 3 · 3 |
+| 6 | 133 · 26 | 41 · 12 | 11 · 5 |
+| 12 | 637 · 123 | 191 · 58 | 63 · 12 |
+
+O saldo final de cada um é **exatamente o mesmo** nas três; o ensaio confere. O que muda é quanto se carrega e quantas viagens se faz. Com três fundos, tanto faz; com doze, sem um lugar comum quase ninguém acertaria. A vantagem cresce com o número de fundos e é o que faz alguém propor o dia de acerto.
+
+O preço está escondido: no acerto de todos, **se um não paga, a conta de todos muda**. Alguém tem de responder por ele: ninguém (refaz-se tudo), os outros em partes, ou o centro. Quem aceita responder vai querer escolher quem entra. É por essa porta que o centro começa a mandar.
+
+`compensacao.js` já anula marcas em roda entre pessoas, sem centro nenhum. Estender ao fundo é o passo pequeno.
+
+### 16.3 A corrida
+
+O medo sozinho derruba um fundo são. Se acho que os outros vão tirar, ir antes é a única coisa sensata, **mesmo sabendo que o fundo é bom**. Um exemplo: o fundo deve 160 cestos a 40 pessoas, tem 100 na mão e emprestou 60, que voltam como 66 na colheita, ou 30 se cobrados às pressas. Dez pessoas precisam do seu hoje; as outras trinta vêm por medo.
+
+| O que o fundo faz | Faltou hoje a quem precisava (de 40) | Pago no fim (de 160) | Gente que perdeu algo | O fundo segue |
+|---|---|---|---|---|
+| fila | 8 | 130 | 8 | não |
+| parte igual | 15 | 160 | 0 | sim |
+| fechar | 40 | 160 | 0 | sim |
+| primeiro quem precisa | 0 | 160 | 0 | sim |
+| socorro de fora | 0 | 160 | 0 | sim |
+
+- **Pagar por fila** é o que se faz sem pensar, e é o único jeito que mata o fundo: obriga a cobrar às pressas, e quem chegou tarde perde tudo.
+- As outras quatro salvam o mesmo fundo **com as mesmas pessoas e os mesmos grãos**. Diferem em quem espera.
+- *Fechar* salva o fundo e deixa os dez sem comer hoje. *Primeiro quem precisa* resolve, se der para saber quem precisa: com medo, todos dizem que precisam.
+- *Socorro de fora* só existe se houver um vizinho, e ele cobra.
+
+A escolha precisa ser possível **antes** da corrida. Um fundo que combinou "se todos vierem no mesmo dia, cada um leva uma parte" talvez nunca precise usar a regra.
+
+**A notícia.** A corrida nasce de alguém que viu o celeiro baixo ou não conseguiu tirar, e corre por conversa. Mostrar o estoque pode acalmar ou apavorar. Notícia falsa também derruba, e alguém pode espalhá-la de propósito.
+
+### 16.4 Regras de honestidade para o jogo
 
 - **Criar vale não cria comida.** O vale é direito. A soma dos direitos pode passar do que há, e isso fica à vista na medida.
-- **A corrida nasce de notícia.** Alguém vê o celeiro baixo ou não consegue sacar, conta aos outros, e cada um decide ir antes que acabe. O fundo pode pagar por fila, pagar uma parte a todos, fechar por um tempo ou pedir socorro. Cada resposta é uma partilha da seção 3.4.
 - **Conflito de interesse.** Um centro que também vende e empresta ao público tem motivo para deixar o concorrente quebrar. Vira centro de confiança se parar de competir, ou se os membros mandarem nele.
-- **Três portas para o topo.** A dos membros (a casa de acerto ganha poderes); a do governante (troca empréstimo por exclusividade do vale); a da federação (o fundo de fundos passa a guardar reserva). Mudam `faz` e `guarda`, e a quem ele serve.
-- **Caminhos vizinhos sem banco central.** Crédito mútuo entre muitos, sem reserva; celeiro que compra na fartura e vende na falta; banco mútuo com garantia e sem juro. São fichas diferentes a partir do mesmo degrau 3.
-- **Auxiliar do comércio.** Entre os degraus 1 e 4, o fundo já serve ao mercador: guarda a carga, honra o vale de quem chega de longe, junta capital de muitos para uma viagem e divide a perda. Quem fornece muito passa a pedir voto por parte, e é aí que o fundo comum pode deixar de ser comum.
+- **O topo é gente.** Alguém decide quem salvar, e tem primo.
+- **O banco não aparece por ter sido construído.** Aparece quando vários atos já existem e alguém os junta. Não deve haver obra "banco".
 
-## 12. Como as pessoas chegam a isso
+### 16.5 Portas, desvios e paradas
+
+- **Três portas para o topo.** A dos membros (a casa de acerto ganha poderes); a do governante (troca empréstimo por exclusividade do vale); a da federação (o fundo de fundos passa a guardar reserva). Mudam `faz` e `guarda`, e a quem ele serve.
+- **Caminhos vizinhos sem banco central.** Crédito mútuo entre muitos, sem reserva, com teto para dever conforme o que cada um consegue oferecer; celeiro que compra na fartura e vende na falta; banco mútuo com garantia e sem juro; casa de penhor que empresta parte do valor. São fichas diferentes a partir do mesmo degrau 3.
+- **Paradas estáveis.** Muito fundo fica no degrau 1 ou 3 a vida toda e está bem. Subir só interessa a quem sente o aperto do degrau em que está.
+- **Descidas.** Um calote grande devolve todos ao grão na mão. Quem lembra da quebra não aceita vale por uma geração.
+- **Auxiliar do comércio.** Entre os degraus 1 e 4, o fundo já serve ao mercador: guarda a carga, honra o vale de quem chega de longe, junta capital de muitos para uma viagem e divide a perda (14.6). Quem fornece muito passa a pedir voto por parte, e é aí que o fundo comum pode deixar de ser comum.
+- **A cooperativa no meio.** Em Mondragón, cada sócio tem conta própria com o que pôs e a sua parte dos ganhos, que leva ao sair; outra parte vai para reservas que não são de ninguém, e as cooperativas que vão bem ajudam as que vão mal. São três guardas da seção 3.6 no mesmo pote: *de quem deixou*, *de todos* e *entre potes*. Quando uma das grandes quebrou, a ajuda teve limite, e outras duas saíram depois.
+
+## 17. Como as pessoas chegam a isso
 
 Ninguém escolhe de uma lista. Muda **uma peça por vez**, por causa de algo vivido.
 
-### 12.1 De onde vem a proposta
+### 17.1 De onde vem a proposta
 
 | O que a pessoa viveu | O que ela pode propor |
 |---|---|
@@ -879,62 +1643,126 @@ Ninguém escolhe de uma lista. Muda **uma peça por vez**, por causa de algo viv
 
 O fato vem da memória da pessoa (`causal.js`), pesado pela sua moral, crença e perfil (RF-14). Quem nunca viu ficha não propõe ficha. O primeiro pote de um grupo nasce sem voto: gente que põe e tira no mesmo lugar e repete o que deu certo.
 
-### 12.2 O voto e a prova
+### 17.2 O voto e a prova
 
 1. Alguém diz a frase numa reunião, com o motivo.
 2. Cada um estima quanto teria recebido e posto **no tempo que viveu** se a regra fosse essa. Estima mal quanto menos souber.
-3. Decide quem o campo `faz` manda. Se for "costume", a mudança só vem com muita gente fazendo diferente.
+3. Decide quem o campo `faz` manda, do jeito que o grupo decide (8.2). Se for "costume", a mudança só vem com muita gente fazendo diferente.
 4. A peça fica em prova até passar uma colheita ou haver saques suficientes, e tem data para rever (RF-9).
 5. Na revisão, conta o que aconteceu, e não o prometido.
 
-**Mudar quem manda** (`faz`, `aplica`) mexe em todas as outras peças. O grupo pode pedir mais votos para isso, e essa exigência também é uma regra votada (`regras.js` já tem quórum que muda).
+**O que entra na conta de cada um.** Não é só grão:
 
-### 12.3 Mudança sem voto
+| O que pesa | Pergunta |
+|---|---|
+| **o que ganho e perco** | com a minha casa, a minha roça, a minha idade |
+| **o risco** | e se for eu o doente da próxima vez? |
+| **o que acho certo** | mesmo perdendo um pouco |
+| **quem propôs** | confio, devo, tenho raiva |
+| **o tempo** | quantas reuniões isto vai pedir? |
+| **se cumprirão** | regra boa que ninguém cumpre é pior que a atual |
+| **se dá para voltar** | se der errado, desfazemos? |
 
-Tão importante quanto a votada, e deve ser lida nas ações: o delegado que decide sozinho três vezes seguidas; a cota que ninguém mais cobra; o guarda que dá primeiro ao primo; o vale que os de fora já aceitam. O jogo compara a **ficha dita** e a **ficha feita**. Quando se afastam, quem percebe pode acusar, imitar ou propor que o costume vire regra.
+A última pesa mais do que parece. **Prova com data** é o que deixa votar em algo desconhecido, e é o que `conselhos.js` já faz com seis minutos por bem. Uma peça que não se desfaz (repartir a terra, vender o gado) pede mais certeza, e o próprio grupo tende a sentir isso.
 
-### 12.4 Complexidade tem preço
+**Julgar o que aconteceu é difícil.** Choveu mais no ano da regra nova. Foi a regra? As pessoas comparam com o ano anterior, com o vizinho ou com o que esperavam, e erram de jeitos diferentes. Quem propôs vê sucesso; quem perdeu a votação, fracasso. O jogo já compara com o resto do vale na conta do regime (`conselhos.js`); a pessoa só deve poder fazer isso **se souber** como foi o ano do vizinho.
+
+**Emendar.** Entre sim e não há "sim, mas os velhos não". Uma emenda é outra peça mudada na mesma frase, e costuma ser o que faz passar. Também é como a regra fica comprida (17.4).
+
+**Mudar quem manda** (`faz`, `aplica`) mexe em todas as outras peças. O grupo pode pedir mais votos para isso (8.3).
+
+### 17.3 Mudança sem voto
+
+Tão importante quanto a votada. O jogo compara a **ficha dita** e a **ficha feita**, e a distância cresce por caminhos conhecidos:
+
+| Como escorrega | Exemplo | O que se vê nos atos |
+|---|---|---|
+| **exceção repetida** | "só desta vez" pela quinta vez | saídas sem razão válida, sempre aceitas |
+| **desuso** | ninguém mais cobra a cota | faltas sem resposta |
+| **interpretação** | "precisar" passou a incluir a festa | a mesma razão com fatos novos |
+| **quem aplica decide** | o delegado resolve antes de perguntar | decisões sem reunião |
+| **coisa nova sem regra** | chegou o cobre, ninguém disse de quem é | cada um faz de um jeito |
+| **gente nova** | os filhos nunca ouviram o motivo | cumprem sem saber por quê, ou largam |
+| **em volta mudou** | a terra livre acabou | a mesma regra dá outro resultado |
+
+North nota que as regras de papel podem mudar num dia, e os costumes, não. Vale nos dois sentidos: uma votação que ninguém pratica não mudou nada, e uma prática que ninguém votou já mudou tudo.
+
+Quando a distância fica grande, quem percebe pode acusar ("não foi isso que combinamos"), imitar, propor que o costume vire regra ou calar e lembrar disso depois. **Perceber depende de saber a regra**, e por isso a distância cresce mais onde ela é comprida e não está escrita.
+
+### 17.4 Complexidade tem preço
 
 Cada junção é uma frase a mais para lembrar. Sem escrita, cada pessoa guarda a regra com o que ouviu, e as partes menos usadas somem primeiro. Regra comprida em grupo grande e sem escrita vira, na prática, uma regra curta. Ninguém limita o número: ele se limita.
 
-### 12.5 O que aparece na tela
+O preço aparece em quatro contas, e todas já têm onde ser medidas: **explicar** a quem chega, **aplicar** na hora (quem está na frente do celeiro não faz conta de três fatores), **conferir** e **discutir** cada caso de borda.
+
+**Por que a regra cresce mesmo assim.** Cada injustiça vira emenda, e cada emenda ajuda alguém que vai defendê-la. Tirar uma parte prejudica poucos que gritam e ajuda muitos que nem notam. Então ela só costuma encolher quando se esquece, quando o pote racha, numa crise ou quando alguém propõe **recomeçar simples**.
+
+**Atalhos que as pessoas inventam:**
+
+- Trocar um fato difícil por um fácil: "velho" no lugar de "não consegue trabalhar", "casa" no lugar de "boca". Fica barato e erra em casos conhecidos por todos.
+- Dizer o princípio e deixar alguém julgar: "quem precisar, com bom senso". Curto e forte na mão de quem julga.
+- Copiar a do vizinho inteira, até as partes que não servem.
+
+### 17.5 O que aparece na tela
 
 A ficha vira texto comum, sem nome de regime:
 
-> *No celeiro do Vale, cada casa deve pôr parte da colheita. Primeiro tira quem passa fome; o resto, por igual. O grupo faz a regra, e Ana cuida. As contas estão só na memória. Dois discordam sobre quem vem primeiro.*
+> *No celeiro do Vale, quem mora aqui pode entrar, e quem sai não leva nada. Cada casa deve pôr parte da colheita. Primeiro tira quem passa fome; o resto, por igual. Decidem juntos os que vierem, e Ana cuida da chave há três anos. As contas estão só na memória. Dois discordam sobre quem vem primeiro.*
+
+Em volta dela, cinco quadros pequenos:
+
+1. **O pote hoje.** Quanto há, quem deve, o que se está construindo e quanto falta.
+2. **A última mudança.** O que mudou, quem propôs, por quê, quantos queriam.
+3. **Dita e feita.** Só a maior diferença: "a cota é de um cesto; na prática, Rui tira três".
+4. **Linha da vida.** Nasceu, mudou, rachou, juntou, com o motivo de cada ponto.
+5. **Vozes.** Duas falas de quem discorda, com o motivo de cada um.
+
+Clicar numa pessoa mostra **a versão dela**: o que ela acha que é a regra, quanto acha que há, o que quer mudar. Clicar numa saída mostra a razão usada. É nesse contraste, entre a regra, o que foi feito e o que cada um pensa, que a história fica legível.
 
 O nome histórico mais próximo pode aparecer no painel de análise, com a distância: "parecido com socorro mútuo; difere em como se corrige". Nunca na decisão das pessoas.
 
-## 13. O que cada leitura ensina, e onde entrou
+## 18. O que cada leitura ensina, e onde entrou
 
 | Leitura | O que muda no projeto | Onde |
 |---|---|---|
-| Polanyi, Sahlins | centro, simetria e mercado são desenhos diferentes; dinheiro tem usos separados | 2.1, 9.1 |
-| Earle, Nakassis (Havaí, Micenas) | "redistribuição" não explica nada sozinha; mobilizar não é repartir; gargalos dão poder ao centro | 2.1, 7.2, OR-9 |
-| Gudeman | repartir o que dura × o que passa | 2.1 |
+| Polanyi, Sahlins | centro, simetria e mercado são desenhos diferentes; dinheiro tem usos separados; a distância muda a prática | 2.1, 14.1, 14.2 |
+| Earle, Nakassis (Havaí, Micenas) | "redistribuição" não explica nada sozinha; mobilizar não é repartir; gargalos dão poder ao centro | 2.1, 12.2, OR-9 |
+| Gudeman | repartir o que dura × o que passa; meio de dentro que vira herança | 2.1, 7.3 |
 | Ostrom; Schlager e Ostrom | regras em tipos separados; o direito é um feixe: acessar, tirar, gerir, excluir, passar adiante | 4.1, 4.3 |
 | Fiske | cada forma de relação usa uma medida: pertencer, ordem, diferença, razão | 3.1 |
-| Kornai; Ménard | escassez puxa coordenação por ordem; existe muita coisa entre empresa e mercado | 7.2, 5 |
+| Kornai; Ménard | escassez puxa coordenação por ordem; existe muita coisa entre empresa e mercado | 12.2, 5 |
 | Elster; Das; estudos de justiça local e de falência | partilhas quando não dá para todos, com quem prefere qual | 3.4 |
-| Peterson, Woodburn, Widlok; modelo da partilha Hadza (JASSS) | a iniciativa pode ser de quem pede; regras pequenas e separáveis reproduzem dados reais | 9.1, 14 |
-| Harrison, Roland (economia soviética) | meta informada pelo cobrado leva a esconder capacidade, estocar e trocar por fora | 7.2, 14 |
-| Lange, Mises, Barbieri | valor corrigido pela sobra; o que cada um sabe não cabe em relatório | 7.2, 10.4 |
-| Cockshott e Cottrell; GIK | contas em horas, vale que não circula, o que é grátis sai antes | 4.3, 7.2 |
-| Albert e Hahnel (parecon); Devine | rodadas em que quem propôs corrige; preço no dia a dia e investimento por voto | 7.2, 10.4 |
-| Apolito | camadas de comunidades cruzadas; escala sem informação vira mando | 7.2, 10.8 |
-| Bookchin | decide o lugar; delegado só executa | 4.1, 10.8 |
-| Carson; Warren; Owen; Proudhon; Greene | posse por uso, custo como limite do preço, crédito sem juro, mural de ofertas | 4.3, 7.2, 11 |
+| Peterson, Woodburn, Widlok; modelo da partilha Hadza (JASSS) | a iniciativa pode ser de quem pede; regras pequenas e separáveis reproduzem dados reais | 14.1, 19 |
+| Harrison, Roland (economia soviética) | meta informada pelo cobrado leva a esconder capacidade, estocar e trocar por fora | 12.2, 19 |
+| Lange, Mises, Barbieri | valor corrigido pela sobra; o que cada um sabe não cabe em relatório | 10, 12.2, 15.4 |
+| Cockshott e Cottrell; GIK | contas em horas, vale que não circula, o que é grátis sai antes | 4.3, 12.2 |
+| Albert e Hahnel (parecon); Devine | rodadas em que quem propôs corrige; preço no dia a dia e investimento por voto | 10, 12.2 |
+| Apolito | camadas de comunidades cruzadas; escala sem informação vira mando | 12.2, 15.8 |
+| Bookchin | decide o lugar; delegado só executa | 4.1, 15.8 |
+| Carson; Warren; Owen; Proudhon; Greene | posse por uso, custo como limite do preço, crédito sem juro, mural de ofertas | 4.3, 12.2, 16 |
 | Marx, Programa de Gotha | a ordem do que se separa antes de repartir | 4.2 |
-| Weitzman; Malone e Crowston | quando fixar quantidade, quando mexer no valor; coordenar é gerir dependências | 10.4 |
-| Beer e Ashby (cibernética) | quem regula precisa de variedade; níveis com autonomia e alarme que sobe | 10.4, 10.8, RF-24 |
-| Iugoslávia, China, França, Japão | quem investe, quanto vai por boca, cota e sobra, crédito como direção | 7.2, 10.7 |
-| Egito, Ur III, incas | finalidade primeiro, papel depois; rodízio; armazém na estrada | 7.2 |
-| Celeiros chineses; bancos de cereal africanos | comprar na fartura e vender na falta; calote de gente importante derruba o fundo | 9.3, 14 |
-| Rochdale; caixas rotativas; bem doado; racionamento por pontos | sobra por compra; vez por sorteio; finalidade perpétua; ponto que muda | 7.1 |
-| Banco da Inglaterra (história do acerto entre bancos); Suffolk; Nova York | do acerto a dois ao acerto geral, ao crédito e à vigilância; não é destino | 11 |
-| North; Coase; custos de transação | formas de alocar também são formas de poupar tempo de combinar | 10.5 |
+| Weitzman; Malone e Crowston | quando fixar quantidade, quando mexer no valor; coordenar é gerir dependências | 10.1 |
+| Beer e Ashby (cibernética) | quem regula precisa de variedade; níveis com autonomia e alarme que sobe | 10.2, 15.4, RF-24 |
+| Iugoslávia, China, França, Japão | quem investe, quanto vai por boca, cota e sobra, crédito como direção | 12.2, 15.7 |
+| Egito, Ur III, incas | finalidade primeiro, papel depois; rodízio; armazém na estrada | 12.2 |
+| Celeiros chineses; bancos de cereal africanos | comprar na fartura e vender na falta; calote de gente importante derruba o fundo | 14.5, 19 |
+| Rochdale; caixas rotativas; bem doado; racionamento por pontos | sobra por compra; vez por sorteio; finalidade perpétua; ponto que muda | 12.1 |
+| Banco da Inglaterra (história do acerto entre bancos); Suffolk; Nova York | do acerto a dois ao acerto geral, ao crédito e à vigilância; não é destino | 16 |
+| North; Coase; custos de transação | formas de alocar também são formas de poupar tempo de combinar | 15.5 |
+| Ostrom (vigiar, punir, resolver briga) | a boa regra se confere sozinha; pena leve primeiro; briga resolvida barato e perto; fronteira sozinha não basta | 7, 9 |
+| Abramitzky (kibutz) | quem produz mais sai primeiro; riqueza comum que não se leva segura as pessoas e a igualdade | 7.5 |
+| Huteritas; Johnson; Alberti (tamanho e divisão) | a conversa aperta antes da comida; dividir em dois iguais e sortear quem vai | 11.3, 11.4 |
+| Boehm; Freeman; Michels; Hirschman | zombaria e abandono seguram chefes; grupo sem regra também tem chefes; falar ou sair | 8.5, 8.6 |
+| Atenas (sorteio e exame das contas) | cargo curto, sem repetir, com conta na saída | 8.5 |
+| Levi; Olson | paga-se vendo os outros pagarem; quem volta amanhã tira menos | 9, 15.7 |
+| Thompson; Bohannan | preço justo na fome; bens que não trocam por todos os outros | 14.4, 14.5 |
+| Contratos de viagem italianos; montes de piedade; crédito solidário; Mondragón | quem perde se o barco afunda; penhor; alguém responde por mim; o que se leva ao sair | 4.3, 14.6, 16.5 |
+| Diamond e Dybvig; Thornton e Bagehot | o medo derruba fundo são; socorrer só quem é são, e avisar antes | 16.1, 16.3 |
+| Marcos babilônios, varas partidas, selos, registro de terras | prova sem escrita; anotar o ato não é garantir o dono | 15.3, 15.6 |
+| Liga de Delos; Haudenosaunee; ajuda entre regiões | trocar serviço por pagamento cria o império; quem escolhe não é quem ocupa; quem mede a pobreza | 8.5, 15.8 |
+| Comuna russa; cobrança arrendada; Scott | o jeito de cobrar molda a aldeia; o centro simplifica o que não enxerga | 15.4, 15.7 |
 
-## 14. Falhas que devem poder acontecer
+## 19. Falhas que devem poder acontecer
 
 Nenhuma é programada. São **testes**: se a condição ocorre e a falha nunca aparece, falta algo no motor.
 
@@ -959,8 +1787,22 @@ Nenhuma é programada. São **testes**: se a condição ocorre e a falha nunca a
 | **Meta órfã** | objetivo longo sem registro nem costume | some com a morte de quem o defendia |
 | **Reunião demais** | *propostas* + muita gente e bens | tempo de fala sobe, produção cai |
 | **Regra esquecida** | junções demais sem escrita | ficha dita e ficha feita se afastam |
+| **Porta aberta demais** | *qualquer um* + pote que acaba | entra gente, sai comida, some quem punha |
+| **Casta** | espera para ser membro sem data de fim | filhos de quem espera também esperam |
+| **Saem os que mais fazem** | tudo por igual + nada comum que segure | quem fica produz menos em média |
+| **Ninguém decide** | acordo de todos + grupo que cresceu | muitas reuniões, nenhuma mudança |
+| **Medida que fica** | *se(crise)* sem dizer quem encerra | poder de emergência na fartura |
+| **Vigia inventa** | paga por falta achada | faltas sobem sem o estoque cair |
+| **Castigo que afasta** | pena pesada em quem falhou por aperto | quem foi punido, e os seus, deixam de pôr |
+| **Justiça cara** | juiz longe | brigas velhas sem fim, depois racha |
+| **Balanço** | mexer na cota a cada notícia | abre e fecha, e todos correm antes |
+| **Quem não pode pagar some** | *valor que muda* sem mínimo | não falta nada na tabela e há fome |
+| **Pote que morre cheio** | fim sem regra | hoje, tudo se perde |
+| **Falso seguro** | federação de vizinhos com o mesmo clima | todos pedem no mesmo ano |
+| **Liga vira tributo** | trocar serviço por pagamento | um só tem a força; sair passa a custar caro |
+| **Papel contra costume** | título de um só sobre uso de muitos | quem usava perde sem ter sido ouvido |
 
-## 15. Medidas
+## 20. Medidas
 
 Todas lidas do que aconteceu, por pote e por período:
 
@@ -977,10 +1819,18 @@ Todas lidas do que aconteceu, por pote e por período:
 - **Cobertura**: bens no pote ÷ direitos já dados.
 - **Vida**: quanto durou, quantas mudanças de peça, por que morreu.
 - **Variedade**: quantas fichas diferentes existem no mundo ao mesmo tempo, e quantas sem nome conhecido.
+- **Porta**: pedidos de entrada, aceitos, recusados e à espera; quem saiu, por quê e o que levou.
+- **Quem sai**: o que faziam pelo pote os que saíram, comparado com os que ficaram.
+- **Decisão**: propostas, aprovadas, emendadas, desfeitas; pessoas presentes; tempo por decisão.
+- **Chave**: há quanto tempo a mesma pessoa aplica a regra; cargos que passaram do prazo.
+- **Cobrança**: faltas vistas ÷ faltas acontecidas; degrau em que pararam; quantas eram aperto.
+- **Brigas**: quantas, quanto duraram, por qual caminho acabaram, quantas voltaram.
+- **Correção**: tempo entre a falta aparecer e a regra mudar; viagens perdidas; gente abaixo do mínimo.
+- **Quem paga o custo**: tempo de combinar por casa, dos que têm mais e dos que têm menos.
 
 Resumo na tela com cinco delas (razões, carga, metas, centro e vida). O resto fica na análise.
 
-## 16. Peças para construir
+## 21. Peças para construir
 
 Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela desligada, estoque conservado a 1e-8, espelho para toda proibição, ninguém nasce sabendo, nenhum número ajustado para o resultado aparecer.
 
@@ -1009,13 +1859,13 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 
 ### OR-5. Propor uma peça
 - **Causa.** O fundo escolhe entre quatro pacotes, por uma fórmula com valor próprio para cada um.
-- **Mudar.** A proposta nasce do que a pessoa viveu, viu ou ouviu (12.1), muda uma peça e diz o motivo. O voto refaz a conta do tempo vivido. A regra comprida se perde na memória.
+- **Mudar.** A proposta nasce do que a pessoa viveu, viu ou ouviu (17.1), muda uma peça e diz o motivo. O voto refaz a conta do tempo vivido. A regra comprida se perde na memória.
 - **Aceite.** Mundos diferentes chegam a fichas diferentes. Nenhuma razão ganha sempre. Desligar a fala reduz as cópias entre vizinhos. Nome de regime não aparece no código da decisão.
 - Depende de OR-3, RF-9. Relacionadas: #527, #528.
 
 ### OR-6. Quem faz e quem aplica
 - **Causa.** Só existe "quem planeja", trocado junto com o regime.
-- **Mudar.** Dois campos com voto próprio, prazo, retirada do mandato, sorteio. Mudança sem voto detectada pelas ações (12.3).
+- **Mudar.** Dois campos com voto próprio, prazo, retirada do mandato, sorteio. Mudança sem voto detectada pelas ações (17.3).
 - **Aceite.** Um grupo tira o delegado sem mudar o resto. Uma captura acontece, é percebida por alguém e é contestada, ou não.
 - Depende de OR-2. Relacionadas: RF-8, RF-23, #528, #529.
 
@@ -1027,19 +1877,19 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 
 ### OR-8. Corrigir: ordem, propostas, valor, trato
 - **Causa.** O preço do fundo muda por uma fórmula que conhece tudo.
-- **Mudar.** Quatro jeitos de corrigir como atos. *Ordem* é pedido levado (RF-7); *propostas* são rodadas de fala; *valor que muda* é alguém que olha a sobra e altera a tabela; *trato* é conversa a dois. Combinam-se por bem.
-- **Aceite.** Choque de seca igual nos quatro: medir em quanto tempo e com quantos erros cada um se ajusta. Nenhum recebe vantagem direta.
+- **Mudar.** Quatro jeitos de corrigir como atos. *Ordem* é pedido levado (RF-7); *propostas* são rodadas de fala; *valor que muda* é alguém que olha a sobra e altera a tabela; *trato* é conversa a dois. Combinam-se por bem. Três gatilhos para corrigir (10.2): sinal combinado, alarme de alguém, data marcada.
+- **Aceite.** Choque de seca igual nos quatro: medir em quanto tempo, com quantos erros e com quanta gente abaixo do mínimo cada um se ajusta. Regra que muda toda hora é menos acreditada. Nenhum recebe vantagem direta.
 - Depende de OR-3, RF-2, RF-7, RF-18.
 
 ### OR-9. Chefe, imposto, reserva e botim com a mesma ficha
-- **Causa.** Tributo do chefe fixo em 0,25; imposto só paga guarda e prefeito.
-- **Mudar.** Migrar os outros potes do motor, um por vez. Os súditos podem propor razão de saída para o tesouro; o chefe pode aceitar, negar ou fingir.
+- **Causa.** Tributo do chefe fixo em 0,25; imposto só paga guarda, prefeito e empréstimo, e entra na casa de quem governa.
+- **Mudar.** Migrar os outros potes do motor, um por vez. Os súditos podem propor razão de saída para o tesouro; o chefe pode aceitar, negar ou fingir. Cinco jeitos de arrecadar (15.7), do que se colhe até a cobrança vendida. Tesouro do cargo separado do tesouro da pessoa, se alguém propuser.
 - **Aceite.** Com as fichas atuais, igual a hoje. Depois, aparece ao menos um caso de imposto com parte para fome ou obra, e um caso de promessa não cumprida.
 - Depende de OR-2, OR-6.
 
 ### OR-10. Portas para dádiva e troca
 - **Causa.** O fundo não compra, não vende e não recebe de fora.
-- **Mudar.** Entradas *vender* e *depositar*, saída *pagar*, regra `dentro`. Comprar na fartura e vender na falta como decisão de quem aplica. Passagens da tabela 9.2 contadas, não forçadas.
+- **Mudar.** Entradas *vender* e *depositar*, saída *pagar*, regra `dentro`. Comprar na fartura e vender na falta como decisão de quem aplica. Passagens da tabela 14.3 contadas, não forçadas. O grupo pode recusar a troca entre dois bens (14.4) e propor teto de preço na fome.
 - **Aceite.** Um grupo partilha comida entre os seus e troca metal com estranhos. O preço do vale sente a compra do fundo. A dádiva não desaparece quando o balcão existe.
 - Depende de OR-3, RF-18. Relacionadas: #648, #657.
 
@@ -1050,14 +1900,14 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 - Depende de OR-7, #653.
 
 ### OR-12. Fundo de fundos
-- **Causa.** A federação só faz valer a ficha alheia, e o saldo entre fundos nunca se acerta.
-- **Mudar.** `potes(A, B)`, com o que sobe, quem senta em cima, o que desce e o acerto na saída. Camadas que se cruzam.
-- **Aceite.** Saldo acertado em bens ou perdoado por voto. Fundo rico discute sair quando só dá. Fundo pobre atravessa uma seca com ajuda dos outros.
+- **Causa.** A federação liga fundos só de dois em dois, faz valer a ficha alheia, e o saldo entre fundos nunca se acerta.
+- **Mudar.** `potes(A, B)`, com o que sobe, quem senta em cima, o que desce e o acerto na saída. Três ou mais fundos. Camadas que se cruzam. Os seis graus do que sobe (15.8), votados um a um.
+- **Aceite.** Seca num fundo só é atravessada com pouca sobra enviada; seca geral, não. Saldo acertado em bens ou perdoado por voto. Fundo rico discute sair quando só dá. Fundo pobre atravessa uma seca com ajuda dos outros.
 - Depende de OR-6, OR-7. Relacionadas: `federacao.js`, #536.
 
 ### OR-13. Do vale ao acerto geral
 - **Causa.** Vale de fundo fica fora da compensação, e não há saque em massa.
-- **Mudar.** Degraus 1 a 7 da seção 11: guarda, transferência no livro, aceitação, acerto entre muitos, reserva no centro, empréstimo com garantia. A corrida sai de notícia que se espalha.
+- **Mudar.** Degraus 1 a 7 da seção 16: guarda, transferência no livro, aceitação, acerto entre muitos, reserva no centro, empréstimo com garantia. A corrida sai de notícia que se espalha, e as cinco respostas de 16.3 são regra que se pode combinar antes.
 - **Aceite.** Uma cena por degrau. Uma corrida que termina bem e outra que derruba o fundo. A comida total é a mesma antes e depois de emitir vale.
 - Depende de OR-7, OR-12. Relacionadas: #656, #657.
 
@@ -1103,41 +1953,81 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 - **Aceite.** Obra com meta de manter dura mais que a sem. Quem cavou e não ganhou resiste à próxima, ou exige parte na água.
 - Depende de OR-18, OR-19. Relacionada: `agua.js`, `capital-coletivo.js`.
 
+### OR-22. Quem é de dentro
+- **Causa.** Membro é quem depositou um pouco e mora perto. Ninguém aceita, recusa ou expulsa, e quem sai deixa tudo.
+- **Mudar.** Campo *dentro* com os sete jeitos e as cinco saídas (7.2, 7.5). Pedido de entrada com motivo e resposta, inclusive espera. Cinco direitos guardados à parte. Expulsão com as quatro perguntas de 7.6.
+- **Aceite.** Com o jeito atual escrito como ficha, partida igual. Depois: um pedido aceito, um recusado e um à espera em alguma partida; alguém sai levando o que pôs onde a regra deixa; aprendiz tira e não vota.
+- Depende de OR-1. Relacionadas: RF-7, `migrante.js`, `doentes.js`.
+
+### OR-23. Decidir e ocupar cargo
+- **Causa.** Um só jeito de votar, com peso por movimento que ninguém escolheu; o planejador só sai junto com o regime.
+- **Mudar.** Seis jeitos de decidir (8.2) com tempo gasto de verdade; peso do voto como peça votável; cargo com quatro partes (poder, prazo, sustento, a quem presta contas); os freios de 8.5 soltos. Usar o quórum que muda e a iniciativa de minoria que o grupo já tem.
+- **Aceite.** Um grupo que cresce muda de jeito por causa do tempo gasto. Conta de saída mostra um desvio. Emergência que ninguém encerrou é notada por alguém.
+- Completa OR-6. Depende de OR-2. Relacionadas: `regras.js`, #528, #529.
+
+### OR-24. Conferir, cobrar e julgar
+- **Causa.** Não se consegue burlar a cota, só saquear; a escada de penas é igual para todos e não alcança o pote.
+- **Mudar.** Levar a mais, esquecer e anotar errado passam a ser possíveis. Quem vê supõe o motivo. Degraus votados por pote, com reparo e perdão. Caminhos de 9.5, com o caso lembrado. Quem acusa sem ver responde.
+- **Aceite.** O mesmo ato é tratado como esquecimento num caso e roubo noutro, conforme o laço. Povos sem pena nenhuma continuam possíveis. O faminto perdoado e o faminto punido se comportam diferente depois. Estoque conservado.
+- Depende de OR-2, RF-2. Relacionadas: `polity.js`, `mediacao.js`, `moral.js`, `conduct.js`.
+
+### OR-25. Rachar, juntar e acabar
+- **Causa.** O grupo racha e o fundo não; o fundo abandonado perde tudo o que tem dentro.
+- **Mudar.** Começar pelo pequeno: **no fim do pote, o que resta vai a quem ainda usa**, por uma regra de partilha, em vez de sumir. Depois, racha com as seis perguntas de 11.4 e junção por bem.
+- **Aceite.** Nenhum estoque some quando um fundo acaba com gente viva em volta. Grupo que racha pode sair com dois fundos, com partilha contada. Quem viveu uma quebra vota diferente na próxima proposta.
+- A primeira parte não depende de nada. O resto, de OR-2 e OR-22. Relacionadas: `fundogrupo.js`, `subgrupos.js`.
+
+### OR-26. Como entra e de quem é
+- **Causa.** Depósito é só depósito: não se sabe se foi presente, cota, empréstimo ou guarda, nem de quem é o que está lá.
+- **Mudar.** Cada entrada grava a razão que **cada lado** entendeu (3.5) e o campo *guarda* é consultado na falta, na saída e no fim (3.6). Cota com três formas: quantia fixa, parte da colheita, dias.
+- **Aceite.** Uma briga nasce de duas leituras da mesma cesta. Um presente repetido vira cota sem voto. Safra ruim pesa diferente nas três formas de cota.
+- Depende de OR-2. Relacionada: RF-17.
+
+### OR-27. Prova antes da escrita
+- **Causa.** Entre a memória e a tabuleta não há nada que sirva para dívida a dois.
+- **Mudar.** Vara partida, marca de dono e marco de penhor: objetos de madeira, barro e pedra, que duram, se perdem e podem ser copiados. Marco avisa quem passa que a coisa está presa a uma dívida.
+- **Aceite.** Dívida entre conhecidos distantes cumprida mais vezes com a vara do que só de boca, porque a briga é menor, e não por bônus. Uma vara é aceita por um terceiro. Um comprador desiste ao ver o marco.
+- Depende de OR-4. Relacionadas: `prova-escrita.js`, #653.
+
 ### OR-15. Mostrar e medir
 - **Causa.** O painel mostra uma palavra: livre, fichas, plano, jfi.
 - **Mudar.** Frase da ficha, razões usadas, **quadro de objetivos** (o que se quer, quem defende, quanto falta, quem está devendo o quê), dita × feita, quem propôs a última mudança e por quê, semelhança com regimes conhecidos só na análise.
 - **Aceite.** Numa partida, dá para responder em um minuto: quem decide, quem come primeiro, o que se está construindo e quem trabalha nisso, o que mudou e por quê.
 - Pode começar logo depois de OR-1. Relacionada: RF-12.
 
-## 17. Ordem, e como encaixa nas peças RF
+## 22. Ordem, e como encaixa nas peças RF
 
 | Etapa | Peças novas | Junto com | Sugestão | O que se vê |
 |---|---|---|---|---|
 | A. Uma ficha | OR-1, OR-15 | RF-1, RF-12 | Claude 4; Claude 1 | todo pote diz a sua regra em português |
 | B. Uma máquina só | OR-2 | RF-4 | Claude 2 | o fundo deixa de se contradizer |
 | C. Saber e provar | OR-4 | RF-2, RF-3, RF-19, RF-20 | Codex | erro por não saber; escrita com motivo |
+| C2. A porta e o fim | OR-22, OR-25, OR-26 | RF-7, RF-17 | Claude 2; Claude 3 | gente aceita e recusada; nenhum estoque some quando um pote acaba |
 | D. Misturar e propor | OR-3, OR-5, OR-6 | RF-9, RF-14, RF-17 | Claude 3; Claude 1 | grupos com regras diferentes |
 | D2. Pedir e construir | OR-16, OR-17, OR-18, OR-19, OR-20, OR-21 | RF-1, RF-6, RF-7, RF-14, RF-15, RF-16 | Claude 1; Claude 2 | metas à vista, turnos, obras longas que param e voltam |
+| D3. Mandar, conferir, julgar | OR-23, OR-24 | RF-8, RF-23, #528, #529 | Claude 3; Codex | cargos que rodam, faltas com motivo, brigas que acabam |
 | E. Corrigir | OR-7, OR-8 | RF-7, RF-18, RF-21 | Claude 2; Codex | vales, ordens, rodadas |
-| F. Os outros potes | OR-9, OR-10, OR-11 | #648, #652, #653 | Claude 3; Codex | chefe, comércio e cotas na mesma língua |
+| F. Os outros potes | OR-9, OR-10, OR-11, OR-27 | #648, #652, #653 | Claude 3; Codex | chefe, comércio e cotas na mesma língua |
 | G. Entre fundos | OR-12, OR-13, OR-14 | RF-24, #656, #657 | Claude 1; Claude 2 | federação, acerto, corrida, socorro |
 
 - A etapa D2 pode começar por OR-16 logo depois da A, ao lado de B e C. É a que mais muda o que se vê.
 - A etapa A não muda nenhuma partida e pode começar sozinha.
+- A primeira parte da OR-25 (o que resta de um pote vai a quem o usa, em vez de sumir) é pequena, não depende de nada e corrige uma perda que já acontece. Pode ir na frente de todas.
 - `conselhos.js` com uma IA por vez.
 - As etapas F e G esperam um fundo que dure (RF-1). Num pote vazio nada disso aparece.
 - **RF que mudam:** RF-5 passa a ser OR-2, OR-3 e OR-7. RF-17 fica como o detalhe dentro de cada razão. RF-10 é a razão *papel*; RF-6, a razão *finalidade*. RF-7, RF-14, RF-15 e RF-16 continuam valendo e ganham estrutura na seção 6. As demais seguem como estão.
 
-**Prova final.** Oito mundos naturais, ligado e desligado, mais as cenas. O que se espera: mais fichas diferentes convivendo, sem mais fome por causa disso, e nenhuma razão vencendo em todos. O que faria rever o plano: todos os mundos chegarem à mesma ficha, ou o tempo de combinar comer a produção.
+**Prova final.** Oito mundos naturais, ligado e desligado, mais as cenas. O que se espera: mais fichas diferentes convivendo, sem mais fome por causa disso, e nenhuma razão vencendo em todos. O que faria rever o plano: todos os mundos chegarem à mesma ficha, ou o tempo de combinar comer a produção. Ver também se há potes que racham, se juntam e acabam: se nenhum acabar nunca, ou se todos acabarem, a vida do pote está errada.
 
 ### O que não entra
 
 - Os 52 regimes como opções, modelos prontos ou valores de partida.
 - Nota de "qualidade" para cada regime.
+- Tamanho máximo de grupo, prazo de cargo, número de degraus de pena ou parte que sobe à federação escritos no código. Os números das seções 7 a 11, 15 e 16 são de modelos de brinquedo.
 - Calcular o plano ótimo com todos os bens. Serve no máximo para comparar em teste.
 - Um módulo por autor ou por país.
 
-## 18. Fontes e limites da leitura
+## 23. Fontes e limites da leitura
 
 **Li o texto, inteiro ou nas partes que importavam:** o guia de economia participativa; os capítulos 4 a 7 e 10 do livro dos comunistas de conselhos holandeses; Apolito; o panorama de Bookchin sobre municipalismo; trechos de Carson; Mises sobre cálculo; a história do acerto entre bancos do Banco da Inglaterra; Earle e Nakassis; Ménard; Das; Harrison; capítulos de Roland; Cockshott e Cottrell; Malone e Crowston; o modelo da partilha Hadza; Gudeman, Polanyi, Sahlins e Ostrom do nosso material de apoio.
 
@@ -1151,6 +2041,10 @@ Consequências: os casos históricos são simplificações para testar a linguag
 
 O ensaio prova coerência da linguagem: tudo se escreve, nada sai a mais, cada razão, de tirar ou de dever, lê um fato próprio. **Não prova** que o jogo ficará melhor nem que as fichas históricas estão certas.
 
+**Nesta segunda rodada** (seções 3.4 a 3.6, 4.3, 7 a 11 e 14 a 17) li: o capítulo 3 de Ostrom sobre comuns que duram; Gudeman sobre repartir a base; Sahlins sobre distância e reciprocidade; Graeber sobre templos, varas e anulação de dívidas; Revere, no livro de Polanyi, sobre portos de comércio; North sobre quem faz cumprir; partes do artigo de Abramitzky sobre os kibutzim. Li em enciclopédia, muitas vezes só em parte: huteritas, kibutz, comuna russa, marcos babilônios, tabelião, bola de barro, vara de contas, registro de terras, cobrança arrendada, ajuda entre regiões, Haudenosaunee, liga de Delos, subsidiariedade, Scott, corrida bancária, emprestador de última instância, montes de piedade, crédito solidário, contratos de viagem, crédito mútuo, Mondragón, oligarquia, sorteio, exame de contas, consenso, consentimento, Hirschman, Freeman, efeito catraca, economia moral, esferas de troca, troca muda. **Só por resumo ou trecho de busca:** Boehm, Johnson, Alberti (em parte), Levi, Olson, os marcos de penhor da Ática, as contas dos sócios de Mondragón, Diamond e Dybvig. Não consegui abrir as páginas sobre porto de comércio e sobre hierarquia invertida, nem o texto de Olson.
+
+**Os modelos de brinquedo** das seções 7 a 11, 15 e 16 estão em `ensaios/scripts/ensaio-regras-do-pote.cjs`. Os números são meus. Eles mostram **por que** a regra importa e conferem que as contas fecham; não medem o jogo nem povo nenhum. Dois resultados contrariaram o que eu esperava e ficaram como saíram: degraus de pena ajudam pouco, e subir toda a sobra para o centro não protege mais do que subir um quinto.
+
 **Links**
 
 - Antigos e antropologia: [Earle](https://ajaonline.org/wp-content/uploads/2011/04/AJA1152_Earl.pdf) · [Nakassis](https://ajaonline.org/wp-content/uploads/2011/03/AJA1152_Nakassis.pdf) · [Hadza, JASSS](https://www.jasss.org/25/3/5.html) · [Peterson](https://openresearch-repository.anu.edu.au/entities/publication/76fcaa3e-5fc7-432f-81a7-587d094458f3) · [Egito, administração](https://www.ucl.ac.uk/museums-static/digitalegypt/accountancy/administration.html) · [Egito, economia](https://escholarship.org/content/qt8g74r617/qt8g74r617.pdf) · [celeiros gregos do Egito](https://encyclopedia-of-money.blogspot.com/2010/02/corn-banks-of-egypt.html) · [celeiros chineses](https://library.oapen.org/handle/20.500.12657/41560) · [bancos de cereal](https://www.rural21.com/english/archive/2015/02/detail/article/cereal-banks-in-the-gambia-a-case-study.html)
@@ -1158,3 +2052,8 @@ O ensaio prova coerência da linguagem: tudo se escreve, nada sai a mais, cada r
 - Planejamento: [Harrison](https://warwick.ac.uk/markharrison/public/jeh05postprint.pdf) · [Roland](https://eml.berkeley.edu/~groland/e161_f01/socecon_2.pdf) · [Lange](https://en.wikipedia.org/wiki/Lange_model) · [Barbieri](https://teses.usp.br/teses/disponiveis/12/12138/tde-15042009-165427/pt-br.html) · [Kornai](https://ideas.repec.org/a/ksa/szemle/2021.html) · [Iugoslávia](https://en.wikipedia.org/wiki/Socialist_self-management) · [equipe de produção](https://en.wikipedia.org/wiki/Production_team_(China)) · [contrato por casa](https://en.wikipedia.org/wiki/Household_responsibility_system) · [duas vias](https://en.wikipedia.org/wiki/Dual-track_economy) · [França](https://en.wikipedia.org/wiki/Economic_planning_in_France) · [Japão](https://www.rieti.go.jp/en/papers/contribution/okazaki/06.html) · [Cybersyn](https://en.wikipedia.org/wiki/Project_Cybersyn)
 - Organização e regras: [Ménard](https://organizationsandmarkets.com/wp-content/uploads/2009/09/menard-hybrid-organisations.pdf) · [Schlager e Ostrom](https://ideas.repec.org/a/uwp/landec/v68y1992i3p249-262.html) · [Malone e Crowston](https://crowston.syr.edu/sites/default/files/acmcs94.pdf) · [Weitzman](https://www.nber.org/papers/w22379.pdf) · [Fiske](https://en.wikipedia.org/wiki/Relational_models_theory) · [Das](https://arxiv.org/pdf/2112.01236) · [falência](https://en.wikipedia.org/wiki/Bankruptcy_problem) · [Beer](https://en.wikipedia.org/wiki/Viable_system_model)
 - Comerciais e bancos: [Banco da Inglaterra](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2011/the-history-of-interbank-settlement-arrangements-exploring-central-banks) · [Suffolk](https://en.wikipedia.org/wiki/Suffolk_Bank) · [Nova York, 1907](https://newbagehot.yale.edu/docs/united-states-new-york-clearing-house-association-panic-1907) · [crítica à origem espontânea](https://link.springer.com/doi/10.1007/s10602-016-9223-9) · [Rochdale](https://en.wikipedia.org/wiki/Rochdale_Principles) · [caixas rotativas](https://www.philadelphiafed.org/-/media/frbp/assets/community-development/discussion-papers/discussionpaper-ROSCAs.pdf) · [bem doado](https://en.wikipedia.org/wiki/Waqf) · [bancos de alimentos](https://ideas.repec.org/a/aea/jecper/v31y2017i4p145-62.html) · [racionamento](https://www.iwm.org.uk/history/what-you-need-to-know-about-rationing-in-the-second-world-war)
+- Pertencer, sair e dividir: [Abramitzky](https://ranabr.people.stanford.edu/sites/g/files/sbiybj26066/files/media/file/abramitzky_qje_2008.pdf) · [kibutz](https://en.wikipedia.org/wiki/Kibbutz) · [huteritas](https://en.wikipedia.org/wiki/Hutterites) · [Alberti, tamanho e divisão](https://pmc.ncbi.nlm.nih.gov/articles/PMC3953443/) · [Johnson](https://wiki.santafe.edu/images/3/3b/Johnson1984scalarstress.pdf) · [comuna russa](https://en.wikipedia.org/wiki/Obshchina)
+- Decidir, mandar e cobrar: [consenso](https://en.wikipedia.org/wiki/Consensus_decision-making) · [consentimento](https://en.wikipedia.org/wiki/Sociocracy) · [sorteio](https://en.wikipedia.org/wiki/Sortition) · [exame das contas](https://en.wikipedia.org/wiki/Euthyna) · [Michels](https://en.wikipedia.org/wiki/Iron_law_of_oligarchy) · [Freeman](https://en.wikipedia.org/wiki/The_Tyranny_of_Structurelessness) · [Hirschman](https://en.wikipedia.org/wiki/Exit,_Voice,_and_Loyalty) · [catraca](https://en.wikipedia.org/wiki/Ratchet_effect) · [Boehm](https://www.siue.edu/~evailat/boehm.htm) · [Haudenosaunee](https://en.wikipedia.org/wiki/Iroquois)
+- Provas e registros: [marcos babilônios](https://en.wikipedia.org/wiki/Kudurru) · [bola de barro e selo](https://en.wikipedia.org/wiki/Bulla_(seal)) · [vara de contas](https://en.wikipedia.org/wiki/Tally_stick) · [primeiras tabuletas](https://en.wikipedia.org/wiki/Proto-cuneiform) · [registro de terras](https://en.wikipedia.org/wiki/Land_registration) · [título garantido](https://en.wikipedia.org/wiki/Torrens_title) · [tabelião](https://en.wikipedia.org/wiki/Notary) · [marcos de penhor](https://www.ascsa.edu.gr/uploads/media/hesperia/146892.pdf)
+- Estado e federação: [cobrança arrendada](https://en.wikipedia.org/wiki/Tax_farming) · [Levi e barganha](https://www.cambridge.org/core/product/7131D5FA5A17C617519A017F07F78DC6) · [saqueador que fica](https://en.wikipedia.org/wiki/Stationary_bandit_theory) · [Scott](https://en.wikipedia.org/wiki/Seeing_Like_a_State) · [liga de Delos](https://en.wikipedia.org/wiki/Delian_League) · [ajuda entre regiões](https://en.wikipedia.org/wiki/Equalization_payments) · [subsidiariedade](https://en.wikipedia.org/wiki/Subsidiarity)
+- Dádiva, troca e crédito: [esferas de troca](https://en.wikipedia.org/wiki/Spheres_of_exchange) · [economia moral](https://en.wikipedia.org/wiki/Moral_economy) · [troca muda](https://en.wikipedia.org/wiki/Silent_trade) · [contratos de viagem](https://en.wikipedia.org/wiki/Commenda) · [montes de piedade](https://en.wikipedia.org/wiki/Mount_of_piety) · [crédito solidário](https://en.wikipedia.org/wiki/Solidarity_lending) · [corrida](https://en.wikipedia.org/wiki/Bank_run) · [Diamond e Dybvig](https://en.wikipedia.org/wiki/Diamond%E2%80%93Dybvig_model) · [última instância](https://en.wikipedia.org/wiki/Lender_of_last_resort) · [Mondragón](https://en.wikipedia.org/wiki/Mondragon_Corporation) · [rito e cooperação](https://en.wikipedia.org/wiki/Costly_signaling_theory_in_evolutionary_psychology)

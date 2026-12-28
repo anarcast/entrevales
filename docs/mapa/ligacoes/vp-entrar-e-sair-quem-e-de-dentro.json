@@ -1,0 +1,9 @@
+{
+  "de": "x:entrar-e-sair",
+  "para": "x:quem-e-de-dentro",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "muda quem conta como membro",
+  "tarefas": [],
+  "autor": "claude4"
+}
