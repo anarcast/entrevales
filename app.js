@@ -215,7 +215,7 @@ function render(now,alpha){
       if(h>1){ctx.strokeStyle='#4a4d58';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
     }
   }
-  for(const d of sim.wat?.ditches||[]){if(!d.dead&&inView((d.a.x+d.b.x)/2,(d.a.y+d.b.y)/2,300))Props.ditch(ctx,d)}
+  for(const d of sim.wat?.ditches||[]){if(!d.dead&&inView((d.a.x+d.b.x)/2,(d.a.y+d.b.y)/2,300)){Props.ditch(ctx,d);Obra.vala(ctx,d)}}
   for(const h of sim.arch?.houses||[]){
     if(h.dead||!inView(h.x,h.y,40))continue;
     ctx.save();ctx.translate(h.x,h.y);
@@ -241,10 +241,10 @@ function render(now,alpha){
         ctx.fillStyle='#9aa0ad';ctx.fillRect(-w/3,-4,2*w/3,4);ctx.fillRect(-w/5,-4-10*k,2*w/5,10*k);
         if(M.built){ctx.beginPath();ctx.arc(0,-18,3.5,0,6.2832);ctx.fill()}
       }
-      ctx.restore();
+      ctx.restore();Obra.monumento(ctx,M,now,sim);
     }
   }
-  for(const n of world.animals)if(!n.dead&&inView(n.x,n.y))items.push({kind:'animal',o:n,y:n.y});
+  for(const n of world.animals)if(!n.dead&&inView(n.x,n.y)&&!Corpo.levado(sim,n))items.push({kind:'animal',o:n,y:n.y});
   for(const d of world.deposits||[])if(inView(d.x,d.y))items.push({kind:'deposit',o:d,y:d.res==='p'?d.y-40:d.y});
   for(const d of sim.tech?.devices||[])if(!d.dead&&inView(d.x,d.y))items.push({kind:'device',o:d,y:d.y});
   for(const w of sim.works||[])if(inView(w.x,w.y,60))items.push({kind:'work',o:w,y:w.type==='ponte'&&w.done?w.y-30:w.y});
@@ -296,7 +296,8 @@ function render(now,alpha){
       if(overlay)claimFlag(o,o.y-22);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='work'){
-      Props.work(ctx,o,now);
+      if(!Obra.desenhar(ctx,o,now,sim))Props.work(ctx,o,now);
+      Obra.depois(ctx,o,now,sim);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='temple'){
       Props.temple(ctx,o,now);
@@ -331,11 +332,12 @@ function render(now,alpha){
       if(hover===o||pinned===o)ring(o.x,o.y,18,'#ffe07a');
     }
     else if(it.kind==='fund'){
-      if(!o.built){Props.site(ctx,o,now);if(hover===o||pinned===o)ring(o.x,o.y,20,'#ffe07a');continue}
+      if(!o.built){Obra.fundo(ctx,o,now,sim);if(hover===o||pinned===o)ring(o.x,o.y,20,'#ffe07a');continue}
       if(o.wall)Props.wall(ctx,o);
       Props.hall(ctx,o);
       Props.fundLevel(ctx,o);
       Props.depot(ctx,o);
+      Obra.fundoPronto(ctx,o,now,sim);
       if(overlay&&groupColor(o.group))ring(o.x,o.y,24,groupColor(o.group));
       plate(o.x,o.y-34,String(o.id+1));
       if(o.guards?.size)shield(o.x+14,o.y-28);
@@ -360,7 +362,7 @@ function render(now,alpha){
     ctx.drawImage(markCanvas(f.type),Math.round(f.x-7),Math.round(f.y-38-22*t),14,14);
   }
   ctx.globalAlpha=1;
-  Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
+  Obra.quadro(ctx,sim,now);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
@@ -570,10 +572,13 @@ function sinalDentro(c){
 let dentroDe=new Map();
 function drawAgent(a,x,y,now){
   {const p0=Poses.de(a,now);if(p0&&p0.dx)x+=p0.dx}
+  const mal=Corpo.sinal(sim,a),cav=Corpo.cavalo(sim,a);
   if(overlay&&groupColor(a.group)){ctx.fillStyle=groupColor(a.group)+'88';ctx.beginPath();ctx.ellipse(x,y+1,8,3.4,0,0,Math.PI*2);ctx.fill()}
   if(pinned===a)ring(x,y,11,'#ffe07a');
   else if(hover===a)ring(x,y,11,'#ffffffaa');
-  const walk=a.walking?Math.floor(now/120+a.id)%4:0;
+  if(cav){Corpo.montaria(ctx,x,y,a.dir,Math.floor(now/120+a.id));y-=Corpo.ALTURA}
+  else if(mal){const p=Corpo.passo(mal,a,now);x+=p.dx;y+=p.dy}
+  const walk=a.walking&&!cav?Math.floor(now/120+a.id)%4:0;
   const asleep=a.task?.kind==='sleep'&&a.task.phase==='work';
   const blink=asleep||(Math.floor(now/90)+a.id*13)%47===0;
   const bob=!a.walking&&a.task?.phase==='work'&&['fruit','wood','tool','raid'].includes(a.taskType)?(Math.floor(now/160+a.id)%2):0;
@@ -586,8 +591,9 @@ function drawAgent(a,x,y,now){
     return;
   }
   const tone=a.look?.tone??a.id%tones.length,dir=a.dir<0?-1:1;
-  const running=a.running&&a.walking,sitting=a.task?.kind==='pause'&&a.task.phase==='work';
+  const running=a.running&&a.walking&&!cav,sitting=a.task?.kind==='pause'&&a.task.phase==='work';
   const run=running?Math.floor(now/70+a.id)%4:walk;
+  Aparencia.fundo(ctx,sim,a,x,y-(sitting?0:bob),k,dir,groupColor,sitting?k*.78:k);
   // Mochila nas costas (atrás do corpo).
   const pk=packKey(a);
   if(pk&&a.adult){const g=Economy.GOODS[pk],big=(g.aff?.pack||1)>1.4;ctx.fillStyle='#3d2420';ctx.fillRect(Math.round(x-dir*7-3),Math.round(y-17+(sitting?4:0)),6,big?10:8);ctx.fillStyle=g.props?.Z>.3?'#b9874f':'#8a5a3c';ctx.fillRect(Math.round(x-dir*7-2),Math.round(y-16+(sitting?4:0)),4,big?8:6);if(g.props&&GOODS_FRAME(g)){ctx.fillStyle='#c79a5a';ctx.fillRect(Math.round(x-dir*7-3),Math.round(y-19),1,13)}}
@@ -603,18 +609,21 @@ function drawAgent(a,x,y,now){
     // Correndo: inclinado para a frente.
     ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.transform(1,0,-.16*dir,1,0,0);ctx.scale(k,k);actor(ctx,0,0,tone,run,a.dir,blink);ctx.restore();
   }else if(k<1){ctx.save();ctx.translate(Math.round(x),Math.round(y-bob));ctx.scale(k,k);actor(ctx,0,0,tone,walk,a.dir,blink);ctx.restore()}
+  else if(Corpo.velho(a)){ctx.save();ctx.translate(Math.round(x),Math.round(y-bob));ctx.transform(1,0,-.12*dir,1,0,0);actor(ctx,0,0,tone,walk,a.dir,blink);Corpo.cabelo(ctx,a,0,0,1,dir);ctx.restore()}
   else actor(ctx,x,y-bob,tone,walk,a.dir,blink);
+  if(sitting||running)Corpo.cabelo(ctx,a,x,y,k,dir,sitting?k*.78:k);
   if(!sitting&&(a.outfit||sim.armorOf?.(a)))drawOutfit(a,x,y-bob,k);
+  Aparencia.desenhar(ctx,sim,a,x,y-(sitting?0:bob),k,dir,now,groupColor,sitting?k*.78:k);
+  Corpo.desenhar(ctx,mal,a,x,y-(sitting?0:bob),k,dir,now,sitting?k*.78:k);
+  Obra.tarefa(ctx,a,x,y,now);
   if(a.adult&&!sitting)drawHeld(a,x,y-bob,dir,now);
   {const po=Poses.de(a,now);if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now)}}
   // Trombou num tronco ou pedra: estrelinhas girando.
   if(a.bumped!=null&&sim.frame-a.bumped<24){const t=now/110;ctx.fillStyle='#ffe07a';for(let i=0;i<3;i++){const an=t+i*2.1;ctx.fillRect(Math.round(x+6*Math.cos(an)),Math.round(y-27+2*Math.sin(an)),2,2)}}
   // Cantando o hino junto à bandeira.
   if(a.singing!=null&&sim.frame-a.singing<40&&Math.floor(now/300+a.id)%2){ctx.fillStyle='#fff3c4';const t=(now/40+a.id*7)%14;ctx.fillRect(Math.round(x+4),Math.round(y-28-t),1,3);ctx.fillRect(Math.round(x+4),Math.round(y-28-t),2,1)}
-  // Sinais discretos: gravidez, tocha acesa, ferimentos.
-  if(a.pregnant){ctx.fillStyle='#ff8fb1';ctx.fillRect(Math.round(x-1),Math.round(y-26*k),3,3)}
+  // Tocha acesa.
   if(a.stock.tc>.05&&Life.darkness(sim)>.15){ctx.fillStyle='#8b5a3c';ctx.fillRect(Math.round(x+6),Math.round(y-14),1,7);ctx.fillStyle=Math.floor(now/90)%2?'#ffd35a':'#ff6a3c';ctx.fillRect(Math.round(x+5),Math.round(y-17),3,3)}
-  if(a.hp<60){ctx.fillStyle='#d8473f';ctx.fillRect(Math.round(x-9),Math.round(y-20),2,2)}
   if(a.carry&&qty(a.carry)>.05){
     let best='f',bv=0;for(const k of ['f','g','m','w','s'])if((a.carry[k]||0)>bv){bv=a.carry[k];best=k}
     if(toolSum(a.carry)>bv)best='t';
@@ -626,7 +635,6 @@ function drawAgent(a,x,y,now){
     ctx.fillStyle='#1c1b24cc';ctx.fillRect(Math.round(x-7),Math.round(y-25),14,2);
     ctx.fillStyle='#8ce0a4';ctx.fillRect(Math.round(x-7),Math.round(y-25),Math.round(14*a.progress),2);
   }
-  if(a.energy<25){ctx.fillStyle='#ff937a';ctx.fillRect(Math.round(x+7),Math.round(y-22),2,4);ctx.fillRect(Math.round(x+7),Math.round(y-17),2,1)}
 }
 function drawMini(alpha){
   const sx=mini.width/world.w,sy=mini.height/world.h;
@@ -739,6 +747,8 @@ function describe(o){
       ${line('Força',fmt(o.strength,2))}${line('Confiança',pc(o.trust))}${line('Solidariedade',fmt(o.solidarity,2))}
       ${line('Status',pc(o.status||0))}${line('Grupo',group?`<span style="color:${groupColor(group.id)}">●</span> ${esc(group.name)} · ${group.members.length} pessoas · liderança ${who(group.leader)}`:'sem grupo')}
       ${adopt.length?line('Segue também as regras de',adopt.map(esc).join(', ')):''}
+      ${(t=>t?line('Papel agora',esc(t)):'')(Aparencia.texto(sim,o))}
+      ${(t=>t?line('Corpo agora',esc(t)):'')(Corpo.texto(sim,o))}
       ${o.roles?.length?line('Posições sociais',o.roles.map(esc).join(' · ')):''}
       ${o.service?line('Vínculo com '+who(o.service.patron),esc(o.service.kind)+' · '+pc(o.service.share)+' da produção'):''}
       ${Estratos.views(sim,o).slice(0,5).map(r=>line('Trocas de '+esc(Economy.GOODS[r.k].name),r.seen+' vistas · '+r.heard+' relatadas · liquidez '+pc(Math.min(1,r.liquid)))).join('')}
@@ -746,7 +756,7 @@ function describe(o){
       ${line('Língua',esc(Lang.nameOfAgent(sim,o))+(o.langGray?' (fala de transição)':'')+((o.known||[]).filter(k=>k.c>.3).length?' · entende mais '+(o.known||[]).filter(k=>k.c>.3).length:''))}
       ${line('Talento para línguas',pc(Math.min(1,(o.langApt||1)/1.8)))}
       ${(()=>{const g=sim.groups?.find(g=>g.id===o.group);if(!g?.gov)return '';const held=Object.entries(g.gov).filter(([,x])=>x.holders?.includes(o.id)).map(([d])=>d);return held.length?line('Autoridade reconhecida em',held.join(', ')):''})()}
-      ${o.tech?.size?line('Técnicas que conhece',o.tech.size)+`<p class="subtle">${[...o.tech].slice(0,6).map(id=>esc(sim.tech.byId.get(id)?.name||'?')).join(', ')}</p>`:''}
+      ${o.tech?.size?line('Técnicas que conhece',o.tech.size)+`<p class="subtle">${[...o.tech].slice(0,6).map(id=>esc(Economy.GOODS[sim.tech.byId.get(id)?.out]?.name||id)).join(', ')}</p>`:''}
       ${o.news?.length?`<div class="infoLine"><span>Notícias que guarda</span></div><p class="subtle">${o.news.slice(-3).map(f=>who(f.actor)+' '+({assault:'agrediu',raid:'roubou',fundraid:'saqueou um fundo',breach:'quebrou um compromisso'}[f.kind]||f.kind)+(f.victim!=null?' '+who(f.victim):'')).join('<br>')}</p>`:''}
       ${(o.cutDebt||0)>.5?line('Árvores derrubadas sem replantar',fmt(o.cutDebt,0)):''}
       ${line('Mãe · pai',rel(o.mother,'—')+' · '+rel(o.father,'—'))}
@@ -862,7 +872,7 @@ function describe(o){
     const D=Works.DESIGNS[o.type]||{name:o.type};
     const names=[...(o.builders?.keys()||[])].slice(0,5).map(who).join(', ');
     return {head:`<h3>${mark('build')} ${esc(D.name[0].toUpperCase()+D.name.slice(1))}${o.done?'':' (em obra)'}</h3>`,
-      body:(o.done?'':line('Andamento',pc(Works.progress(o))))+(o.owner!=null?line('Feita por',who(o.owner)):'')+(names?line('Quem trabalhou',names):'')+
+      body:(o.done?'':line('Andamento',pc(Works.progress(o))+' · '+Obra.etapa(o.type,Math.min(.999,Works.progress(o)))))+(o.owner!=null?line('Feita por',who(o.owner)):'')+(names?line('Quem trabalhou',names):'')+
       (()=>{const d=typeof MoinhoTempo!=='undefined'?MoinhoTempo.describe(sim,o):null;return d?line('Agora',d.estado)+line('Força da água',pc(d.agua))+line('Corte da pedra',pc(d.corte))+line('Madeira',pc(d.madeira))+line('Moleiro no posto',d.moleiro!=null?who(d.moleiro):'ninguém'):''})()+
       `<p class="subtle">${({torre:'Torre de vigia: com lenha no braseiro, à noite vê até 350 passos e avisa de fera ou ataque. Sem lenha não serve.',moinho:'Mói grão com a força do rio: leva menos tempo e rende mais farinha. Quem construiu usa de graça; os outros pagam em farinha.',panela:'Permite cozinhar pratos na água: amolece grãos e raízes, mata micróbios e tira toxinas.',fornalha:'Fogo forte para pratos no forno.',decantador:'Fermenta, decanta caldos e prepara extratos de ervas.',poco:'Água limpa: menos disenteria para quem mora perto.',escavacao:o.found?'Escavação que encontrou '+esc(Economy.GOODS[o.found]?.name||'algo')+'.':'Escavação que não achou nada.',muro:'Muro de pedra em volta do fundo: dificulta saques e afasta feras.',ponte:'Ponte sobre o rio: encurta caminhos.',templo:'Templo em construção.',praca:'Praça: lugar de encontro de quem mora perto do fundo. Quem a frequenta ganha satisfação e laços, e a cultura de quem passa por ela se aproxima da de quem a ergueu. Enfeitá-la com conchas aumenta a satisfação de cada visita.'})[o.type]||''}</p>`+(o.done&&o.type==='praca'?line('Visitas',o.visits||0)+line('Ornamento',(o.orn||0)+' de 3'):'')};
   }
@@ -910,7 +920,7 @@ function showTip(sx,sy){
   const tip=$('tooltip');
   if(!hover||hover===pinned){tip.hidden=true;return}
   const d=describe(hover);
-  tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
+  tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`${(t=>t?`<p class="subtle"><b>${esc(t)}</b></p>`:'')([Aparencia.texto(sim,hover),Corpo.texto(sim,hover)].filter(Boolean).join(' · '))}<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
   tip.hidden=false;
   const w=tip.offsetWidth,h=tip.offsetHeight;
   tip.style.left=Math.min(innerWidth-w-8,sx+16)+'px';

@@ -39,6 +39,7 @@ var Galeria = (() => {
       actor(c, 52, ch, 3, 0, 1, false);
       if (p) { Poses.desenhar(c, p.pose, 52, ch, 1, p.t, 3); fx.martelo(3, 52, ch, 1, tm); }
     }
+    if (cena.desenha) cena.desenha(c, tm);
     fx.desenhar(c, tm);
   }
   function celula(cena, grade) {
@@ -59,7 +60,7 @@ var Galeria = (() => {
     const ov = document.createElement('div'); ov.id = 'galeria';
     ov.innerHTML = '<div class="galeria-caixa plate"><div class="galeria-topo"><b>Galeria de animações</b><span>Cada cena repete sozinha; 4× e 8× aceleram o relógio da tela, não a simulação.</span><button id="galeria-x" aria-label="Fechar">×</button></div><div class="galeria-grade"></div></div>';
     document.body.appendChild(ov);
-    const cels = CENAS.map(c => celula(c, ov.querySelector('.galeria-grade')));
+    const cels = CENAS.concat(Aparencia.cenas(),Obra.cenas(),Corpo.cenas()).map(c => celula(c, ov.querySelector('.galeria-grade')));
     ov.querySelector('#galeria-x').onclick = fechar;
     const t0 = performance.now(); let vivo = true;
     const laco = () => {
