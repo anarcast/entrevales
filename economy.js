@@ -133,6 +133,7 @@ const Economy = (() => {
     for(const o of s.world.caves)addB(o.stock);
     for(const o of s.world.camps)addB(o.stock);
     for(const o of s.world.funds)addB(o.stock);
+    for(const w of s.works||[])if(w.consStock)addB(w.consStock);
     for(const a of s.dead||[]){addB(a.stock);addB(a.carry)}
     // Ferramentas emprestadas saem da caverna do dono e ficam com quem pegou até a devolução.
     for(const a of s.agents.concat(s.dead||[]))for(const b of a.borrowed||[])if(t[b.key]!=null)t[b.key]+=b.n;
@@ -343,6 +344,7 @@ const Economy = (() => {
     for(const c of W.caves)rot(c.stock,storageKeep(s,c));
     for(const c of W.camps)rot(c.stock,KEEP[0]*.8);
     for(const f of W.funds)rot(f.stock,storageKeep(s,f));
+    for(const w of s.works||[])if(w.consStock)rot(w.consStock,.8);
     animals(s,m);
   }
   const SPEC=n=>Nature.SPECIES[n.species]||{};
@@ -499,9 +501,9 @@ const Economy = (() => {
         if(n.dead||n.wild||!n.pen)continue;
         const sp=SPEC(n),who=s.all[n.tamer];if(!who||who.dead||!(sp.milk||sp.eggs||sp.wool))continue;
         const young=n.born!=null&&s.frame-n.born<4*FPM?0:1;
-        if(sp.milk||sp.eggs){const k=sp.milk?'h':'e',x=(sp.milk?.35:.25)*young;if(x>0){who.cave.stock[k]+=x;m.produced[k]+=x}}
+        if(sp.milk||sp.eggs){const k=sp.milk?'h':'e',x=(sp.milk?.35:.25)*young;if(x>0){CavernaUso.animalProduct(s,who,n.pen,k,x)}}
         // Lã: a ovelha é tosquiada aos poucos.
-        if(sp.wool){const x=.12*young;if(x>0){who.cave.stock.la+=x;m.produced.la+=x}}
+        if(sp.wool){const x=.12*young;if(x>0){CavernaUso.animalProduct(s,who,n.pen,'la',x)}}
       }
     }
   }
@@ -549,7 +551,7 @@ const Economy = (() => {
     if(unit(r)&&from[r]<1){const wf=WEAR.get(from);if(wf?.[r]){if(!(to[r]>=1))wearOf(to)[r]=wf[r];wf[r]=0}}
     to[r]+=x;return x;
   }
-  function transfer(from,to,r,n){const x=use(from,r,n);to.stock[r]+=x;if(x>1e-9&&typeof Regras!=='undefined')Regras.flow(from,to,r,x);return x}
+  function transfer(from,to,r,n){if(CavernaUso.enabled(from)&&to.kind==='cave'){if(!CavernaUso.inside(from,to))return 0;n=whole(r,min(n,CavernaUso.room(bound,to)/(unit(r)?.3:1)))}const x=use(from,r,n);to.stock[r]+=x;if(x>1e-9&&typeof Regras!=='undefined')Regras.flow(from,to,r,x);return x}
   // Desgaste de um bem unitário em uso: soma ao desgaste da unidade; ao passar de 1, uma unidade inteira quebra.
   function wearUnit(s,a,k,amount){
     const box=a.stock[k]>=1?a.stock:CavernaUso.localBag(a)?.[k]>=1?a.cave.stock:null;if(!box)return 0;
@@ -1233,7 +1235,8 @@ const Economy = (() => {
   function childTask(s,a){
     const c=caretaker(s,a);
     if(Life.isNight(s)){
-      const site=c?.task?.kind==='sleep'?c.task.site:a.cave;
+      let site=c?.task?.kind==='sleep'?c.task.site:a.cave;
+      if(!CavernaUso.canSleep(s,a,site))site=null;
       return task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:site?spot(s,a,site):null,main:true});
     }
     if(c&&dist(c,a)>16)return task(s,a,{kind:'follow',site:c,t:0,dur:18,dest:{x:c.x+6,y:c.y+5},aim:{x:c.x,y:c.y},main:true});
@@ -1248,7 +1251,7 @@ const Economy = (() => {
     }
     if(Life.isNight(s)&&s.rng()<(toolTier(a,'torch')?.75:.94)){
       const site=Social.sleepSite(s,a);
-      return task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:spot(s,a,site),main:true});
+      return task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:site?spot(s,a,site):null,main:true});
     }
     if(a.threat>.3&&quantity(a.cave.stock)>.25&&s.rng()<min(.7,a.threat*.5)*(s.caesN?Caes.relief(s,a.cave):1)){
       const h=min(a.capacity*.48,.42*a.threat);
@@ -1683,7 +1686,7 @@ const Economy = (() => {
     // Empréstimos de ferramentas vencidos voltam ao dono.
     for(let i=a.borrowed.length-1;i>=0;i--){
       const b=a.borrowed[i];
-      if(s.frame>=b.until){a.borrowed.splice(i,1);s.all[b.from].cave.stock[b.key]+=b.n;a.detail+=' Devolveu a ferramenta emprestada.'}
+      if(s.frame>=b.until){const o=s.all[b.from];if(CavernaUso.on(s)){if(o&&!o.dead&&dist(a,o)>65)continue;a.borrowed.splice(i,1);(o&&!o.dead?o.stock:a.stock)[b.key]+=b.n}else{a.borrowed.splice(i,1);o.cave.stock[b.key]+=b.n}a.detail+=' Devolveu a ferramenta emprestada.'}
     }
     const ld=load(a.stock),H=hand(a);
     a.trips++;

@@ -44,11 +44,12 @@ const Escritura = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const d = list[i], a = alive(s, d.de), b = alive(s, d.para), h = s.arch.houses.find(h => h.id === d.casa && !h.dead);
       if (!a || !b || !h || a.cave === b.cave || s.frame > d.ate) { list.splice(i, 1); tally(s, 'escPerdidas'); continue; }
-      let left = min(d.q, s.econ.foodOf(a.cave.stock) - 2 * Social.needOf(s, a)); if (left <= .01) continue;
+      const food=CavernaUso.on(s)?s.econ.FOOD.reduce((n,k)=>n+CavernaUso.available(a,k),0):s.econ.foodOf(a.cave.stock);
+      let left = min(d.q, food - 2 * Social.needOf(s, a)); if (left <= .01) continue;
       for (const k of s.econ.FOOD) {
         if (left <= 1e-6) break;
-        const x = s.econ.whole(k, min(left, a.cave.stock[k] || 0)); if (!(x > 1e-9)) continue;
-        a.cave.stock[k] -= x; b.cave.stock[k] = (b.cave.stock[k] || 0) + x; left -= x; d.q -= x; tally(s, 'escPaga', x); s.acc.flows.compensation = (s.acc.flows.compensation || 0) + x;
+        const x = CavernaUso.on(s)?CavernaUso.handoff(s,a,b,k,left):s.econ.whole(k, min(left, a.cave.stock[k] || 0)); if (!(x > 1e-9)) continue;
+        if(!CavernaUso.on(s)){a.cave.stock[k] -= x; b.cave.stock[k] = (b.cave.stock[k] || 0) + x} left -= x; d.q -= x; tally(s, 'escPaga', x); s.acc.flows.compensation = (s.acc.flows.compensation || 0) + x;
       }
       if (d.q < .02) { list.splice(i, 1); Social.observe(s, b, a.id, true, .5); s.emit('pact', a.id, a.name + ' pagou a ' + b.name + ' uma dívida herdada, gravada na tabuleta.', 0, h.x, h.y); }
     }

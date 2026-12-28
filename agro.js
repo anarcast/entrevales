@@ -297,7 +297,7 @@ const Agro = (() => {
     for(const n of W.animals){
       if(n.dead||n.wild||!n.pen)continue;
       const who=s.all[n.tamer];if(!who||who.dead)continue;
-      const x=Nature.SPECIES[n.species]?.draft?.25:.1;who.cave.stock.ad+=x;m.produced.ad+=x;
+      const x=Nature.SPECIES[n.species]?.draft?.25:.1;CavernaUso.animalProduct(s,who,n.pen,'ad',x);
     }
     // Domesticar plantas: quem colhe muito de uma planta silvestre aprende a plantá-la.
     for(const a of s.agents){

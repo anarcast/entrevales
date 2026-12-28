@@ -237,7 +237,7 @@ const Life = (() => {
     const pile=CavernaUso.deathPile(s,a);
     for(const k of Object.keys(a.stock)){pile.stock[k]+=a.stock[k]+a.carry[k];a.stock[k]=0;a.carry[k]=0}
     // O que estava emprestado volta para a casa do dono.
-    for(const b of a.borrowed||[]){const o=s.all[b.from];(o?.cave||a.cave).stock[b.key]+=b.n}
+    for(const b of a.borrowed||[]){const o=s.all[b.from];(CavernaUso.on(s)?pile:o?.cave||a.cave).stock[b.key]+=b.n}
     if(a.borrowed)a.borrowed=[];
     for(const o of s.objects.values())if(o.guards?.has(a))o.guards.delete(a);
     if(!CavernaUso.on(s)&&a.cave.owner===a){

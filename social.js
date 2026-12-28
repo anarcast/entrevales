@@ -842,7 +842,7 @@ const Social = (() => {
   }
   // Onde dormir: o próprio abrigo ou um abrigo coletivo de fundo, se ali não for barrado.
   function sleepSite(s,a){
-    let best=a.cave,bv=.08*a.cave.level+(a.cave.owner===a?.04:0);
+    let best=CavernaUso.canSleep(s,a,a.cave)?a.cave:null,bv=best ? .08*a.cave.level+(a.cave.owner===a?.04:0) : -Infinity;
     for(const f of s.world.funds){
       if(!f.built||f.shelter<1)continue;
       const d=dist(a,f);if(d>480)continue;
@@ -864,7 +864,7 @@ const Social = (() => {
         const ys=y.task?.kind==='sleep'?y.task.site:null;
         if(ys===a.cave)continue;
         if(!ys&&(y.cave.level<a.cave.level||(y.cave.level===a.cave.level&&y.id>a.id)))continue;
-        const c=ys||y.cave,d=dist(a,c);if(d>480||c.kind==='fund')continue;
+        const c=ys||y.cave,d=dist(a,c);if(d>480||c.kind==='fund'||!CavernaUso.canSleep(s,a,c))continue;
         const ua=mateUtility(s,a,y).u;if(!(ua>0))continue;
         if(!(mateUtility(s,y,a).u>0))continue;
         // Só pesa o caminho a mais em relação a voltar para a própria casa.
@@ -873,6 +873,14 @@ const Social = (() => {
       }
     }
     // Quem ainda dorme em pouso precário pode pernoitar na caverna de outro, pagando aluguel ou guardando a entrada (urbano.js, #86).
+    if(CavernaUso.on(s)&&(!best||best.camp)){
+      for(const c of s.world.caves){
+        if(!CavernaUso.canSleep(s,a,c)||dist(a,c)>480)continue;
+        const rights=access(s,a,c);if(rights.resist>.1)continue;
+        const v=.25+.08*c.level-dist(a,c)/1000-rights.cost;
+        if(v>bv){best=c;bv=v}
+      }
+    }
     if(best===a.cave&&a.cave.camp&&typeof Urbano!=='undefined'&&Urbano.lodge){const L=Urbano.lodge(s,a);if(L)best=L}
     return best;
   }
@@ -1785,7 +1793,7 @@ const Social = (() => {
     if(typeof Direito!=='undefined')Direito.pacto(s,p,a,b);
     for(const [side,list] of [['a',p.ta],['b',p.tb]])for(const c of list){
       if(c.verb==='adopt'){const x=repOf(s,p,side);if(x)x.adopt.add(c.group)}
-      if(c.verb==='lend'&&side==='a'){const x=s.econ.use(a,c.res,1);if(x>0)b.borrowed.push({key:c.res,from:a.id,until:s.frame+6*FPM,n:x})}
+      if(c.verb==='lend'&&side==='a'&&(!CavernaUso.on(s)||dist(a,b)<=65)){const x=s.econ.use(a,c.res,1);if(x>0)b.borrowed.push({key:c.res,from:a.id,until:s.frame+6*FPM,n:x})}
     }
   }
   function endPact(s,p){

@@ -361,9 +361,9 @@ const Conselhos = (() => {
     // Quem guarda o estoque pode levar parte para casa. Só move bens do fundo para a caverna (conservação intacta).
     if(C.skim>0&&Comportamento.blockSkim(s,f,C,P))return;
     if (C.skim > 0 && P.cave) for (const k of (scope?scope.filter(k=>s.econ.FOOD.includes(k)):s.econ.FOOD)) {
-      const x = (f.stock[k] || 0) * .06 * C.skim;
+      const x = CavernaUso.on(s)?(Math.hypot(P.x-f.x,P.y-f.y)<=65?min((f.stock[k]||0)*.06*C.skim,CavernaUso.handRoom(s,P,k)):0):(f.stock[k] || 0) * .06 * C.skim;
       if (x <= 1e-4) continue;
-      f.stock[k] -= x; P.cave.stock[k] += x;
+      f.stock[k] -= x; (CavernaUso.on(s)?P.stock:P.cave.stock)[k] += x;
       C.skimmed += x; St.skim += x;
       C.draw[k] = (C.draw[k] || 0) + x;
       (C.drawAcc ??= new Map()).set(P.id, (C.drawAcc.get(P.id) || 0) + x * max(.05, lam(s, k)));
