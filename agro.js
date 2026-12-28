@@ -48,7 +48,8 @@ const Agro = (() => {
   function fit(s,k,c){
     const C=CROPS[k],cl=typeof Climate!=='undefined'?Climate.at(s,c.x,c.y):{temp:.5,rain:.5};
     const w=C.hardy?.45:.3;
-    return exp(-Math.pow((cl.temp-C.T)/w,2))*(1-exp(-cl.rain/(C.hardy?.15:.3)));
+    const rain=cl.rain+(typeof ForcaMotriz!=='undefined'&&ForcaMotriz.on(s)?c.liftWater||0:0);
+    return exp(-Math.pow((cl.temp-C.T)/w,2))*(1-exp(-rain/(C.hardy?.15:.3)));
   }
   const ox=(s,a)=>s.world.animals.some(n=>!n.dead&&!n.wild&&n.tamer===a.id&&Nature.SPECIES[n.species]?.draft);
   // ---------- Escolha ----------
