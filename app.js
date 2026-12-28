@@ -244,7 +244,7 @@ function render(now,alpha){
       ctx.restore();Obra.monumento(ctx,M,now,sim);
     }
   }
-  for(const n of world.animals)if(!n.dead&&inView(n.x,n.y))items.push({kind:'animal',o:n,y:n.y});
+  for(const n of world.animals)if(!n.dead&&inView(n.x,n.y)&&!Corpo.levado(sim,n))items.push({kind:'animal',o:n,y:n.y});
   for(const d of world.deposits||[])if(inView(d.x,d.y))items.push({kind:'deposit',o:d,y:d.res==='p'?d.y-40:d.y});
   for(const d of sim.tech?.devices||[])if(!d.dead&&inView(d.x,d.y))items.push({kind:'device',o:d,y:d.y});
   for(const w of sim.works||[])if(inView(w.x,w.y,60))items.push({kind:'work',o:w,y:w.type==='ponte'&&w.done?w.y-30:w.y});
@@ -572,10 +572,13 @@ function sinalDentro(c){
 let dentroDe=new Map();
 function drawAgent(a,x,y,now){
   {const p0=Poses.de(a,now);if(p0&&p0.dx)x+=p0.dx}
+  const mal=Corpo.sinal(sim,a),cav=Corpo.cavalo(sim,a);
   if(overlay&&groupColor(a.group)){ctx.fillStyle=groupColor(a.group)+'88';ctx.beginPath();ctx.ellipse(x,y+1,8,3.4,0,0,Math.PI*2);ctx.fill()}
   if(pinned===a)ring(x,y,11,'#ffe07a');
   else if(hover===a)ring(x,y,11,'#ffffffaa');
-  const walk=a.walking?Math.floor(now/120+a.id)%4:0;
+  if(cav){Corpo.montaria(ctx,x,y,a.dir,Math.floor(now/120+a.id));y-=Corpo.ALTURA}
+  else if(mal){const p=Corpo.passo(mal,a,now);x+=p.dx;y+=p.dy}
+  const walk=a.walking&&!cav?Math.floor(now/120+a.id)%4:0;
   const asleep=a.task?.kind==='sleep'&&a.task.phase==='work';
   const blink=asleep||(Math.floor(now/90)+a.id*13)%47===0;
   const bob=!a.walking&&a.task?.phase==='work'&&['fruit','wood','tool','raid'].includes(a.taskType)?(Math.floor(now/160+a.id)%2):0;
@@ -588,7 +591,7 @@ function drawAgent(a,x,y,now){
     return;
   }
   const tone=a.look?.tone??a.id%tones.length,dir=a.dir<0?-1:1;
-  const running=a.running&&a.walking,sitting=a.task?.kind==='pause'&&a.task.phase==='work';
+  const running=a.running&&a.walking&&!cav,sitting=a.task?.kind==='pause'&&a.task.phase==='work';
   const run=running?Math.floor(now/70+a.id)%4:walk;
   Aparencia.fundo(ctx,sim,a,x,y-(sitting?0:bob),k,dir,groupColor,sitting?k*.78:k);
   // Mochila nas costas (atrás do corpo).
@@ -606,9 +609,12 @@ function drawAgent(a,x,y,now){
     // Correndo: inclinado para a frente.
     ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.transform(1,0,-.16*dir,1,0,0);ctx.scale(k,k);actor(ctx,0,0,tone,run,a.dir,blink);ctx.restore();
   }else if(k<1){ctx.save();ctx.translate(Math.round(x),Math.round(y-bob));ctx.scale(k,k);actor(ctx,0,0,tone,walk,a.dir,blink);ctx.restore()}
+  else if(Corpo.velho(a)){ctx.save();ctx.translate(Math.round(x),Math.round(y-bob));ctx.transform(1,0,-.12*dir,1,0,0);actor(ctx,0,0,tone,walk,a.dir,blink);Corpo.cabelo(ctx,a,0,0,1,dir);ctx.restore()}
   else actor(ctx,x,y-bob,tone,walk,a.dir,blink);
+  if(sitting||running)Corpo.cabelo(ctx,a,x,y,k,dir,sitting?k*.78:k);
   if(!sitting&&(a.outfit||sim.armorOf?.(a)))drawOutfit(a,x,y-bob,k);
   Aparencia.desenhar(ctx,sim,a,x,y-(sitting?0:bob),k,dir,now,groupColor,sitting?k*.78:k);
+  Corpo.desenhar(ctx,mal,a,x,y-(sitting?0:bob),k,dir,now,sitting?k*.78:k);
   Obra.tarefa(ctx,a,x,y,now);
   if(a.adult&&!sitting)drawHeld(a,x,y-bob,dir,now);
   {const po=Poses.de(a,now);if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now)}}
@@ -616,10 +622,8 @@ function drawAgent(a,x,y,now){
   if(a.bumped!=null&&sim.frame-a.bumped<24){const t=now/110;ctx.fillStyle='#ffe07a';for(let i=0;i<3;i++){const an=t+i*2.1;ctx.fillRect(Math.round(x+6*Math.cos(an)),Math.round(y-27+2*Math.sin(an)),2,2)}}
   // Cantando o hino junto à bandeira.
   if(a.singing!=null&&sim.frame-a.singing<40&&Math.floor(now/300+a.id)%2){ctx.fillStyle='#fff3c4';const t=(now/40+a.id*7)%14;ctx.fillRect(Math.round(x+4),Math.round(y-28-t),1,3);ctx.fillRect(Math.round(x+4),Math.round(y-28-t),2,1)}
-  // Sinais discretos: gravidez, tocha acesa, ferimentos.
-  if(a.pregnant){ctx.fillStyle='#ff8fb1';ctx.fillRect(Math.round(x-1),Math.round(y-26*k),3,3)}
+  // Tocha acesa.
   if(a.stock.tc>.05&&Life.darkness(sim)>.15){ctx.fillStyle='#8b5a3c';ctx.fillRect(Math.round(x+6),Math.round(y-14),1,7);ctx.fillStyle=Math.floor(now/90)%2?'#ffd35a':'#ff6a3c';ctx.fillRect(Math.round(x+5),Math.round(y-17),3,3)}
-  if(a.hp<60){ctx.fillStyle='#d8473f';ctx.fillRect(Math.round(x-9),Math.round(y-20),2,2)}
   if(a.carry&&qty(a.carry)>.05){
     let best='f',bv=0;for(const k of ['f','g','m','w','s'])if((a.carry[k]||0)>bv){bv=a.carry[k];best=k}
     if(toolSum(a.carry)>bv)best='t';
@@ -631,7 +635,6 @@ function drawAgent(a,x,y,now){
     ctx.fillStyle='#1c1b24cc';ctx.fillRect(Math.round(x-7),Math.round(y-25),14,2);
     ctx.fillStyle='#8ce0a4';ctx.fillRect(Math.round(x-7),Math.round(y-25),Math.round(14*a.progress),2);
   }
-  if(a.energy<25){ctx.fillStyle='#ff937a';ctx.fillRect(Math.round(x+7),Math.round(y-22),2,4);ctx.fillRect(Math.round(x+7),Math.round(y-17),2,1)}
 }
 function drawMini(alpha){
   const sx=mini.width/world.w,sy=mini.height/world.h;
@@ -745,6 +748,7 @@ function describe(o){
       ${line('Status',pc(o.status||0))}${line('Grupo',group?`<span style="color:${groupColor(group.id)}">●</span> ${esc(group.name)} · ${group.members.length} pessoas · liderança ${who(group.leader)}`:'sem grupo')}
       ${adopt.length?line('Segue também as regras de',adopt.map(esc).join(', ')):''}
       ${(t=>t?line('Papel agora',esc(t)):'')(Aparencia.texto(sim,o))}
+      ${(t=>t?line('Corpo agora',esc(t)):'')(Corpo.texto(sim,o))}
       ${o.roles?.length?line('Posições sociais',o.roles.map(esc).join(' · ')):''}
       ${o.service?line('Vínculo com '+who(o.service.patron),esc(o.service.kind)+' · '+pc(o.service.share)+' da produção'):''}
       ${Estratos.views(sim,o).slice(0,5).map(r=>line('Trocas de '+esc(Economy.GOODS[r.k].name),r.seen+' vistas · '+r.heard+' relatadas · liquidez '+pc(Math.min(1,r.liquid)))).join('')}
@@ -916,7 +920,7 @@ function showTip(sx,sy){
   const tip=$('tooltip');
   if(!hover||hover===pinned){tip.hidden=true;return}
   const d=describe(hover);
-  tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`${(t=>t?`<p class="subtle"><b>${esc(t)}</b></p>`:'')(Aparencia.texto(sim,hover))}<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
+  tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`${(t=>t?`<p class="subtle"><b>${esc(t)}</b></p>`:'')([Aparencia.texto(sim,hover),Corpo.texto(sim,hover)].filter(Boolean).join(' · '))}<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
   tip.hidden=false;
   const w=tip.offsetWidth,h=tip.offsetHeight;
   tip.style.left=Math.min(innerWidth-w-8,sx+16)+'px';
