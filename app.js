@@ -66,7 +66,7 @@ function start(cfg){
  const rng=World.random(cfg.seed+'sim');
   const s=Economy.create(cfg,w,rng);
   if(sim)previous=sim;
-  sim=s;world=w;
+  sim=s;world=w;s.visualOn=Efeitos.g.teto()>0;
   ground=World.paint(w);
   miniGround=document.createElement('canvas');miniGround.width=mini.width;miniGround.height=mini.height;
   const g=miniGround.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(ground,0,0,mini.width,mini.height);
@@ -109,6 +109,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 function collect(now){
+  Efeitos.g.coletar(sim,now);
   for(const e of sim.effects){
     if(e.x==null)continue;
     if(e.type==='cut'){
@@ -359,6 +360,7 @@ function render(now,alpha){
     ctx.drawImage(markCanvas(f.type),Math.round(f.x-7),Math.round(f.y-38-22*t),14,14);
   }
   ctx.globalAlpha=1;
+  Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
@@ -567,6 +569,7 @@ function sinalDentro(c){
 }
 let dentroDe=new Map();
 function drawAgent(a,x,y,now){
+  {const p0=Poses.de(a,now);if(p0&&p0.dx)x+=p0.dx}
   if(overlay&&groupColor(a.group)){ctx.fillStyle=groupColor(a.group)+'88';ctx.beginPath();ctx.ellipse(x,y+1,8,3.4,0,0,Math.PI*2);ctx.fill()}
   if(pinned===a)ring(x,y,11,'#ffe07a');
   else if(hover===a)ring(x,y,11,'#ffffffaa');
@@ -603,6 +606,7 @@ function drawAgent(a,x,y,now){
   else actor(ctx,x,y-bob,tone,walk,a.dir,blink);
   if(!sitting&&(a.outfit||sim.armorOf?.(a)))drawOutfit(a,x,y-bob,k);
   if(a.adult&&!sitting)drawHeld(a,x,y-bob,dir,now);
+  {const po=Poses.de(a,now);if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now)}}
   // Trombou num tronco ou pedra: estrelinhas girando.
   if(a.bumped!=null&&sim.frame-a.bumped<24){const t=now/110;ctx.fillStyle='#ffe07a';for(let i=0;i<3;i++){const an=t+i*2.1;ctx.fillRect(Math.round(x+6*Math.cos(an)),Math.round(y-27+2*Math.sin(an)),2,2)}}
   // Cantando o hino junto à bandeira.
@@ -971,6 +975,8 @@ $('help').onclick=()=>showGuide();
 $('close').onclick=()=>$('modal').close();
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').close()});
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+$('fx').onclick=()=>{const n=Efeitos.alternar();if(sim)sim.visualOn=Efeitos.g.teto()>0;notice('Efeitos: '+n+(Efeitos.reduz()?' (movimento reduzido pelo sistema)':''),1600)};
+$('galeriaBtn').onclick=()=>Galeria.abrir();if(location.hash==='#galeria')setTimeout(()=>Galeria.abrir(),300);
 $('sound').onclick=()=>{sound=!sound;$('sound').innerHTML=icon(sound?'sound':'mute');notice(sound?'Sons ligados':'Sons desligados',1200);if(sound)beep('pact',performance.now()+1000)};
 $('download').onclick=async()=>{
   try{

@@ -199,6 +199,8 @@ const Economy = (() => {
     const s={cfg,world,rng,frame:0,tick:0,agents:[],all:[],events:[],effects:[],history:[],pacts:[],rules:[],tokens:[],stats:null,
       objects:new Map(),fires:[],graves:[],dayOffset:Math.round(.04*Life.DAY),slots:{}};
     bound=null;bind(s);
+    // Canal visual (AN-1, #664): só avisa a tela; sem texto nem sorteio, ignorado sem tela (s.visualOn).
+    s.vis=[];s.visualOn=false;s.visual=(t,d)=>{if(s.visualOn&&s.vis.length<300)s.vis.push({t,d})};
     s.emit=(type,agent,text,amount=0,x,y)=>{
       const a=s.all[agent];
       if(text)s.events.push({tick:s.tick,frame:s.frame,type,text,agent});
@@ -1364,7 +1366,7 @@ const Economy = (() => {
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
         force=t.t;
         if(s.rng()<success(p,n.tough)){
-          n.hp-=1;(s.tot??={}).hit=(s.tot.hit||0)+1;
+          n.hp-=1;(s.tot??={}).hit=(s.tot.hit||0)+1;if(s.visualOn)s.visual('golpe',{de:a.id,em:'b'+(n.uid??n.id??''),x0:a.x,y0:a.y,x1:n.x,y1:n.y,dano:3,motivo:'caça',morreu:false,tom:0});
           if(typeof Combate!=='undefined')Combate.noteStrike(s,a,n,100/(Nature.SPECIES[n.species]?.hp||1));
           if(n.hp<=0){
             n.dead=true;n.cause='caça';m.kills++;(s.tot??={}).kills=(s.tot.kills||0)+1;

@@ -258,6 +258,7 @@ const Life = (() => {
     // Armadura protege de golpes (conflito, caça, feras), não de fome, fogo ou doença.
     if(s.armorOf&&(cause==='conflito'||cause==='caça'||cause==='lobo'||String(cause).startsWith('fera')))dmg*=1-.6*s.armorOf(a);
     a.hp-=dmg;
+    if(s.visualOn&&killer&&killer.id!=null&&s.all?.[killer.id]===killer&&killer!==a)s.visual('golpe',{de:killer.id,em:a.id,x0:killer.x,y0:killer.y,x1:a.x,y1:a.y,dano:dmg,motivo:cause==='conflito'?'briga':cause==='caça'?'caça':'outro',morreu:a.hp<=0,tom:a.look?.tone??a.id%9});
     if(a.hp<=0)die(s,a,cause,killer);else if(typeof PCD!=='undefined')PCD.hurt(s,a,dmg,cause);
   }
 

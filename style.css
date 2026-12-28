@@ -107,3 +107,15 @@ dialog::backdrop{background:#0b102071;backdrop-filter:blur(3px)}
 .energy.hp div{background:#ff8f86}.energy.sat div{background:#c6a2ff}
 .culture{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;font-size:12px;color:var(--soft,#cfc9dd);margin:4px 0 8px}
 .cbar{display:block;height:5px;border-radius:3px;background:#ffffff19;overflow:hidden}.cbar i{display:block;height:100%;background:#ffcf67}
+/* Galeria de animações (galeria.js) */
+#galeria{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center}
+.galeria-caixa{width:min(1040px,96vw);max-height:92vh;overflow:auto;padding:14px}
+.galeria-topo{display:flex;gap:12px;align-items:center;margin-bottom:10px;color:#f8f3e4}
+.galeria-topo span{opacity:.75;font-size:12px;flex:1}
+.galeria-topo button{font-size:22px;color:#f8f3e4}
+.galeria-grade{display:flex;flex-wrap:wrap;gap:14px}
+.galeria-celula{background:#0003;border-radius:8px;padding:8px;color:#f8f3e4}
+.galeria-nome{font-weight:700;margin-bottom:4px}
+.galeria-bar{display:flex;gap:4px;margin-top:6px}
+.galeria-bar button{padding:3px 9px;border-radius:6px;background:#fff2;color:#f8f3e4}
+.galeria-bar button.on{background:var(--gold);color:#2b1d0e}
