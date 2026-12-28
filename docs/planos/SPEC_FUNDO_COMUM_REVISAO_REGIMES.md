@@ -6,9 +6,9 @@ O documento do Gemini fica como registro das leituras e das ideias. **Para imple
 ## 1. Em uma página
 
 - **O problema que o Gemini viu é real.** Quem planeja um fundo sabe o estoque exato de longe, a ficha funciona sem ninguém anotar, e escrever só soma pontos.
-- **O remédio dele cria regimes prontos.** Oito tipos de fundo, dez eixos, oito fontes de informação com valores de partida escolhidos por nós, um portão de escrita e um modo de guerra. Isso contraria a regra do projeto: nada escolhido de antemão.
+- **O remédio dele cria regimes prontos.** Oito tipos de fundo, dez eixos, oito fontes de informação com valores de partida escolhidos por nós, um número de escrita que libera cada regime e um modo de guerra. Isso contraria a regra do projeto: nada escolhido de antemão.
 - **Boa parte do que ele marca como futuro já existe.** Das 8 caixas que ele pôs no mapa, 7 têm mecanismo no código, inteiro ou em parte. Só o quinhão por papel falta de verdade.
-- **A parte de decidir e saber é a mais importante e faltava aqui.** O pedido original do usuário ao Gemini (seção 1.1) quer um planejador com cabeça própria, objetivos, tarefas variadas, consultas, mapa, equivalências e registros. Estão nas peças RF-13 a RF-25.
+- **A parte de decidir e saber é a mais importante.** O pedido original do usuário ao Gemini (seção 1.1) quer um planejador com cabeça própria, objetivos, tarefas variadas, consultas, mapa, equivalências e registros. Estão nas peças RF-13 a RF-25.
 - **Há um problema anterior.** Os fundos vivem quase vazios e quase ninguém registra nada. Regras mais ricas sobre um fundo vazio não apareceriam na tela.
 - **Proposta.** Trocar os rótulos por poucos atos: ver e contar o que há, contar a outro, anotar, ler, pedir, recusar, conferir, votar uma regra por vez, com data para rever. O nome do regime passa a ser só a leitura do que aconteceu.
 
@@ -202,7 +202,7 @@ Valem para todas: chave própria em `cfg`, e com ela em 0 a partida fica idênti
 
   Mais três detalhes votáveis, vindos das experiências históricas: tarefa pesada ou desagradável vale mais (Warren); uma pequena parte paga quem cuida das contas (Warren); o direito acaba ao ser usado ou continua (Marx).
 
-  Os quatro regimes atuais continuam como **famílias**: o grupo parte de uma e muda regra por regra. Cada bem, e cada parte do grupo, pode ter a sua mistura. Os nomes viram leitura do que está em vigor. Trabalhou, não passa adiante e vence: vale de trabalho. Trabalhou e passa adiante: nota de trabalho. Pode ficar devendo e passa adiante: crédito mútuo. Precisar: ração. Nenhum deles está na lista de escolha.
+  Os quatro regimes atuais continuam como **famílias**: servem de ponto de partida para propor, e o grupo muda regra por regra. Cada bem, e cada parte do grupo, pode ter a sua mistura. O nome mostrado é leitura do que está em vigor. Trabalhou, não passa adiante e vence: vale de trabalho. Trabalhou e passa adiante: nota de trabalho. Pode ficar devendo e passa adiante: crédito mútuo. Precisar: ração. Esses nomes históricos não entram como opção pronta.
 - **Aceite.** Combinações sem nome também aparecem e funcionam. Nenhuma resposta é preferida pela fórmula.
 - Depende de RF-4 e RF-19. Relacionadas: #528, #657.
 
@@ -433,4 +433,4 @@ Cada etapa já muda algo visível sozinha. As etapas 1 e 2 podem começar juntas
 - As 8 caixas e 16 ligações do Gemini entraram, corrigidas: o que já existe aparece como existente e aponta para o módulo certo; o que falta aponta para a tarefa aberta.
 - Caixas novas: relato do estoque, conta única do fundo, regras da conta, separar antes de repartir, pedido levado por gente, conferência do fundo, regra com data para rever, ir atrás de informação, cabeça do planejador, objetivos, tipos de pedido, regras de pôr e tirar, equivalência, ficha com suporte, casa de registros, consulta, mapa do fundo, política do fundo, fundo que não dá conta e custo de cada regime.
 - Os caminhos **economia planejada**, **mutualismo** e **civilização redistributiva** passam a sair das mesmas peças: a diferença entre eles vira o que o grupo votou sobre a conta.
-- Quatro módulos novos de outras IAs ganharam sistema: `caverna-uso.js`, `hereditarias.js`, `urso-invasao.js`, `velas.js`.
+- `hereditarias.js`, `velas.js` e `poses.js` ganharam sistema.

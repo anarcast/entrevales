@@ -18,7 +18,7 @@
 ## Mapa
 - Caixa avulsa aceita `estado`: `existe` ou `parte`. Sem isso, aparece como "a desenvolver".
 - 20 caixas novas ligadas a economia planejada, mutualismo e civilização redistributiva.
-- `caverna-uso.js`, `hereditarias.js`, `urso-invasao.js` e `velas.js` ganharam sistema.
+- `hereditarias.js`, `velas.js` e `poses.js` ganharam sistema.
 
 Nenhum módulo do jogo mudou. As 25 peças ainda não são tarefas: esperam o usuário.
 
