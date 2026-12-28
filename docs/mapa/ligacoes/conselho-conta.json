@@ -1,0 +1,12 @@
+{
+  "de": "m:conselhos.js",
+  "para": "x:conta-unica-fundo",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "a ficha do conselho vira a mesma conta da ração",
+  "porque": "O saldo não some mais no fim da prova.",
+  "tarefas": [
+    654
+  ],
+  "autor": "claude4"
+}

@@ -1,0 +1,8 @@
+{
+  "nome": "Ponto de ameaça na barganha",
+  "texto": "O que cada um tem se o acordo não sair: reserva, outros parceiros, força. Já pesa na barganha dos pactos (Regras.disagree) e no salário (Regras.reserveArmy).",
+  "dentro": "s:pacto",
+  "estado": "existe",
+  "tarefas": [],
+  "autor": "gemini, claude4"
+}

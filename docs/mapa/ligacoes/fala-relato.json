@@ -1,0 +1,10 @@
+{
+  "de": "m:custos.js",
+  "para": "x:relato-do-estoque",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "contar a outro gasta tempo e perde detalhe",
+  "porque": "O custo de falar já é tempo (CT-1).",
+  "tarefas": [],
+  "autor": "claude4"
+}

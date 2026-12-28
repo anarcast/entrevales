@@ -1,0 +1,12 @@
+{
+  "de": "x:conferir-o-fundo",
+  "para": "m:conselhos.js",
+  "tipo": "trava",
+  "estado": "futura",
+  "via": "quem desvia pode ser visto; quem é conferido e estava certo ganha confiança",
+  "porque": "Troca o sorteio de flagrante por presença.",
+  "tarefas": [
+    529
+  ],
+  "autor": "claude4"
+}

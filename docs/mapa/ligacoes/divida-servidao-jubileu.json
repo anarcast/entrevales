@@ -1,0 +1,16 @@
+{
+  "de": "m:entressafra.js",
+  "para": "x:servidao-por-divida-jubileu",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "empréstimo não pago vira dívida; passada a conta, serviço ao credor e, com guerra ou fuga, perdão",
+  "porque": "Regras.debtMinute. Falta a garantia com lote.",
+  "passa_por": [
+    "m:regras.js"
+  ],
+  "tarefas": [
+    166,
+    657
+  ],
+  "autor": "gemini, claude4"
+}

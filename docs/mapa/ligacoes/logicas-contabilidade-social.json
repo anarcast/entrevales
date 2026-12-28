@@ -1,0 +1,15 @@
+{
+  "de": "x:tres-logicas-morais",
+  "para": "m:marca.js",
+  "tipo": "trava",
+  "estado": "futura",
+  "via": "entre próximos não se abre conta nem se emite marca; hoje a emissão não consulta o modo da relação",
+  "porque": "Graeber (Debt, cap. 5) e Sahlins (reciprocidade generalizada/balanceada/negativa): E3 / S-D1 / S-A2.",
+  "passa_por": [
+    "m:regras.js"
+  ],
+  "tarefas": [
+    657
+  ],
+  "autor": "gemini, claude4"
+}

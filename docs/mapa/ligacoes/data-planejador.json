@@ -1,0 +1,9 @@
+{
+  "de": "x:regra-com-data",
+  "para": "c:planificacao/planejador",
+  "tipo": "trava",
+  "estado": "futura",
+  "via": "o cargo precisa ser defendido de novo na data",
+  "tarefas": [],
+  "autor": "claude4"
+}

@@ -1,0 +1,9 @@
+{
+  "de": "m:estado.js",
+  "para": "m:ferraria.js",
+  "tipo": "trava",
+  "estado": "existe",
+  "via": "Estado.permit cobra licença e barra novas oficinas na região quando já existe forja licenciada",
+  "porque": "Entrou na #272 (SPEC §8); desligável com cfg.licenca=0.",
+  "autor": "gemini"
+}

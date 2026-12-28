@@ -1,0 +1,10 @@
+{
+  "nome": "Nível constitucional alterável",
+  "texto": "Quórum, adesão exigida e prazo de cada grupo. Já mudam sozinhos com a experiência (Regras.constOf); falta o grupo poder votar essa mudança.",
+  "dentro": "s:poder",
+  "estado": "parte",
+  "tarefas": [
+    528
+  ],
+  "autor": "gemini, claude4"
+}

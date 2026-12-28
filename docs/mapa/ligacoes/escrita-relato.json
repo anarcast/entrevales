@@ -1,0 +1,10 @@
+{
+  "de": "m:knowledge.js",
+  "para": "x:relato-do-estoque",
+  "tipo": "reforca",
+  "estado": "futura",
+  "via": "ler talha, livro ou censo renova o que se sabe, com data e autor",
+  "porque": "Os registros já guardam dados reais, e ninguém lê. Dá motivo para escrever.",
+  "tarefas": [],
+  "autor": "claude4"
+}
