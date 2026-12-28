@@ -318,7 +318,8 @@ function render(now,alpha){
       if(o.guards?.size)shield(o.x+14,o.y-26);
       sinalDentro(o);
       // Sinal da caverna (SPEC §24.2, #83): estaca verde = livre; estaca marrom = urso hibernando; ocupada não tem estaca.
-      if(!o.camp){const hib=o.status==='hibernating',st=hib?'#7a4a22':(!o.owner||o.owner.dead||o.abandoned)?'#5fbf5f':null;if(st){const X=Math.round(o.x)-16,Y=Math.round(o.y)-24;ctx.fillStyle='#3a2a1a';ctx.fillRect(X+1,Y+3,2,9);ctx.fillStyle=st;ctx.fillRect(X-1,Y,7,4);if(hib){ctx.fillStyle='#f0e6d0';ctx.fillRect(X,Y+1,1,1);ctx.fillRect(X+4,Y+1,1,1)}}}
+      if(o.closed)Tampa.desenhar(ctx,o);
+      if(!o.camp&&!o.closed){const hib=o.status==='hibernating',st=hib?'#7a4a22':(!o.owner||o.owner.dead||o.abandoned)?'#5fbf5f':null;if(st){const X=Math.round(o.x)-16,Y=Math.round(o.y)-24;ctx.fillStyle='#3a2a1a';ctx.fillRect(X+1,Y+3,2,9);ctx.fillStyle=st;ctx.fillRect(X-1,Y,7,4);if(hib){ctx.fillStyle='#f0e6d0';ctx.fillRect(X,Y+1,1,1);ctx.fillRect(X+4,Y+1,1,1)}}}
       if(hover===o||pinned===o)ring(o.x,o.y,22,'#ffe07a');
     }else if(it.kind==='shore')Props.shore(ctx,o);
     else if(it.kind==='grave')Props.grave(ctx,o);
@@ -723,7 +724,7 @@ function dentroPainel(o){
   const L=Dentro.gente(sim,o),B=sim.agents.filter(a=>a.boca===o);
   return line('Dentro agora',L.length+' / '+Dentro.vagas(o))+(L.length?'<p class="subtle">'+L.map(a=>who(a.id)).join(', ')+'</p>':'')+
     (B.length?'<p class="subtle">Na entrada: '+B.map(a=>who(a.id)).join(', ')+'</p>':'')+
-    '<p class="subtle">'+(o.prof?(o.prof>=3?'Caverna profunda':'Caverna rasa')+'. ':'')+'Só se conhece a entrada.</p>';
+    '<p class="subtle">'+(o.prof?(o.prof>=3?'Caverna profunda':'Caverna rasa')+'. ':'')+CavernasPainel.conhecida(sim,o)+'</p>';
 }
 function pactsAbout(o){
   const list=sim.pacts.filter(p=>!p.misunderstood&&p.ta.concat(p.tb).some(c=>c.obj===o.uid));
@@ -812,7 +813,7 @@ function describe(o){
   }
   if(o.kind==='tablets')return {head:`<h3>Casa de tabuletas</h3>`,
     body:`<p class="subtle">Guarda o registro de pactos e dívidas. ${o.keeper!=null&&sim.all[o.keeper]?'Administrador: '+esc(sim.all[o.keeper].name)+'.':'Sem administrador agora.'}</p>${line('Tabuletas',o.tablets)}`};
-  if(o.kind==='cave')return {head:`<h3>${mark('cave')} ${o.owner?'Abrigo de '+esc(o.owner.name):'Caverna livre'}${o.owner&&o.abandoned?' (abandonado)':''}${o.status==='hibernating'?' · urso hibernando':''}</h3>`,
+  if(o.kind==='cave')return {head:`<h3>${mark('cave')} ${o.owner?'Abrigo de '+esc(o.owner.name):'Caverna livre'}${o.owner&&o.abandoned?' (abandonado)':''}${o.status==='hibernating'?' · urso hibernando':''}${o.closed?' · '+(o.closed.modo==='queda'?'boca derrubada':'tampada com pedras'):''}</h3>`,
     body:`<p class="subtle">${o.owner?'':'Ninguém a ocupou ainda: qualquer pessoa pode reivindicá-la, guardar coisas nela e melhorá-la. '}Guarda até ${CavernaUso.capacity(sim,o,Economy.CAVE_CAP[o.level])} unidades. ${CavernaUso.on(sim)?'Melhorias preservam o abrigo; a pilha tem limite fisico.':'Melhorias com madeira e pedra aumentam a capacidade e reduzem o apodrecimento.'}</p>
     ${line('Nível',o.level+' / '+(Economy.CAVE_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+CavernaUso.capacity(sim,o,Economy.CAVE_CAP[o.level]+(o.silo?Economy.SILO_CAP:0)))}
     <p class="subtle">${goodsLabel(o.stock)}</p>${line('Vigias agora',o.guards.size)}${dentroPainel(o)}${pactsAbout(o)}`};

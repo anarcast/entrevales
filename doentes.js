@@ -143,7 +143,7 @@ var Doentes = (() => {
     if(b.cave===a.cave){
       // Vai para a caverna vazia mais próxima; sem nenhuma, perde o grupo mas não há para onde ir.
       let best=null,bd=1e9;
-      for(const c of s.world.caves){if(!c.abandoned||c.status==='hibernating')continue;const d=hypot(c.x-a.cave.x,c.y-a.cave.y);if(d<bd){bd=d;best=c}}
+      for(const c of s.world.caves){if(!c.abandoned||c.status==='hibernating'||c.closed)continue;const d=hypot(c.x-a.cave.x,c.y-a.cave.y);if(d<bd){bd=d;best=c}}
       if(best){best.abandoned=false;best.owner=b;move(s,b,best)}
     }
     b.expelledAt=s.frame;Social.grudge(b,a.id,1.5);
