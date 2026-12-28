@@ -1,9 +1,9 @@
 semente;versao;pop_inicial;pop_80min;razao_final_inicial;erro_conservacao
-rio;main;;;;
-rio;uniaoDuracao;;;;
-campo;main;;;;
-campo;uniaoDuracao;;;;
-terra;main;;;;
-terra;uniaoDuracao;;;;
-a1;main;;;;
-a1;uniaoDuracao;;;;
+rio;main;69;48;0.7;7.99360577730113E-14
+rio;uniaoDuracao;68;50;0.74;6.79456491070596E-14
+campo;main;72;49;0.68;1.07913677993565E-13
+campo;uniaoDuracao;70;45;0.64;9.2370555648813E-14
+terra;main;64;46;0.72;6.92779167366098E-14
+terra;uniaoDuracao;62;47;0.76;1.05693231944315E-13
+a1;main;68;47;0.69;8.70414851306123E-14
+a1;uniaoDuracao;69;54;0.78;9.9475983006414E-14
