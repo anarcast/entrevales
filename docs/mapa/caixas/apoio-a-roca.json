@@ -2,6 +2,8 @@
   "nome": "Casa de apoio à roça",
   "texto": "Ferramenta, semente, adubo e secagem perto dos lotes. Longe, dá prejuízo.",
   "dentro": "s:comida",
-  "tarefas": [],
+  "tarefas": [
+    779
+  ],
   "autor": "claude4"
 }

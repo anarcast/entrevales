@@ -2,6 +2,8 @@
   "nome": "Rede por serviço",
   "texto": "Quem depende de quem em comida, ensino, caminho. Mostra onde o conjunto está solto e para onde vão as ligações novas.",
   "dentro": "s:pacto",
-  "tarefas": [],
+  "tarefas": [
+    799
+  ],
   "autor": "claude4"
 }

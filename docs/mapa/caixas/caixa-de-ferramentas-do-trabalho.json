@@ -2,6 +2,8 @@
   "nome": "Ferramentas de organizar",
   "texto": "Cartão que puxa, folga antes da mais lenta, chamar para ver quem faz, tarefa à vista, dois cadernos, pessoa de ligação.",
   "dentro": "s:tecnica",
-  "tarefas": [],
+  "tarefas": [
+    803
+  ],
   "autor": "claude4"
 }

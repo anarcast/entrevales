@@ -2,6 +2,8 @@
   "nome": "Turno num lugar",
   "texto": "Encargo com cômodo e hora: quem fica, quando e vivendo de quê. Fixar rende mais; dois ou três revezando aguentam a falta de um.",
   "dentro": "s:pacto",
-  "tarefas": [],
+  "tarefas": [
+    773
+  ],
   "autor": "claude4"
 }

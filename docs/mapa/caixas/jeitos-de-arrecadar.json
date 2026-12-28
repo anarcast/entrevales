@@ -2,6 +2,8 @@
   "nome": "Jeitos de arrecadar",
   "texto": "Parte do que se colhe, quantia fixa, dias de trabalho, a aldeia responde, cobrança vendida. Quanto menos o centro sabe, mais empurra o risco para baixo.",
   "dentro": "s:poder",
-  "tarefas": [],
+  "tarefas": [
+    747
+  ],
   "autor": "claude4"
 }

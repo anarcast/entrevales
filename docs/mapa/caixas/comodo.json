@@ -2,6 +2,8 @@
   "nome": "Cômodo",
   "texto": "A menor parte de uma construção. Tem fim, estante, aparelhos, gente e dono próprios. Vale para casa, prédio, caverna e tudo o que já existe.",
   "dentro": "s:obras",
-  "tarefas": [],
+  "tarefas": [
+    766
+  ],
   "autor": "claude4"
 }

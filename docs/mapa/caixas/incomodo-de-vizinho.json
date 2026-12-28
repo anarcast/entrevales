@@ -2,6 +2,8 @@
   "nome": "Incômodo de vizinho",
   "texto": "Fumaça, faísca, barulho, contágio e estranhos passam de um cômodo a outro. Afasta forja de quem dorme sem ninguém traçar zona.",
   "dentro": "s:obras",
-  "tarefas": [],
+  "tarefas": [
+    775
+  ],
   "autor": "claude4"
 }

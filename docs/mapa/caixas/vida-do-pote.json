@@ -2,6 +2,8 @@
   "nome": "Vida do pote",
   "texto": "O pote nasce de um motivo, cresce, racha com o grupo, se junta a outro e acaba, com regra para repartir o que resta.",
   "dentro": "s:terra",
-  "tarefas": [],
+  "tarefas": [
+    763
+  ],
   "autor": "claude4"
 }

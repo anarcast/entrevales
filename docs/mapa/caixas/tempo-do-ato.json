@@ -2,6 +2,8 @@
   "nome": "Tempo de fazer algo",
   "texto": "Buscar, preparar, fazer e refazer. É só por aqui que um lugar ajuda.",
   "dentro": "s:tecnica",
-  "tarefas": [],
+  "tarefas": [
+    768
+  ],
   "autor": "claude4"
 }

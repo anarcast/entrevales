@@ -2,6 +2,8 @@
   "nome": "Bens que não se trocam",
   "texto": "O grupo pode recusar a troca entre dois bens, como comida por terra, ou pôr teto de preço na fome.",
   "dentro": "s:troca",
-  "tarefas": [],
+  "tarefas": [
+    748
+  ],
   "autor": "claude4"
 }

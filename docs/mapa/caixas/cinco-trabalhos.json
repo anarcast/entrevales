@@ -2,6 +2,8 @@
   "nome": "Cinco trabalhos de quem se mantém",
   "texto": "Fazer, não se atropelar, cuidar do agora, olhar adiante, saber quem se é. São trabalhos, e não cargos.",
   "dentro": "s:poder",
-  "tarefas": [],
+  "tarefas": [
+    803
+  ],
   "autor": "claude4"
 }

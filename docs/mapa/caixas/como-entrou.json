@@ -2,6 +2,8 @@
   "nome": "Como entrou e de quem é",
   "texto": "Presente, cota, volta, depósito, venda, tomada ou trabalho. Cada lado pode entender uma coisa, e isso só aparece na falta, na saída e no fim.",
   "dentro": "s:terra",
-  "tarefas": [],
+  "tarefas": [
+    764
+  ],
   "autor": "claude4"
 }
