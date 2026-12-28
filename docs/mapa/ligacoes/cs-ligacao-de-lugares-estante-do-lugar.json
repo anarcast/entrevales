@@ -1,0 +1,9 @@
+{
+  "de": "x:ligacao-de-lugares",
+  "para": "x:estante-do-lugar",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "alguém traz do celeiro, da roça ou da feira",
+  "tarefas": [],
+  "autor": "claude4"
+}

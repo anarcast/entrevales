@@ -1,0 +1,9 @@
+{
+  "de": "x:plano-dos-lugares",
+  "para": "x:casa-e-predio",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "decide onde e quando erguer",
+  "tarefas": [],
+  "autor": "claude4"
+}

@@ -1,6 +1,10 @@
-# Ontologia e gramática dos regimes de redistribuição
+# Ontologia e gramática dos regimes de redistribuição, e as construções onde eles acontecem
 
-Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC_FUNDO_COMUM_REVISAO_REGIMES.md` (peças RF-1 a RF-25): aquela diz como as pessoas sabem, anotam, pedem e votam; **esta diz do que um regime é feito**. Onde as duas falam da mesma coisa (RF-5 e RF-17), vale esta.
+Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC_FUNDO_COMUM_REVISAO_REGIMES.md` (peças RF-1 a RF-25): aquela diz como as pessoas sabem, anotam, pedem e votam; **esta diz do que um regime é feito**. Onde as duas falam da mesma coisa (RF-5, RF-17 e o prédio da RF-20), vale esta.
+
+**Parte I** (seções 1 a 23): os regimes, peças OR-1 a OR-27. **Parte II** (seções 24 a 46): casas e prédios com função escolhida pelas pessoas, casa de administração e cidade, peças CO-1 a CO-20.
+
+# Parte I. Os regimes
 
 ## 1. Em uma página
 
@@ -13,6 +17,7 @@ Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC
 - **O jogo já tem treze potes, cada um com regra própria e fixa no código.** O fundo comum sozinho obedece a quatro máquinas de regra ao mesmo tempo. A gramática serve para juntá-las, e não para somar mais uma.
 - **A ligação com dádiva e comércio é uma linha contínua.** O que muda é o quanto tirar depende de ter posto. Solto: partilha. Preso à conta de cada um: armazém e crédito. Preso no mesmo ato: troca.
 - **O fundo que vira banco central faz sentido.** O caminho tem oito degraus, e o jogo já tem pedaços de cinco. Ele também pode parar no meio ou quebrar.
+- **Regime também tem endereço.** O encargo se cumpre num cômodo, em certa hora; a estante de cada lugar é um pote pequeno com a mesma ficha; e a conta do fundo pode ganhar uma casa própria. A Parte II trata disso.
 
 ### 1.1 O que foi pedido e onde está
 
@@ -37,6 +42,8 @@ Claude 4, 28/12/2026. Plano, ainda sem tarefas abertas. Trabalha junto com `SPEC
 | Comércio, dádiva, reciprocidade | 14 |
 | Tabuletas, informação, custos de transação, cartórios, Estados, federações | 15 |
 | Leitura do material e o que cada um ensina | 18 e 23 |
+| Casa de administração | 35 |
+| Casas e prédios genéricos, com função, estoque e aprimoramento escolhidos pelas pessoas | 24 a 46, com a lista em 24.1 |
 
 ## 2. O que é um regime de redistribuição
 
@@ -1532,6 +1539,21 @@ Quem não tem nada disso paga e recebe pouco. **O tesouro acaba refletindo quem 
 
 **Ofícios.** O ferreiro que vive do pote depende dele, e o pote depende do ferreiro. Se só ele sabe, a regra é dele. Aprendizes baixam esse poder, e ele sabe disso. O fundo que paga por *formar* (6.5) está comprando a própria liberdade.
 
+### 15.10 Onde o regime acontece
+
+| Peça do regime | No lugar | Seção |
+|---|---|---|
+| encargo | turno num cômodo, com hora e sustento | 31.1 |
+| meta | estante no alvo, gente formada, prédio entregue | 38.2 |
+| ficha do pote | estante de cada cômodo; partes comuns do prédio | 30.3 e 39.2 |
+| finalidade | linha do fundo ou renda de um lote para uma casa | 30.2 |
+| papel | quem vive de cuidar daquele lugar | 35.3 |
+| prova e relato | casa de administração, conferente, mural | 35 |
+| quem é de dentro | quem entra pela porta, com o espelho de quem recusa | 39.3 |
+| freios de quem manda | mandato e duas chaves contra a captura da casa | 35.5 |
+
+O regime não dá ganho ao prédio. Ele muda **quem percebe a falta, quem decide o aparelho e quem repõe a estante**. Daí saem os acertos e os erros de cada um (38.3).
+
 ## 16. Do fundo ao banco, e talvez ao banco central
 
 A pergunta era se isso é viagem. Não é: guardar, anotar, emitir vale, compensar e socorrer são os mesmos atos, um em cima do outro. Também não é destino. Houve câmaras de compensação que cumpriram parte do papel e nunca viraram banco central, e muitos bancos centrais nasceram do dinheiro que o rei precisava, e não da necessidade dos bancos.
@@ -2013,6 +2035,7 @@ Valem as regras da revisão: chave própria em `cfg`, partida idêntica com ela 
 - A etapa D2 pode começar por OR-16 logo depois da A, ao lado de B e C. É a que mais muda o que se vê.
 - A etapa A não muda nenhuma partida e pode começar sozinha.
 - A primeira parte da OR-25 (o que resta de um pote vai a quem o usa, em vez de sumir) é pequena, não depende de nada e corrige uma perda que já acontece. Pode ir na frente de todas.
+- As etapas H a N, das construções, estão na seção 45. H não depende de nenhuma daqui.
 - `conselhos.js` com uma IA por vez.
 - As etapas F e G esperam um fundo que dure (RF-1). Num pote vazio nada disso aparece.
 - **RF que mudam:** RF-5 passa a ser OR-2, OR-3 e OR-7. RF-17 fica como o detalhe dentro de cada razão. RF-10 é a razão *papel*; RF-6, a razão *finalidade*. RF-7, RF-14, RF-15 e RF-16 continuam valendo e ganham estrutura na seção 6. As demais seguem como estão.
@@ -2057,3 +2080,1134 @@ O ensaio prova coerência da linguagem: tudo se escreve, nada sai a mais, cada r
 - Provas e registros: [marcos babilônios](https://en.wikipedia.org/wiki/Kudurru) · [bola de barro e selo](https://en.wikipedia.org/wiki/Bulla_(seal)) · [vara de contas](https://en.wikipedia.org/wiki/Tally_stick) · [primeiras tabuletas](https://en.wikipedia.org/wiki/Proto-cuneiform) · [registro de terras](https://en.wikipedia.org/wiki/Land_registration) · [título garantido](https://en.wikipedia.org/wiki/Torrens_title) · [tabelião](https://en.wikipedia.org/wiki/Notary) · [marcos de penhor](https://www.ascsa.edu.gr/uploads/media/hesperia/146892.pdf)
 - Estado e federação: [cobrança arrendada](https://en.wikipedia.org/wiki/Tax_farming) · [Levi e barganha](https://www.cambridge.org/core/product/7131D5FA5A17C617519A017F07F78DC6) · [saqueador que fica](https://en.wikipedia.org/wiki/Stationary_bandit_theory) · [Scott](https://en.wikipedia.org/wiki/Seeing_Like_a_State) · [liga de Delos](https://en.wikipedia.org/wiki/Delian_League) · [ajuda entre regiões](https://en.wikipedia.org/wiki/Equalization_payments) · [subsidiariedade](https://en.wikipedia.org/wiki/Subsidiarity)
 - Dádiva, troca e crédito: [esferas de troca](https://en.wikipedia.org/wiki/Spheres_of_exchange) · [economia moral](https://en.wikipedia.org/wiki/Moral_economy) · [troca muda](https://en.wikipedia.org/wiki/Silent_trade) · [contratos de viagem](https://en.wikipedia.org/wiki/Commenda) · [montes de piedade](https://en.wikipedia.org/wiki/Mount_of_piety) · [crédito solidário](https://en.wikipedia.org/wiki/Solidarity_lending) · [corrida](https://en.wikipedia.org/wiki/Bank_run) · [Diamond e Dybvig](https://en.wikipedia.org/wiki/Diamond%E2%80%93Dybvig_model) · [última instância](https://en.wikipedia.org/wiki/Lender_of_last_resort) · [Mondragón](https://en.wikipedia.org/wiki/Mondragon_Corporation) · [rito e cooperação](https://en.wikipedia.org/wiki/Costly_signaling_theory_in_evolutionary_psychology)
+
+# Parte II. Construções com função escolhida
+
+Pedida pelo usuário em 28/12/2026. A Parte I diz do que um regime é feito. Esta diz **onde** as coisas acontecem: casas e prédios genéricos, que as próprias pessoas dedicam a um fim, abastecem, equipam, ocupam e, às vezes, erram.
+
+## 24. Em uma página
+
+- **Só existem duas construções novas: casa e prédio.** Uma casa tem um ou poucos cômodos. Um prédio tem andares. Saúde, tribunal ou comércio não são tipos de construção: são o que alguém resolveu fazer num cômodo.
+- **O cômodo é a unidade.** Cada um tem seu fim, sua estante, seus aparelhos, sua gente e seu dono. Um prédio pode ter um fim só, ou loja embaixo, oficina no meio e moradia em cima.
+- **O nome na porta não dá ganho nenhum.** Ele avisa: doentes sabem aonde ir, ervas sabem para onde vir, quem cuida sabe onde ficar. O ganho sai do que há lá dentro.
+- **Há quatro fontes de ganho:** estante cheia (ninguém sai para buscar), aparelho que serve ao ato, gente que faz aquilo muitas vezes e junta, e cômodos vizinhos que dividem o que é caro. Cada uma funciona sozinha, e as quatro juntas se multiplicam.
+- **Cada ganho traz seu custo.** Estante estraga e atrai ladrão. Aparelho custa material e se gasta. Gente junta come e adoece junto. Prédio grande faz andar e falar demais.
+- **Dá para aprimorar errado.** Nada impede uma casa de saúde com balcão e balança. Ela funciona, só que quase nada melhora. Quem acerta ou erra são as pessoas, com o que sabem e com o regime que têm.
+- **As construções que já existem ficam.** Ganham estante, aparelhos e gente pela mesma regra, e se ligam às novas.
+- **A casa de administração** é um caso disso: começa como estante na casa de tabuletas e só vira casa quando o trabalho não cabe mais.
+
+### 24.1 O que foi pedido e onde está
+
+| Pedido | Seção |
+|---|---|
+| Casa de administração | 35 |
+| Tipos genéricos de casa e prédio, com estilo e função próprios | 26 e 27 |
+| Prédio com vários apartamentos, cada um de um tipo | 26, 32 e 39 |
+| As construções atuais continuam, e ligar-se a elas ajuda as duas | 34 |
+| Prédio inteiro para um fim: ganho de escala | 32 |
+| Comércio que reduz custo de transação | 37.2 |
+| Prédio que apoia a roça da região e precisa ficar perto | 36 |
+| Ligar à casa de tabuletas e ao fundo comum | 34 e 35 |
+| Cada função exige estoque; sem ele sobra um mínimo | 30 |
+| Transformar um lugar gasta insumos e pede aparelhos | 29 |
+| Aprimorar para um fim diferente do declarado | 29.3 |
+| Obrigações que levam certas pessoas a certos lugares em certos horários | 31 |
+| Gente junta, com divisão do trabalho | 31.3 |
+| Muitos outros fins possíveis | 33 |
+| Planejamento urbano e prazos curto, médio e longo do fundo | 38 |
+| Tudo endógeno, com mais ou menos acerto conforme o regime | 28, 29.4, 38.3 e 40 |
+
+## 25. Como é hoje
+
+- **Cada construção útil é um tipo escrito no código.** `works.js` tem panela, poço, silo, moinho, templo, praça, casa de comércio, torre; `ferraria.js`, a oficina do ferreiro; `registro.js`, a casa de tabuletas. Cada uma traz o seu efeito fixo.
+- **Já há um bom começo de linguagem.** Toda obra é feita de partes com função (conter, vedar, segurar fogo, elevar…), e cada função pede propriedades do material, não um material (#397). `obranova.js` deixa a pessoa juntar partes por conta própria, com um **palpite** do que ajuda, e o palpite se corrige depois. Obra ruim já existe.
+- **Moradia tem uma escada:** palhoça, taipa, sobrado, monumento. O sobrado aumenta quantos cabem, mas não tem cômodos nem moradores separados.
+- **Tratar um doente** usa só o que está na mão ou no abrigo de quem trata, e a panela só conta se estiver perto. Não há lugar de tratar.
+- **Quem vê, aprende:** quem está a menos de 70 passos de um tratamento guarda parte da lição (`health.js`). Reunir quem trata já ensinaria mais, sem regra nova.
+- **Turno em posto** existe para o portão do fundo e o balcão da casa de comércio (`postos.js`). O resto não pede presença.
+- **Zonas** têm cinco usos fixos: moradia, comércio, ritual, oficina, lavoura (`planejamento.js`). `vizinhanca.js` já lê a zona do uso que as pessoas fazem.
+- **Lotação** limita a gente por trecho de chão, e obras aumentam o limite (`urbano.js`).
+- **Força do moinho** já encurta o tempo de alguns trabalhos (`forca-motriz.js`): faz a mesma tarefa aparecer como opção em outro lugar, mais rápida, para quem tem acesso. É exatamente a forma de que esta parte precisa.
+- **Obra pronta não envelhece nem pega fogo**, fora ponte e moinho. Não achei nenhuma ligação entre incêndio e obras.
+
+**O maior limite.** Na bateria de 30 partidas (22/12) nenhuma palhoça, taipa ou sobrado foi erguido. Depois disso o material passou a valer pelo que a obra rende, mas a palhoça segue rara. Já casa de tabuletas aparece em 29 de 30, templo em 24 e oficina em 15. Por isso o plano **começa pelos lugares que já existem**, e o prédio vem depois. Uma especificação só de prédios ficaria parada.
+
+## 26. O que é uma construção
+
+### 26.1 Seis camadas
+
+Stewart Brand descreve o prédio como camadas que mudam em ritmos diferentes; as rápidas não devem ficar presas nas lentas. Adaptado ao jogo:
+
+| Camada | O que é | Muda | Quem costuma mexer |
+|---|---|---|---|
+| **Chão** | o lugar: perto de quê, seco ou úmido, de quem | quase nunca | quem funda |
+| **Casco** | base, paredes, telhado, andares, escada | em anos | grupo, dono, patrono |
+| **Cômodos** | as divisões e o fim de cada uma | em estações | dono, quem ocupa, assembleia |
+| **Aparelhos** | o que está preso ali: forno, bancada, cama, balança | quando alguém traz | quem trabalha ali, encarregado |
+| **Estante** | o que se gasta: erva, lenha, argila, comida | todo dia | quem abastece |
+| **Gente** | quem trabalha, quem mora, quem é atendido | a cada turno | cada um, os encargos |
+
+Um hospital de verdade é bom nas seis. No jogo, um lugar pode ser bom em uma e ruim nas outras, e isso conta a história dele.
+
+### 26.2 Casa e prédio
+
+- **Casa:** térrea, de um a três cômodos. Qualquer pessoa ou casa de família consegue começar.
+- **Prédio:** dois andares ou mais, com um a seis cômodos por andar. Quase sempre pede várias mãos e pedra ou tijolo na base.
+- **Cômodo:** cabe um tanto de coisas presas, um tanto de estante e um tanto de gente. É o "apartamento" quando alguém mora nele.
+- **Partes comuns:** telhado, escada, porta, pátio, poço. São de todos os que usam, e por isso viram um pequeno bem comum (39.2).
+
+A construção não vem de uma lista. Quem projeta escolhe partes com as funções que já existem: *elevar* e *ancorar* na base, *sustentar* nos andares, *vedar* e *separar* entre cômodos, *abrigar* em cima. É a mesma máquina de `obranova.js`, com uma peça a mais: dizer quantos cômodos e quantos andares.
+
+Quanto mais alto, mais a base trabalha:
+
+| Andares | Material por cômodo | Chão ocupado por cômodo | Subida média, em horas |
+|---|---|---|---|
+| 1 | 14 | 4 | 0 |
+| 2 | 13,1 | 2 | 0,03 |
+| 3 | 13,6 | 1,3 | 0,05 |
+| 4 | 14,3 | 1 | 0,08 |
+| 6 | 15,8 | 0,7 | 0,13 |
+| 8 | 17,2 | 0,5 | 0,18 |
+
+Juntar dois ou três andares poupa telhado e chão; depois a base encarece tudo. O chão ocupado continua caindo. Logo, **prédio alto só compensa onde o chão falta**: a cidade cheia, o lado do poço, a rua do mercado. Ninguém precisa dizer isso às pessoas.
+
+**Erguer aos poucos.** O casco pode subir um andar por vez, com gente morando embaixo, desde que a base aguente. Quem fez base fraca descobre no segundo andar. Quem fez base forte demais gastou pedra que podia ser outra casa.
+
+**Estilo.** Cor, telhado, enfeite, bandeira e símbolo na porta já têm lugar em `style`. O estilo sai da cultura e da crença de quem ergue e do material que havia. Um símbolo repetido vira aviso: quem viu duas casas de saúde com o mesmo sinal reconhece a terceira. Nada disso melhora o trabalho feito lá dentro.
+
+### 26.3 As construções que já existem
+
+São lidas pela mesma ficha, sem mudar nada nelas no começo:
+
+| Existe | Camadas que já tem | O que passa a poder ter |
+|---|---|---|
+| Caverna | cômodos naturais (entrada, galeria, fundo), estante da casa | fim por cômodo: o fundo fresco para guardar, a entrada para trabalhar |
+| Palhoça, taipa, sobrado | casco | um, dois e quatro cômodos; aparelhos e estante |
+| Casa de tabuletas | cômodo, argila, encarregado | estantes por assunto, mesa, bancos, anexo |
+| Oficina do ferreiro | fogo, bigorna, dono, taxa | estante de carvão e minério, turno, aprendiz |
+| Casa de comércio | balcão, guardião, estante de bens alheios | balança, mural, depósito, cômodos ao lado |
+| Celeiro e silo | estante grande, elevada | porta com guarda, sala de conta, cozinha encostada |
+| Moinho | força, taxa, dono | armazém de grão e padaria perto |
+| Templo e praça | lugar de reunir | estante de oferenda, sala de ensino, abrigo de doente |
+| Poço, fogueira, torre, cais | uma função forte | puxam casas para perto; viram parte de um lugar maior |
+
+O templo que acolhe doente e a caverna que vira depósito não precisam de módulo próprio.
+
+## 27. Dizer para que serve
+
+### 27.1 O fim é um combinado
+
+O **fim** de um cômodo é uma frase: "aqui se cuida de doente", "aqui se guarda semente", "aqui se julga". Quem pode dizer é quem manda naquele cômodo: dono, inquilino com licença, grupo, encarregado do fundo, governante.
+
+O que essa frase muda:
+
+| Muda | Como | Não muda |
+|---|---|---|
+| quem vai lá | doente e ferido sabem o lugar e não procuram de casa em casa | quem não ouviu falar continua sem saber |
+| o que chega | erva colhida tem destino; um encargo pode dizer "leve à casa de saúde" | se ninguém levar, a estante fica vazia |
+| quem fica | turno e quinhão têm onde se cumprir | o nome não ensina ninguém |
+| o que se espera | dormir ali atrapalha; guardar grão ali assusta | cada um ainda pode fazer |
+| o que se cobra | "a casa de saúde está sem erva" passa a ser uma falta de alguém | sem regra, ninguém responde |
+
+**O nome não entra em conta nenhuma de rendimento.** Se duas salas têm as mesmas coisas e as mesmas pessoas, rendem o mesmo, qualquer que seja a placa. O ensaio confere isso.
+
+### 27.2 O fim pode nascer do uso
+
+Muitas vezes a frase vem depois. Três pessoas começam a tratar gente na mesma varanda porque ali há água e fogo. Os outros passam a chamar aquilo de casa de cura. Ninguém votou. É o mesmo caminho da zona lida do uso.
+
+Há então quatro origens, e todas valem: **uso** (pegou), **dono** ("faço da minha casa uma oficina"), **acordo** (voto ou pacto) e **ordem** (governante ou plano). O jogo guarda qual foi, porque muda quem pode desfazer.
+
+### 27.3 Mais de um fim
+
+- **Por horas.** De dia escola, à noite reunião. Custa arrumar e desarrumar, e os aparelhos de um ocupam o espaço do outro.
+- **Principal e tolerado.** Oficina onde se dorme. O segundo fim sofre os incômodos do primeiro.
+- **Nenhum.** Cômodo vago, depósito de tralha. É comum e não é erro.
+
+### 27.4 Mudar de fim
+
+Mudar a frase é de graça. Mudar o lugar não é: sai o que está preso, entra o novo, a gente aprende outro caminho, e quem usava o antigo reclama. O que se aproveita é a parte dos aparelhos que serve aos dois fins (29.2). Uma casa muito bem feita para uma coisa é **a mais difícil de virar outra**. Williamson chama isso de bem feito sob medida: vale muito ali e pouco fora. Quem investiu nele fica na mão de quem controla o prédio, e isso é motivo para querer ser dono, contrato longo ou voz na decisão.
+
+## 28. De onde vem o ganho
+
+### 28.1 Todo ato é uma fila de passos
+
+Tratar um doente é: recebê-lo, preparar o remédio, cuidar. Cada passo leva um tempo, e esse tempo se divide em quatro partes:
+
+| Parte | O que a encurta | O que a alonga |
+|---|---|---|
+| **Buscar** | estante com o que se gasta; fonte perto | estante vazia, depósito longe |
+| **Preparar** | aparelho já montado; fazer vários seguidos | trocar de tarefa a toda hora |
+| **Fazer** | aparelho que serve àquele passo; prática | sala escura, cheia, barulhenta |
+| **Refazer** | quem sabe, boa medida, exemplo por perto | erro, contágio, coisa estragada |
+
+O lugar age **só** por essas quatro partes. Não existe linha "casa de saúde: +30%". Se a saúde melhora, dá para apontar qual parte encurtou.
+
+Donabedian, que estudou a qualidade nos hospitais, separa estrutura, processo e resultado, e avisa que ter boa estrutura não garante bom resultado. O jogo segue a mesma linha: casco e aparelhos são **chance** de fazer bem. O resultado ainda passa por quem faz, com que erva e em quem.
+
+### 28.2 A mesma sala em oito situações
+
+Números de brinquedo. Três passos por doente; buscar o que falta leva 2 horas.
+
+| A sala tem | Horas por doente | Doentes por dia de 8 h, com três pessoas |
+|---|---|---|
+| ir à casa de cada doente | 5,7 | 4,2 |
+| só o nome na porta | 5,1 | 4,7 |
+| nome e três pessoas que tratam | 4,56 | 5,3 |
+| nome e aparelhos, estante vazia | 3,5 | 6,9 |
+| nome e ervas na estante | 3,1 | 7,7 |
+| ervas e aparelhos de comércio | 3 | 8 |
+| ervas e aparelhos de saúde | 1,5 | 16 |
+| ervas, aparelhos de saúde e três pessoas | 0,96 | 25 |
+
+O que se lê:
+
+- **Só o nome** já poupa a caminhada de quem trata, porque o doente vem.
+- **Sem nada na estante**, sala equipada ainda ajuda: é o mínimo que você pediu. Aparelho e gente continuam lá, mas cada remédio custa uma saída.
+- **Só ervas**, sem nenhum aprimoramento, já rende bem.
+- **Aparelho de comércio** quase não ajuda a curar. Quase: a balança acerta a dose.
+- **Tudo junto** atende cinco vezes mais que o nome sozinho, com as mesmas três pessoas.
+
+### 28.3 As funções de um lugar
+
+As partes que o jogo já conhece continuam: conter, vedar, segurar fogo, conduzir água, ancorar, elevar, esmagar, girar, fechar, prender, abrigar, cobrir, filtrar, avistar, sustentar, pavimentar, barrar. Faltam oito para o lado de dentro:
+
+| Função nova | O que faz | Coisa que a dá | Propriedade do material |
+|---|---|---|---|
+| **deitar** | alguém descansa ou é tratado | cama, esteira | fibra |
+| **apoiar** | trabalhar em cima | mesa, bancada | leve e dura |
+| **medir** | comparar peso, tamanho, tempo | balança, vara, pote-padrão | dura e estável |
+| **expor** | mostrar o que há | balcão, prateleira aberta | leve |
+| **arrumar** | achar depressa | prateleiras, cestos, ganchos | leve ou fibra |
+| **separar** | um cômodo não atrapalha o outro | divisória, porta, cortina | leve, moldável ou fibra |
+| **clarear** | ver bem | janela, vela, parede clara | vão na parede; cera |
+| **reunir** | muita gente ouve e vê | bancos, roda, estrado | leve ou massa |
+
+**Ventilar** (chaminé, abertura) sai de *conduzir* aplicado à fumaça, e pode ser a nona.
+
+Cada ato já existente diz **que funções encurtam cada passo**. É a única tabela escrita no código, e fala de atos, não de prédios:
+
+| Ato | Funções que ajudam | O que gasta |
+|---|---|---|
+| tratar doente | conduzir água, deitar, segurar fogo, conter, medir, clarear, separar | erva, água, lenha, pano |
+| cozinhar para muitos | apoiar, esmagar, conduzir água, segurar fogo, conter, ventilar | comida, lenha, sal |
+| fabricar peça | arrumar, medir, apoiar, prender, clarear | madeira, pedra, couro, corda |
+| fundir e forjar | segurar fogo, ventilar, ancorar, prender, conduzir água | minério, carvão, barra |
+| beneficiar (moer, curtir, tecer) | esmagar, girar, conter, filtrar, prender | grão, pele, fibra |
+| anotar e receber notícia | reunir, clarear, apoiar, arrumar | argila, junco, tinta |
+| vender e trocar | expor, reunir, medir, apoiar, fechar | mercadoria, troco |
+| ensinar | reunir, clarear, apoiar | material de treino |
+| guardar | arrumar, elevar, vedar, medir, fechar | nada; o que guarda se perde |
+| dormir | deitar, vedar, separar, segurar fogo | lenha |
+| julgar, votar, combinar | reunir, separar, arrumar | tempo |
+| vigiar | avistar, barrar, fechar, deitar | comida, lenha |
+| plantar e colher (de longe) | arrumar, vedar, cobrir, medir | semente, adubo |
+
+### 28.4 Teto e honestidade
+
+- Um passo nunca some: o lugar encurta até certo ponto, porque o doente ainda precisa de tempo.
+- Duas coisas com a mesma função não somam na mesma sala, a menos que haja gente para usar as duas.
+- O que não tem passo lento não melhora. Lugar perfeito para um ato raro é desperdício.
+- O doente curado, a peça e a comida continuam saindo das contas do jogo. **O lugar mexe no tempo, no erro e na perda, e nunca cria bens.**
+
+## 29. Aprimorar
+
+### 29.1 O que é um aparelho de lugar
+
+Coisa presa ao cômodo, feita de partes, que dá uma ou mais funções. Cama de tratar = *deitar* + *separar*. Balcão = *expor* + *apoiar*. Fornalha com chaminé = *segurar fogo* + *ventilar*. Gasta material na hora de montar, ocupa espaço, se desgasta com o uso e pode ser arrancada para levar a outro lugar, com perda.
+
+**Aprimorar consome.** Transformar a sala em casa de saúde boa pede madeira e fibra para camas, pedra e barro para o fogo, calha para a água, e o tempo de quem monta. Enquanto se monta, a sala trabalha menos.
+
+Aparelho também tem qualidade: material de improviso serve pior, como já acontece nas obras.
+
+### 29.2 O que serve para um serve para outro
+
+Ninguém programa quais fins combinam. Sai das funções que os atos dividem. Uma sala equipada para o ato da linha, usada para o ato da coluna, com a estante certa, dá esta parte do ganho possível:
+
+| Equipada para ↓ usada para → | tratar doente | cozinhar para muitos | fabricar peça | fundir e forjar | receber notícia e anotar | vender e trocar | ensinar | guardar comida | dormir | apoiar a roça |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **tratar doente** | · | 71% | 30% | 38% | 17% | 27% | 29% | 11% | 67% | 11% |
+| **cozinhar para muitos** | 47% | · | 33% | 62% | 33% | 11% | 29% | 0% | 17% | 0% |
+| **fabricar peça** | 19% | 12% | · | 8% | 83% | 38% | 57% | 56% | 0% | 44% |
+| **fundir e forjar** | 28% | 53% | 22% | · | 0% | 0% | 0% | 0% | 17% | 0% |
+| **receber notícia e anotar** | 13% | 12% | 70% | 0% | · | 29% | 100% | 44% | 0% | 33% |
+| **vender e trocar** | 6% | 12% | 41% | 0% | 50% | · | 71% | 11% | 0% | 11% |
+| **ensinar** | 13% | 12% | 56% | 0% | 67% | 29% | · | 0% | 0% | 0% |
+| **guardar comida** | 6% | 0% | 22% | 0% | 33% | 27% | 0% | · | 33% | 78% |
+| **dormir** | 53% | 36% | 0% | 31% | 0% | 0% | 0% | 22% | · | 33% |
+| **apoiar a roça** | 6% | 0% | 22% | 0% | 33% | 27% | 0% | 78% | 33% | · |
+
+Sala de escrita ensina muito bem; cozinha serve à forja em mais da metade; quarto serve de enfermaria, também em mais da metade. Balcão de feira cura quase nada. A tabela diz três coisas ao mesmo tempo: **que conversões são baratas**, **que misturas funcionam num prédio** e **o quanto custa errar**.
+
+### 29.3 Aprimorar para o lado errado
+
+Tem de ser possível, e há bons motivos para acontecer:
+
+- **Não sabe.** Acha que cama grande cura, porque viu um doente sarar numa.
+- **Copia.** O vizinho pôs balcão e enriqueceu.
+- **Está sobrando.** Há pedra, não há fibra. Faz-se o que dá.
+- **Quer outra coisa.** O dono da sala prepara, sem dizer, a loja que vai abrir ali.
+- **Cumpre meta.** Pediram seis aparelhos, e saíram os seis mais fáceis.
+- **Quer aparecer.** Fachada bonita, estante vazia.
+
+O jogo não avisa na hora. Quem trabalha ali percebe que o passo lento continua lento, fala, é ouvido ou não. A crença sobre cada aparelho se corrige como em `obranova.js`: compara o que esperava com o que veio. Quem não trabalha ali demora mais a saber.
+
+### 29.4 Quem escolhe acerta quanto
+
+Seiscentas salas sorteadas, cada uma para um ato. Cabem seis aparelhos, e cada um escolhe com o que sabe:
+
+| Quem escolhe | Parte do ganho possível | Material gasto | Salas quase sem ganho |
+|---|---|---|---|
+| quem trabalha ali | 98% | 6 | 0% |
+| quem usa o serviço | 93% | 6 | 0% |
+| encarregado que ouviu contar | 85% | 6 | 0% |
+| encarregado longe, sem notícia | 33% | 6 | 31% |
+| quem copia o vizinho de outro ofício | 33% | 6 | 33% |
+| meta de "seis aparelhos", os mais baratos | 34% | 4,1 | 27% |
+
+O que muda o acerto não é o nome do regime, é **a distância entre quem decide e quem sente o passo lento**. O encarregado distante melhora muito só por ouvir contar. É a mesma lição da Parte I sobre informação (15.4), agora com paredes. Consequências por regime em 38.3.
+
+### 29.5 Feito para isso
+
+Há duas maneiras de chegar a uma boa casa de saúde:
+
+| | Aproveitar uma casa | Construir para isso |
+|---|---|---|
+| Começo | hoje, barato | depois de juntar material e gente |
+| Cômodos | os que havia | água perto do fogo, camas longe da porta, depósito no meio |
+| Caminho dentro | dá voltas | curto entre os passos que se seguem |
+| Se o plano mudar | perde pouco | perde muito |
+| Risco | ficar sempre pela metade | ficar pronta sem ervas nem quem saiba |
+
+O ganho de "planta boa" é um só: **menos passos entre passos seguidos**, mais o que se separa (doente longe de comida). Quem projeta só conhece os passos que viu ou fez. Quem nunca tratou ninguém põe a água do outro lado. Um desenho que deu certo pode ser copiado, ensinado e escrito num manual.
+
+### 29.6 Gastar e arruinar
+
+Casco, aparelho e estante perdem valor sem cuidado, cada um no seu ritmo. Telhado ruim molha a estante antes de cair. Manter é tarefa com alguém responsável (6.8). Casa sem quem cuide vira depósito, depois ruína, depois pedra para outra casa. Material de demolição volta em parte: o resto é perda contada.
+
+## 30. A estante
+
+### 30.1 Cada fim pede o seu estoque
+
+Sem erva, a casa de saúde vira um lugar de deitar. É melhor que nada, e é pouco.
+
+| Cabe na estante (procura média entre entregas: 24) | Pedidos atendidos com o que havia | Estragou | Horas por doente, em média |
+|---|---|---|---|
+| 0 | 0% | 0% | 3,5 |
+| 8 | 33% | 1% | 2,84 |
+| 16 | 65% | 3% | 2,2 |
+| 24 | 92% | 5% | 1,66 |
+| 32 | 100% | 8% | 1,5 |
+| 48 | 100% | 13% | 1,5 |
+| 72 | 100% | 19% | 1,5 |
+
+- Estante pequena não serve: com 8 ou 16 lugares, de um a dois terços dos pedidos ainda mandam alguém ao mato.
+- Estante grande demais estraga e não atende melhor.
+- Juntar estantes ajuda. Quatro salas com 28 cada atenderam 98% dos pedidos; uma só de 112 para as quatro, 100%, porque o dia ruim de uma é o dia calmo da outra. É um dos poucos ganhos de escala que saem de pura conta.
+
+O tamanho certo depende de quantos vêm, de quanto demora a entrega e do que estraga. Ninguém sabe isso de saída. Aprende faltando.
+
+### 30.2 Quem abastece
+
+| Jeito | Frase | Força | Como costuma quebrar |
+|---|---|---|---|
+| **dono** | "a oficina é minha, a lenha também" | cuida do que é seu | fecha quando ele empobrece |
+| **quem usa traz** | "venha com a sua erva" | nada fica parado | o pobre e o desmaiado não trazem |
+| **quem trabalha colhe** | manhã no mato, tarde na sala | sabe o que falta | cura menos, colhe menos |
+| **quem usa paga** | parte do que tem | cobre o gasto | doente adia, piora, contagia |
+| **o fundo manda** | uma linha do fundo só para isso | aguenta a safra ruim da casa | disputa com a comida; chega atrasado |
+| **renda própria** | "a colheita daquele lote é da casa de saúde" | dura além de quem fundou | o lote é invadido, ou rende e ninguém confere |
+| **oferta** | presente, promessa, festa | vem com alegria | vem muito num dia e nada no mês |
+| **tributo** | imposto separado para a obra | regular | paga quem não usa; some no caminho |
+
+A **renda própria** é antiga. Hospitais do mundo islâmico viviam de bens doados com finalidade escrita, e tinham administrador e contador à parte dos médicos, além de botica dentro da casa. Mostra que cuidar da estante é trabalho, e de outra pessoa.
+
+### 30.3 Cada estante é um pote
+
+Uma estante que várias pessoas enchem e esvaziam é um pote pequeno, e vale para ela **a ficha da Parte I**: quem é de dentro, por que sai, quem deve abastecer, como se sabe, quem aplica. A casa de saúde pode dar por *precisar* enquanto a cozinha ao lado dá por *contribuir* e a loja por *pagar*. O prédio vira um conjunto de potes sob o mesmo telhado, e a briga pode ser dentro dele.
+
+Por isso não há regra especial de acesso para prédio nenhum. "Só se atende membro", "criança primeiro", "traga lenha" são fichas.
+
+### 30.4 O pedido de reposição
+
+Alguém tem de notar que falta. Quatro sinais, do mais simples ao mais caro: **olhar** a prateleira; **marca** ("quando chegar ao risco, buscar"); **conta** do que sai por semana; **aviso** da casa de administração. A marca é barata e funciona sem escrita. A conta só compensa com muito movimento.
+
+A falta também se esconde. Quem cuida da estante pode dizer que acabou, levar para casa ou pedir o dobro para garantir. Conferência e cobrança são as da seção 9.
+
+## 31. A gente do lugar
+
+### 31.1 O turno
+
+O encargo da Parte I (6.5) ganha **lugar e hora**:
+
+> Lia e Rui · devem · cuidar de doente · **na casa do poço** · **de manhã, dia sim, dia não** · até a próxima colheita · se não estiverem doentes · comendo do fundo nesse dia · quem está na sala vê · senão, trocam com alguém ou repõem o turno
+
+Isso é `postos.js` com qualquer cômodo no lugar de portão e balcão, e com a janela de tempo que `conduct.js` já tem. As nove razões para dever valem (6.3): turno por *ofício*, por *vez*, por *combinado*, por *oferta*. E o outro lado também: quem pede turno deve avisar, sustentar e não chamar na colheita da pessoa.
+
+Turno não é prisão. A pessoa pesa e pode faltar. Sala vazia com doente na porta é uma falha que todos veem.
+
+### 31.2 Fixar ou revezar
+
+A curva de prática aqui é a do próprio jogo. Um turno por dia, sessenta dias; um dia em dez, quem devia vir falta:
+
+| Pessoas no rodízio (de 10) | Rendimento médio | Pior dia depois do vigésimo | Praticaram sete turnos ou mais |
+|---|---|---|---|
+| 1 | 1,44 | 1,07 | 1 |
+| 2 | 1,35 | 1,23 | 2 |
+| 3 | 1,25 | 1,21 | 3 |
+| 5 | 1,17 | 1,07 | 4 |
+| 10 | 1,1 | 1,07 | 1 |
+
+- **Um só** rende mais e deixa todos na mão quando falta. Também passa a mandar: só ele sabe.
+- **Dois ou três** perdem pouco e aguentam a falta. É um bom meio, e ninguém precisa saber disso de antemão.
+- **Todos** revezando não formam ninguém. Em troca, ninguém vira dono do saber, e o trabalho pesado se divide.
+
+O parecon quer dividir a parte ruim por igual; a corporação de ofício quer fixar; o conselho quer rodar quem manda, não quem opera. A mesma sala mostra as três coisas.
+
+### 31.3 Juntos
+
+Colocar três pessoas do mesmo ofício no mesmo cômodo ajuda por quatro caminhos, todos já existentes ou quase:
+
+1. **Cada uma num passo.** Uma recebe, outra prepara, outra cuida. Some o tempo de trocar de tarefa.
+2. **Ver e aprender.** Quem está perto de um tratamento já aprende com ele.
+3. **Cobrir a falta.** Alguém sempre está.
+4. **Dividir o que é caro.** Um fogo para três.
+
+E atrapalha por outros quatro: espera quando um passo é mais lento que os demais, conversa e combinação, briga, doença que passa. **Dividir em passos só compensa com movimento.** Em sala com dois doentes por dia, uma pessoa sozinha faz tudo.
+
+A divisão nasce assim: quem é mais rápido num passo acaba ficando com ele, os outros percebem, e um dia isso é o costume da casa. Se um encarregado manda dividir, acontece mais cedo, para o bem ou para o mal.
+
+### 31.4 Quem é atendido
+
+A pessoa escolhe o lugar pelo que ouviu, pela distância, pela fila e pelo que lhe pedem. Lugar bom enche; cheio, piora; quem mora longe volta para a avó que sabe de ervas. Fila é informação: diz que falta gente, sala ou estante. Quem vai na frente é, de novo, uma ficha (3.4).
+
+## 32. Prédios e escala
+
+### 32.1 Um prédio, um fim
+
+Dedicar todos os andares à saúde ajuda por razões que se podem apontar:
+
+| Ganho | De onde sai | Para onde acaba |
+|---|---|---|
+| aparelho caro bem usado | uma fornalha serve quatro salas | a quinta pede outra |
+| estante única | folga menor para o mesmo serviço | um roubo leva tudo |
+| passos divididos | gente bastante para cada um ter o seu | espera e combinação |
+| cômodos próprios | contagioso longe de ferido, parto longe dos dois | corredor comprido |
+| escola na prática | aprendiz vê vinte casos por semana | mestres disputam o jeito certo |
+| fama | todos sabem aonde ir | todos vão, até com dor de dente |
+
+E os custos crescem mais depressa que a casa: quem mora longe anda mais, mais gente precisa se avisar, a doença corre, um incêndio leva tudo e quem dirige o prédio passa a mandar em muita coisa.
+
+| Cômodos com o mesmo fim no mesmo prédio | Povoado apertado | Povoado comum | Casas espalhadas |
+|---|---|---|---|
+| 1 | 2,21 | 2,38 | 2,82 |
+| 2 | 1,39 | 1,64 | 2,25 |
+| 4 | 1,11 | 1,46 | 2,33 |
+| 8 | 1,3 | 1,8 | 3,02 |
+| 12 | 1,49 | 2,1 | 3,6 |
+| 24 | 2,01 | 2,86 | 4,98 |
+
+O melhor tamanho **fica no meio** e muda com a gente em volta: quatro cômodos no povoado cheio, dois onde as casas são espalhadas. Passar disso custa caro. Estudos sobre hospitais de hoje acham algo parecido: ganham com tamanho até certo ponto, e perdem quando são pequenos demais ou grandes demais. Carson defende que, em geral, esse ponto chega cedo, e que oficina pequena com ferramenta versátil capta quase todo o ganho. O jogo não toma partido: mostra a conta de cada mundo.
+
+**Nenhum prédio inteiro recebe prêmio por ser inteiro.** Se todos os ganhos acima forem zerados, vinte salas de saúde rendem vinte vezes uma.
+
+### 32.2 Um prédio, vários fins
+
+Misturar dá outro tipo de ganho: o passo seguinte está na porta ao lado. Erva guardada embaixo, doente em cima. Conta, depósito e balcão juntos. Moradia perto do trabalho. Em Óstia, porto de Roma, era comum loja na rua e moradia nos andares de cima.
+
+O que impede é o **incômodo**. Cada ato solta coisas e sofre com outras:
+
+| Solta | Quem solta | Quem sofre |
+|---|---|---|
+| fumaça | forja, cozinha, forno | quem dorme, doente, escola |
+| faísca | forja, forno | depósito, tabuleta, palha |
+| barulho | forja, oficina, feira | quem dorme, escola, doente |
+| contágio | casa de saúde | cozinha, moradia, escola, estante de comida |
+| cheiro e sujeira | curtume, abate, latrina | poço, cozinha, moradia |
+| estranhos | comércio, administração, tribunal | moradia, depósito |
+| fiéis, silêncio, tabu | templo | abate, feira |
+
+*Separar*, *vedar* e *ventilar* diminuem o incômodo, a um custo. Forja no térreo de pedra com chaminé pode ter vizinho; em palhoça, não.
+
+### 32.3 Bairros sem ninguém mandar
+
+Dezoito ocupantes em três prédios, postos ao acaso, trocam de lugar. Primeiro só quando ninguém perde; depois, também quando quem ganha compensa quem perde:
+
+| Par | Troca só com acordo dos dois | Quem ganha compensa quem perde |
+|---|---|---|
+| fundir e forjar × fabricar peça | 86% | 100% |
+| fundir e forjar × dormir | 6% | 0% |
+| tratar doente × dormir | 12% | 0% |
+| tratar doente × guardar comida | 43% | 63% |
+| vender e trocar × receber notícia e anotar | 43% | 38% |
+| vender e trocar × guardar comida | 36% | 38% |
+| cozinhar para muitos × dormir | 52% | 100% |
+| cozinhar para muitos × guardar comida | 24% | 0% |
+| ensinar × dormir | 73% | 0% |
+| vender e trocar × dormir | 2% | 0% |
+
+Forja se afasta de quem dorme e se junta à oficina, sem zona nenhuma. Isso nasce de cada um cuidando de si. O arranjo final varia: 72 diferentes em 200 povoados quando vale só o acordo simples. **Compensar** melhora a soma, mas todos os povoados acabam quase iguais (só 2 arranjos). E compensar depende do que os custos de transação deixam: achar o vizinho, combinar, cumprir.
+
+Repare no último ponto do quadro: com acordo simples, a escola fica perto de quem dorme em 73% dos casos, e longe em todos quando se paga para isso. Ninguém errou. Só não houve quem oferecesse a troca.
+
+### 32.4 Andares
+
+- **Térreo:** peso, água, fogo, carroça, estranhos. Também umidade, cheia e ladrão.
+- **Meio:** trabalho leve, escrita, moradia.
+- **Alto:** seco, claro, vista longe, quente; cansa subir, e quem tem dor não sobe.
+
+Ninguém é obrigado a isso. É o que o peso, a água e a escada fazem com as escolhas. Morar no alto pode ser prestígio num lugar e castigo em outro.
+
+## 33. Para que uma construção pode servir
+
+A lista abaixo **não vai para o código**. Serve para conferir se a linguagem alcança. Um fim é possível quando há um ato que se faz ali. "Falta" marca o que ainda não existe no jogo.
+
+| Fim | Atos | Estante | Aparelhos que ajudam | Quem fica | Risco próprio |
+|---|---|---|---|---|---|
+| **Moradia** | dormir, cozinhar, criar filhos | comida, lenha | cama, fogo, divisória | a família | lotação, fogo |
+| **Pousada** | dormir de quem passa | comida, palha | camas, tranca, estábulo | hospedeiro | doença de fora, espião |
+| **Casa de saúde** | tratar, descansar, ensinar a tratar | erva, pano, água, lenha | cama, fogo, pote, divisória | quem cura, aprendiz | contágio |
+| **Isolamento** | separar contagioso, levar comida | comida, água | porta, janela de entrega | cuidador que já teve a doença | abandono |
+| **Botica** | preparar e guardar remédio | ervas secas, potes, sal | prateleira, pilão, balança | quem conhece plantas | veneno, segredo |
+| **Casa de parto e crianças** | parir, amamentar, olhar crianças | leite, pano, comida | cama, água morna | avós, parteiras | febre |
+| **Casa dos velhos** | cuidar, contar histórias | comida mole, lenha | cama, bancos | parentes, turno | esquecimento |
+| **Cozinha comum** | cozinhar para muitos, secar, salgar | comida, lenha, sal | panelão, fogão, bancada | cozinheiros por vez | comida ruim para todos |
+| **Padaria e cervejaria** | moer, assar, fermentar | grão, lenha, água | forno, pilão, tanque | padeiro | monopólio do pão |
+| **Celeiro** | guardar, contar, repartir | o próprio grão | base alta, medida, tranca | guarda | mofo, roedor, saque |
+| **Fumeiro e câmara fresca** | curar, resfriar | carne, sal, lenha | varal, chaminé, pote úmido | quem cura carne | fogo |
+| **Administração** | receber notícia, contar, planejar, pedir | argila, junco, comida | mesa, estantes, bancos | encarregado, escriba | captura (35) |
+| **Arquivo e cartório** | registrar, conferir, copiar | argila, cera | prateleira, tranca, mesa | escriba | única cópia, falsificação |
+| **Tribunal** | ouvir, julgar, mediar, testemunhar | tabuleta, comida | bancos, estrado, duas portas | juiz, jurados, sorteados | juiz comprado |
+| **Casa de reunião** | votar, discutir, festejar | comida, bebida | bancos, eco, fogo | todos | facção que ocupa |
+| **Escola** | ensinar letras, contas, ofício | material de treino | bancos, luz, mesa | mestres | ensina só os filhos de alguns |
+| **Biblioteca** | ler, copiar manual | tabuletas, junco | luz, prateleira | quem lê | fogo apaga o saber |
+| **Oficina de ofício** | fabricar, consertar | madeira, couro, corda | bancada, morsa, ferramenta comum | artesãos | carona no uso |
+| **Ferraria** | fundir, forjar | minério, carvão, barra | fornalha, bigorna, fole | ferreiro, aprendiz | fogo, dono único |
+| **Olaria e tijolaria** | moldar, queimar | barro, lenha | forno, tanque | oleiro | mata em volta acaba |
+| **Tecelagem** | fiar, tecer, tingir | fibra, tinta | tear, luz, tanque | tecelões | trabalho forçado |
+| **Curtume** | curtir | pele, casca, sal | tanques, varal | curtidor | água suja |
+| **Casa de invento** | mexer em engenhos, testar | um pouco de tudo | bancada, medida, fogo | curiosos | gasta e nada sai |
+| **Apoio à roça** | guardar ferramenta e semente, secar, debulhar | semente, adubo | gancho, eira, tranca | quem planta | longe demais (36) |
+| **Estábulo e curral** | domar, tratar bicho, ordenhar | forragem, água | cocho, cerca | tratador | peste, cheiro |
+| **Casa de barcos** | consertar, guardar rede | corda, resina, madeira | rampa, gancho | pescadores | cheia |
+| **Loja e consignação** | vender, guardar para outro | mercadoria | balcão, balança | mercador | desvio |
+| **Galeria de comércio** | vender lado a lado | mercadorias | mural, medida comum, guarda | lojistas, fiscal | combinar preço |
+| **Casa de contas e crédito** | registrar dívida, acertar, emprestar | reserva, tabuleta | cofre, mesa | contador | corrida (16.3) |
+| **Guarda e portão** | vigiar, descansar em turno | comida, lenha, armas | mirante, camas | vigias | guarda que manda |
+| **Arsenal e treino** | treinar, guardar arma | flecha, couro, metal | suporte, pátio | instrutor | arma na mão errada |
+| **Templo** | rito, oferenda, asilo | oferenda, cera, óleo | altar, bancos, luz | sacerdote | riqueza parada |
+| **Banhos e latrina** | lavar, separar sujeira | água, lenha | tanque, calha | limpeza por vez | água suja. *Falta o ato de lavar* |
+| **Casa de mensageiros** | levar recado, trocar cavalo | comida, forragem | estábulo, mural | mensageiros | recado interceptado |
+| **Casa de força** | mover mó, serra, fole | água, vento, carvão | roda, eixo | moleiro | parada geral. *Vapor: #49* |
+| **Canteiro** | guardar material, cortar, reunir gente | madeira, pedra | cobertura, guincho | mestre de obra | some quando acaba, ou fica |
+| **Casa de memória** | lembrar mortos, contar feitos | cera, oferenda | bancos, símbolos | velhos | história de um lado só |
+
+Trinta e sete fins, e a maior parte usa atos que já existem. **Os que ninguém listou** saem das misturas: tribunal na padaria, porque é onde todos passam; escola na casa dos velhos; arsenal no celeiro, com o que isso diz sobre quem manda. A tela mostra o fim com as palavras de quem o declarou.
+
+## 34. Ligar um lugar ao outro
+
+### 34.1 O que passa por uma ligação
+
+Uma ligação não é um cabo que dá bônus. É **algo que vai de um lugar a outro**, com alguém levando:
+
+| Passa | Exemplo | O que melhora | O que custa |
+|---|---|---|---|
+| **coisa** | celeiro → cozinha | menos busca, menos perda | carga, caminho, combinado |
+| **notícia** | casa de saúde → administração: "três com febre" | decisão mais certa | ir contar, anotar |
+| **pessoa** | escola → oficina: aprendiz | mais gente que sabe | quem ensina produz menos |
+| **quem precisa** | feira → casa de saúde: ferido encaminhado | não fica perdido | carregar o ferido |
+| **força** | moinho → serraria | trabalho mais rápido | estar perto do eixo |
+| **ordem ou pedido** | administração → canteiro | gente e material no dia certo | obedecer, discutir |
+| **conta** | loja → casa de contas | dívida se acerta sem carregar bens | registrar, conferir |
+| **proteção** | torre → celeiro | ladrão visto a tempo | turno de vigia |
+
+### 34.2 De quatro jeitos
+
+| Jeito | Distância | Depende de | Quebra quando |
+|---|---|---|---|
+| **encostado** | porta ao lado | mesma obra, ou parede dividida | incômodo, incêndio |
+| **perto** | poucos passos | caminho | lotação muda as pessoas |
+| **levado** | qualquer | alguém que leve sempre: turno, carroça, quinhão | quem leva para |
+| **combinado** | qualquer | pacto ou regra entre os donos | falta, briga, preço |
+
+O mesmo celeiro pode estar encostado à cozinha, levar para a casa de saúde e ter um combinado com a padaria.
+
+### 34.3 As construções de hoje e o que ganham
+
+| Já existe | O que dá às novas | O que recebe delas |
+|---|---|---|
+| **Casa de tabuletas** | conta, lista, manual, tabela de trocas | mais o que registrar, notícias de primeira mão, argila, escribas formados |
+| **Fundo e celeiro** | comida para quem trabalha, estoque de reserva | produção maior, conta conferida, comida curada em vez de estragada |
+| **Poço** | água sem busca | gente para cuidar dele; risco de sujeira |
+| **Moinho** | farinha, força | grão em ordem de chegada, armazém, peça de reposição |
+| **Ferraria** | ferramenta, prego, dobradiça | carvão e minério em estoque, aprendiz, encomenda |
+| **Casa de comércio** | mercadoria de fora, preço | balança, conta, hospedagem de quem vem longe |
+| **Templo e praça** | reunião, avisos, asilo | música, comida, luz, escola |
+| **Torre e muro** | aviso, porta | camas e comida para a guarda |
+| **Cais, ponte, estrada** | chegada de coisas e gente | manutenção, pousada, oficina de barco |
+| **Fogueira** | luz, calor, segurança à noite | lenha guardada, turno |
+| **Caverna** | fresco, escondido, seguro | iluminação, escora, contagem |
+
+Exemplo com as peças que existem: a casa de tabuletas guarda a lista de quem adoeceu, de quê e que mistura tomou. Sozinha, é argila. **Ligada a uma casa de saúde**, a lista chega a quem trata, que descobre em semanas o que levaria anos, e o manual passa a ser escrito por quem viu cinquenta casos. A medicina escondida do jogo não muda; o que muda é a velocidade de descobri-la, e também a de espalhar um erro bem escrito.
+
+### 34.4 O fundo e os lugares
+
+- O fundo pode ter lugares seus, abastecer lugares dos outros ou só comprar o serviço.
+- Uma linha do estoque separada para um lugar é a razão *finalidade* (3.1). Separar antes de repartir já é a RF-6.
+- Na seca vem a pergunta dura: a erva ou o grão? A lenha para o forno do ferreiro ou para as casas? A resposta está no campo *mira*, e fica à vista.
+- Lugar do fundo que rende (moinho, loja) devolve; o que não rende (escola, asilo) depende de alguém o defender.
+
+## 35. A casa de administração
+
+O pedido original, na conversa que gerou a primeira especificação, era uma **casa de registros administrativos**. A revisão (RF-20) pôs isso como estantes dentro da casa de tabuletas. Esta seção mantém o começo e acrescenta o crescimento.
+
+### 35.1 O que se faz ali
+
+| Ato | O que é | Precisa de | Já existe? |
+|---|---|---|---|
+| **receber notícia** | alguém conta o que viu; vira relato com data e autor | quem esteja lá; confiança | conversa e RF-2 |
+| **contar gente** | quantos são, com fome, doentes, fora do trabalho, crianças | ir ver ou ouvir das casas | `writeCensus`, raro |
+| **contar coisas** | o que entrou, saiu, deve haver | medida, talha ou escrita | contas do fundo |
+| **juntar** | pôr lado a lado o que cada um disse, achar o que não bate | tempo, memória ou escrita | RF-8, RF-20 |
+| **planejar** | objetivo, passos, metas | relatos, mapa | RF-14, RF-15, OR-18 |
+| **repartir encargos** | quem, onde, quando, vivendo de quê | saber quem sabe o quê | OR-16, OR-17 |
+| **acompanhar obra** | quanto falta, por que parou | ir ver, canteiro | novo, simples |
+| **avisar** | mural, recado, reunião | gente que passa ali | RF-20, mural |
+| **ouvir queixa** | "a casa de saúde está sem erva" | porta aberta | RF-21 |
+| **guardar** | contas, mapa, acordos, chaves | seco, trancado | casa de tabuletas |
+
+### 35.2 Como ela aparece
+
+1. **Na cabeça de alguém.** Quem cuida do fundo anda e pergunta. Basta para um grupo pequeno.
+2. **Um canto.** Uma estante na casa de tabuletas, ou junto ao celeiro. Quem passa deixa notícia.
+3. **Um cômodo.** Alguém fica ali em certas horas. As pessoas aprendem o horário.
+4. **Uma casa.** Mesa, bancos, estantes por assunto, um segundo encarregado.
+5. **Um prédio.** Salas por assunto, arquivo, cozinha dos funcionários. Vira também lugar de poder.
+
+Pode parar em qualquer degrau, voltar ou nunca começar. Quando cada um compensa, em horas por dia num modelo de brinquedo:
+
+| Jeito | 6 pessoas | 12 pessoas | 25 pessoas | 50 pessoas | 100 pessoas |
+|---|---|---|---|---|---|
+| andar e perguntar | 1,8 | 3,6 | 7,5 | 15 | 30 |
+| estante na casa de tabuletas | **1,6** | **2,8** | 5,8 | 12,4 | 29,4 |
+| casa própria, uma pessoa | 2,8 | 3,5 | **5,3** | 10,2 | 25,2 |
+| casa própria, três pessoas | 6,5 | 6,8 | 7,6 | **9,2** | **13,2** |
+
+Até umas vinte pessoas, um canto basta. Os números mudam com a distância, a língua e a confiança. O ponto que fica é outro: **casa própria cedo demais é gasto puro**, e grupo grande sem ela gasta o dia perguntando.
+
+**Antes da escrita também há administração.** Em Tell Sabi Abyad, na Síria, centenas de lacres de barro foram achados em certos cômodos, muito antes da escrita. Em Arslantepe, na Turquia, lacres nos depósitos do palácio mostram controle de entrada e saída sem nenhum texto. No jogo: porta, selo, vara partida e memória (OR-27) já permitem uma casa de contas fraca.
+
+### 35.3 Quem trabalha ali
+
+Encarregado, quem anota, quem conta, quem leva recado, quem confere. Num grupo pequeno, a mesma pessoa. Separar **quem conta** de **quem confere** é o freio mais barato contra desvio, e custa mais uma boca. Quem vive disso come por *papel* (RF-10). Pode ser por mandato, sorteio, rodízio, família ou nomeação (8.4).
+
+### 35.4 O que ela melhora, e por onde
+
+- **Menos busca:** a notícia vem até quem decide.
+- **Menos notícia velha:** alguém pergunta de propósito e risca a antiga.
+- **Menos contradição:** dois relatos sobre o mesmo celeiro aparecem lado a lado.
+- **Menos viagem perdida:** o mural diz que hoje não há sal.
+- **Encargo que combina:** a lenha chega no dia em que a forja acende.
+- **Memória do plano:** a obra não morre com quem a propôs.
+
+Nenhum desses é número somado. Cada um é um relato, um pedido ou um passo a menos.
+
+### 35.5 O que pode dar errado
+
+| Falha | Como nasce | Como se vê | O que segura |
+|---|---|---|---|
+| **vira o centro de tudo** | quem tem a lista decide quem está nela | favores passam pela porta | mandato, porta aberta, duas chaves (8.5) |
+| **sabe do papel, não da vida** | ninguém sai para ver | planos para gente que já se mudou | rodízio no campo, ouvir queixa |
+| **incha** | cada tarefa pede outro ajudante | mais comida para contar do que para comer | conta do próprio gasto, pública |
+| **esconde** | contas ruins para quem manda | nada bate e ninguém diz | conferente de outro grupo, leitura em voz alta |
+| **trava** | tudo espera carimbo | fila, gente que faz por fora | deixar miudezas a quem está no lugar |
+| **perde tudo** | incêndio, cheia, guerra | dívidas negadas, terra disputada | cópia em outro lugar |
+| **mira fácil** | quem ataca sabe onde bater | o grupo fica cego | dividir por bairro |
+
+### 35.6 O que ela é em cada regime
+
+O mesmo cômodo, com a mesma mesa, faz papéis diferentes. Não há versão por regime: é o que resulta das fichas.
+
+| Ficha | O que sai dali | Quem manda nela | Falha preferida |
+|---|---|---|---|
+| ordem de um centro | metas por lugar e por pessoa | governante ou plano | todos mentem para cima |
+| propostas em rodadas (parecon, conselhos) | a lista das propostas e o que não fecha | todos, com facilitador que roda | rodadas sem fim |
+| comunalismo | pauta da assembleia e contas lidas em voz alta | moradores, por mandato curto | sempre os mesmos aparecem |
+| valor que muda (Lange, mercado) | preços e estoques, poucas ordens | encarregado de preços | preço velho |
+| crédito e acerto | quem deve a quem | contadores escolhidos pelos membros | dívida escondida |
+| chefe ou templo | festa, corveia, oferenda | casa do chefe, sacerdotes | a corte come o fundo |
+| partes | conta por sócio | donos de partes | quem tem pouco não é ouvido |
+| cada um vê e se oferece (Apolito) | um mural, e só | ninguém | o que ninguém gosta não é feito |
+| federação | contas entre fundos, encontros | delegados | longe de todos |
+
+No último caso a casa quase desaparece, e isso é um resultado tão válido quanto o prédio.
+
+**O que muda na RF-20.** A frase "sem prédio novo" passa a valer só para o começo. As estantes por assunto, o mural e a mistura de fontes continuam iguais.
+
+## 36. Prédio que serve a algo do lado de fora
+
+Uma casa pode melhorar o que não acontece dentro dela: roça, pesca, caça, mina, estrada, obra. O caminho é sempre o mesmo: **guardar perto o que se usa longe de casa**.
+
+### 36.1 Apoio à roça
+
+| Passo da roça | O que a casa faz | Como isso aparece |
+|---|---|---|
+| preparar a terra | ferramenta guardada ali, afiada, emprestada | não se volta para buscar |
+| plantar | semente seca, escolhida, contada | menos falha, menos semente comida na fome |
+| adubar | composteira e esterco ao lado | carga curta |
+| regar | turno de água combinado ali, pá para a vala | menos briga e menos vala entupida |
+| proteger | quem dorme ali ouve o bicho | menos perda |
+| colher | eira, cobertura, cestos | o grão não toma chuva enquanto espera |
+| beneficiar | pilão, debulha, secagem | vai para casa mais leve |
+| aprender | data de plantio, o que deu certo, quem ensina | o erro de um serve a todos |
+
+Tudo isso depende da distância. Economia de tempo no total, já descontado o cuidado com a casa:
+
+| Distância da casa até os lotes | 2 lotes, casa simples | 6 lotes, casa simples | 12 lotes, casa simples | 12 lotes, casa equipada |
+|---|---|---|---|---|
+| 0 | 17% | 28% | 31% | 34% |
+| 1 | 12% | 22% | 25% | 28% |
+| 2 | 6% | 17% | 19% | 23% |
+| 4 | −5% | 6% | 8% | 11% |
+| 6 | −16% | −5% | −3% | 0% |
+
+- Longe, ela **dá prejuízo**, e ninguém precisou escrever um raio máximo no código.
+- Com pouca terra em volta o ganho cai quase à metade: 17% com dois lotes, 31% com doze. E equipar a casa rende pouco a mais, só três ou quatro pontos.
+- Perto da roça ela fica **longe do resto**: a cozinha, o mercado, a escola. Quem cuida dela talvez passe a morar ali, e daí nasce um povoado novo.
+- Vários donos usam a mesma casa. Vem a ficha: quem guarda, quem empresta, quem paga a mó quebrada, quem seca primeiro quando o tempo fecha.
+
+Nenhuma técnica melhora sozinha por haver um prédio. O rendimento por lote sobe se a semente é melhor, se a planta é adubada na hora e se menos se perde. O preparo do solo continua em `agro.js`.
+
+### 36.2 A mesma ideia em outros lugares
+
+| Lugar | Casa de apoio | O que poupa | Quando vira problema |
+|---|---|---|---|
+| **mina e pedreira** | abrigo, escora, estante de picareta, triagem | carregar pedra ruim | jazida acaba e a casa fica vazia |
+| **pesca** | casa de barcos, rede, sal | conserto, peixe estragado | cheia |
+| **mata** | serraria, galpão de lenha, viveiro | carregar tronco inteiro | corta mais do que nasce |
+| **pasto** | curral, forragem | animal perdido, inverno | peste |
+| **estrada** | pousada, oficina de carroça | noite no mato, roda quebrada | assalto |
+| **fronteira** | posto, depósito, casa de troca | surpresa, desconfiança | tomada pelo outro lado |
+
+A mina que acaba é o caso mais instrutivo: lugar **feito sob medida e que não se muda**. Quem investiu ali perde. Quem só aproveitou uma cabana, menos.
+
+## 37. Casos de perto
+
+### 37.1 Saúde
+
+- **Estante:** ervas, pano, água, lenha. **Aparelhos:** cama, fogo, pote, medida, divisória, prateleira. **Gente:** quem trata, aprendiz, quem limpa, quem leva comida.
+- **O que melhora de fato:** remédio na hora; doente aquecido e deitado; contagioso fora de casa; quem trata vê muitos casos e corrige crença; menos caminhada de quem sabe.
+- **O que piora:** doente com doente. Sem separar, a casa de saúde espalha febre. Quem trata adoece.
+- **O que continua igual:** a eficácia escondida de cada planta. Casa bonita com mistura errada mata com conforto.
+- **Prova de que é endógeno:** num mundo em que ninguém descobriu erva que funcione, a casa de saúde vale o que vale descanso, água e comida. As pessoas ainda podem adorá-la.
+- **Decisões que ela força:** tratar quem não é do grupo, em guerra, sem pagar, de graça? Quem foi ferido por saquear? São fichas, com o par proibição e obrigação que `doentes.js` já tem.
+
+### 37.2 Comércio
+
+Um cômodo de comércio encurta os atos de combinar um trato, que o jogo já mede em `custos.js`:
+
+| Ato do trato | O que o lugar faz | Função |
+|---|---|---|
+| **achar** com quem trocar | todos sabem onde; quem vende está sempre lá; mural de procuras | expor, reunir |
+| **descobrir** o que vale | a mercadoria à vista, preço de ontem na parede | expor, medir |
+| **medir** | balança e vara iguais para todos | medir |
+| **combinar** | costume da casa: troco, prazo, volta | reunir |
+| **garantir** | testemunha, guarda na porta, penhor no depósito | separar, fechar |
+| **cobrar** | conta na casa de contas ao lado, fama entre lojistas | arrumar |
+
+**Um prédio inteiro de comércio** soma: comparar três vendedores sem andar, guarda dividida, medida comum, câmbio, comida para quem veio de longe. E soma perigos: lojistas combinam preço, expulsam quem vende barato, cobram entrada, viram grupo político. A mesma parede que junta compradores junta vendedores.
+
+Comércio só reduz custo **se houver o que trocar**. Prédio de lojas num vale onde todos produzem o mesmo é um corredor vazio. A seção 14.5 e as peças CT-1 a CT-14 dizem de onde vem a troca.
+
+### 37.3 Tribunal
+
+- **Precisa de:** quem julgue, hora marcada, lugar para os dois lados não se pegarem, quem lembre ou anote o caso anterior.
+- **Melhora:** briga acaba mais cedo; o caso resolvido vira exemplo; testemunha sabe aonde ir; o culpado não é julgado na casa da vítima.
+- **Custa:** o tempo de todos, comida de quem espera, juiz que aprende a gostar do lugar.
+- Pode ser a praça com um banco. Duas portas e um depósito para a coisa disputada já são um tribunal melhor.
+- Usa o que está em 9.5 e `mediacao.js`. Sala nenhuma faz sentença justa.
+
+### 37.4 Escola e oficina-escola
+
+- Ensinar para dez leva quase o tempo de ensinar para um, se todos ouvem e veem. É um dos poucos ganhos grandes de juntar gente.
+- O aluno não produz enquanto aprende. Alguém o sustenta: família, fundo, mestre, trabalho do próprio aluno.
+- O que se ensina é escolha: letra, conta, ofício, rito, regra do grupo. Quem escolhe forma os próximos.
+- Oficina-escola ensina fazendo, estraga material, e o mestre cobra em trabalho. `knowledge.js` já tem aprendiz com aulas e preço.
+- Sem lugar, o ofício morre com quem sabe. Com lugar e manual, morre só se ninguém quiser.
+
+### 37.5 Oficina
+
+- Bancada e ferramenta comum para quem não teria nenhuma. É o caso que Carson defende: ferramenta versátil, pouca gente, muda de produto quando a procura muda.
+- Lotes: fazer dez cabos seguidos é mais rápido que um por dia. Só compensa se os dez tiverem destino.
+- A oficina que só faz uma peça rende mais por peça e fica presa a ela.
+- Quem usa e não repõe, ferramenta que some, fila na bancada: tragédia pequena, regras de Ostrom na escala de um cômodo.
+
+### 37.6 Guarda
+
+- Turno, porta, vista e cama. O portão de `postos.js` ganha casa.
+- Guarda bem alojada perto do celeiro protege, e é também a que pode tomá-lo.
+- Em paz parece desperdício. É cortada primeiro, até o próximo saque.
+
+### 37.7 Casas em série
+
+O vale pode ter **uma cadeia de lugares**: roça → casa de apoio → moinho → padaria → casa de comércio. Cada elo tem dono, estante e horário. O mais lento manda no conjunto, e melhorar qualquer outro não adianta. Quem administra e não sabe disso põe mais um moinho onde faltava lenha para o forno. É a conta de Sraffa que o jogo já tem, vista como gente andando.
+
+## 38. A cidade
+
+### 38.1 Do uso à planta
+
+1. **Uso.** Cada um põe sua casa onde lhe convém. Três coisas iguais juntas viram zona lida (`vizinhanca.js`).
+2. **Incômodo.** Fumaça, doença e barulho geram queixa. Queixa vira pacto de vizinho, depois regra.
+3. **Regra de lugar.** "Forja não encosta em casa", com o espelho: "quem já estava recebe lugar para se mudar".
+4. **Plano.** Alguém olha o conjunto e propõe: aqui o poço, ali as oficinas, uma rua no meio.
+5. **Obra comum.** Rua, dreno, praça, muro. Mudam o valor de todos os lotes em volta, e quem tinha terra ali ganha sem fazer nada.
+
+O uso das zonas deixa de ser uma lista de cinco. Passa a ser **o fim declarado mais comum** nos cômodos dali, seja qual for.
+
+### 38.2 Curto, médio e longo prazo
+
+| Prazo | Nos lugares | Exemplo de meta (6.5) | O que atrapalha |
+|---|---|---|---|
+| **Curto** | abastecer, cobrir turno, consertar telhado, isolar um doente | *manter* dez doses de erva | fome, quem abastecia viajou |
+| **Médio** | equipar, formar gente, abrir mais um cômodo, trocar o fim de uma casa vazia | *formar* duas pessoas que tratem; *entregar* a chaminé | aparelho antes de gente; gente antes de estante |
+| **Longo** | erguer prédio, mudar oficina para fora, rua, segundo bairro, mata para a lenha futura | *entregar* a casa de saúde com três cômodos | o fundador morre; a cidade cresce para o outro lado |
+
+**A ordem importa.** Prédio pronto sem ninguém que saiba é o erro mais caro, porque o casco é o mais lento e o mais visível. Gente formada sem lugar trabalha na varanda, e isso funciona. O plano que anda do fim para o começo (6.7) descobre: casa de saúde boa ← três que saibam ← uma que ensine ← casos para aprender ← **uma varanda com ervas, agora**.
+
+**Escolher o lugar** é pesar, com o que se sabe: quem vai usar e de onde vem; quem abastece; água e chão seco; o que incomoda e quem se incomoda; o que já existe para encostar; de quem é a terra; e o que se imagina que vai crescer. Cada planejador esquece alguma dessas.
+
+### 38.3 O mesmo problema em regimes diferentes
+
+"Precisamos de uma casa de saúde." O que cada ficha tende a fazer, sem que ninguém escreva isso no jogo:
+
+| Ficha | Quem percebe | Como se decide | Quem abastece e trabalha | Onde costuma errar |
+|---|---|---|---|---|
+| **ordem de um centro** | o planejador, pelo relato que recebeu | ordem com prazo | meta por posto | prédio grande, estante vazia, aparelho contado e não usado |
+| **conselhos e parecon** | quem trata e quem adoece | propostas em rodadas; quem suja compensa | turno dividido, parte ruim por igual | demora; todos sabem pouco de tudo |
+| **comunalismo** | assembleia do bairro | voto de quem mora ali | rodízio e oferta | uma casa pequena por bairro, nenhuma boa para caso raro |
+| **valor que muda** | fila e preço da erva | encarregado sobe o valor do ofício | quem quiser, por ganho | bairro pobre sem fila porque sem pagar |
+| **dono e comércio** | quem vê chance de ganho | investe o seu | contrato, aluguel, salário | trata quem paga; fecha quando não rende; corre risco próprio e corrige depressa |
+| **cooperativa** | os que tratam | voto de sócios | sócios | não abre vaga |
+| **mutualismo e pequenos donos** | cada curandeiro | divide prédio, cada um com sua sala | cada um a sua | partes comuns malcuidadas |
+| **chefe, templo** | quem pede proteção | promessa, doação, prestígio | seguidores, oferenda | fachada; atende os seus |
+| **sociedade por partes** | quem tem parte | votos por parte | parte paga em obra ou material | quem não tem parte não entra |
+| **cada um vê e se oferece** | quem passa | ninguém decide; começa | quem quer | falta o trabalho feio |
+| **império de corveia** | escriba | cota por aldeia | turno alimentado pelo depósito | grandioso, longe dos doentes |
+
+As falhas dessa tabela são **previsões para testar**, não regras. Se no jogo o plano central equipar bem as salas porque o encarregado visita, melhor: é o que a tabela 29.4 diz que deve acontecer.
+
+### 38.4 Quem paga e quem ganha
+
+- Uma casa de saúde valoriza a vizinhança, e uma forja a incomoda. Quem já mora perto ganha ou perde sem votar.
+- Lugar bom puxa gente; gente puxa outro lugar bom; o bairro distante perde a parteira e depois o moleiro. É a roda de Myrdal, e `myrdal.js` já tem o termo.
+- Formas de equilibrar, todas propostas por alguém e nenhuma padrão: taxa de quem ganhou, compensação a quem sofre, uma linha por bairro, casa que muda de lugar por estação, estrada até lá.
+
+### 38.5 Cidade que diminui
+
+Fome, guerra, mudança. O prédio de seis cômodos com dois ocupantes gasta telhado como se fossem seis. Juntar o que sobrou num só, dormir na antiga loja, tirar pedra de um para consertar outro: encolher bem é uma habilidade, e quase ninguém propõe.
+
+## 39. De quem é, quem entra
+
+### 39.1 Dono por cômodo
+
+Cada cômodo tem o seu conjunto de direitos (as marcas da seção 4.3): usar, tirar da estante, mudar aparelho, mudar o fim, alugar, deixar aos filhos, demolir. Podem estar com pessoas diferentes. Exemplos possíveis no mesmo prédio: térreo do fundo, usado pela saúde; duas salas alugadas a artesãos; o alto, moradia herdada.
+
+As formas saem do que já existe: `aluguel.js` (casa), `sublotes.js` (terra), `posse.js` e `direito.js` (reconhecimento), `quinhao.js` e partes (OR-11), cartório (15.6). Faltava só o objeto menor que a casa.
+
+| Quem ocupa | Investe em | Tem medo de |
+|---|---|---|
+| dono | casco, aparelho | perder com o bairro |
+| inquilino com prazo | aparelho que dá para levar | aumento, despejo |
+| quem tem turno | nada seu; arruma o caminho | trocarem tudo sem avisar |
+| membro do fundo | o que o voto deixar | carona |
+| ocupante sem direito | nada | ser posto para fora |
+
+### 39.2 O que é de todos no prédio
+
+Escada, telhado, dreno, porta. Quem mora embaixo não quer pagar telhado; quem mora em cima não quer pagar o poço. É um bem comum de seis pessoas, com regras de seis pessoas: cota por cômodo, rodízio, um que cuida e não paga aluguel, multa, ou cair aos pedaços.
+
+O prédio com vários donos é uma boa escola de instituição: poucos envolvidos, todos se veem, o dano aparece depressa.
+
+### 39.3 Quem entra
+
+Porta aberta, conhecidos, membros, quem paga, quem trabalha, ninguém. À noite e de dia pode mudar. Toda recusa tem o espelho: se estranho não entra, quem o recusa deve dizer onde pode dormir, ou aceitar que ele não avise do fogo. Na guerra a porta vira muro, e a casa de saúde pode ser poupada por pacto ("não se queima nem se saqueia onde há ferido"), com quebra lembrada por muito tempo.
+
+## 40. Como as pessoas chegam a isso
+
+### 40.1 Do aperto à casa
+
+Ninguém nasce com a ideia de hospital. O caminho é feito de passos que alguém viveu:
+
+| Passo | O que acontece | O que o torna possível |
+|---|---|---|
+| 1 | alguém perde tempo ou perde gente do mesmo jeito várias vezes | memória do que faltou |
+| 2 | deixa um cesto de ervas perto do poço | estante em qualquer lugar |
+| 3 | os doentes passam a ir lá | fama |
+| 4 | ele fica as manhãs | alguém o sustenta, ou não |
+| 5 | outro vem aprender | ver de perto |
+| 6 | põem uma cama, um fogo, uma cortina | palpite sobre o passo lento |
+| 7 | chamam aquilo de casa de cura; pedem que não se durma ali | fim declarado, regra |
+| 8 | falta espaço; propõem uma casa para isso | desenho, material, promessa de ajuda |
+| 9 | copiam em outra aldeia, com outra planta | visita, casamento, manual |
+
+Cada passo já vale por si. Pode parar no cesto por cem anos.
+
+### 40.2 O que passa pela cabeça de quem propõe
+
+Compara o que o lugar pouparia **a quem ele enxerga**, no tempo que ele consegue imaginar, com material, trabalho e o risco de ficar sozinho nisso. É a conta de `Valor.projeto`, com duas parcelas novas: o tempo que outros poupariam, pesado por laço, fé, cargo ou preço; e o que ele ganha em renome, renda ou chave da porta.
+
+Não há bônus por ser "bom para todos". Se ninguém liga para doente, não há casa de saúde, e o mundo mostra quanto isso custa.
+
+### 40.3 Fins que nascem de cultura, medo e poder
+
+Casa de saúde antes de celeiro, tribunal que é templo, escola só de guerra, administração onde se dança: a mesma lista de atos com pesos diferentes. A religião pode proibir curar em certos dias; a moral pode exigir abrigo a qualquer um; a ideologia pode querer o mesmo quarto para todos. Um grupo que venceu pode transformar o templo do vencido em curral, e isso diz mais que qualquer discurso.
+
+## 41. Falhas que devem poder acontecer
+
+- **Elefante de pedra.** Prédio bonito, sem estante nem gente.
+- **Estante gorda.** Remédio apodrece enquanto se discute quem pode levar.
+- **Dono do gargalo.** O único forno, a única ponte, o único que sabe.
+- **Aprimorar o que já era rápido.** Terceira mesa numa sala sem erva.
+- **Prédio doente.** Febre sobe a escada.
+- **Fogo na forja do térreo.** Cai a escola de cima. *Pede que incêndio passe a atingir obras.*
+- **Cidade de um ofício só.** A jazida acaba.
+- **Turno fantasma.** Consta na tabuleta, não está na sala.
+- **Despejo do que deu certo.** Sala rendeu, o dono dobrou o aluguel.
+- **Todos no centro.** Bairro de longe sem nada.
+- **Ligação que pende de um.** Morre quem levava a lenha, e quatro casas param.
+- **Muralha em volta da administração.** Era para o arquivo; virou para o chefe.
+- **Uso sem licença que salva.** Povo dorme no tribunal na cheia. Quebrar o fim também pode ser certo.
+
+## 42. Medidas
+
+- **Tempo do ato por parte**: buscar, preparar, fazer, refazer, por lugar.
+- **De onde veio o ganho**: quanto a estante, o aparelho, a gente e a vizinhança pouparam. A soma fecha com o tempo medido.
+- **Estante**: dias vazia, estragado, desviado, quem abasteceu.
+- **Aprimoramento**: material gasto, parte do ganho possível, aparelhos que ninguém usa.
+- **Ocupação**: turnos marcados e cumpridos; fila; gente por cômodo.
+- **Fins**: quantos diferentes, de que origem (uso, dono, acordo, ordem), quantos mudaram, quantos sem nome conhecido.
+- **Mistura**: fins por prédio; incômodos sofridos.
+- **Alcance**: distância média de cada casa até o cuidado, a troca, o ensino, a água.
+- **Tamanho**: custo por atendimento pelo número de cômodos.
+- **Vida**: anos até o primeiro ganho, até a ruína; o que virou depois.
+- **Administração**: boca que come ali ÷ horas que poupou aos outros; idade das notícias usadas.
+
+Cuidado ao ler: lugar bom recebe os piores casos. Mortes por sala, sozinhas, condenam a melhor casa de saúde.
+
+## 43. Como fica no código
+
+Um módulo novo, `lugares.js`, que se registra sozinho. Usa o que já existe e não cria uma segunda máquina de obras.
+
+```js
+// Cômodo: vale para obra nova, caverna, casa de tabuletas, oficina, fundo, templo
+lugar = {
+  em: uid, andar: 0,                       // a construção que já existe
+  fim: {ato:['treat'], dito:'casa de cura', origem:'uso', desde}, // pode faltar
+  ap: [{partes:[['deitar',2],['separar',1]], q:.8, gasto:0}],
+  estante: bag,                            // só existe se alguém pôs algo
+  alvo: {z:10, w:4},                       // quanto se quer ter; quem disse
+  ficha: potes.id,                         // quem entra, quem tira, quem deve
+  turno: [clausula],                       // conduct.js, com lugar e hora
+  marcas: {usar, mudar, alugar, passar}
+}
+// A única tabela: que funções encurtam cada passo de cada ato
+PASSOS.treat = [{h:.3, f:{'conduzir água':.3, deitar:.3}}, …]
+```
+
+| Precisa | Já existe | Mudança |
+|---|---|---|
+| fazer o mesmo ato em outro lugar, em outro tempo | `forca-motriz.js` oferece a mesma tarefa com outro tempo e lugar | copiar a forma: `Lugares.oferece(ato, tarefa)` |
+| pegar da estante | `CavernaUso.available` responde o que a pessoa alcança | incluir a estante do lugar, se a ficha deixar |
+| conta de estoque | `w.consStock` já entra no total e no apodrecimento | `estante` entra nos mesmos dois pontos |
+| aparelho com partes e palpite | `obranova.js` | novas funções e dores: passo lento, incômodo |
+| casa e prédio | `Works.DESIGNS` com chave definida na hora | chave `casa:` e `predio:` com andares e cômodos |
+| turno | `postos.js` | qualquer lugar; hora; ato feito durante o turno |
+| zona | `planejamento.js`, `vizinhanca.js` | uso livre no lugar da lista de cinco |
+| desenho | `obra.js`, `style` | andares, janelas acesas, símbolo do fim |
+
+**Regras de construção do código**
+
+- `cfg.lugares=0` devolve a partida de hoje, idêntica. Cada peça tem a sua chave.
+- Estante conservada a 1e-8. O que estraga, some em incêndio ou é demolido entra em `acc.lost`. Aparelho montado entra em `acc.input`.
+- O fim declarado **não pode** ser lido por nenhuma conta de tempo, erro ou perda. Um teste procura essa leitura e falha se achar.
+- Sorteio próprio, para não deslocar a partida.
+- Desempenho: cada pessoa olha só os lugares que conhece e que servem ao ato avaliado, no máximo três por ato, com lista refeita a cada minuto. Medir antes e depois num mundo de cem pessoas.
+- Módulo novo com `var`, chamado só na hora do uso.
+
+## 44. Peças para construir
+
+Mesmas regras da seção 21.
+
+### CO-1. Todo lugar que existe tem ficha de lugar
+- **Causa.** Cada construção tem efeito fixo; não há como dizer o que uma tem dentro.
+- **Mudar.** `lugares.js` lê cavernas, casas, oficina, tabuletas, templo, casa de comércio e fundo como cômodos com funções. Nada muda na partida.
+- **Aceite.** Partida idêntica, ligado e desligado. O painel mostra, para qualquer construção, cômodos, funções, dono e quem usa.
+
+### CO-2. Estante em qualquer cômodo
+- **Causa.** Só abrigo, fundo e casa de comércio guardam bens.
+- **Mudar.** Pôr, tirar e alvo de estoque. Apodrecimento, roubo e mofo como em qualquer estoque. Quem pode tirar segue uma ficha simples até a OR-2 chegar.
+- **Aceite.** Conta fecha a 1e-8 com incêndio, morte do dono e abandono. Alguém deixa erva perto do poço em cena montada, sem ordem.
+- Depende de CO-1.
+
+### CO-3. O lugar encurta o passo
+- **Causa.** Tratar, escrever e fabricar levam o mesmo tempo em qualquer canto.
+- **Mudar.** A tabela de passos por ato e a oferta da mesma tarefa em outro lugar. Começar por tratar, forjar e anotar, que têm lugar hoje.
+- **Aceite.** Com sala vazia de tudo, tempo igual ao de hoje. As oito situações de 28.2 saem na mesma ordem em cena montada. Placa trocada, resultado idêntico.
+- Depende de CO-1, CO-2. Relacionada: `forca-motriz.js`.
+
+### CO-4. Dizer para que serve
+- **Causa.** Não há como um lugar ter fim, nem fama.
+- **Mudar.** Fim por uso, dono, acordo ou ordem; a notícia corre na conversa; mudar, tolerar segundo fim, ficar vago.
+- **Aceite.** Doentes passam a ir a um lugar que ninguém marcou no código. Quem não ouviu, não vai. Dois grupos dão nomes diferentes à mesma coisa.
+- Depende de CO-1. Relacionada: `vizinhanca.js`.
+
+### CO-5. Aparelhos de lugar e palpite
+- **Causa.** Só há panela, fornalha e decantador, e as funções de dentro de casa não existem.
+- **Mudar.** Oito funções novas (e ventilar), montar, desgastar, arrancar. A ideia nasce do passo lento; o palpite pode errar e se corrige.
+- **Aceite.** Em seis mundos aparecem salas mal equipadas e bem equipadas. Quem trabalha ali corrige antes de quem manda de longe. Aparelho de outro fim ajuda na proporção das funções comuns.
+- Depende de CO-3. Continua #397.
+
+### CO-6. Casa e prédio
+- **Causa.** Moradia é escada fixa, sem cômodos.
+- **Mudar.** Desenho com base, andares, cômodos e divisórias, escolhido por quem projeta; subir andar depois; base fraca limita. Palhoça, taipa e sobrado continuam e ganham cômodos.
+- **Aceite.** Prédio aparece onde falta chão e não onde sobra. Prédio com três fins em cena montada. Nenhum tipo "hospital" no código.
+- Depende de CO-1, CO-5. Relacionadas: #397, `promessa.js`, `patrocinio.js`.
+
+### CO-7. Abastecer
+- **Causa.** Ninguém repõe a estante dos outros.
+- **Mudar.** Oito jeitos de 30.2; marca de reposição; linha separada no fundo; lote com renda para uma casa.
+- **Aceite.** Uma cena por jeito. Estante vazia faz o lugar cair ao mínimo e volta ao encher. Na seca, a briga entre comida e lenha da forja aparece.
+- Depende de CO-2, OR-16, RF-6.
+
+### CO-8. Turno em qualquer lugar
+- **Causa.** `postos.js` só conhece portão e balcão.
+- **Mudar.** Encargo com lugar e hora; troca de turno; sustento no dia; falta vista. Fixar, revezar ou deixar livre é escolha.
+- **Aceite.** Os dois postos atuais saem iguais. Sala com dois ou três em rodízio aguenta a falta de um. Quem está em colheita recusa.
+- Depende de CO-4, OR-16, OR-17.
+
+### CO-9. Trabalhar junto
+- **Causa.** Cada um faz a tarefa inteira sozinho, mesmo lado a lado.
+- **Mudar.** Passos divididos quando há movimento; ver e aprender para todos os ofícios, como já é ao tratar; fila que se vê.
+- **Aceite.** Três pessoas rendem mais que três vezes uma só com fila cheia; com pouca procura, não. O passo mais lento limita.
+- Depende de CO-3, CO-8.
+
+### CO-10. Incômodos
+- **Causa.** Fumaça, faísca, barulho e estranhos não têm vizinho.
+- **Mudar.** Cada ato solta e cada um sofre; separar e ventilar reduzem; queixa, pacto de vizinho, mudança. Incêndio passa a atingir obras.
+- **Aceite.** Forja e moradia se afastam sem zona dada. Contágio cresce em prédio sem divisória. Obra queimada entra na conta de perdas.
+- Depende de CO-4. Relacionadas: `fumaca.js`, `health.js`, `incendio.js`.
+
+### CO-11. O que o prédio divide
+- **Causa.** Nada distingue quatro salas juntas de quatro espalhadas.
+- **Mudar.** Aparelho e estante que servem ao prédio, caminhada interna, recado entre gente, escada. Nenhum número por tamanho.
+- **Aceite.** Zerados esses quatro termos, prédio rende igual a salas soltas. O melhor tamanho muda com a densidade.
+- Depende de CO-6, CO-7, CO-9.
+
+### CO-12. Ligações
+- **Causa.** Um lugar não alimenta outro, a não ser que a mesma pessoa pense nisso.
+- **Mudar.** Oito coisas que passam, quatro jeitos. Quem leva faz disso turno, pacto, venda ou favor.
+- **Aceite.** Casa de tabuletas ligada à de saúde: lista de casos chega a quem trata. Morre quem levava, a ligação cai. Nenhuma ligação dá ganho sem algo ter andado.
+- Depende de CO-7, CO-8. Relacionada: #653.
+
+### CO-13. Casa de administração
+- **Causa.** RF-20 deixa a função como estante; não há onde ela crescer.
+- **Mudar.** Os dez atos de 35.1 como atos de lugar; os cinco degraus; quem conta separado de quem confere; mural; custo próprio à vista.
+- **Aceite.** Grupo pequeno não a constrói. Num grande, viagens de quem planeja caem e a idade das notícias também. Em alguns mundos vira centro de poder; em outros, um mural.
+- Depende de CO-4, CO-8, RF-2, RF-13, RF-20. Pode nascer antes, como canto, sem CO-6.
+
+### CO-14. Apoio ao que está fora
+- **Causa.** Ferramenta, semente e colheita só moram no abrigo de cada um.
+- **Mudar.** Casa de apoio para roça, pesca, mina, pasto e mata; ferramenta comum emprestada; eira; quem dorme ali vigia.
+- **Aceite.** Compensa perto e com muita terra, e dá prejuízo longe, sem raio no código. Rendimento por lote só muda por adubo, semente e perda.
+- Depende de CO-2, CO-3. Relacionadas: `agro.js`, `lavoura.js`, #509.
+
+### CO-15. Comércio como lugar
+- **Causa.** A casa de comércio tem efeito fixo, separado de `custos.js`.
+- **Mudar.** Cada função encurta um ato do trato; galeria de lojistas com medida e guarda comuns; combinação de preço e expulsão possíveis.
+- **Aceite.** O custo do trato cai pelos atos certos. Sem diferença do que trocar, a galeria fica vazia.
+- Depende de CO-3, CO-4. Relacionadas: #646, #647, #648, #655.
+
+### CO-16. Julgar, ensinar, guardar
+- **Causa.** Mediação, aprendizado e vigia não têm lugar nem hora.
+- **Mudar.** Audiência com hora e caso anterior; aula para vários; casa da guarda.
+- **Aceite.** Ensinar a dez leva pouco mais que a um onde se ouve e vê. Briga dura menos com lugar e hora. Guarda perto do celeiro protege, e em algum mundo o toma.
+- Depende de CO-8, OR-24. Relacionadas: `mediacao.js`, `knowledge.js`.
+
+### CO-17. Dono por cômodo e partes comuns
+- **Causa.** Aluguel e herança só existem para a casa inteira.
+- **Mudar.** Marcas do direito por cômodo; aluguel por sala; cota do telhado; aviso antes de tirar; o que o inquilino leva.
+- **Aceite.** Prédio com três donos. Telhado sem cota se arruína. Herança divide por cômodo.
+- Depende de CO-6, OR-7. Relacionadas: `aluguel.js`, #553, #652, #653.
+
+### CO-18. Planejar os lugares
+- **Causa.** Zonas com cinco usos; planejador que não pensa em estante, gente nem ordem.
+- **Mudar.** Uso livre; objetivo de lugar com passos de curto, médio e longo prazo; escolha de local pelo que se sabe; quem paga e quem ganha; encolher.
+- **Aceite.** Dois planejadores põem a mesma casa em lugares diferentes, por razões legíveis. Regimes diferentes erram de jeitos diferentes (38.3). Em algum mundo o prédio fica pronto antes de haver quem saiba.
+- Depende de CO-4, CO-7, OR-18, OR-19, OR-20. Relacionadas: #528, #530, #537.
+
+### CO-19. Mostrar
+- **Causa.** Não se vê o que há dentro.
+- **Mudar.** Clicar num prédio abre os cômodos: fim nas palavras de quem disse, estante, aparelhos, quem está de turno, fila, dono, de onde veio o ganho. Andares, janela acesa, fumaça e símbolo na tela. No menu, uma chave e um cenário de cidade cheia.
+- **Aceite.** Em um minuto se responde: para que serve, o que falta, quem manda, por que rende ou não.
+- Depende de CO-1; cresce com as demais. Relacionadas: #521, #563, AN-7, AN-8.
+
+### CO-20. Prova final
+- **Causa.** Nenhuma peça sozinha mostra se há cidade.
+- **Mudar.** Oito mundos ligado e desligado, mais cenas de saúde, comércio, roça, administração e prédio misto.
+- **Aceite.** Fins diferentes entre mundos; mais tempo poupado do que gasto em erguer e abastecer, na maioria; **nem mais fome, nem mais peste** por causa disso. Mundos sem prédio nenhum são aceitáveis.
+- Depende de todas.
+
+## 45. Ordem
+
+| Etapa | Peças | Junto com | Sugestão | O que se vê |
+|---|---|---|---|---|
+| H. Lugares que já existem | CO-1, CO-2, CO-3 | · | Claude 2; Codex | tratar perto do poço, com ervas à mão |
+| I. Fim e fama | CO-4, CO-5, começo de CO-19 | CV, AN-8 | Claude 1 | casas de cura e oficinas que ninguém programou |
+| J. Turno e estoque | CO-7, CO-8, CO-9 | OR-16, OR-17, RF-6 | Codex; Claude 2 | gente com horário, estante reposta |
+| K. Administração | CO-13, CO-12 | RF-2, RF-13, RF-20, OR-4 | Claude 4 | notícia chega, encargo combina |
+| L. Prédios | CO-6, CO-10, CO-11, CO-17 | OR-7, #397 | Claude 1; Claude 3 | andares, vizinhos, telhado de todos |
+| M. Fins de perto | CO-14, CO-15, CO-16 | CT, OR-24 | Claude 3; Codex | casa de apoio, galeria, audiência |
+| N. Cidade | CO-18, CO-20 | OR-18 a OR-20, #537 | Claude 4; Manus nas baterias | bairros, planos, cidade que encolhe |
+
+- **H não depende da Parte I** e pode começar já. É a que dá mais retorno por linha de código, porque usa lugares que aparecem em quase toda partida.
+- CO-13 pode começar como canto logo depois de I.
+- L depende de haver casas. Se em partida normal ninguém ergue nem palhoça, L espera a #397 e a causa disso.
+- `works.js` e `planejamento.js` com uma IA por vez.
+
+**Como saber que o plano está errado.** Todos os mundos com o mesmo prédio. Lugares que rendem com a estante vazia tanto quanto cheia. Ninguém nunca erra o aparelho. Todos erram sempre. Tempo de abastecer maior que o poupado em toda parte.
+
+### 45.1 O que não entra
+
+- Classes "hospital", "banco" ou "tribunal" no código, nem os trinta e sete fins de 33 como opções.
+- Porcentagem de ganho por tipo, tamanho ou andar. Raio máximo para apoiar a roça.
+- Mensagem ao agente dizendo que o aparelho é errado.
+- Os números de 26 a 36: são de modelos de brinquedo.
+- Planta desenhada parede a parede. A disposição é uma abstração: passos perto, passos longe, separado ou não.
+- Vapor, eletricidade e máquinas automáticas (#49). Quando vierem, entram como *girar* e *segurar fogo* mais fortes.
+
+## 46. Fontes da Parte II e limites
+
+**Li no nosso material:** Gudeman, que descreve, a partir de Duby, uma propriedade do século IX com lista de prédios e poucas ferramentas, e nota que o domínio que crescia se **repetia** em ponto menor em vez de dividir mais o trabalho; Sahlins, que cita Malo sobre os armazéns dos chefes do Havaí como jeito de manter o povo por perto; North sobre lugares de troca e especialização; Myrdal sobre a roda que se reforça.
+
+**Li só o resumo da busca, não os textos:** Brand, Donabedian, Williamson, Duranton e Puga, Carson, a revisão sobre tamanho de hospitais, os hospitais islâmicos, Huánuco Pampa, Tell Sabi Abyad, Arslantepe, Óstia, os templos-oficina de Uruk. **Antes de usar um deles como argumento, abrir a fonte.** O que se conta de Uruk veio em boa parte de páginas sem referência, e por isso ficou fora do texto.
+
+Ideias que entraram, e de quem:
+
+| Ideia | De onde | Onde entrou |
+|---|---|---|
+| camadas que mudam em ritmos diferentes | Brand | 26.1 |
+| boa estrutura não garante bom resultado | Donabedian | 28.1 |
+| bem feito sob medida prende quem investiu | Williamson | 27.4, 36.2 |
+| dividir o que é caro, encontrar melhor, aprender perto | Duranton e Puga, a partir de Marshall | 31.3, 32.1 |
+| tamanho ajuda até um ponto | revisão de hospitais; Carson | 32.1 |
+| renda própria, botica e administrador à parte | hospitais islâmicos | 30.2 |
+| controle por lacre antes da escrita | Sabi Abyad, Arslantepe | 35.2 |
+| centenas de depósitos e poucos moradores | Huánuco Pampa | 38.3, império de corveia |
+| loja embaixo, moradia em cima | Óstia | 32.2 |
+| armazém como laço político | Malo, em Sahlins | 35.5 |
+
+**O ensaio** `ensaios/scripts/ensaio-construcoes.cjs` tem dez modelos de brinquedo e faz as tabelas de 26, 28, 29, 30, 31, 32, 35 e 36. Os números são meus. Ele prova que a linguagem não dá prêmio ao nome, que as contas fecham e que o erro é possível. **Não prova** que o jogo ficará assim. As curvas de tamanho e de administração têm o meio como melhor ponto porque pus nelas custos que crescem com o tamanho: mostram o que discutir, não uma descoberta. A curva de prática é a única tirada do motor.
+
+**Links**
+
+- [Brand, camadas](https://en.wikipedia.org/wiki/Shearing_layers) · [Donabedian](https://en.wikipedia.org/wiki/Donabedian_model) · [Williamson, bem sob medida](https://en.wikipedia.org/wiki/Asset_specificity) · [Duranton e Puga](https://www.nber.org/system/files/working_papers/w9931/w9931.pdf) · [tamanho de hospitais](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5371367/) · [escala e escopo](https://www.jbs.cam.ac.uk/wp-content/uploads/2020/08/1910-scalescope.pdf) · [Carson](https://wiki.p2pfoundation.net/Organization_Theory)
+- [hospitais islâmicos](https://en.wikipedia.org/wiki/Bimaristan) · [hospitais islâmicos, NLM](https://nlm.nih.gov/exhibition/islamic_medical/islamic_12.html) · [Huánuco Pampa](https://en.wikipedia.org/wiki/Hu%C3%A1nuco_Pampa) · [Tell Sabi Abyad, lacres](https://scholarlypublications.universiteitleiden.nl/handle/1887/3713905) · [Arslantepe](https://archaeology.org/news/2021/09/07/210908-arslantepe-seals-bureaucracy/) · [Óstia](https://smarthistory.org/roman-domestic-architecture-insula)

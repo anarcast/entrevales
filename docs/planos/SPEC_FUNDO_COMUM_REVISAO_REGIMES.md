@@ -367,7 +367,7 @@ Valem para todas: chave própria em `cfg`, e com ela em 0 a partida fica idênti
 
 ### RF-20. Casa de registros do fundo, com base mista
 - **Causa.** A casa de tabuletas guarda pactos e uma tabela de preços; nada sobre o fundo é consultado.
-- **Mudar.** A mesma casa ganha estantes, sem prédio novo: contas; gente (quantos são, quem passa fome, quem está doente, quem não pode trabalhar); equivalências; mapa; obras e pedidos; guerra. E um **mural** de ofertas e procuras, como na loja de Warren.
+- **Mudar.** A mesma casa ganha estantes, sem prédio novo no começo (como ela pode crescer até virar casa de administração está em `SPEC_ONTOLOGIA_REGIMES_REDISTRIBUICAO.md`, seção 35, peça CO-13): contas; gente (quantos são, quem passa fome, quem está doente, quem não pode trabalhar); equivalências; mapa; obras e pedidos; guerra. E um **mural** de ofertas e procuras, como na loja de Warren.
   - A base do fundo é uma mistura. Para cada assunto, quem decide junta o que ouviu, a talha, a tabuleta, o mercado, a consulta e quem foi ver. O peso de cada fonte é da pessoa e do assunto, e muda conforme a fonte acerta ou erra. Na tela aparece, por exemplo: "contas: 6 partes de tabuleta, 4 de conversa".
   - Manter custa argila, tempo de encarregado e viagem. Sem atualização, a estante envelhece e as pessoas voltam à conversa.
 - **Aceite.** Grupos parecidos terminam com misturas diferentes. Confiar só na tabuleta ajuda na média e erra feio quando o lugar muda e ninguém escreve.

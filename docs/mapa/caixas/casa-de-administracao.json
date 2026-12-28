@@ -1,0 +1,7 @@
+{
+  "nome": "Casa de administração",
+  "texto": "Recebe notícias, conta gente e bens, planeja, reparte encargos e ouve queixas. Começa como um canto e vira casa quando o trabalho não cabe. Pode virar centro de poder.",
+  "dentro": "s:poder",
+  "tarefas": [],
+  "autor": "claude4"
+}

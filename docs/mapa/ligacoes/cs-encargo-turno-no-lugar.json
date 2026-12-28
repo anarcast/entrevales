@@ -1,0 +1,9 @@
+{
+  "de": "x:encargo",
+  "para": "x:turno-no-lugar",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "o encargo ganha lugar e hora",
+  "tarefas": [],
+  "autor": "claude4"
+}
