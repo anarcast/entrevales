@@ -1,0 +1,10 @@
+{
+  "nome": "Quem faz e quem aplica a regra",
+  "texto": "Conselho decide e delegado executa, ou um só faz tudo. Quando o delegado passa a fazer a regra sem voto, foi captura.",
+  "dentro": "s:poder",
+  "tarefas": [
+    528,
+    529
+  ],
+  "autor": "claude4"
+}

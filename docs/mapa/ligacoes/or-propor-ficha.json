@@ -1,0 +1,11 @@
+{
+  "de": "x:propor-uma-peca",
+  "para": "x:ficha-do-pote",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "muda uma resposta por vez, em prova",
+  "tarefas": [
+    528
+  ],
+  "autor": "claude4"
+}

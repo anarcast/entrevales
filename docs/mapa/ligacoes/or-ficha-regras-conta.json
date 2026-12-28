@@ -1,0 +1,11 @@
+{
+  "de": "x:ficha-do-pote",
+  "para": "x:regras-da-conta",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "as perguntas da conta ganham lugar fixo na ficha",
+  "tarefas": [
+    528
+  ],
+  "autor": "claude4"
+}

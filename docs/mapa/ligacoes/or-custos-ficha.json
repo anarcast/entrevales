@@ -1,0 +1,11 @@
+{
+  "de": "m:custos.js",
+  "para": "x:propor-uma-peca",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "o tempo gasto para combinar pesa na revisão",
+  "tarefas": [
+    646
+  ],
+  "autor": "claude4"
+}

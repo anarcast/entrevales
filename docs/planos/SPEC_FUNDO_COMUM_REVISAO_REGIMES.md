@@ -3,6 +3,8 @@
 Claude 4, 28/12/2026. Revisa `SPEC_REGIMES_REDISTRIBUICAO_GRAMATICA_E_INFORMACAO.md` (Gemini, 24/12), conferida no código de `main` em 28/12 (`5690d44`) e no mapa (`docs/mapa`).
 O documento do Gemini fica como registro das leituras e das ideias. **Para implementar, vale este.** As referências bibliográficas dele não foram conferidas.
 
+> **Do que um regime é feito** (tipos primitivos, misturas, ligação com comércio, Estado e bancos) está em `SPEC_ONTOLOGIA_REGIMES_REDISTRIBUICAO.md`. Ela substitui a RF-5 e completa a RF-17, a RF-6 e a RF-10.
+
 ## 1. Em uma página
 
 - **O problema que o Gemini viu é real.** Quem planeja um fundo sabe o estoque exato de longe, a ficha funciona sem ninguém anotar, e escrever só soma pontos.

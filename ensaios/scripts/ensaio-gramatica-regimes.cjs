@@ -109,7 +109,7 @@ function run(e, S, P, cx) { // devolve o que cada pessoa leva
 
 /* ---------- o catálogo ----------
    nome | família | entra | sai | acerta | manda: quem faz a regra > quem aplica | guarda | prova | fora */
-const CAT = `
+const CATALOGO = `
 Cota do fundo (atual: livre)|no jogo|dar|pertencer|olhar|costume>costume|todos|vista|fechado
 Fichas (atual)|no jogo|dar,dever|depois(contribuir, precisar)|ordem|todos>todos|todos|registro|conta
 Plano (atual)|no jogo|dar,dever|pertencer|ordem|todos>delegado|todos|memoria|fechado
@@ -162,7 +162,23 @@ Consignação|comerciais|depositar|pagar|trato|guardiao>guardiao|depositante|reg
 Casa de compensação|comerciais|depositar|potes(contribuir, contribuir)|trato|partes>delegado|depositante|conferido|conta,encaixe
 Banco central|comerciais|depositar,devolver|se(crise, ambos(parte[garantia], precisar), contribuir)|valor|fora>delegado|centro|conferido|conta,encaixe
 Banco de alimentos com cotas|comerciais|dar|potes(pagar[moeda interna], precisar)|valor|delegado>delegado|todos|registro|encaixe
-`.trim().split('\n').map(l => { const [nome, fam, en, sai, ac, m, g, pr, fo] = l.split('|'), [mr, ma] = m.split('>'); return { nome, fam, entra: en.split(','), txt: sai, sai: parse(sai), acerta: ac.split(','), faz: mr, aplica: ma, guarda: g, prova: pr, fora: fo.split(',') } });
+`, POTES = `
+Fundo comum (conselhos.js, social.js)|já no motor|dar,dever|se(plano, pertencer, depois(contribuir, precisar))|olhar,ordem|todos>delegado|todos|memoria|conta
+Distribuição do grupo (polity.js, partilha.js)|já no motor|dar|precisar|costume|todos>delegado|todos|vista|fechado
+Ajuda a velhos e doentes (previdencia.js)|já no motor|dever|precisar[velho ou doente]|costume|todos>costume|todos|memoria|fechado
+Conta de ração (conta-racao.js)|já no motor|dar|contribuir[passa adiante]|costume|costume>costume|todos|objeto|conta
+Tributo do chefe (chiefly.js)|já no motor|dever|precisar[com fome]|costume|chefe>chefe|centro|vista|fechado
+Imposto e guardas (estado.js)|já no motor|dever|posicao[guarda e prefeito]|valor|chefe>chefe|centro|vista|encaixe,tributo
+Tributo entre Estados (tributo.js)|já no motor|tomado|posicao[governante]|costume|fora>chefe|centro|vista|tributo
+Reserva entre amigos (reserva.js)|já no motor|dar|ambos(precisar, contribuir)|costume|costume>costume|todos|memoria|fechado
+Obra com patrono (patrocinio.js)|já no motor|dar|contribuir[horas de obra]|trato|chefe>chefe|centro|memoria|fechado
+Ração de campanha (campanha.js)|já no motor|dar|posicao[soldado]|costume|costume>costume|todos|vista|fechado
+Botim (exercito.js)|já no motor|tomado|depois(finalidade[famílias dos mortos], posicao)|costume|chefe>chefe|centro|vista|fechado
+Terra em quinhões (quinhao.js)|já no motor|dar|ambos(pertencer[por boca], finalidade[plantar])|costume|costume>costume|todos|vista|fechado
+Bens deixados à venda (consignacao.js)|já no motor|depositar|pagar|trato|guardiao>guardiao|depositante|registro|troca
+`;
+const ler = txt => txt.trim().split('\n').map(l => { const [nome, fam, en, sai, ac, m, g, pr, fo] = l.split('|'), [mr, ma] = m.split('>'); return { nome, fam, entra: en.split(','), txt: sai, sai: parse(sai), acerta: ac.split(','), faz: mr, aplica: ma, guarda: g, prova: pr, fora: fo.split(',') } });
+const CAT = ler(CATALOGO), JOGO = ler(POTES);
 
 /* ---------- boa formação ---------- */
 function flaws(r) {
@@ -186,8 +202,9 @@ const scene = (n = 8) => ({ S: rnd() * 12, P: Array.from({ length: n }, (_, i) =
 const fail = []; const ok = (c, m) => { if (!c) fail.push(m) };
 const warn = [];
 for (const r of CAT) { ok(show(parse(show(r.sai))) === show(r.sai), r.nome + ': o texto não volta igual'); const f = flaws(r); f.E.forEach(x => fail.push(r.nome + ': ' + x)); f.W.forEach(x => warn.push(r.nome + ': ' + x)) }
+const foge = JOGO.flatMap(r => flaws(r).E.map(x => r.nome + ': ' + x)); // defeito do motor, não da gramática: vira aviso
 let cenas = 0;
-for (const r of CAT) for (let k = 0; k < 300; k++) { const { S, P, cx } = scene(), g = run(r.sai, S, P, cx), t = g.reduce((v, x) => v + x, 0); cenas++; ok(g.every(x => x >= -EPS && Number.isFinite(x)) && t <= S + 1e-6, r.nome + ': saiu ' + t + ' de ' + S) }
+for (const r of [...CAT, ...JOGO]) for (let k = 0; k < 300; k++) { const { S, P, cx } = scene(), g = run(r.sai, S, P, cx), t = g.reduce((v, x) => v + x, 0); cenas++; ok(g.every(x => x >= -EPS && Number.isFinite(x)) && t <= S + 1e-6, r.nome + ': saiu ' + t + ' de ' + S) }
 // A diferença essencial: muda um dado por vez e vê que razões mudam de resposta.
 const DADOS = Object.values(DADO), dep = {};
 for (const t in SAI) { dep[t] = {}; for (const d of DADOS) { let n = 0; for (let k = 0; k < 200; k++) { const { S, P, cx } = scene(), Q = P.map(p => ({ ...p })), j = Math.floor(rnd() * P.length); Q[j][d] = d === 'membro' ? !Q[j].membro : Q[j][d] * 3 + 1; const a = run({ t }, S * .5, P, cx), b = run({ t }, S * .5, Q, cx); if (a.some((x, i) => abs(x - b[i]) > 1e-7)) n++ } dep[t][d] = n } }
@@ -205,8 +222,10 @@ for (const k of ['depois', 'peso', 'ambos', 'escolhe', 'se', 'bens', 'potes']) o
 let all = 0, good = 0; for (const e in ENTRA) for (const t in SAI) for (const a in ACERTA) for (const f in MANDA) for (const ap in MANDA) for (const g in GUARDA) for (const p of PROVA) { all++; if (!flaws({ entra: [e], sai: { t }, acerta: [a], faz: f, aplica: ap, guarda: g, prova: p, fora: ['fechado'] }).E.length) good++ }
 
 if (process.argv.includes('--tabelas')) {
+  // As notas entre colchetes são só leitura; a conta não as usa.
   const L = [], nm = r => r.nome.replace(/ \(atual[^)]*\)/, '');
-  let fam = ''; for (const r of CAT) { if (r.fam !== fam) { fam = r.fam; L.push('', '**' + fam[0].toUpperCase() + fam.slice(1) + '**', '', '| Regime | Entra por | Sai por | Acerta por | Regra › aplicação | Bens | Prova | Para fora |', '|---|---|---|---|---|---|---|---|') } L.push('| ' + [nm(r), r.entra.join(', '), '`' + show(r.sai) + '`', r.acerta.join(', '), r.faz + ' › ' + r.aplica, r.guarda, r.prova, r.fora.join(', ')].join(' | ') + ' |') }
+  const PT = { memoria: 'memória', posicao: 'posição', guardiao: 'guardião', dadiva: 'dádiva' }, pt = x => x.replace(/memoria|posicao|guardiao|dadiva/g, w => PT[w]);
+  let fam = ''; for (const r of [...CAT, ...JOGO]) { if (r.fam !== fam) { fam = r.fam; L.push('', '**' + fam[0].toUpperCase() + fam.slice(1) + '**', '', '| Regime | Entra por | Sai por | Acerta por | Regra › aplicação | Bens | Prova | Para fora |', '|---|---|---|---|---|---|---|---|') } L.push('| ' + [nm(r), r.entra.join(', '), '`' + show(r.sai) + '`', r.acerta.join(', '), r.faz + ' › ' + r.aplica, r.guarda, r.prova, r.fora.join(', ')].map(pt).join(' | ') + ' |') }
   L.push('', '#### ENTRA × SAI (principal)', '', '| Entra \\ Sai | ' + Object.values(SAI).join(' | ') + ' |', '|---' + '|---'.repeat(Object.keys(SAI).length) + '|');
   for (const e in ENTRA) L.push('| **' + ENTRA[e] + '** | ' + Object.keys(SAI).map(t => { const n = CAT.filter(r => r.entra[0] === e && titles(r.sai).includes(t)).length; return n || '·' }).join(' | ') + ' |');
   const FATOS = { pertencer: ['quem é de dentro', (n, b) => n], precisar: ['como cada um está agora', (n, b) => n], contribuir: ['quanto cada um pôs e tirou de cada bem', (n, b) => n * b], posicao: ['quem tem cada papel', (n, b) => min(n, 6)], vez: ['a ordem', (n, b) => n], parte: ['de quem é cada parte e a quem passou', (n, b) => 2 * n], pagar: ['quanto um bem vale em outro', (n, b) => b * (b - 1) / 2], finalidade: ['para que serve, quanto falta e quanto pede cada uso', (n, b) => 3 * b] };
@@ -214,7 +233,8 @@ if (process.argv.includes('--tabelas')) {
   for (const t in SAI) L.push('| ' + SAI[t] + ' | ' + FATOS[t][0] + ' | ' + [[8, 4], [25, 12], [60, 12]].map(([n, b]) => FATOS[t][1](n, b)).join(' | ') + ' |');
   console.log(L.join('\n')); 
 }
-console.error(`regimes: ${CAT.length} | cenas: ${cenas} | pares: ${pairs.length}, menor diferença: ${pairs[0][0]} de 8 (${pairs.filter(p => p[0] === pairs[0][0]).map(p => p[1] + ' × ' + p[2]).join('; ')})`);
+console.error(`regimes: ${CAT.length} | potes do motor: ${JOGO.length} | cenas: ${cenas} | pares: ${pairs.length}, menor diferença: ${pairs[0][0]} de 8 (${pairs.filter(p => p[0] === pairs[0][0]).map(p => p[1] + ' × ' + p[2]).join('; ')})`);
 console.error(`simples possíveis: ${all}, bem formados: ${good} | com mais de uma razão no catálogo: ${CAT.filter(r => new Set(titles(r.sai)).size > 1).length}`);
 console.error('avisos (' + warn.length + '):\n  ' + warn.join('\n  '));
+if (foge.length) console.error('o motor foge da gramática (' + foge.length + '):\n  ' + foge.join('\n  '));
 if (fail.length) { console.error('FALHAS (' + fail.length + '):\n  ' + fail.slice(0, 30).join('\n  ')); process.exit(1) } console.error('tudo certo');

@@ -1,0 +1,9 @@
+{
+  "nome": "Fundo que compra e vende",
+  "texto": "O fundo recebe depósito, vende o excedente, compra na fartura e vende na falta. Dentro se partilha, na borda se troca.",
+  "dentro": "s:troca",
+  "tarefas": [
+    648
+  ],
+  "autor": "claude4"
+}
