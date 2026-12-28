@@ -215,7 +215,7 @@ function render(now,alpha){
       if(h>1){ctx.strokeStyle='#4a4d58';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
     }
   }
-  for(const d of sim.wat?.ditches||[]){if(!d.dead&&inView((d.a.x+d.b.x)/2,(d.a.y+d.b.y)/2,300))Props.ditch(ctx,d)}
+  for(const d of sim.wat?.ditches||[]){if(!d.dead&&inView((d.a.x+d.b.x)/2,(d.a.y+d.b.y)/2,300)){Props.ditch(ctx,d);Obra.vala(ctx,d)}}
   for(const h of sim.arch?.houses||[]){
     if(h.dead||!inView(h.x,h.y,40))continue;
     ctx.save();ctx.translate(h.x,h.y);
@@ -241,7 +241,7 @@ function render(now,alpha){
         ctx.fillStyle='#9aa0ad';ctx.fillRect(-w/3,-4,2*w/3,4);ctx.fillRect(-w/5,-4-10*k,2*w/5,10*k);
         if(M.built){ctx.beginPath();ctx.arc(0,-18,3.5,0,6.2832);ctx.fill()}
       }
-      ctx.restore();
+      ctx.restore();Obra.monumento(ctx,M,now,sim);
     }
   }
   for(const n of world.animals)if(!n.dead&&inView(n.x,n.y))items.push({kind:'animal',o:n,y:n.y});
@@ -296,7 +296,8 @@ function render(now,alpha){
       if(overlay)claimFlag(o,o.y-22);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='work'){
-      Props.work(ctx,o,now);
+      if(!Obra.desenhar(ctx,o,now,sim))Props.work(ctx,o,now);
+      Obra.depois(ctx,o,now,sim);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='temple'){
       Props.temple(ctx,o,now);
@@ -331,11 +332,12 @@ function render(now,alpha){
       if(hover===o||pinned===o)ring(o.x,o.y,18,'#ffe07a');
     }
     else if(it.kind==='fund'){
-      if(!o.built){Props.site(ctx,o,now);if(hover===o||pinned===o)ring(o.x,o.y,20,'#ffe07a');continue}
+      if(!o.built){Obra.fundo(ctx,o,now,sim);if(hover===o||pinned===o)ring(o.x,o.y,20,'#ffe07a');continue}
       if(o.wall)Props.wall(ctx,o);
       Props.hall(ctx,o);
       Props.fundLevel(ctx,o);
       Props.depot(ctx,o);
+      Obra.fundoPronto(ctx,o,now,sim);
       if(overlay&&groupColor(o.group))ring(o.x,o.y,24,groupColor(o.group));
       plate(o.x,o.y-34,String(o.id+1));
       if(o.guards?.size)shield(o.x+14,o.y-28);
@@ -360,7 +362,7 @@ function render(now,alpha){
     ctx.drawImage(markCanvas(f.type),Math.round(f.x-7),Math.round(f.y-38-22*t),14,14);
   }
   ctx.globalAlpha=1;
-  Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
+  Obra.quadro(ctx,sim,now);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
@@ -607,6 +609,7 @@ function drawAgent(a,x,y,now){
   else actor(ctx,x,y-bob,tone,walk,a.dir,blink);
   if(!sitting&&(a.outfit||sim.armorOf?.(a)))drawOutfit(a,x,y-bob,k);
   Aparencia.desenhar(ctx,sim,a,x,y-(sitting?0:bob),k,dir,now,groupColor,sitting?k*.78:k);
+  Obra.tarefa(ctx,a,x,y,now);
   if(a.adult&&!sitting)drawHeld(a,x,y-bob,dir,now);
   {const po=Poses.de(a,now);if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now)}}
   // Trombou num tronco ou pedra: estrelinhas girando.
@@ -749,7 +752,7 @@ function describe(o){
       ${line('Língua',esc(Lang.nameOfAgent(sim,o))+(o.langGray?' (fala de transição)':'')+((o.known||[]).filter(k=>k.c>.3).length?' · entende mais '+(o.known||[]).filter(k=>k.c>.3).length:''))}
       ${line('Talento para línguas',pc(Math.min(1,(o.langApt||1)/1.8)))}
       ${(()=>{const g=sim.groups?.find(g=>g.id===o.group);if(!g?.gov)return '';const held=Object.entries(g.gov).filter(([,x])=>x.holders?.includes(o.id)).map(([d])=>d);return held.length?line('Autoridade reconhecida em',held.join(', ')):''})()}
-      ${o.tech?.size?line('Técnicas que conhece',o.tech.size)+`<p class="subtle">${[...o.tech].slice(0,6).map(id=>esc(sim.tech.byId.get(id)?.name||'?')).join(', ')}</p>`:''}
+      ${o.tech?.size?line('Técnicas que conhece',o.tech.size)+`<p class="subtle">${[...o.tech].slice(0,6).map(id=>esc(Economy.GOODS[sim.tech.byId.get(id)?.out]?.name||id)).join(', ')}</p>`:''}
       ${o.news?.length?`<div class="infoLine"><span>Notícias que guarda</span></div><p class="subtle">${o.news.slice(-3).map(f=>who(f.actor)+' '+({assault:'agrediu',raid:'roubou',fundraid:'saqueou um fundo',breach:'quebrou um compromisso'}[f.kind]||f.kind)+(f.victim!=null?' '+who(f.victim):'')).join('<br>')}</p>`:''}
       ${(o.cutDebt||0)>.5?line('Árvores derrubadas sem replantar',fmt(o.cutDebt,0)):''}
       ${line('Mãe · pai',rel(o.mother,'—')+' · '+rel(o.father,'—'))}
@@ -865,7 +868,7 @@ function describe(o){
     const D=Works.DESIGNS[o.type]||{name:o.type};
     const names=[...(o.builders?.keys()||[])].slice(0,5).map(who).join(', ');
     return {head:`<h3>${mark('build')} ${esc(D.name[0].toUpperCase()+D.name.slice(1))}${o.done?'':' (em obra)'}</h3>`,
-      body:(o.done?'':line('Andamento',pc(Works.progress(o))))+(o.owner!=null?line('Feita por',who(o.owner)):'')+(names?line('Quem trabalhou',names):'')+
+      body:(o.done?'':line('Andamento',pc(Works.progress(o))+' · '+Obra.etapa(o.type,Math.min(.999,Works.progress(o)))))+(o.owner!=null?line('Feita por',who(o.owner)):'')+(names?line('Quem trabalhou',names):'')+
       (()=>{const d=typeof MoinhoTempo!=='undefined'?MoinhoTempo.describe(sim,o):null;return d?line('Agora',d.estado)+line('Força da água',pc(d.agua))+line('Corte da pedra',pc(d.corte))+line('Madeira',pc(d.madeira))+line('Moleiro no posto',d.moleiro!=null?who(d.moleiro):'ninguém'):''})()+
       `<p class="subtle">${({torre:'Torre de vigia: com lenha no braseiro, à noite vê até 350 passos e avisa de fera ou ataque. Sem lenha não serve.',moinho:'Mói grão com a força do rio: leva menos tempo e rende mais farinha. Quem construiu usa de graça; os outros pagam em farinha.',panela:'Permite cozinhar pratos na água: amolece grãos e raízes, mata micróbios e tira toxinas.',fornalha:'Fogo forte para pratos no forno.',decantador:'Fermenta, decanta caldos e prepara extratos de ervas.',poco:'Água limpa: menos disenteria para quem mora perto.',escavacao:o.found?'Escavação que encontrou '+esc(Economy.GOODS[o.found]?.name||'algo')+'.':'Escavação que não achou nada.',muro:'Muro de pedra em volta do fundo: dificulta saques e afasta feras.',ponte:'Ponte sobre o rio: encurta caminhos.',templo:'Templo em construção.',praca:'Praça: lugar de encontro de quem mora perto do fundo. Quem a frequenta ganha satisfação e laços, e a cultura de quem passa por ela se aproxima da de quem a ergueu. Enfeitá-la com conchas aumenta a satisfação de cada visita.'})[o.type]||''}</p>`+(o.done&&o.type==='praca'?line('Visitas',o.visits||0)+line('Ornamento',(o.orn||0)+' de 3'):'')};
   }

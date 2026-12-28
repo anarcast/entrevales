@@ -12,6 +12,12 @@ var Poses = (() => {
     fence: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
     upgrade: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
     repair: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
+    contribute: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
+    construct: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
+    monument: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
+    buildsmithy: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
+    buildarchive: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
+    fenceland: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
     queda: { pose: 'queda', objeto: null, efeito: 'poeira' },
   };
   const R = (c, x, y, w, h, k) => { c.fillStyle = k; c.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -49,7 +55,7 @@ var Poses = (() => {
     const inv = fx_.investida(a.id, now); if (inv) return { pose: 'golpear', t: inv.t, dir: inv.dir, dx: inv.dx };
     const rec = fx_.recuo(a.id, now); if (rec) return { pose: 'levar_golpe', t: rec.t, dir, dx: rec.dx, claro: rec.claro };
     const k = a.task?.kind;
-    if (k && a.task.phase === 'work' && !a.walking && TABELA[k]?.pose === 'martelar') return { pose: 'martelar', t: (now % 600) / 600, dir, dx: 0 };
+    if (k && a.task.phase === 'work' && !a.walking && !a.task.give && TABELA[k]?.pose === 'martelar') return { pose: 'martelar', t: (now % 600) / 600, dir, dx: 0 };
     return null;
   }
   // Corpo caído (queda) como desenho próprio da galeria e do corpo por alguns segundos: ver Efeitos.desenharCorpos.
