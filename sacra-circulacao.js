@@ -7,7 +7,7 @@ const SacraCirculacao = (() => {
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const enabled=s=>s.cfg.sacraCirculacao!==0&&s.cfg.sacra!==0;
   const state=s=>s.sacraCirculacao??={objects:[],serial:0,losses:0,portTrades:0,portVolume:0,portRejected:0,registered:0,gifts:0,giftsAcross:0};
-  const own=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const own=(a,k)=>CavernaUso.available(a,k);
   const group=(s,gid)=>s.groups.find(g=>g.id===gid);
   const exists=(s,gid,type)=>state(s).objects.some(o=>o.group===gid&&o.type===type);
   const key=o=>'sacra:'+o.uid;

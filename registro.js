@@ -31,7 +31,7 @@ const Registro = (() => {
   const near=(s,h,R)=>s.pacts.filter(p=>{if(p.ended)return false;const w=where(s,p);return w&&hypot(w.x-h.x,w.y-h.y)<R&&clauseN(p)>0});
   // Tabuleta física: cada uma é moldada com argila (TAB_CLAY), pesa TAB_W e o molde custa mais trabalho longe da água.
   const TAB_CLAY=.1,TAB_W=.15;
-  const claySt=a=>(a.stock.a||0)+(a.cave.stock.a||0);
+  const claySt=a=>CavernaUso.available(a,'a');
   // Manuais em argila cozida: custo fisico, registro separado das dividas e validade de 10 mil quadros.
   const MANUAL_WOOD=.05,MANUAL_LIFE=10000;
   const manualsOn=s=>s.cfg.techManuals!==0&&s.cfg.registro!==0;
@@ -56,7 +56,7 @@ const Registro = (() => {
   }
   function manualOptions(s,a,h,ctx){
     if(!manualsOn(s)||!formal(s,a))return;
-    const wood=(a.stock.w||0)+(a.cave.stock.w||0);
+    const wood=CavernaUso.available(a,'w');
     const available=(h.manuals||[]).filter(m=>validManual(s,h,m));
     if(claySt(a)>=TAB_CLAY&&wood>=MANUAL_WOOD){
       for(const id of a.tech||[]){
@@ -212,7 +212,7 @@ const Registro = (() => {
       }
     }
     // 1. Erguer uma casa de tabuletas onde há muitos pactos e nenhuma casa por perto.
-    const have=(a.stock.a||0)+(a.cave.stock.a||0),wood=(a.stock.w||0)+(a.cave.stock.w||0);
+    const have=CavernaUso.available(a,'a'),wood=CavernaUso.available(a,'w');
     if(have>0)    if(have>=1.5&&wood>=1&&!CapitalColetivo.openNear(s,'arquivoColetivo',a.cave,650)&&!book.houses.some(h=>!h.dead&&dist(h,a.cave)<650)){
       const here=near(s,a.cave,600),n=here.length;
       if(n>=(standalone(s)?1:2)){
@@ -261,7 +261,7 @@ const Registro = (() => {
       if(!manualsOn(s)||!formal(s,a)||!r||!h||h.dead||!book.houses.includes(h))return 0;
       const exists=(h.manuals||[]).some(m=>m.recipe===r.id&&validManual(s,h,m));
       if(t.kind==='writeManual'){
-        if(exists||!a.tech?.has(r.id)||claySt(a)<TAB_CLAY||(a.stock.w||0)+(a.cave.stock.w||0)<MANUAL_WOOD)return 0;
+        if(exists||!a.tech?.has(r.id)||claySt(a)<TAB_CLAY||CavernaUso.available(a,'w')<MANUAL_WOOD)return 0;
         s.acc.input.a+=E.use(a,'a',TAB_CLAY);s.acc.input.w+=E.use(a,'w',MANUAL_WOOD);
         (h.manuals??=[]).push({recipe:r.id,author:a.id,born:s.frame,until:s.frame+MANUAL_LIFE});
         a.writing_system=true;tally(s,'manualWritten');
@@ -279,7 +279,7 @@ const Registro = (() => {
       const shared=t.capital;
       if(shared&&(!CapitalColetivo.on(s)||shared.type!=='arquivoColetivo'||!shared.done||!s.works.includes(shared)||shared.capital.installed))return 0;
       if(!shared){
-        if((a.stock.a||0)+(a.cave.stock.a||0)<1.5||(a.stock.w||0)+(a.cave.stock.w||0)<1||CapitalColetivo.openNear(s,'arquivoColetivo',t.site,650))return 0;
+        if(CavernaUso.available(a,'a')<1.5||CavernaUso.available(a,'w')<1||CapitalColetivo.openNear(s,'arquivoColetivo',t.site,650))return 0;
         s.acc.input.a+=E.use(a,'a',1.5);s.acc.input.w+=E.use(a,'w',1);
       }
       const h={id:book.serial++,uid:'T'+book.serial,kind:'tablets',x:Math.round(t.site.x),y:Math.round(t.site.y),keeper:a.id,group:a.group>=0?a.group:null,
@@ -367,7 +367,7 @@ const Registro = (() => {
   }
   // Quem vive onde há muitos pactos sem casa de registro passa a dar valor à argila (para as tabuletas).
   function values(s,a,V){
-    if(s.cfg.registro===0||!(a.regDensity>=5)||(a.stock.a||0)+(a.cave.stock.a||0)>=2)return;
+    if(s.cfg.registro===0||!(a.regDensity>=5)||CavernaUso.available(a,'a')>=2)return;
     const w=.35+.5*min(1,(a.regDensity-4)/8)+.3*(a.strategy?.discipline??.5);
     V.a=max(V.a||0,w);
   }

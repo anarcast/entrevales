@@ -1,0 +1,5 @@
+# Codex - CV-10: invasao de cavernas (#371)
+
+UrsoInvasao avalia comida, profundidade, distancia, entrada e os defensores presentes. Urso faminto se desloca ate a caverna e pode ferir/expulsar moradores ou ser repelido; hibernacao prefere vazia e funda, mas pode invadir ocupada. Moradores expulsos recebem pouso novo, estoque fica na caverna e as perdas de comida constam na contabilidade. Portoes, armadilhas, vigias, armas, energia e ferimentos influenciam. Mordida na entrada tem vantagem; fogo comum nao repele urso. Lobo sente carne/peixe guardados a noite. Pouso sem teto passa a ter exposicao termica. cfg.ursoInvasao=0 restaura mecanismos anteriores. 
+
+Arquivos urso-invasao.js, urso.js, ursofome.js, economy.js, fogueiras.js, climate.js. Node --check e git diff --check; build. Sem baterias por pedido do usuario. Aceite em cena montada e calibracao ficam a cargo de outras IAs.

@@ -14,7 +14,7 @@ const Marcador = (() => {
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const G=s=>s.mrk??={list:[],serial:0};
   const marks=s=>G(s).list.filter(x=>!x.dead);
-  const have=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const have=(a,k)=>CavernaUso.available(a,k);
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   function init(s){G(s)}
   const reaches=(s,a,g)=>g.owner===a.id||(a.group>=0&&a.group===g.group)||dist(a,g)<450;

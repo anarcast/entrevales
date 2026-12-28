@@ -117,13 +117,14 @@ const Climate = (() => {
     let cold=0,hot=0,thermalLoss=0;
     for(const a of s.agents){
       const c=at(s,a.x,a.y);a.climate=c;
-      const t=a.task,sheltered=t?.kind==='sleep'&&t.site&&(t.site.kind==='fund'?t.site.shelter>0:t.site.kind==='cave');
+      const roof=site=>!UrsoInvasao.on(s)||!site.camp||s.works.some(w=>w.done&&!w.dead&&w.home===site&&Works.DESIGNS[w.type]?.capBonus);
+      const t=a.task,sheltered=t?.kind==='sleep'&&t.site&&(t.site.kind==='fund'?t.site.shelter>0:t.site.kind==='cave'&&roof(t.site));
       const warm=sheltered||s.econ.toolTier(a,'torch')>0;
       a.pace=c.event==='tempestade'?.75:c.rain>.85?.9:1;
       // Roupa quente e adaptação ao frio (Oficios) reduzem a perda; roupa pesada no calor atrapalha.
       const P=s.protect?s.protect(a,c):null;
       if(s.cfg.thermalStress!==0){
-        const inside=!!(a.cave&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
+        const inside=!!(a.cave&&roof(a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
         const sleeping=!!(sheltered&&Math.hypot(a.x-t.site.x,a.y-t.site.y)<35);
         const stress=thermalExposure(c,P,Life.isNight(s),inside||sleeping,s.econ.toolTier(a,'torch')>0);
         a.thermalStress=stress;

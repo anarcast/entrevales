@@ -30,7 +30,7 @@ const UrsoFome = (() => {
     if (!best) { n.tx = n.den.x; n.ty = n.den.y }
   }
   function minute(s) {
-    if (!on(s) || s.climate?.season !== 2) return;
+    if (!on(s) || UrsoInvasao.on(s) || s.climate?.season !== 2) return;
     const W = s.world, m = s.acc;
     for (const n of W.animals) {
       if (!bear(n) || n.hibernating || angry(s, n) || (n.food ?? .5) >= .95) continue;

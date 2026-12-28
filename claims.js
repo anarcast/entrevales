@@ -18,6 +18,7 @@ const Claims = (() => {
   // Ações que contam como "usar" um recurso (para cláusulas do tipo "não usar o que outro grupo reivindica").
   const USE=new Set(['gather','mine','extract','hunt','harvest','collect','plant','clear','slaughter','tame']);
   const CLAIMABLE=new Set(['tree','rock','deposit','plot','device','animal']);
+  const claimable=(s,o)=>CLAIMABLE.has(o.kind)||CavernaUso.on(s)&&o.kind==='cave';
   // ---------- Normas sobre domínio (podem emergir ou ser dadas no início) ----------
   const NORMS={
     gclaim:{label:'Reivindicar para o grupo o que se encontra e se usa',c:{verb:'do',act:'claimgroup',tgt:{type:'any'},cond:{type:'always'}}},
@@ -74,7 +75,7 @@ const Claims = (() => {
     return m;
   }
   function gowner(s,o){
-    if(!o||!CLAIMABLE.has(o.kind))return null;
+    if(!o||!claimable(s,o))return null;
     const C=cacheOf(s),cache=C.m;if(s.frame-C.f>=20||s.frame<C.f){cache.clear();C.f=s.frame}
     if(cache.has(o.uid))return cache.get(o.uid);
     let best=null,bv=0,second=0;
@@ -110,8 +111,8 @@ const Claims = (() => {
     let n=0;
     for(const [uid,u] of a.usage){
       if(u<.6||n++>40)continue;
-      const o=s.objects.get(uid);if(!o||o.dead||o.removed||!CLAIMABLE.has(o.kind))continue;
-      const d=dist(a,o);if(d>450)continue;
+      const o=s.objects.get(uid);if(!o||o.dead||o.removed||!claimable(s,o))continue;
+      const d=dist(a,o);if(d>450||!CavernaUso.canClaim(s,a,o))continue;
       const own=Social.owner(s,o),go=gowner(s,o);
       const worth=min(3,u)*(V[resOf(o)]||.3);
       if(!own||own.id!==a.id){const v=worth*(own?.6:1)*(go&&go.group!==a.group?.5:1)-.002*d;if(v>bs){bs=v;bestSelf=o}}
@@ -190,7 +191,7 @@ const Claims = (() => {
     const g=a.group>=0?G(s,a.group):null,o=t.site;
     switch(t.kind){
       case 'claimself':{
-        if(!o||o.dead||o.removed)return 0;
+        if(!o||o.dead||o.removed||!CavernaUso.canClaim(s,a,o))return 0;
         Social.claim(s,a,o,1);s.cstats.selfclaims++;
         // Quem se identifica com o grupo e via aquilo como do grupo não gosta.
         for(const b of s.agents){if(b===a||b.group<0||b.group!==a.group||dist(b,o)>160)continue;
@@ -289,7 +290,7 @@ const Claims = (() => {
   // Custo e resistência de usar algo que outro grupo reivindica: cautela de quem não é do grupo e quem vigia as bandeiras.
   function access(s,a,obj,mode){
     const out={cost:0,resist:0};
-    if(mode==='raid'||!obj||!CLAIMABLE.has(obj.kind))return out;
+    if(mode==='raid'||!obj||!claimable(s,obj))return out;
     const go=gowner(s,obj);if(!go||go.group===a.group)return out;
     const flagged=flagsNear(s,obj);
     out.cost+=.035*min(3,go.strength)*(1.2-.5*clamp(a.boldness/1.5))*(flagged.length?1.6:1);
@@ -299,7 +300,7 @@ const Claims = (() => {
   // Uso de algo reivindicado por outro grupo: quem é do grupo e vê, reage; e a reivindicação automática de quem se
   // identifica com o grupo (ou segue a norma de reivindicar para ele) vai para o grupo, não para si.
   function used(s,a,obj,info){
-    if(!obj||!CLAIMABLE.has(obj.kind))return;
+    if(!obj||!claimable(s,obj))return;
     const go=gowner(s,obj);
     if(go&&go.group!==a.group){
       const g=G(s,go.group);if(g)g.intrusions=(g.intrusions||0)+.3;

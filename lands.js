@@ -168,7 +168,7 @@ const Lands = (() => {
       const fs=fenceStat(l);
       // Terra de grupo pode ser cercada em qualquer tamanho (a cerca tem no máximo 22 trechos); a de um só, até 130.
       if((l.group!=null||l.r<=130)&&dist(a,l)<520){
-        const wood=a.stock.w+a.cave.stock.w,stone=(a.stock.s||0)+(a.cave.stock.s||0);
+        const wood=CavernaUso.available(a,'w'),stone=CavernaUso.available(a,'s');
         const idx=nextSeg(l),h=idx>=0?l.fence.h[idx]:3;
         const need=h<1?wood>=.6:stone>=.6;
         if(idx>=0&&h<3&&need){
@@ -213,7 +213,7 @@ const Lands = (() => {
       // cfg.fundOff (controle de experimento, padrão desligado): ninguém instala depósito, logo nenhum fundo nasce.
       if(s.cfg.fenceFund!==false&&!s.cfg.fundOff&&(fs.frac>=.6||l.aberto)&&(l.group!=null||l.commons||l.recog<.4)&&(l.group!=null||l.r<=240)&&dist(a,l)<520){
         const W=s.world,f=l.fund!=null?W.funds[l.fund]:null,lvl=f?f.level+1:0;
-        const wood=a.stock.w+a.cave.stock.w;
+        const wood=CavernaUso.available(a,'w');
         if(lvl<7&&wood>=2+.5*lvl&&(f||!W.funds.some(g=>g.built&&dist(g,l)<240))){
           const fv=fundValue(s,a,l,V);
           const material=(2+.5*lvl)*(V.w||.3),turno=ctx.work(.4)+.5*ctx.travel(l);
@@ -284,10 +284,10 @@ const Lands = (() => {
       case 'placebox':{
         let l=t.site;if(!l||l.dead)return 0;
         if(t.reparo)return FundoGrupo.repair(s,a,l);
-        if(t.novo){if(a.stock.w+a.cave.stock.w<2||!(l=FundoGrupo.mark(s,a,l)))return 0}
+        if(t.novo){if(CavernaUso.available(a,'w')<2||!(l=FundoGrupo.mark(s,a,l)))return 0}
         const W=s.world;let f=l.fund!=null?W.funds[l.fund]:null;
         const need=2+.5*(f?f.level+1:0);
-        if(a.stock.w+a.cave.stock.w<need||(f&&f.level>=6))return 0;
+        if(CavernaUso.available(a,'w')<need||(f&&f.level>=6))return 0;
         if(!f){
           if(W.funds.some(g=>g.built&&dist(g,l)<240))return 0;
           s.acc.input.w+=E.use(a,'w',need);
@@ -313,7 +313,7 @@ const Lands = (() => {
         let done=0,wall=false;
         for(let k=0;k<3;k++){
           const i=nextSeg(l);if(i<0)break;const h=l.fence.h[i],key=h<1?'w':'s',q=.5;
-          if(a.stock[key]+a.cave.stock[key]<q)break;
+          if(CavernaUso.available(a,key)<q)break;
           s.acc.input[key]+=E.use(a,key,q);
           l.fence.h[i]=h+1;l.fence.next=(i+1)%l.fence.h.length;wall=h>=1;
           tally(s,h<1?'landFence':'landWall');if(l.aberto)tally(s,'fundoCerca');done++;

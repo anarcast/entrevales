@@ -7,7 +7,7 @@ const Destilar=(()=>{
   const on=s=>s.cfg.destilar!==0;
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const keys=s=>s.econ.KEYS.filter(k=>s.econ.GOODS[k].props?.spirit);
-  const has=(s,a)=>{if(!on(s))return 0;let v=0;for(const k of keys(s))v+=(a.stock[k]||0)+(a.cave.stock[k]||0);return min(1,v/.4)};
+  const has=(s,a)=>{if(!on(s))return 0;let v=0;for(const k of keys(s))v+=CavernaUso.available(a,k);return min(1,v/.4)};
   function open(s,a,fe){
     if(!on(s))return;
     let left=.6;

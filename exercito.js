@@ -20,7 +20,7 @@ const Exercito = (() => {
   const G=(s,id)=>id==null||id<0?null:s.groups.find(g=>g.id===id)||null;
   const live=(s,id)=>{const a=s.all[id];return a&&!a.dead?a:null};
   const armyOf=(s,a)=>a.army!=null?S(s).list.find(x=>x.id===a.army&&!x.over)||null:null;
-  const foodOf=(s,a)=>{let n=0;for(const k of s.econ.FOOD)n+=(a.stock[k]||0)+(a.cave.stock[k]||0);return n};
+  const foodOf=(s,a)=>{let n=0;for(const k of s.econ.FOOD)n+=CavernaUso.available(a,k);return n};
   function init(s){S(s)}
 
   function centroid(list,f){let x=0,y=0,n=0;for(const a of list){const p=f?f(a):a;x+=p.x;y+=p.y;n++}return n?{x:x/n,y:y/n}:null}

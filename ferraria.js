@@ -17,7 +17,7 @@ const Ferraria = (() => {
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const F=s=>s.fer??={list:[],serial:0};
   const smithies=s=>F(s).list.filter(x=>!x.dead);
-  const have=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const have=(a,k)=>CavernaUso.available(a,k);
   const sameGroup=(s,a,b)=>a.group>=0&&b&&a.group===b.group;
   // Acesso: 2 = dono ou grupo, 1 = estranho que paga taxa, 0 = fechada para ele.
   function access(s,a,m){

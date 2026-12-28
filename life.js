@@ -169,7 +169,7 @@ const Life = (() => {
   function makeChild(s,mother,father,age,fatherId){
     const rng=s.rng;
     const child=s.makeAgent({x:mother.x+4,y:mother.y+2,cave:mother.cave,sex:rng()<.5?'f':'m',age,mother:mother.id,father:fatherId??(father?father.id:null)});
-    child.adult=false;child.child=true;
+    child.adult=false;child.child=true;if(CavernaUso.on(s))child.caveAccess=1;
     child.dev={work:0,pact:0,body:.05};
     child.talent={
       work:inherit(rng,mother,father,a=>a.talent.work,()=>.6+.8*rng())*(.9+.2*rng()),
@@ -235,12 +235,13 @@ const Life = (() => {
     const i=s.agents.indexOf(a);if(i>=0)s.agents.splice(i,1);
     if(a.task){s.release?.(a,a.task);a.task=null}
     a.queue=[];
-    for(const k of Object.keys(a.stock)){a.cave.stock[k]+=a.stock[k]+a.carry[k];a.stock[k]=0;a.carry[k]=0}
+    const pile=CavernaUso.deathPile(s,a);
+    for(const k of Object.keys(a.stock)){pile.stock[k]+=a.stock[k]+a.carry[k];a.stock[k]=0;a.carry[k]=0}
     // O que estava emprestado volta para a casa do dono.
     for(const b of a.borrowed||[]){const o=s.all[b.from];(o?.cave||a.cave).stock[b.key]+=b.n}
     if(a.borrowed)a.borrowed=[];
     for(const o of s.objects.values())if(o.guards?.has(a))o.guards.delete(a);
-    if(a.cave.owner===a){
+    if(!CavernaUso.on(s)&&a.cave.owner===a){
       // Sucessão pelo acordo de casamento (casamento.js, #264); undefined = módulo ausente/desligado, vale a regra antiga.
       const viaPacto=typeof Casamento!=='undefined'?Casamento.succeed(s,a):undefined;
       const heir=viaPacto!==undefined?viaPacto:s.agents.filter(b=>b.cave===a.cave).sort((x,y)=>(y.adult-x.adult)||(y.age-x.age))[0];

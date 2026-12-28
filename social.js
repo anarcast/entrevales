@@ -159,7 +159,7 @@ const Social = (() => {
     a.claims.add(obj.uid);
   }
   function claimsOf(s,obj){
-    if(obj.kind==='cave')return obj.owner?new Map([[obj.owner.id,3]]):new Map();
+    if(obj.kind==='cave'&&!CavernaUso.on(s))return obj.owner?new Map([[obj.owner.id,3]]):new Map();
     if(obj.kind==='tree'||obj.kind==='rock'||obj.kind==='deposit'){
       const cell=s.world.cellAt(obj.x,obj.y),m=new Map(obj.claims);
       for(const [k,v] of cell.claims)m.set(k,(m.get(k)||0)+.8*v);
@@ -170,7 +170,7 @@ const Social = (() => {
   }
   function owner(s,obj){
     if(!obj)return null;
-    if(obj.kind==='cave')return obj.abandoned?null:{id:obj.owner.id,strength:3};
+    if(obj.kind==='cave'&&!CavernaUso.on(s))return obj.abandoned||!obj.owner?null:{id:obj.owner.id,strength:3};
     if(obj.kind==='agent'||obj.kind==='fund'||obj.kind==='shore')return null;
     let best=null,bv=0,second=0;
     for(const [k,v] of claimsOf(s,obj)){if(v>bv){second=bv;bv=v;best=k}else if(v>second)second=v}
@@ -1796,7 +1796,7 @@ const Social = (() => {
   }
 
   // ---------- Troca imediata e crédito ----------
-  function avail(a,k){return a.stock[k]+a.cave.stock[k]}
+  function avail(a,k){return CavernaUso.available(a,k)}
   const gainLin=(v,n)=>v*n*(1-n/14);
   // Trava factual (SPEC #225 §19.2): dívida de sangue aberta (s.pol.blood) entre as partes e ainda pouco paga. A vítima (ou parente) recusa paz e troca com o autor.
   // cfg.bloodLock=0 desliga. O valor devido vem de Regras.peoplePrice (polity.js:death); pagamento em polity 'compensate'.

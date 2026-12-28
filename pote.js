@@ -86,7 +86,7 @@ const Pote = (() => {
     for (const a of s.agents) {
       if (a.dead || !a.adult || a.devKnow?.has('pote')) continue;
       const q = air(s, a.cave); if (q < .25) continue;
-      let pot = 0; for (const k of s.econ.KEYS) { const p = G[k].props; if (p?.fired && p.C >= .5) pot += (a.stock[k] || 0) + (a.cave.stock[k] || 0); }
+      let pot = 0; for (const k of s.econ.KEYS) { const p = G[k].props; if (p?.fired && p.C >= .5) pot += CavernaUso.available(a,k); }
       if (pot < .5 || perish(s, a.cave, null).n < 1 || !source(s, a.cave)) continue;
       if (Descoberta.spark(s, a, 'dev:pote', 'vaso úmido que esfria a água ao vento, em lugar quente e seco', 1.5 * q))
         s.emit('invent', a.id, a.name + ' percebeu que o vaso molhado esfria o que está dentro.', 1, a.x, a.y);

@@ -16,7 +16,7 @@ const Pluvio = (() => {
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const G=s=>s.gau??={list:[],serial:0};
   const gauges=s=>G(s).list.filter(x=>!x.dead);
-  const have=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const have=(a,k)=>CavernaUso.available(a,k);
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   function init(s){G(s)}
   // Acesso: dono, mesmo grupo ou vizinho próximo (o aviso corre pela vizinhança).

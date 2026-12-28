@@ -23,7 +23,7 @@ const Agua = (() => {
   const bridge=s=>s.cfg.waterLandBridge!==0&&s.cfg.lands!==0&&typeof Lands!=='undefined';
   const waterAllowed=(s,a,w)=>!bridge(s)||!a||Lands.waterAllowed(s,a,w);
   const wellNear=(s,p,a)=>A(s).wells.some(w=>!w.dead&&w.q>.35&&dist(w,p)<220&&!(a&&(w.excl?.get(a.id)||0)>s.frame)&&waterAllowed(s,a,w));
-  const have=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const have=(a,k)=>CavernaUso.available(a,k);
   const mine=(a,c)=>a.claims.has(c.uid)||c.crop?.planter===a.id;
   function myCells(s,a,R){
     const out=[];
