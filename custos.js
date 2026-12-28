@@ -90,7 +90,8 @@ const Custos = (() => {
   // Mesmo formato de Regras.txCost, mais o tempo de fala (que entra no limiar, uma vez).
   function trato(s, P, kind, ta, tb, va, vb) {
     const k = s.cfg.tcost ?? 1, A = lado(s, P, P.a, P.b, kind, tb, va.pago, va.vem), B = lado(s, P, P.b, P.a, kind, ta, vb.pago, vb.vem);
-    const quadros = fala(s, P, kind, ta.length + tb.length), fA = k * quadros * quadro(P.a), fB = k * quadros * quadro(P.b);
+    const known=typeof Cartorio!=='undefined'&&Cartorio.on(s)?[...ta,...tb].filter(c=>Cartorio.sharedProof(s,P.a,P.b,c)).length:0;
+    const quadros = fala(s, P, kind, max(1,ta.length + tb.length-known)), fA = k * quadros * quadro(P.a), fB = k * quadros * quadro(P.b);
     return { a: k * A.total, b: k * B.total, total: k * (A.total + B.total) + fA + fB, falaA: fA, falaB: fB, quadros,
       negotiate: fA + fB, measure: k * (A.conferir + B.conferir), monitor: k * (A.acompanhar + B.acompanhar), enforce: k * (A.cobrar + B.cobrar) };
   }

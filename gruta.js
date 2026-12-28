@@ -110,7 +110,7 @@ var Gruta = (() => {
     }
   }
   // Nível em que a pessoa está enquanto explora (dentro.js).
-  const nivel = a => a.task?.kind === 'explorar' && a.task.phase === 'work' ? a.task.nivel : 0;
+  const nivel = a => (a.task?.kind === 'explorar' || a.task?.kind === 'mineCave') && a.task.phase === 'work' ? a.task.nivel : 0;
   function summary(s) { const t = s.tot || {}, ad = s.agents.filter(a => a.adult && !a.dead); return { entradas: t.grutaVista_0 || 0, galerias: t.grutaVista_1 || 0, fundos: t.grutaVista_2 || 0, ursos: t.grutaUrso || 0, contadas: t.grutaContada || 0, mapas: t.grutaMapa || 0, conhecidasPorAdulto: +(ad.reduce((v, a) => v + [...(a.grutas?.values() || [])].filter(k => k.nivel >= 0).length, 0) / max(1, ad.length)).toFixed(2) } }
   return { KINDS, on, init, minute, options, values, finish, label, tell, nivel, sabe, impulso, summary };
 })();

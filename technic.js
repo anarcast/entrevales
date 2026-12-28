@@ -20,7 +20,7 @@ const Technic = (() => {
   const clamp=(x,l=0,h=1)=>min(h,max(l,x));
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const EPS=1e-8,FPM=120;
-  const SLOTS=Array.from({length:30},(_,i)=>'x'+i);
+  const SLOTS=Array.from({length:42},(_,i)=>'x'+i);
   // Propriedades dos bens de base. gn: gênero e número para formar nomes.
   const BASE={
     f:{E:1,H:.8,B:.05,gn:'fp',stem:'frutas'}, g:{E:1,H:.15,gn:'mp',stem:'grãos'}, m:{E:1.7,H:.7,gn:'fs',stem:'carne'},
@@ -42,7 +42,10 @@ const Technic = (() => {
     r:{E:.9,H:.6,gn:'fp',stem:'raízes'}, u:{E:.6,H:.9,gn:'mp',stem:'cogumelos'}, n:{E:1.5,H:.1,D:.4,gn:'fp',stem:'castanhas'},
     q:{F:.35,B:.2,H:.3,Z:.1,gn:'mp',stem:'temperos'}, z:{F:.4,H:.5,B:.1,gn:'fp',stem:'ervas'}, y:{E:1.1,H:.12,gn:'ms',stem:'feijão'},
     t:{E:1.1,H:.35,B:.1,gn:'fp',stem:'tâmaras'}, i:{E:1.3,H:.2,B:.4,gn:'ms',stem:'mel'}, e:{E:1.2,H:.75,gn:'mp',stem:'ovos'},
-    h:{E:.9,H:.9,gn:'ms',stem:'leite'}, ad:{F:.3,H:.5,gn:'ms',stem:'adubo'}
+    h:{E:.9,H:.9,gn:'ms',stem:'leite'}, ad:{F:.3,H:.5,gn:'ms',stem:'adubo'},
+    gu:{F:.3,H:.45,nutrient:1.3,gn:'ms',stem:'guano'},sl:{Z:1.05,D:.2,caveToxin:.32,gn:'ms',stem:'salitre'},
+    ex:{D:.2,Q:.8,repel:1.2,fume:1,gn:'ms',stem:'enxofre'},cq:{D:1.35,S:.7,B:1.1,gn:'ms',stem:'cristal'},
+    ct:{D:.75,S:.3,P:.2,carbonate:1,gn:'fs',stem:'calcita'},cg:{E:.8,H:.9,caveToxin:.55,gn:'ms',stem:'cogumelo de caverna'}
   };
   const ADJ=(stem,gn)=>({ms:stem+'o',fs:stem+'a',mp:stem+'os',fp:stem+'as'})[gn]||stem+'o';
   const nm=(x)=>x.name;
@@ -56,6 +59,12 @@ const Technic = (() => {
       f:([x])=>({...x,H:x.H*.35,Z:max(x.Z||0,.4),smoked:1}),name:([x])=>x.name+' '+ADJ('defumad',x.gn),gn:([x])=>x.gn},
     assar:{n:1,t:.3,y:.95,amt:[1],fire:true,heat:.5,need:x=>x.E>0&&!x.cooked&&!x.brew&&!x.ground,
       f:([x])=>({...x,E:x.E*1.22,H:x.H*.6,cooked:1}),name:([x])=>x.name+' '+ADJ('assad',x.gn),gn:([x])=>x.gn},
+    enriquecerSolo:{n:1,t:.45,y:.8,amt:[1],caveProcess:true,need:x=>(x.nutrient||0)>.4&&!x.fertilizer,
+      f:([x])=>({F:.3,H:.15,fertilizer:x.nutrient*1.5}),name:([x])=>'composto de '+x.stem,gn:()=>'ms'},
+    prepararRepelente:{n:1,t:.4,y:.65,amt:[1],caveProcess:true,need:x=>(x.repel||0)>.4&&!x.repellent,
+      f:([x])=>({D:.15,repellent:x.repel*1.4}),name:([x])=>'preparado de '+x.stem,gn:()=>'ms'},
+    calcinar:{n:1,t:.65,y:.7,amt:[1],caveProcess:true,fire:true,heat:1.1,need:x=>(x.carbonate||0)>=.5&&!x.binder,
+      f:([x])=>({D:1.02,S:.85,P:.75,H:.1,binder:1}),name:([x])=>'argamassa de '+x.stem,gn:()=>'fs'},
     cozer:{n:1,t:.5,y:1,amt:[1],fire:true,heat:.8,need:x=>x.P>=.5,
       f:([x])=>({...x,P:0,D:max(x.D||0,.82),H:.04,fired:1}),name:([x])=>x.name+' '+ADJ('cozid',x.gn),gn:([x])=>x.gn},
     carbonizar:{n:1,t:.5,y:.45,amt:[1.2],fire:true,heat:0,need:x=>x.Q>=.8&&x.D>=.3&&!x.coal&&!x.haft&&!x.garment&&!x.pack,
@@ -108,7 +117,7 @@ const Technic = (() => {
       f:([x,y])=>({D:x.D*.75+y.D*.25,S:x.S||0,M:x.M||0,F:y.F,haft:1,metal:x.metal||0}),
       name:([x,y])=>{const p={S:x.S||0,D:x.D};return ((p.S>=.9?'machado':'picareta')+' de '+x.stem+' com cabo de '+y.stem)},gn:()=>'ms'},
     salgar:{n:2,t:.3,y:1,amt:[1,.3],need:(x,y)=>x.E>0&&y.Z>=.5&&!(y.E>0)&&!x.salted&&!x.brew,
-      f:([x])=>({...x,Z:.85,salted:1}),name:([x])=>x.name+' '+ADJ('salgad',x.gn),gn:([x])=>x.gn},
+      f:([x,y])=>({...x,Z:.85,salted:1,...(y.caveToxin?{caveToxin:(x.caveToxin||0)+.3*y.caveToxin}:{})}),name:([x])=>x.name+' '+ADJ('salgad',x.gn),gn:([x])=>x.gn},
     fermentar:{n:2,t:.5,y:.8,amt:[1,1],keep:[1],need:(x,y)=>x.E>0&&x.H>=.4&&!x.brew&&!x.cooked&&y.C>=.8,
       f:([x])=>({E:x.E*.75,H:.9,B:.55,brew:1}),name:([x])=>'bebida de '+x.stem,gn:()=>'fs'},
     // Destilar (S11, #322): bebida fermentada no vaso ao fogo; rende pouco, é forte e quase não estraga.
@@ -215,12 +224,13 @@ const Technic = (() => {
     if(typeof Seda!=='undefined')Seda.inherit(props,xs);
     props.name=O.name(xs,D);props.gn=O.gn(xs,D);props.stem=props.name;
     props.depth=1+max(...ins.map(k=>G[k].props?.depth||0));
+    const cave=ins.some(k=>G[k].caveRaw||G[k].props?.caveOrigin);if(cave)props.caveOrigin=1;
     const proteinRot=['m','p'].includes(ins[0])?G[ins[0]].rot:G[ins[0]].props?.proteinRot;
     if(proteinRot&&!props.mixed&&!props.brew)props.proteinRot=proteinRot;
     // Mesmo resultado por outro caminho: reaproveita o bem.
     let out=Object.keys(G).find(k=>G[k].props&&G[k].props.name===props.name);
     if(!out){
-      if(s.tech.slot>=SLOTS.length)return null;
+      if(s.tech.slot>=(cave&&typeof MineracaoCaverna!=='undefined'&&MineracaoCaverna.on(s)?SLOTS.length:30))return null;
       out=SLOTS[s.tech.slot++];
       activate(s,out,props);
     }
@@ -259,6 +269,9 @@ const Technic = (() => {
     if((p.B||0)>=.45)A.orn=p.B;
     if(p.brew)A.drink=p.B;
     if((p.Z||0)>=.5&&!(p.E>0))A.preserve=p.Z;
+    if(p.fertilizer)A.fertilizer=p.fertilizer;
+    if(p.repellent)A.repellent=p.repellent;
+    if(p.binder)A.binder=p.binder;
     return A;
   }
   function rotOf(p,preserve=true){
@@ -335,6 +348,8 @@ const Technic = (() => {
     if(A.drink)v=max(v,(.12+.9*a.cul[2]*A.drink)*exp(-own/3));
     if(A.fuel)v=max(v,(.05+.12*A.fuel+(ctx.hot?.35:0))*exp(-own/3));
     if(A.preserve)v=max(v,(.04+.25*min(1,(ctx.food||0)/6))*exp(-own/2));
+    if(A.fertilizer||A.repellent)v=max(v,(.1+.8*(a.planted?1:.25))*(A.fertilizer||A.repellent)*exp(-own/3));
+    if(A.binder)v=max(v,((V.a||.2)+(V.s||.2))*(a.intent?1.4:.8)*exp(-own/4));
     // Curiosidade: o que ainda não se tem desperta algum interesse.
     if(own<.5&&!g.derived)v=max(v,.08+.18*(a.curiosity||.6));
     // Valor de opção: insumo de receitas que a pessoa conhece.
@@ -579,7 +594,7 @@ const Technic = (() => {
     const base=(a.curiosity||.6)*c.innovation*(.12+.25*pressure+.22*leisure);
     // Escolhe uma operação e insumos ao acaso entre os que satisfazem as condições.
     // Quem anda de mãos cheias pensa mais vezes em algo para carregar (costurar, armar, forrar).
-    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated&&(!OPS[k].motriz||ForcaMotriz.on(s))&&!(k==='destilar'&&s.cfg.destilar===0)),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
+    const ops=Object.keys(OPS).filter(k=>!OPS[k].situated&&(!OPS[k].motriz||ForcaMotriz.on(s))&&(!OPS[k].caveProcess||typeof MineracaoCaverna!=='undefined'&&MineracaoCaverna.on(s))&&!(k==='destilar'&&s.cfg.destilar===0)),dops=ops.filter(k=>OPS[k].design||k==='armar'||k==='forrar');
     let op=s.rng()<.35*min(1,a.fullHands||0)?dops[floor(s.rng()*dops.length)]:ops[floor(s.rng()*ops.length)],O=OPS[op];
     const pick=pred=>{const l=have.filter(k=>{const p=G[k].props;return p&&pred(p)});return l.length?l[floor(s.rng()*l.length)]:null};
     let ins=null;
@@ -603,6 +618,7 @@ const Technic = (() => {
         else{const h=pick(p=>p.hide&&!p.leather),tan=h&&pick(p=>OPS.curtir.need(G[h].props,p));if(h&&tan&&s.rng()<.25){op='curtir';O=OPS[op];ins=[h,tan]}}
       }
     }
+    if(!ins&&typeof MineracaoCaverna!=='undefined'){const idea=MineracaoCaverna.experiment(s,a,have,OPS);if(idea){op=idea.op;O=OPS[op];ins=idea.ins}}
     if(O.pot&&bestAff(s,a,'store')<.8)return;
     if(O.oven&&!kilnAt(s,hearth(s,a)))return;
     if(ins){}
@@ -797,7 +813,7 @@ const Technic = (() => {
       if(t.site?.kind==='hearth'){if(t.site.dead||!t.site.lit)return 0;Fogueiras.used(s,a,t.site)}
       if(!r.ins.every((k,i)=>(CavernaUso.available(a,k))>=r.amt[i]*.5))return 0;
       if(t.fuel?.hearth){const h=t.site;if(h?.kind!=='hearth'||h.dead||!h.lit)return 0;h.fuel=max(0,h.fuel-t.fuel.amt*4)}
-      if(t.fuel?.k){if((CavernaUso.available(a,t.fuel.k))<t.fuel.amt*.5)return 0;const x=E.use(a,t.fuel.k,t.fuel.amt);m.input[t.fuel.k]+=x;m.fuel=(m.fuel||0)+x*(G[t.fuel.k].props?.Q||1);if(t.fuel.kindle)Cuisine.lightUp(s,a,{site:t.site})}
+      if(t.fuel?.k){if((CavernaUso.available(a,t.fuel.k))<t.fuel.amt*.5)return 0;const x=E.use(a,t.fuel.k,t.fuel.amt);m.input[t.fuel.k]+=x;m.fuel=(m.fuel||0)+x*(G[t.fuel.k].props?.Q||1);if(t.fuel.kindle)Cuisine.lightUp(s,a,{site:t.site});if(typeof MineracaoCaverna!=='undefined')MineracaoCaverna.smoke(s,a,t.fuel.k,x)}
       // Objetos inteiros entram inteiros: sem a peça toda, não se faz.
       if(r.ins.some((k,i)=>E.unit(k)&&!r.keep.includes(i)&&(CavernaUso.available(a,k))<Math.ceil(r.amt[i]-1e-9)))return 0;
       const outUnit=E.unit(r.out);

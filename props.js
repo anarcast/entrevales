@@ -329,7 +329,9 @@ const Props = (() => {
     });
   }
   // Depósitos (argila, junco, cardume, minério, sal, trigo selvagem): o desenho encolhe com o estoque.
-  const DEP = { r: ['#5a3a1e', '#a8743e', '#3f8a3a'], u: ['#5a3a2a', '#e8d8c0', '#c0402a'], n: ['#4a3018', '#8a5a2a', '#4f8a3a'],
+  const DEP = { gu:['#4a372c','#8b7052','#b69c73'],sl:['#827d72','#d9d1be','#f3efdf'],
+    ex:['#7e6822','#e9ca42','#fff19a'],cq:['#526e8a','#a3d9e7','#f3ffff'],ct:['#929087','#dad9c8','#fff8dc'],
+    cg:['#593a5b','#a574a0','#e4c3d8'],r: ['#5a3a1e', '#a8743e', '#3f8a3a'], u: ['#5a3a2a', '#e8d8c0', '#c0402a'], n: ['#4a3018', '#8a5a2a', '#4f8a3a'],
     q: ['#2f6a2a', '#5aa83a', '#e03a2a'], z: ['#2a5a3a', '#6ab07a', '#d8f0a0'], y: ['#4a6a2a', '#8ab84a', '#c8a050'],
     t: ['#5a3a1a', '#3f8a3a', '#a85a2a'], i: ['#5a3a18', '#e0b040', '#2a1a0a'], e: ['#8a7a5a', '#f4eee0', '#c8b890'],
     a: ['#8a5a3c', '#c58a5c', '#e0b48a'], j: ['#3f6b35', '#78a84f', '#c7d98a'], o: ['#3a3540', '#7a6d78', '#d08a52'],
@@ -354,7 +356,8 @@ const Props = (() => {
       if (k === 0) { g.fillStyle = pal[0]; g.fillRect(6, 11, 14, 2); return; }
       const spots = [[4, 8], [12, 6], [18, 9], [9, 3]].slice(0, k);
       for (const [x, y] of spots) {
-        if (d.res === 'u') { g.fillStyle = pal[0]; g.fillRect(x + 2, y + 5, 2, 4); g.fillStyle = (x + y) % 2 ? pal[2] : pal[1]; g.fillRect(x, y + 2, 6, 3); g.fillStyle = pal[1]; g.fillRect(x + 1, y + 3, 1, 1); }
+        if (d.res === 'u' || d.res === 'cg') { g.fillStyle = pal[0]; g.fillRect(x + 2, y + 5, 2, 4); g.fillStyle = (x + y) % 2 ? pal[2] : pal[1]; g.fillRect(x, y + 2, 6, 3); g.fillStyle = pal[1]; g.fillRect(x + 1, y + 3, 1, 1); }
+        else if(d.res==='cq'){g.fillStyle=pal[0];g.fillRect(x,y+3,6,7);g.fillStyle=pal[1];g.beginPath();g.moveTo(x+3,y);g.lineTo(x+7,y+4);g.lineTo(x+3,y+10);g.lineTo(x,y+5);g.fill();g.fillStyle=pal[2];g.fillRect(x+3,y+2,1,5)}
         else if (d.res === 'i') { g.fillStyle = pal[2]; g.fillRect(x, y, 7, 9); g.fillStyle = pal[1]; for (let j = 0; j < 4; j++) g.fillRect(x + 1, y + 1 + 2 * j, 5, 1); g.fillStyle = pal[0]; g.fillRect(x + 3, y + 6, 1, 2); }
         else if (d.res === 'e') { g.fillStyle = pal[0]; g.fillRect(x - 1, y + 5, 9, 3); g.fillStyle = pal[1]; g.fillRect(x + 1, y + 3, 2, 3); g.fillRect(x + 4, y + 4, 2, 2); g.fillStyle = pal[2]; g.fillRect(x + 1, y + 5, 1, 1); }
         else if (d.res === 't' || d.res === 'n') { g.fillStyle = pal[0]; g.fillRect(x + 3, y + 1, 1, 9); g.fillStyle = pal[1]; g.fillRect(x, y, 7, 2); g.fillRect(x - 1, y + 1, 2, 2); g.fillRect(x + 6, y + 1, 2, 2); g.fillStyle = pal[2]; g.fillRect(x + 2, y + 2, 1, 2); g.fillRect(x + 4, y + 2, 1, 2); }
