@@ -594,7 +594,8 @@ const Analysis = (() => {
     const rows=[];
     const show=(v,unit)=>unit==='?'?(v?'Sim':'Não'):unit==='%'?pct(v,1):n(v,2)+unit;
     for(const field of CatalogoMenu.all()){
-      const format=c=>{const value=CatalogoMenu.value(c,field);return field.type==='seed'?value:show(field.type==='toggle'?CatalogoMenu.checked(field,value):value,field.unit)};
+      if(field.advanced&&CatalogoMenu.value(cfg,field)===field.default&&(!old||CatalogoMenu.value(old,field)===field.default))continue;
+      const format=c=>{const value=CatalogoMenu.value(c,field);return field.type==='seed'?value:value==null?'Automático':show(field.type==='toggle'?CatalogoMenu.checked(field,value):value,field.unit)};
       rows.push([field.name,format(cfg),old&&format(old)]);
     }
     const describe=t=>{

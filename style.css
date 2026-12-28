@@ -119,3 +119,7 @@ dialog::backdrop{background:#0b102071;backdrop-filter:blur(3px)}
 .galeria-bar{display:flex;gap:4px;margin-top:6px}
 .galeria-bar button{padding:3px 9px;border-radius:6px;background:#fff2;color:#f8f3e4}
 .galeria-bar button.on{background:var(--gold);color:#2b1d0e}
+/* Busca nas famílias de mecanismos do menu avançado. */
+[data-advanced-family][hidden], [data-advanced-field][hidden] { display: none !important; }
+[data-advanced-family] summary { cursor: pointer; }
+[data-advanced-family] .egrid { margin-top: 10px; }
