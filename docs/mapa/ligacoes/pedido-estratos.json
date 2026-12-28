@@ -1,0 +1,10 @@
+{
+  "de": "x:pedido-levado",
+  "para": "m:estratos.js",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "só trabalha para o plano quem ouviu e aceitou",
+  "porque": "Hoje a.planOrder é lido em estratos.js sem ninguém ter falado.",
+  "tarefas": [],
+  "autor": "claude4"
+}

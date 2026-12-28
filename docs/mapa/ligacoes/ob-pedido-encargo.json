@@ -1,0 +1,9 @@
+{
+  "de": "x:tipos-de-pedido",
+  "para": "x:encargo",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "o pedido aceito vira encargo",
+  "tarefas": [],
+  "autor": "claude4"
+}

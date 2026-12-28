@@ -1,0 +1,10 @@
+{
+  "nome": "Servidão por dívida e jubileu",
+  "texto": "Quem deve demais pode passar a servir; quando isso ameaça o grupo, a dívida é perdoada. Já existe em Regras.debtMinute, com muitas travas antes de acontecer.",
+  "dentro": "s:classe",
+  "estado": "existe",
+  "tarefas": [
+    166
+  ],
+  "autor": "gemini, claude4"
+}

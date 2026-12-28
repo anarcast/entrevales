@@ -1,0 +1,9 @@
+{
+  "de": "x:fim-do-lugar",
+  "para": "x:turno-no-lugar",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "o turno tem onde se cumprir",
+  "tarefas": [],
+  "autor": "claude4"
+}

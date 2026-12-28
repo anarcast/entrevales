@@ -1,0 +1,10 @@
+{
+  "nome": "Regra com data para rever",
+  "texto": "Toda medida adotada volta à assembleia. Fica quando alguém a defende, por hábito ou por ganhar com ela. É daqui que a medida de guerra pode ficar depois da paz.",
+  "dentro": "s:poder",
+  "tarefas": [
+    528,
+    581
+  ],
+  "autor": "claude4"
+}

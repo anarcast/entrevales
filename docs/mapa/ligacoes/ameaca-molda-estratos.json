@@ -1,0 +1,10 @@
+{
+  "de": "x:ponto-de-ameaca",
+  "para": "m:estratos.js",
+  "tipo": "transforma",
+  "estado": "existe",
+  "via": "quanto mais gente sem alternativa por perto, menor o salário necessário (Regras.reserveArmy)",
+  "porque": "Já está no código; a caixa dizia que o desacordo era zero, o que valia antes de regras.js.",
+  "tarefas": [],
+  "autor": "gemini, claude4"
+}

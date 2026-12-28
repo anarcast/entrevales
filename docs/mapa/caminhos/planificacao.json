@@ -20,9 +20,13 @@
       "usa": [
         "m:registro.js",
         "acao:writeCensus",
-        "m:conta-racao.js"
+        "m:conta-racao.js",
+        "x:relato-do-estoque",
+        "x:casa-de-registros",
+        "x:mapa-do-fundo",
+        "x:consulta-ao-grupo"
       ],
-      "falta": "Censo feito em 1 de 30 partidas."
+      "falta": "Quem planeja sabe tudo de longe; talha e livro existem e ninguém lê. Censo feito em 1 de 30 partidas."
     },
     {
       "id": "plano",
@@ -32,8 +36,13 @@
         "m:conselhos.js",
         "fundo:plano",
         "acao:plan",
-        "m:planejamento.js"
-      ]
+        "m:planejamento.js",
+        "x:pedido-levado",
+        "x:cabeca-do-planejador",
+        "x:objetivos-do-fundo",
+        "x:tipos-de-pedido"
+      ],
+      "falta": "A ordem chega a todos sem ninguém falar, e a prova dura 6 minutos em um bem só."
     },
     {
       "id": "racao",
@@ -42,7 +51,12 @@
       "usa": [
         "fundo:fichas",
         "m:conta-racao.js",
-        "acao:redeem"
+        "acao:redeem",
+        "x:conta-unica-fundo",
+        "x:regras-da-conta",
+        "x:por-e-tirar",
+        "x:equivalencia",
+        "x:ficha-anotada"
       ]
     },
     {
@@ -52,7 +66,10 @@
       "usa": [
         "marco:planejador_firme",
         "m:elite.js",
-        "m:coordenacao.js"
+        "m:coordenacao.js",
+        "x:conferir-o-fundo",
+        "x:regra-com-data",
+        "x:politica-do-fundo"
       ]
     }
   ],
@@ -78,7 +95,8 @@
       "via": "cada retirada anotada atualiza a conta",
       "estado": "futura",
       "passa_por": [
-        "m:conta-racao.js"
+        "m:conta-racao.js",
+        "x:conta-unica-fundo"
       ]
     },
     {
@@ -93,7 +111,10 @@
       "para": "informar",
       "tipo": "trava",
       "via": "erro escondido para manter o cargo",
-      "estado": "futura"
+      "estado": "futura",
+      "passa_por": [
+        "x:conferir-o-fundo"
+      ]
     },
     {
       "de": "c:planificacao/planejador",

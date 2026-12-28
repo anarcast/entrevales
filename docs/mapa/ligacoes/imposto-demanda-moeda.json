@@ -1,0 +1,15 @@
+{
+  "de": "m:estado.js",
+  "para": "x:dinheiro-aceito",
+  "tipo": "reforca",
+  "estado": "existe",
+  "via": "tributo e salário podem ser pagos na marca de quem cobra (ContasRacao.payTax e payWage)",
+  "porque": "Falta a pessoa aprender quem aceita a marca.",
+  "passa_por": [
+    "m:conta-racao.js"
+  ],
+  "tarefas": [
+    656
+  ],
+  "autor": "gemini, claude4"
+}

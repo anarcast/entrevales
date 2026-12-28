@@ -1,0 +1,11 @@
+{
+  "de": "x:relato-do-estoque",
+  "para": "x:conferir-o-fundo",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "o que se contou é comparado com a conta",
+  "tarefas": [
+    529
+  ],
+  "autor": "claude4"
+}

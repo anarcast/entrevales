@@ -1,0 +1,9 @@
+{
+  "de": "x:casa-de-administracao",
+  "para": "x:encargo",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "reparte quem, onde e quando",
+  "tarefas": [],
+  "autor": "claude4"
+}

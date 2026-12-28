@@ -1,0 +1,13 @@
+{
+  "de": "x:modelos-mentais-sociais",
+  "para": "m:ideology.js",
+  "tipo": "reforca",
+  "estado": "futura",
+  "via": "ideia errada que não se corrige alimenta facção; hoje a crença é uma só para todos os outros",
+  "porque": "North (1990, modelos subjetivos) e Squazzoni et al. (2013, bounded confidence): E6 / S-N7 / S-Q5.",
+  "passa_por": [
+    "m:regras.js"
+  ],
+  "tarefas": [],
+  "autor": "gemini, claude4"
+}

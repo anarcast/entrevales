@@ -1,0 +1,9 @@
+{
+  "de": "x:consulta-ao-grupo",
+  "para": "x:cabeca-do-planejador",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "mostra o que o grupo diz precisar",
+  "tarefas": [],
+  "autor": "claude4"
+}

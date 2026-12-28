@@ -1,0 +1,12 @@
+{
+  "de": "m:regras.js",
+  "para": "x:excedente-institucional",
+  "tipo": "leva",
+  "estado": "existe",
+  "via": "semente, rito, partilha e dívida são guardados antes de contar o que sobra (Regras.reserve)",
+  "porque": "A origem é regras.js. base.js trata de outra coisa: presente do fundo a estranho com fome.",
+  "tarefas": [
+    648
+  ],
+  "autor": "gemini, claude4"
+}

@@ -1,0 +1,10 @@
+{
+  "nome": "Porto de comércio neutro",
+  "texto": "Lugar onde povos desconfiados trocam em paz. Já há lugar neutro, trégua e paz de mercado; faltam o armazém do porto, as regras próprias e a troca sem conversa.",
+  "dentro": "s:troca",
+  "estado": "parte",
+  "tarefas": [
+    655
+  ],
+  "autor": "gemini, claude4"
+}

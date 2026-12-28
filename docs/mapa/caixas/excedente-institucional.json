@@ -1,0 +1,10 @@
+{
+  "nome": "Excedente institucional",
+  "texto": "Sobra só depois das reivindicações: semente, rito, partilha e dívida. Já existe em Regras.reserve, mas só a ida ao mercado consulta.",
+  "dentro": "s:decisao",
+  "estado": "parte",
+  "tarefas": [
+    648
+  ],
+  "autor": "gemini, claude4"
+}

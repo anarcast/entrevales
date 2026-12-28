@@ -1,0 +1,9 @@
+{
+  "de": "x:cabeca-do-planejador",
+  "para": "x:tipos-de-pedido",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "o objetivo vira pedido a alguém",
+  "tarefas": [],
+  "autor": "claude4"
+}

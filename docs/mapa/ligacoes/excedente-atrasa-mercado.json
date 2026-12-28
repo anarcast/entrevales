@@ -1,0 +1,12 @@
+{
+  "de": "x:excedente-institucional",
+  "para": "c:cidade-mercantil",
+  "tipo": "trava",
+  "estado": "existe",
+  "via": "só vai ao mercado quem tem mais do que a reserva pede (polity.js lê Regras.reserve)",
+  "porque": "Tese de Pearson em Polanyi (Trade and Market): o mercado não nasce apenas da fartura física (E1 / S-P1).",
+  "tarefas": [
+    648
+  ],
+  "autor": "gemini, claude4"
+}

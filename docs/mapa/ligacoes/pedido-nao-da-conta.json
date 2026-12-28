@@ -1,0 +1,9 @@
+{
+  "de": "x:pedido-levado",
+  "para": "x:fundo-nao-da-conta",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "pedido que não chega mostra que o fundo ficou grande demais",
+  "tarefas": [],
+  "autor": "claude4"
+}

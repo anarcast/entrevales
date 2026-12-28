@@ -1,0 +1,12 @@
+{
+  "de": "m:cond.js",
+  "para": "x:regras-da-conta",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "as condições das regras comuns servem para dizer quem retira e quando",
+  "porque": "Faltam poucos fatos: quanto pus, quanto tirei, há registro.",
+  "tarefas": [
+    528
+  ],
+  "autor": "claude4"
+}

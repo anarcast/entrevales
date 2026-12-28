@@ -1,0 +1,9 @@
+{
+  "de": "m:postos.js",
+  "para": "x:turno-no-lugar",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "portão e balcão são os dois primeiros casos",
+  "tarefas": [],
+  "autor": "claude4"
+}

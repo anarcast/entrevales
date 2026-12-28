@@ -1,0 +1,13 @@
+{
+  "de": "x:quinhao-por-papel",
+  "para": "m:ferraria.js",
+  "tipo": "reforca",
+  "estado": "futura",
+  "via": "parte do fundo sustenta o ferreiro sem depender de troca ou salário",
+  "porque": "Polanyi (aldeia indiana, Trade and Market, pp. 222–224): S-P2.",
+  "passa_por": [
+    "m:conta-racao.js"
+  ],
+  "tarefas": [],
+  "autor": "gemini, claude4"
+}

@@ -1,0 +1,9 @@
+{
+  "de": "x:conta-em-horas",
+  "para": "x:cabeca-do-planejador",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "uma das contas de quem planeja",
+  "tarefas": [],
+  "autor": "claude4"
+}
