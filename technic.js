@@ -308,7 +308,7 @@ const Technic = (() => {
   function value(s,a,k,V,ctx){
     const G=s.econ.GOODS,g=G[k];if(!g)return .02;
     // Um bem ainda nunca feito (inativo) vale pelo que as propriedades da receita prometem.
-    const A=g.aff||(g.props?.pack?afford(g.props):{}),own=(a.stock[k]||0)+(a.cave.stock[k]||0);
+    const A=g.aff||(g.props?.pack?afford(g.props):{}),own=CavernaUso.available(a,k);
     let v=.02;
     if(A.food)v=max(v,V.f*A.food*(1+.4*(1-min(1,g.rot||0))));
     for(const kind of ['axe','pick','hoe','spear']){
@@ -391,7 +391,7 @@ const Technic = (() => {
     let best=null;
     for(const k of s.econ.KEYS){
       const q=G[k].props?.Q||0;if(q<need||q<.8)continue;
-      if((a.stock[k]+a.cave.stock[k])<.35)continue;
+      if((CavernaUso.available(a,k))<.35)continue;
       if(G[k].tools)continue;
       if(!best||q>G[best].props.Q)best=k;
     }
@@ -408,7 +408,7 @@ const Technic = (() => {
     // Curiosidade: quem tem folga e nunca teve na mão um material à vista tem motivo para recolher uma amostra.
     // Sem isso, um material sem uso conhecido (argila) nunca é pego e as invenções que dependem dele nunca começam.
     const tried=a.tried??=new Set();
-    for(const k of s.econ.KEYS)if(!tried.has(k)&&(a.stock[k]+a.cave.stock[k])>=.1)tried.add(k);
+    for(const k of s.econ.KEYS)if(!tried.has(k)&&(CavernaUso.available(a,k))>=.1)tried.add(k);
     const leisure=clamp(a.energy/100-.35,0,1),curious=(a.curiosity||.6)*(s.cfg.innovation||0)*(s.cfg.sampleW??0);
     for(const d of W.deposits){
       if(d.stock<.25)continue;
@@ -421,7 +421,7 @@ const Technic = (() => {
     const KILN=['forno','forja','altoforno','celeiro'];
     const wantsClay=(s.cfg.clayIdea??1)>0&&(s.cfg.cozerIdea??1)>0&&([...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='cozer')||KILN.some(t=>a.devKnow?.has(t)))
       &&!s.tech.devices.some(d=>!d.dead&&d.owner===a.id&&KILN.includes(d.type));
-    let clayHave=0;if(wantsClay)for(const k of s.econ.KEYS){const p=G0(s,k);if(p&&(p.P>=.5||p.fired))clayHave+=(a.stock[k]||0)+(a.cave.stock[k]||0)}
+    let clayHave=0;if(wantsClay)for(const k of s.econ.KEYS){const p=G0(s,k);if(p&&(p.P>=.5||p.fired))clayHave+=CavernaUso.available(a,k)}
     for(const r of Object.keys(best)){
       const d=best[r].d,Vr=ctx.V[r]??.05;if(Vr<.05)continue;
       const clayW=r==='a'&&wantsClay&&clayHave<6?(s.cfg.clayIdea??1)*(1.6+.8*(a.curiosity||.6))*(1-clayHave/6):0;
@@ -450,20 +450,20 @@ const Technic = (() => {
   }
   function bestAff(s,a,aff){
     let v=0;const G=s.econ.GOODS;
-    for(const k of s.econ.KEYS){const A=G[k].aff;if(A?.[aff]&&(a.stock[k]+a.cave.stock[k])>=.3)v=max(v,A[aff])}
+    for(const k of s.econ.KEYS){const A=G[k].aff;if(A?.[aff]&&(CavernaUso.available(a,k))>=.3)v=max(v,A[aff])}
     return v;
   }
   // Reserva para processar (PLANO_ACORDADO, cozinha): quem conhece uma receita que melhora o alimento cru
   // (rende mais ou estraga bem menos) e tem como fazer fogo guarda o cru para ela em vez de comê-lo na hora.
   function procKeep(s,a){
     const G=s.econ.GOODS,K={};
-    const wood=(a.stock.w||0)+(a.cave.stock.w||0)+(a.stock.cv||0)+(a.cave.stock.cv||0);
+    const wood=CavernaUso.available(a,'w')+CavernaUso.available(a,'cv');
     const fire=wood>=1||(typeof Fogueiras!=='undefined'&&Fogueiras.lit(s).some(h=>dist(h,a.cave)<180));
     for(const id of a.tech||[]){
       const r=s.tech.byId.get(id);if(!r||!G[r.out])continue;
       if(r.ins.length!==1){
         if(s.cfg.preservationChain===0||r.op!=='salgar')continue;
-        if(r.ins.slice(1).some((key,i)=>(a.stock[key]||0)+(a.cave.stock[key]||0)<r.amt[i+1]))continue;
+        if(r.ins.slice(1).some((key,i)=>CavernaUso.available(a,key)<r.amt[i+1]))continue;
       }
       const k=r.ins[0],gi=G[k],go=G[r.out];if(!gi?.food||!go.food||s.econ.unit(k))continue;
       if(r.fire&&!fire)continue;
@@ -480,7 +480,7 @@ const Technic = (() => {
     const E=s.econ,G=E.GOODS,m=s.acc;let src=null;
     for(const id of a.tech){
       const r=s.tech.byId.get(id);if(!r||r.op!=='assar'||r.ins.length!==1||!G[r.out])continue;
-      const k=r.ins[0];const have=(a.stock[k]||0)+(a.cave.stock[k]||0);if(have<.05||!G[k].food)continue;
+      const k=r.ins[0];const have=CavernaUso.available(a,k);if(have<.05||!G[k].food)continue;
       src??=Cuisine.heat(s,a,{amt:.1});if(!src||src.type!=='fogueira')return;
       const x0=min(have,want/G[k].food);if(x0<.05)continue;
       if(!Cuisine.burn(s,a,{...src,fuel:{hearth:true,amt:.1*x0}}))return;
@@ -498,7 +498,7 @@ const Technic = (() => {
       if(tried>=10)break;
       const r=s.tech.byId.get(id);if(!r||!G[r.out])continue;
       // Ninguém fabrica uma segunda mochila igual à que já tem.
-      if(G[r.out].aff?.pack&&(a.stock[r.out]+a.cave.stock[r.out])>=1)continue;
+      if(G[r.out].aff?.pack&&(CavernaUso.available(a,r.out))>=1)continue;
       let ok=true;
       const O=OPS[r.op];
       // Fogo de cozinha: fogueira acesa (panela instalada sobre ela, se a receita pede panela), grelha ou fornalha instaladas.
@@ -506,7 +506,7 @@ const Technic = (() => {
       const src=cookFire?Cuisine.heat(s,a,{pot:!!O.pot,oven:!!O.oven,amt:.35*max(.5,r.heat)}):null;
       if(cookFire&&!src)continue;
       const need={};r.ins.forEach((k,i)=>{need[k]=(need[k]||0)+(s.econ.unit(k)?Math.ceil(r.amt[i]-1e-9):r.amt[i]*.9)});
-      for(const k in need)if((a.stock[k]+a.cave.stock[k])<need[k]){ok=false;break}
+      for(const k in need)if((CavernaUso.available(a,k))<need[k]){ok=false;break}
       if(!ok)continue;
       tried++;
       let fuel=null;
@@ -520,7 +520,7 @@ const Technic = (() => {
       // Só enquanto não se tem tijolo suficiente na mão e ninguém desse abrigo conhece essas instalações.
       let bake=0;
       if(r.op==='cozer'&&(s.cfg.cozerIdea??1)>0){
-        let firedHave=0;for(const k of s.econ.KEYS)if(G[k].props?.fired)firedHave+=(a.stock[k]||0)+(a.cave.stock[k]||0);
+        let firedHave=0;for(const k of s.econ.KEYS)if(G[k].props?.fired)firedHave+=CavernaUso.available(a,k);
         // Quem já conhece uma instalação continua cozendo até juntar o material que ela pede; quem já a construiu para.
         const KILN=['forno','forja','altoforno','celeiro'],known=KILN.filter(t=>a.devKnow?.has(t));
         const need=Math.max(2,...known.map(t=>DEVICES[t].amt));
@@ -528,19 +528,19 @@ const Technic = (() => {
         if(firedHave<need&&!built)bake=1.5*(.5+(a.curiosity||.6))*(s.cfg.cozerIdea??1);
         // Um vaso cru vale ser cozido: o vaso cozido é o material do celeiro (fired com C>=1).
         if((s.cfg.vasoIdea??1)>0&&G[r.ins[0]].props?.C>=1&&!built){
-          let vf=0;for(const k of s.econ.KEYS){const p=G[k].props;if(p?.fired&&p.C>=1)vf+=(a.stock[k]||0)+(a.cave.stock[k]||0)}
+          let vf=0;for(const k of s.econ.KEYS){const p=G[k].props;if(p?.fired&&p.C>=1)vf+=CavernaUso.available(a,k)}
           if(vf<2)bake=max(bake,1.8*(.5+(a.curiosity||.6))*(s.cfg.vasoIdea??1));
         }
       }
       // Moldar barro em vaso vale pelo celeiro que o vaso cozido permitiria (cfg.vasoIdea=0 desliga).
       if(r.op==='moldar'&&(s.cfg.vasoIdea??1)>0&&(s.cfg.cozerIdea??1)>0&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='cozer')&&!s.tech.devices.some(d=>!d.dead&&d.owner===a.id&&d.type==='celeiro')){
-        let vh=0;for(const k of s.econ.KEYS){const p=G[k].props;if(p?.P>=.5&&p.C>=1)vh+=(a.stock[k]||0)+(a.cave.stock[k]||0)}
+        let vh=0;for(const k of s.econ.KEYS){const p=G[k].props;if(p?.P>=.5&&p.C>=1)vh+=CavernaUso.available(a,k)}
         if(vh<1)bake=1.4*(.5+(a.curiosity||.6))*(s.cfg.vasoIdea??1);
       }
       if(vo<.08&&!bake)continue;
       // Lote: no fogo de cozinha, assa-se de uma vez o que se tem (até 3), e o fogo aceso serve a todos.
       let batch=1;
-      if(cookFire&&!r.ins.some(k=>s.econ.unit(k)))batch=max(1,min(3,floor(min(...r.ins.map((k,i)=>(a.stock[k]+a.cave.stock[k])/r.amt[i])))));
+      if(cookFire&&!r.ins.some(k=>s.econ.unit(k)))batch=max(1,min(3,floor(min(...r.ins.map((k,i)=>(CavernaUso.available(a,k))/r.amt[i])))));
       if(batch>1&&fuel?.k)fuel={...fuel,amt:fuel.amt+(batch-1)*.35*max(.5,r.heat)};
       // Na mochila, a fibra só valia tanto por causa da própria mochila: contar esse valor como custo seria contar duas vezes.
       const own=G[r.out].aff?.pack?.35:1;
@@ -566,7 +566,7 @@ const Technic = (() => {
     const inv=(a.strategy?.invent??.5)-.5,drive=c.inventDrive??1;
     if(!needy&&s.rng()>.6+drive*(.3+.6*inv))return;
     const G=s.econ.GOODS,K=s.econ.KEYS;
-    const have=K.filter(k=>(a.stock[k]+a.cave.stock[k])>=.5&&!G[k].tool&&!(G[k].tools&&!G[k].props));
+    const have=K.filter(k=>(CavernaUso.available(a,k))>=.5&&!G[k].tool&&!(G[k].tools&&!G[k].props));
     if(!have.length)return;
     const pressure=min(1,(1-a.energy/100)*1.5+(a.rotLoss||0)*.6+(a.danger||0)*.5+(a.idleSpell||0)*.15);
     const leisure=clamp(a.energy/100-.35,0,1);
@@ -581,13 +581,13 @@ const Technic = (() => {
     if(needy){
       const C=OPS.costurar,x=pick(p=>C.need(p,{F:1}));
       const y=x&&pick(p=>C.need(G[x].props,p));
-      if(x&&y&&(y!==x||(a.stock[x]+a.cave.stock[x])>=1.8)){op='costurar';O=OPS[op];ins=[x,y]}
+      if(x&&y&&(y!==x||(CavernaUso.available(a,x))>=1.8)){op='costurar';O=OPS[op];ins=[x,y]}
     }
     // Ideias puxadas pelo que se tem na mão: minério e carvão juntos sugerem fundir; pele ou pano com frio, vestir.
     if(!ins){
       const ore=pick(p=>p.M>=.5&&!p.metal&&p.melt),fu=ore&&pick(p=>(p.Q||0)>=1.4&&!p.M&&!p.haft);
       // Barro na mão e fogo por perto sugerem levá-lo à brasa (cozer); dele saem tijolos, forno, forja e celeiro.
-      const clay=!ore&&(s.cfg.cozerIdea??1)>0&&pick(p=>p.P>=.5&&!p.fired&&!p.garment),fire=clay&&(a.tech?.size||(a.stock.w+a.cave.stock.w)>=.5);
+      const clay=!ore&&(s.cfg.cozerIdea??1)>0&&pick(p=>p.P>=.5&&!p.fired&&!p.garment),fire=clay&&(a.tech?.size||(CavernaUso.available(a,'w'))>=.5);
       if(ore&&fu&&s.rng()<.45){op='fundir';O=OPS[op];ins=[ore,fu]}
       else if(clay&&fire&&s.rng()<.5*(s.cfg.cozerIdea??1)){op='cozer';O=OPS[op];ins=[clay]}
       else{
@@ -606,14 +606,14 @@ const Technic = (() => {
         const x=pick(()=>true);if(!x)break;
         const y=pick(p=>O.need(G[x].props,p));
         // Na costura, a mesma fibra pode fazer o corpo e as alças (junco com alças de junco), se houver o bastante.
-        if(y&&(y!==x||O.design&&(a.stock[x]+a.cave.stock[x])>=1.8)&&O.need(G[x].props,G[y].props))ins=[x,y];
+        if(y&&(y!==x||O.design&&(CavernaUso.available(a,x))>=1.8)&&O.need(G[x].props,G[y].props))ins=[x,y];
       }
     }
     // Também pode imaginar uma instalação com o que tem.
     let device=null;
     // Quem tem tijolo em mãos tem mais motivo para imaginar o que fazer com ele (cfg.kilnPull=0 desliga).
     let kilnPull=0;
-    if((s.cfg.kilnPull??1)>0){let fh=0;for(const k of have)if(G[k].props?.fired)fh+=a.stock[k]+a.cave.stock[k];kilnPull=(s.cfg.kilnPull??1)*min(1,fh/2)}
+    if((s.cfg.kilnPull??1)>0){let fh=0;for(const k of have)if(G[k].props?.fired)fh+=CavernaUso.available(a,k);kilnPull=(s.cfg.kilnPull??1)*min(1,fh/2)}
     if(!ins||s.rng()<.4+.5*kilnPull){
       const cand=[];
       for(const [type,m] of Object.entries(DEVICES)){
@@ -650,7 +650,7 @@ const Technic = (() => {
       const m=DEVICES[type];
       let mat=null;
       const dbg=s.cfg.dbgInstall?((s.tech.dbg??=[]),r=>s.tech.dbg.push({f:s.frame,who:a.name,type,...r})):null;
-      if(m.need){mat=s.econ.KEYS.find(k=>G[k].props&&m.need(G[k].props)&&(a.stock[k]+a.cave.stock[k])>=m.amt);if(!mat){dbg?.({why:'sem material'});continue}}
+      if(m.need){mat=s.econ.KEYS.find(k=>G[k].props&&m.need(G[k].props)&&(CavernaUso.available(a,k))>=m.amt);if(!mat){dbg?.({why:'sem material'});continue}}
       const plan=placeFor(s,a,type);if(!plan){dbg?.({why:'sem lugar'});continue}
       let worth=deviceWorth(s,a,type,plan,ctx);
       if(worth>0&&typeof Poupanca!=='undefined')worth+=Poupanca.bonus(s,a,type,ctx);
@@ -669,7 +669,7 @@ const Technic = (() => {
         ctx.consider({kind:'collect',site:d,r,t:.15,acc},acc.chance*ctx.gain(r,n)-ctx.work(.15)-ctx.travel(d)-acc.cost);
       }
       if(d.owner===a.id&&d.integrity<.45){
-        const m=DEVICES[d.type],has=k=>(a.stock[k]+a.cave.stock[k])>=m.amt*.4,mat=d.mat&&has(d.mat)?d.mat:(m.need?s.econ.KEYS.find(k=>G[k].props&&m.need(G[k].props)&&has(k))||null:null);
+        const m=DEVICES[d.type],has=k=>(CavernaUso.available(a,k))>=m.amt*.4,mat=d.mat&&has(d.mat)?d.mat:(m.need?s.econ.KEYS.find(k=>G[k].props&&m.need(G[k].props)&&has(k))||null:null);
         if(m.need&&!mat)continue;
         // Consertar vale pelo que a instalação ainda vai render nos minutos de vida que ganha.
         let rv=.9*(1-d.integrity);
@@ -722,13 +722,13 @@ const Technic = (() => {
       const shared=s.tech.devices.some(d=>!d.dead&&d.type==='forno'&&dist(d,a.cave)<300);
       return (a.tech?.size?.6:0)+(ctx.hot?.8:0)+([...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='panificar')?.8:0)+(shared?0:(s.cfg.kilnIdea??1)*(2.1+.9*(a.curiosity||.6)));
     }
-    if(type==='moquem')return .3+.5*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
+    if(type==='moquem')return .3+.5*min(1,((CavernaUso.available(a,'m')+CavernaUso.available(a,'p'))||0)/4);
     if(type==='pote')return Pote.worth(s,a,ctx);
-    if(type==='varal')return s.cfg.varal===0?0:.25+.45*min(1,((a.stock.m+a.cave.stock.m+a.stock.p+a.cave.stock.p)||0)/4);
+    if(type==='varal')return s.cfg.varal===0?0:.25+.45*min(1,((CavernaUso.available(a,'m')+CavernaUso.available(a,'p'))||0)/4);
     if(type==='celeiro')return .9*min(1,(ctx.food||0)/6)*(1+(a.rotLoss||0));
     if(type==='forja'||type==='altoforno'){
       // Vale para quem tem minério, conhece a fundição ou já quer peças de metal.
-      const G=s.econ.GOODS,ore=['o','fe','ag','au'].reduce((v,k)=>v+(a.stock[k]||0)+(a.cave.stock[k]||0),0);
+      const G=s.econ.GOODS,ore=['o','fe','ag','au'].reduce((v,k)=>v+CavernaUso.available(a,k),0);
       const knows=[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='fundir');
       const want=max(V.kf||0,V.pf||0,V.lf||0,V.am||0)*.6;
       // Quem já tem uma oficina compartilhada ao alcance (ferraria.js) tem pouco motivo para uma forja só sua.
@@ -740,7 +740,7 @@ const Technic = (() => {
   }
   // Replantar: árvores só voltam se alguém plantar. Quem planta passa a ter uma reivindicação forte sobre a árvore.
   function planting(s,a,ctx){
-    const W=s.world,have={f:a.stock.f+a.cave.stock.f,w:a.stock.w+a.cave.stock.w};
+    const W=s.world,have={f:CavernaUso.available(a,'f'),w:CavernaUso.available(a,'w')};
     if(have.f<.4&&have.w<.6)return;
     let near={f:0,w:0},spot=null,sd=Infinity;
     for(const t of W.trees){
@@ -789,13 +789,13 @@ const Technic = (() => {
       if(!ForcaMotriz.valid(s,a,t))return 0;
       const r=t.recipe;
       if(t.site?.kind==='hearth'){if(t.site.dead||!t.site.lit)return 0;Fogueiras.used(s,a,t.site)}
-      if(!r.ins.every((k,i)=>(a.stock[k]+a.cave.stock[k])>=r.amt[i]*.5))return 0;
+      if(!r.ins.every((k,i)=>(CavernaUso.available(a,k))>=r.amt[i]*.5))return 0;
       if(t.fuel?.hearth){const h=t.site;if(h?.kind!=='hearth'||h.dead||!h.lit)return 0;h.fuel=max(0,h.fuel-t.fuel.amt*4)}
-      if(t.fuel?.k){if((a.stock[t.fuel.k]+a.cave.stock[t.fuel.k])<t.fuel.amt*.5)return 0;const x=E.use(a,t.fuel.k,t.fuel.amt);m.input[t.fuel.k]+=x;m.fuel=(m.fuel||0)+x*(G[t.fuel.k].props?.Q||1);if(t.fuel.kindle)Cuisine.lightUp(s,a,{site:t.site})}
+      if(t.fuel?.k){if((CavernaUso.available(a,t.fuel.k))<t.fuel.amt*.5)return 0;const x=E.use(a,t.fuel.k,t.fuel.amt);m.input[t.fuel.k]+=x;m.fuel=(m.fuel||0)+x*(G[t.fuel.k].props?.Q||1);if(t.fuel.kindle)Cuisine.lightUp(s,a,{site:t.site})}
       // Objetos inteiros entram inteiros: sem a peça toda, não se faz.
-      if(r.ins.some((k,i)=>E.unit(k)&&!r.keep.includes(i)&&(a.stock[k]+a.cave.stock[k])<Math.ceil(r.amt[i]-1e-9)))return 0;
+      if(r.ins.some((k,i)=>E.unit(k)&&!r.keep.includes(i)&&(CavernaUso.available(a,k))<Math.ceil(r.amt[i]-1e-9)))return 0;
       const outUnit=E.unit(r.out);
-      const scale=outUnit?1:min(t.batch||1,...r.ins.map((k,i)=>E.unit(k)?1:(a.stock[k]+a.cave.stock[k])/r.amt[i]));
+      const scale=outUnit?1:min(t.batch||1,...r.ins.map((k,i)=>E.unit(k)?1:(CavernaUso.available(a,k))/r.amt[i]));
       for(let i=0;i<r.ins.length;i++){
         const k=r.ins[i];
         // Instrumento (pilão, vaso de fermentar): se é objeto, gasta-se a vida útil, não o estoque.
@@ -870,7 +870,7 @@ const Technic = (() => {
     }
     if(t.kind==='install'){
       const M=DEVICES[t.type],pl=t.where;
-      if(t.mat){if((a.stock[t.mat]+a.cave.stock[t.mat])<M.amt*.8)return 0;const x=E.use(a,t.mat,M.amt);m.input[t.mat]+=x}
+      if(t.mat){if((CavernaUso.available(a,t.mat))<M.amt*.8)return 0;const x=E.use(a,t.mat,M.amt);m.input[t.mat]+=x}
       if(t.type==='canal'&&pl.cell.canal)return 0;
       const p=t.mat?G[t.mat].props:{D:.6};
       const d={uid:'D'+(s.tech.devSerial++),id:s.tech.devSerial,kind:'device',type:t.type,x:Math.round(pl.x),y:Math.round(pl.y),owner:a.id,mat:t.mat,
@@ -1090,10 +1090,10 @@ const Technic = (() => {
     if(s.cfg.fireSkill===0||!a)return {ok:true,method:'livre',accel:0};
     const E=s.econ,G=E.GOODS,at=site||a.cave,sk=a.fireSkill||0;
     const brasa=(a.emberUntil||0)>s.frame||(s.hearths||[]).some(h=>!h.dead&&h.lit&&dist(h,at)<120)||(s.fires||[]).some(t=>dist(t,at)<100);
-    const stone=(a.stock.s||0)+(a.cave.stock.s||0)>=.2&&(s.cfg.knowledgeZero!==1||a.flintKnapping);
+    const stone=CavernaUso.available(a,'s')>=.2&&(s.cfg.knowledgeZero!==1||a.flintKnapping);
     const method=brasa?'brasa':stone?'pederneira':'fricção',base=brasa?.95:stone?.78:.5;
     let best=null,bv=0;
-    for(const k of E.KEYS){const v=accelOf(G[k]?.props);if(v>bv&&(a.stock[k]||0)+(a.cave.stock[k]||0)>=.1){bv=v;best=k}}
+    for(const k of E.KEYS){const v=accelOf(G[k]?.props);if(v>bv&&CavernaUso.available(a,k)>=.1){bv=v;best=k}}
     if(best&&method!=='brasa'){const x=E.use(a,best,.1);s.acc.input[best]=(s.acc.input[best]||0)+x;T.igniteAccel=(T.igniteAccel||0)+1}else bv=0;
     const p=clamp(base+.25*sk+.3*bv,.05,.99),ok=s.rng()<p;
     T['ignite_'+method+(ok?'_ok':'_fail')]=(T['ignite_'+method+(ok?'_ok':'_fail')]||0)+1;

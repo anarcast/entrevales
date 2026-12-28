@@ -239,7 +239,7 @@ const Conduct = (() => {
   function ownerId(s,site){
     if(!site)return null;
     if(site.kind==='agent')return site.id;
-    if(site.kind==='cave')return site.abandoned?null:site.owner.id;
+    if(site.kind==='cave')return site.owner?.id??null;
     const o=Social.owner(s,site);return o?o.id:null;
   }
   function matchTarget(s,a,c,site,ctx){

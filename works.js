@@ -92,7 +92,7 @@ const Works = (() => {
   function use(s){if(CUR!==s){CUR=s;IMPkey=null}}
   const SUBF={w:['plank',1.5],s:['dressed',1.4]};
   const subs=k=>{const f=SUBF[k];return f&&CUR?CUR.econ.KEYS.filter(g=>CUR.econ.GOODS[g]?.props?.[f[0]]).map(g=>[g,f[1]]):[]};
-  const amt=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const amt=(a,k)=>CavernaUso.available(a,k);
   // Improviso por propriedade (RE-13D, 2º passo): sem o material bruto, serve qualquer bem que atenda à mesma exigência da função
   // (NEED da classe do material). Rende menos: .7 × a folga do bem diante da do material de costume, porque não é o que se sabe usar.
   // Fora: metal, minério, comida, roupa, mochila e tintura, que valem mais em outro uso. cfg.obrasFuncao=0 desliga.
@@ -205,7 +205,7 @@ const Works = (() => {
       if(a.designs.has('taipa')&&!a.designs.has('sobrado')&&has(a,'s',4)&&rng()<p)conceive(s,a,'sobrado','para morar em pedra');
       if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
       if(a.designs.has('panela')&&!a.designs.has('decantador')&&has(a,'j',.5)&&rng()<p)conceive(s,a,'decantador','para separar caldos e deixar fermentar');
-      if(!a.designs.has('cais')&&s.cfg.cais!==0&&((a.stock.cn||0)+(a.cave.stock.cn||0)+(a.stock.vl||0)+(a.cave.stock.vl||0))>=1&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&rng()<p*2)conceive(s,a,'cais','ao ver o barco encalhar na margem');
+      if(!a.designs.has('cais')&&s.cfg.cais!==0&&(CavernaUso.available(a,'cn')+CavernaUso.available(a,'vl'))>=1&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&rng()<p*2)conceive(s,a,'cais','ao ver o barco encalhar na margem');
       if(!a.designs.has('moinho')&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='moer')){
         // MO-5 (#404): a ideia nasce da dor e do tempo na pedra, mais ver a água levar ou algo girar (moinhouso.js). cfg.moinhoIdeia=0 volta à regra antiga.
         if(typeof MoinhoUso!=='undefined'&&s.cfg.moinhoIdeia!==0&&s.cfg.descoberta!==0)MoinhoUso.ideia(s,a);
@@ -242,7 +242,7 @@ const Works = (() => {
       if(ps.length>=3&&s.rng()<.3)s.emit('ritual',null,ps.length+' pessoas se encontraram na praça '+(P.fund!=null?'do fundo '+(P.fund+1):lugar(P,''))+'.',1,P.x,P.y);
     }
     m.works=s.works.filter(w=>w.done).length;m.temples=s.temples.length;m.carts=0;
-    for(const a of s.agents)if((a.stock.cr||0)+(a.cave.stock.cr||0)>.5)m.carts++;
+    for(const a of s.agents)if(CavernaUso.available(a,'cr')>.5)m.carts++;
     m.walls=s.world.funds.filter(f=>f.wall).length;m.bridgesBuilt=s.works.filter(w=>w.type==='ponte'&&w.done).length;
     m.faith=s.agents.reduce((v,a)=>v+(a.faith||0),0)/max(1,s.agents.length);
   }
@@ -298,7 +298,7 @@ const Works = (() => {
       if(D.collective)continue;
       if(type==='silo'&&CapitalColetivo.openNear(s,'siloColetivo',a.cave,60))continue;
       if(D.home&&homeWork(s,a,type))continue;
-      if(D.good&&(a.stock[D.good]||0)+(a.cave.stock[D.good]||0)>=.5)continue;
+      if(D.good&&CavernaUso.available(a,D.good)>=.5)continue;
       if(D.tool&&!tier(D.tool))continue;
       let B=benefit(s,a,type);if(B<=0)continue;
       if(D.capBonus||D.gate||D.trap){const q=expectQ(a,D.cost);if(q<1)B*=q}
@@ -398,7 +398,7 @@ const Works = (() => {
       const B=pub(s,a,w.type,w,ctx),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid>0))continue;
       // O que falta, e o que eu posso pôr.
       let give=null,gv=0;
-      for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=(a.stock[k]||0)+(a.cave.stock[k]||0);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
+      for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=CavernaUso.available(a,k);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
       const needH=hOf(w)*(w.level+1)-w.prog.h;
       const done=progress(w);
       // Bem comum: vale a parte de cada um, mais a solidariedade; quanto mais perto do fim, mais vale completar.
@@ -468,7 +468,7 @@ const Works = (() => {
       let best=0;const ida=.0031*dist(a.cave,site);
       for(const id of a.tech||[]){
         const r=s.tech.byId.get(id);if(r?.op!=='moer')continue;
-        const k=r.ins[0],n=min(8,((a.stock[k]||0)+(a.cave.stock[k]||0))/r.amt[0]);if(n<.5)continue;
+        const k=r.ins[0],n=min(8,(CavernaUso.available(a,k))/r.amt[0]);if(n<.5)continue;
         const w=ctx.work(r.t*(ForcaMotriz.on(s)?ForcaMotriz.waterTime(s,site,a):.45)),poupa=ctx.gain(r.out,r.y*1.25)-ctx.gain(r.out,r.y)+ctx.work(r.t)-w;
         const rende=ctx.gain(r.out,r.y*1.25)-r.amt[0]*(ctx.V[k]??.1)*.6-w;
         best=max(best,n*min(poupa,rende)-ida);
@@ -488,7 +488,7 @@ const Works = (() => {
       // Valor: menos viagens ao mercado (a casa fica no fundo) e sobras guardadas por outro; quem leva sobras e frequenta o mercado vale mais.
       const f=site.kind==='fund'?site:W.funds[site.fund];
       const mine=mineOf(a,f,site,.25);
-      let sob=0;for(const k of s.econ.KEYS)if((a.stock[k]||0)+(a.cave.stock[k]||0)>2.5)sob++;
+      let sob=0;for(const k of s.econ.KEYS)if(CavernaUso.available(a,k)>2.5)sob++;
       return mine*(.15+.25*min(4,sob)+(s.frame-(a.atMarket??-1e9)<8*FPM?.3:0)+.3*a.cul[5]);
     }
     return 0;
@@ -743,7 +743,7 @@ const Works = (() => {
       a.sat=clamp(a.sat+(3+5*a.cul[2]+2*a.faith)*(1+.3*(T.orn||0)),0,100);
       a.didRitual.fire=true;
       // Oferenda: quem valoriza o fogo queima um pouco de comida ou conchas.
-      if(a.cul[1]>.55){for(const k2 of ['c','f','g']){if(a.stock[k2]+a.cave.stock[k2]>.5){const x=s.econ.use(a,k2,.3);m.input[k2]+=x;m.offerings++;break}}}
+      if(a.cul[1]>.55){for(const k2 of ['c','f','g']){if(CavernaUso.available(a,k2)>.5){const x=s.econ.use(a,k2,.3);m.input[k2]+=x;m.offerings++;break}}}
       a.detail='Participou de um rito no templo.';
       return .3;
     }

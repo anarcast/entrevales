@@ -25,7 +25,7 @@ const Direito = (() => {
   // Dono de fato, como o jogo já o trata: 'p<pessoa>', 'g<grupo>' ou null.
   function dono(s, o) {
     if (o.kind === 'land') return o.commons ? null : o.group != null ? 'g' + o.group : 'p' + o.owner;
-    if (o.kind === 'cave') return o.abandoned || !o.owner ? null : 'p' + o.owner.id;
+    if (o.kind === 'cave') {const own=CavernaUso.on(s)?Social.owner(s,o):o.abandoned||!o.owner?null:{id:o.owner.id};return own?'p'+own.id:null;}
     if (o.kind === 'fund') return o.built && o.group != null && o.group >= 0 ? 'g' + o.group : null;
     if (o.kind === 'work') { if (!o.done) return null; const w = Social.owner(s, o); return w ? 'p' + w.id : o.owner >= 0 ? 'p' + o.owner : null }
     if (o.kind === 'animal') { if (o.wild) return null; const w = Social.owner(s, o); return w ? 'p' + w.id : null }

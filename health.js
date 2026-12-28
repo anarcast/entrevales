@@ -239,7 +239,7 @@ const Health = (() => {
     // Enfermo descansa: o valor do descanso cresce com o nível de enfermidade, não com o nome da doença.
     if(me>(a.enfOff?.2:.12))ctx.consider({kind:'rest',site:Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<160?a.cave:null,t:0},.06+.5*me*me);
     const ps=patients(s,a);if(!ps.length)return;
-    const have=HERBS.filter(k=>(a.stock[k]+a.cave.stock[k])>=.3);
+    const have=HERBS.filter(k=>(CavernaUso.available(a,k))>=.3);
     if(!have.length)return;
     const st=stationsOf(s,a);
     for(const {b,w,x} of ps){
@@ -272,7 +272,7 @@ const Health = (() => {
     const b=t.patient,H=s.health;
     if(!b||b.dead||dist(a,b)>70||!b.ills?.[t.ill]){a.detail='Não encontrou o doente.';return 0}
     let ok=true;
-    for(const k of t.ings){if(a.stock[k]+a.cave.stock[k]<.25){ok=false;break}}
+    for(const k of t.ings){if(CavernaUso.available(a,k)<.25){ok=false;break}}
     if(!ok){a.detail='Faltaram ingredientes para o remédio.';return 0}
     for(const k of t.ings){const x=s.econ.use(a,k,.3);s.acc.input[k]+=x}
     const {e,tox}=efficacy(s,t.ings,t.method,t.ill);

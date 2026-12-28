@@ -128,7 +128,7 @@ const Economy = (() => {
     b[r]-=take;
     return take;
   };
-  const stock=(a,r)=>a.stock[r]+a.cave.stock[r];
+  const stock=(a,r)=>CavernaUso.available(a,r);
   function use(a,r,v) {
     // Primeiro o estoque imediato, depois a retirada explícita do esconderijo.
     const direct=draw(a.stock,r,v);

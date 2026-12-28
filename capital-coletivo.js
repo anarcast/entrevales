@@ -6,7 +6,7 @@ const CapitalColetivo=(()=>{
   const on=s=>s.cfg.capitalColetivo!==0;
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
-  const have=(a,k)=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+  const have=(a,k)=>CavernaUso.available(a,k);
   const capital=type=>!!Works.DESIGNS[type]?.capital;
   const enabled=(s,type)=>type==='ferrariaColetiva'?s.cfg.ferraria!==0:type==='arquivoColetivo'?s.cfg.registro!==0:s.cfg.silo!==0;
   const openNear=(s,type,p,r=160)=>on(s)&&s.works.some(w=>w.type===type&&!w.dead&&!w.done&&dist(w,p)<r);

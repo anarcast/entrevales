@@ -15,7 +15,7 @@ const MoinhoTempo = (() => {
   const on = s => s.cfg.moinhoTempo !== 0;
   const tally = (s, k, n = 1) => { const t = s.tot ??= {}; t[k] = (t[k] || 0) + n; };
   const mill = w => w && w.type === 'moinho' && w.done && !w.dead;
-  const own = (a, k) => (a.stock[k] || 0) + (a.cave.stock[k] || 0);
+  const own = (a, k) => CavernaUso.available(a,k);
   function setup(w) { w.corte ??= 1; w.madeira ??= 1; w.giro ??= 0; w.giroA ??= 0; return w; }
   function flow(s, w) {
     if (!s.climate) return 1;

@@ -77,7 +77,7 @@ const Urbano = (() => {
       if(!aberto){t.consFechada=(t.consFechada||0)+1;continue}
       const near=s.agents.filter(a=>!a.dead&&a.adult&&a!==K&&hypot(a.x-w.x,a.y-w.y)<85);
       for(const a of near){
-        const have=k=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+        const have=k=>CavernaUso.available(a,k);
         let bought=false;
         for(const e of w.cons){
           if(e.o===a.id||have(e.k)>=.5)continue;

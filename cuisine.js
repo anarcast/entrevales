@@ -151,7 +151,7 @@ const Cuisine = (() => {
   const PERW=4;
   function canUse(s,a,h){const f=h.fund!=null?s.world.funds[h.fund]:null;return !f||Social.access(s,a,f).cost<.25}
   function stockFuel(a,amt){
-    const q=k=>(a.stock[k]||0)+(a.cave.stock[k]||0);
+    const q=k=>CavernaUso.available(a,k);
     if(q('cv')>=amt*.5)return {k:'cv',amt:amt*.5};
     if(q('w')>=amt)return {k:'w',amt};
     if(q('cm')>=amt*.6)return {k:'cm',amt:amt*.6};
@@ -169,7 +169,7 @@ const Cuisine = (() => {
     }
     // Fogão de pedra apagado perto de casa (com panela, se a receita pede): reacende-se com um pouco de lenha.
     if(!need.oven&&typeof Fogueiras!=='undefined'&&s.cfg.fogueiras!==0){
-      const w=(a.stock.w||0)+(a.cave.stock.w||0),k=amt+RELIGHT;
+      const w=CavernaUso.available(a,'w'),k=amt+RELIGHT;
       if(w>=k)for(const h of Fogueiras.live(s)){
         if(h.lit||h.type!=='stone'||need.pot&&!h.pot)continue;
         const d=min(dist(a,h),dist(a.cave,h)+40);if(d>180||d>=bd||!canUse(s,a,h))continue;
@@ -187,7 +187,7 @@ const Cuisine = (() => {
     // Sem fogo por perto: acender um pequeno em casa. Custa a lenha do acendimento além da do preparo,
     // e a fogueira fica acesa uns minutos para quem quiser usar ou alimentar.
     if(!best&&!need.pot&&!need.oven&&typeof Fogueiras!=='undefined'&&s.cfg.fogueiras!==0&&dist(a,a.cave)<420){
-      const w=(a.stock.w||0)+(a.cave.stock.w||0),k=amt+KINDLE;
+      const w=CavernaUso.available(a,'w'),k=amt+KINDLE;
       if(w>=k)best={type:'acender',site:{x:a.cave.x+((a.id*37)%50)-25,y:a.cave.y+22,kind:'spot',uid:'spotC'},fuel:{k:'w',amt:k,kindle:true}};
     }
     if(best?.fuel?.kindle&&typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,best.site))return null;
@@ -204,7 +204,7 @@ const Cuisine = (() => {
       const h=src.site;if(!h||h.dead||!h.lit)return false;
       h.fuel=max(0,h.fuel-src.fuel.amt*PERW);Fogueiras.used?.(s,a,h);return true;
     }
-    const k=src.fuel.k;if((a.stock[k]||0)+(a.cave.stock[k]||0)<src.fuel.amt*.5)return false;
+    const k=src.fuel.k;if(CavernaUso.available(a,k)<src.fuel.amt*.5)return false;
     const x=s.econ.use(a,k,src.fuel.amt);s.acc.input[k]+=x;s.acc.fuel=(s.acc.fuel||0)+x;
     if(src.fuel.kindle)lightUp(s,a,src);
     return true;
@@ -216,7 +216,7 @@ const Cuisine = (() => {
     if(typeof Fogueiras==='undefined'||s.cfg.fogueiras===0||s.frame<(a.stoveAt||0))return;
     a.stoveAt=s.frame+FPM*(1.5+s.rng());
     const r=cookRate(s,a.cave);if(r<1.5||stoneHome(s,a))return;
-    const st=(a.stock.s||0)+(a.cave.stock.s||0),w=(a.stock.w||0)+(a.cave.stock.w||0);if(st<2||w<1)return;
+    const st=CavernaUso.available(a,'s'),w=CavernaUso.available(a,'w');if(st<2||w<1)return;
     const pot=a.designs?.has?.('panela')?1:0;
     // Ganho esperado: lenha poupada a cada vez (acender − reacender) e, para quem sabe, a panela que fica.
     const v=min(6,r)*((KINDLE-RELIGHT)*(ctx.V.w||.3)+.12+.15*pot)+.15*a.cul[2]-(2*(ctx.V.s||.2)+(ctx.V.w||.3))*.6;
@@ -226,7 +226,7 @@ const Cuisine = (() => {
   function potOption(s,a,ctx){
     if(typeof Fogueiras==='undefined'||s.frame<(a.potAt||0))return;
     a.potAt=s.frame+FPMc*(2+s.rng());
-    const clay=(a.stock.a||0)+(a.cave.stock.a||0);if(clay<1.2)return;
+    const clay=CavernaUso.available(a,'a');if(clay<1.2)return;
     let h=null;for(const x of Fogueiras.live(s))if(!x.pot&&(x.lit||x.type==='stone')&&dist(x,a.cave)<160&&canUse(s,a,x)&&(!h||(x.type==='stone')>(h.type==='stone')||dist(x,a.cave)<dist(h,a.cave)))h=x;
     if(!h)return;
     // Sabe fazer: já concebeu a panela ou viu uma sobre outra fogueira.
@@ -246,7 +246,7 @@ const Cuisine = (() => {
     potOption(s,a,ctx);stoveOption(s,a,ctx);
     const hungry=a.energy<90||Life.isDusk(s);if(!hungry)return;
     if(dist(a,a.cave)>420)return;
-    const have=Object.keys(ING).filter(k=>(a.stock[k]+a.cave.stock[k]-(a.energy>25?a.seedKeep?.[k]||0:0))>=(ING[k].amt||1)*.9).sort((p,q)=>(a.stock[q]+a.cave.stock[q])-(a.stock[p]+a.cave.stock[p])).slice(0,6);
+    const have=Object.keys(ING).filter(k=>(CavernaUso.available(a,k)-(a.energy>25?a.seedKeep?.[k]||0:0))>=(ING[k].amt||1)*.9).sort((p,q)=>(CavernaUso.available(a,q))-(CavernaUso.available(a,p))).slice(0,6);
     if(!have.length)return;
     const st=stations(s,a);
     // Sem fogo, o cru digere mal e guarda toxinas: a vontade de cozinhar vira procura por uma fogueira.
@@ -299,7 +299,7 @@ const Cuisine = (() => {
   function finish(s,a,t){
     if(t.kind==='setpot'){
       const h=t.site;if(!h||h.dead||!h.lit&&h.type!=='stone'||h.pot){a.detail='A fogueira não serve mais.';return 0}
-      if((a.stock.a||0)+(a.cave.stock.a||0)<1){a.detail='Faltou argila.';return 0}
+      if(CavernaUso.available(a,'a')<1){a.detail='Faltou argila.';return 0}
       const x=s.econ.use(a,'a',1.2);s.acc.input.a+=x;
       h.pot={by:a.id,at:s.frame};if(a.designs&&!a.designs.has('panela')){a.designs.add('panela');if(typeof Descoberta!=='undefined')Descoberta.learned(s,a,'obra:panela','faisca')}
       s.cuisine.pots=(s.cuisine.pots||0)+1;
@@ -308,7 +308,7 @@ const Cuisine = (() => {
     }
     if(t.kind==='stove'){
       if(stoneHome(s,a)){a.detail='Já há um fogão de pedra aqui.';return 0}
-      if((a.stock.s||0)+(a.cave.stock.s||0)<2||(a.stock.w||0)+(a.cave.stock.w||0)<1){a.detail='Faltou pedra ou lenha.';return 0}
+      if(CavernaUso.available(a,'s')<2||CavernaUso.available(a,'w')<1){a.detail='Faltou pedra ou lenha.';return 0}
       s.acc.input.s+=s.econ.use(a,'s',2);s.acc.input.w+=s.econ.use(a,'w',1);
       const h=Fogueiras.kindle(s,a,t.site,8,'stone');if(!h)return 0;
       s.cuisine.stoves=(s.cuisine.stoves||0)+1;
@@ -316,7 +316,7 @@ const Cuisine = (() => {
       a.detail='Montou um fogão de pedra.';return 0;
     }
     const m=s.acc,E=s.econ,M=METH[t.meth];
-    for(const k of t.ings)if(a.stock[k]+a.cave.stock[k]<(ING[k].amt||1)*.5){a.detail='Faltou ingrediente.';return 0}
+    for(const k of t.ings)if(CavernaUso.available(a,k)<(ING[k].amt||1)*.5){a.detail='Faltou ingrediente.';return 0}
     let src=null;
     if(M.fuel){src=M.st==='panela'?heat(s,a,{pot:true,amt:M.fuel}):M.st==='fornalha'?heat(s,a,{oven:true,amt:M.fuel}):heat(s,a,{amt:M.fuel});if(!src){a.detail='Não havia fogo para cozinhar.';return 0}}
     if(src&&!burn(s,a,src)){a.detail='O fogo apagou antes.';return 0}
