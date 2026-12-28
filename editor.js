@@ -57,6 +57,14 @@ const Editor = (() => {
     cfg.groups = (cfg.groups ?? []).map(g=>({...g,name:g.name||'',share:+g.share||0,culture:Array.isArray(g.culture)?g.culture.slice(0,6):Life.TRAITS.map(()=>Math.round(Math.random()*100)/100),terms:g.terms||[]}));
     cfg.profiles??=[];cfg.spawns??=[];
     const traits={coop:'Cooperação',fraud:'Trapaça',loyal:'Lealdade a normas e pactos',copy:'Retribuir a conduta do parceiro',trade:'Comprar para revender',claim:'Reivindicar propriedade',explore:'Explorar o mapa em busca do novo',invent:'Inventar e experimentar',discipline:'Disciplina para planos de longo prazo'};
+    const behaviorTraits={parochialism:'Altruismo dentro do grupo',inequityAlpha:'Aversao a receber menos (alfa)',inequityBeta:'Aversao a receber mais (beta)',strongReciprocity:'Reciprocidade forte',riskAversion:'Aversao ao risco',discountRate:'Impaciencia temporal'};
+    const inequity=k=>k==='inequityAlpha'||k==='inequityBeta';
+    function behaviorFields(r,i){
+      return '<details><summary>Preferencias sociais e risco</summary><div class="egrid">'+Object.entries(behaviorTraits).map(([k,n])=>{
+        const raw=inequity(k),limit=raw?2:100,step=raw?'.1':'1',v=r[k]==null?'':raw?r[k]:Math.round(r[k]*100);
+        return '<label>'+n+(raw?' (0–2)':' (%)')+'<input type="number" min="0" max="'+limit+'" step="'+step+'" placeholder="Automatico" data-dist="profiles" data-index="'+i+'" data-prop="'+k+'" value="'+v+'"></label>';
+      }).join('')+'</div></details>';
+    }
     function adaptation(list,i){
       const a=cfg[list][i].adapt;
       return '<details><summary>Adaptação ao ambiente</summary><p>Deixe em branco para usar o bioma de origem. Valores do ponto têm prioridade sobre o perfil. Cada pessoa pode variar até 20 pontos percentuais.</p><div class="egrid">'+
@@ -113,6 +121,7 @@ const Editor = (() => {
         if(!Number.isFinite(profile.share)||profile.share<0||profile.share>1)throw new Error('A parcela de cada perfil precisa estar entre 0 e 1.')
         for(const key of Object.keys(traits))if(!Number.isFinite(profile[key])||profile[key]<0||profile[key]>1)throw new Error('O traço "'+key+'" do perfil precisa estar entre 0 e 1.')
         if(profile.boldness!=null&&(!Number.isFinite(profile.boldness)||profile.boldness<0||profile.boldness>1))throw new Error('Ousadia do perfil precisa estar entre 0 e 1.');
+        for(const key of Object.keys(behaviorTraits))if(profile[key]!=null&&(!Number.isFinite(profile[key])||profile[key]<0||profile[key]>(inequity(key)?2:1)))throw new Error('Preferencia social fora da faixa: '+key);
         if(profile.initialFood!=null&&(!Number.isFinite(profile.initialFood)||profile.initialFood<0||profile.initialFood>8))throw new Error('Reserva inicial precisa estar entre 0 e 8.');
       }
       for(const [i,point] of next.spawns.entries()){
@@ -252,7 +261,7 @@ const Editor = (() => {
           cfg.profiles.map((r,i)=>'<div class="erule"><div class="egrid"><label>Nome<input maxlength="40" data-dist="profiles" data-index="'+i+'" data-prop="name" value="'+esc(r.name)+'"></label>'+
           percentage('profiles',i,'share','População')+Object.entries(traits).map(([k,n])=>percentage('profiles',i,k,n)).join('')+
           '<label>Ousadia inicial (%)<input type="number" min="0" max="100" placeholder="Automática" data-dist="profiles" data-index="'+i+'" data-prop="boldness" value="'+(r.boldness==null?'':Math.round(100*r.boldness))+'"></label>'+
-          '<label>Reserva inicial (frutas)<input type="number" min="0" max="8" step="any" placeholder="Automática" data-dist="profiles" data-index="'+i+'" data-prop="initialFood" value="'+(r.initialFood??'')+'"></label>'+'</div>'+adaptation('profiles',i)+'<button data-drop="profiles" data-i="'+i+'">Remover perfil</button></div>').join('')+
+          '<label>Reserva inicial (frutas)<input type="number" min="0" max="8" step="any" placeholder="Automática" data-dist="profiles" data-index="'+i+'" data-prop="initialFood" value="'+(r.initialFood??'')+'"></label>'+'</div>'+behaviorFields(r,i)+adaptation('profiles',i)+'<button data-drop="profiles" data-i="'+i+'">Remover perfil</button></div>').join('')+
           '<button class="secondary" data-do="profile">Adicionar perfil</button>'+
           title('Pontos de partida','Indique a distância em porcentagem a partir da esquerda e do topo do mapa. Cada ponto reserva uma parte da população total. Para misturar perfis no mesmo lugar, repita as coordenadas.')+
           cfg.spawns.map((r,i)=>'<div class="erule"><strong>Ponto '+(i+1)+'</strong><div class="egrid">'+percentage('spawns',i,'x','Da esquerda')+percentage('spawns',i,'y','Do topo')+percentage('spawns',i,'share','População')+select(r,i,'profile','Perfil')+select(r,i,'group','Grupo')+
@@ -314,7 +323,8 @@ const Editor = (() => {
           row.adapt={...row.adapt};
           if(t.value==='')delete row.adapt[t.dataset.adapt];else row.adapt[t.dataset.adapt]=value;
           if(!Object.keys(row.adapt).length)delete row.adapt;
-        }else if(prop==='boldness'||prop==='initialFood'){if(t.value==='')delete row[prop];else if(t.validity.valid)row[prop]=prop==='boldness'?value:t.valueAsNumber}
+        }else if(Object.hasOwn(behaviorTraits,prop)){if(t.value==='')delete row[prop];else if(t.validity.valid)row[prop]=inequity(prop)?t.valueAsNumber:value}
+        else if(prop==='boldness'||prop==='initialFood'){if(t.value==='')delete row[prop];else if(t.validity.valid)row[prop]=prop==='boldness'?value:t.valueAsNumber}
         else row[prop]=prop==='name'?t.value:t.tagName==='SELECT'?+t.value:value;
         if(tab===7)el.querySelector('#allocation').textContent=allocationError();
         return;

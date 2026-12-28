@@ -22,7 +22,8 @@ const Valor=(()=>{
     for(const l of s.lands||[])if(!l.dead&&(l.owner===a.id||a.group>=0&&l.group===a.group)&&h&&Math.hypot(h.x-l.x,h.y-l.y)<l.r+150)
       land=Math.max(land,clamp(l.recog||0));
     const roots=.35*residence+.25*clamp(children/2)+.25*clamp(ties/3)+.15*land;
-    const value=4+36*security*(.2+.8*roots);
+    const patience=typeof Comportamento!=='undefined'&&Comportamento.on(s)?1.4-.8*(Comportamento.prefs(a).discountRate??.5):1;
+    const value=(4+36*security*(.2+.8*roots))*patience;
     horizons.set(a,{s,frame:s.frame,home:h,value});
     return Math.max(0,Math.min(vida,value));
   }

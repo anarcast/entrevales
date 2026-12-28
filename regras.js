@@ -98,7 +98,7 @@ const Regras = (() => {
     if(!c||c.tick!==s.tick){c={tick:s.tick,by:new Map()};for(const p of s.pacts){if(p.ga!=null||p.gb!=null)continue;let st=c.by.get(p.kind);if(!st)c.by.set(p.kind,st=new Set());st.add(p.a);st.add(p.b)}s.reg._meta=c}
     const st=c.by.get(kind);if(!st)return 0;
     let n=0,m=0;for(const [j,w] of a.ties)if(w>.3){m++;if(st.has(j))n++}
-    return m?.3*k*n/m:0;
+    return m?.3*k*n/m*(Comportamento.on(s)? .6+.8*(Comportamento.prefs(a).parochialism??.5):1):0;
   }
   // Participação líquida: o ganho acima do que o agente teria sozinho (limitado para não vetar pactos que valem a pena).
   const surplus=(u,d)=>u-min(d,.8*max(u,0));
@@ -741,11 +741,11 @@ const Regras = (() => {
     const R=s.reg;if(!R||s.cfg.shame===0)return;
     for(const x of s.agents){
       if(x===off||x.dead||!x.adult||dist(x,obj)>200)continue;
-      const r=of(s,x);if(r.punisher<.5||x.energy<30)continue;
+      const r=of(s,x),p=Comportamento.on(s)? .5*r.punisher+.5*(Comportamento.prefs(x).strongReciprocity??r.punisher):r.punisher;if(p<.5||x.energy<30)continue;
       x.energy-=1.2;R.shameCost=(R.shameCost||0)+1.2;
       // A reprovação pública vale mais do que o simples testemunho: quem está por perto fica sabendo, e o infrator perde prestígio.
-      for(const y of s.agents)if(y!==off&&y!==x&&!y.dead&&dist(y,x)<160)Social.observe(s,y,off.id,false,.5*r.punisher);
-      Social.grudge(x,off.id,.3*r.punisher);R.shames=(R.shames||0)+1;
+      for(const y of s.agents)if(y!==off&&y!==x&&!y.dead&&dist(y,x)<160)Social.observe(s,y,off.id,false,.5*p);
+      Social.grudge(x,off.id,.3*p);R.shames=(R.shames||0)+1;
       break;
     }
   }
@@ -774,6 +774,7 @@ const Regras = (() => {
       for(const x of s.agents){if(x===a||!x.adult||dist(x,a)>260)continue;const w=wel(x)+.3*min(1,(a.ties.get(x.id)||0))+pw*min(1,x.ties.size/6);if(w>bv){bv=w;best=x}}
       if(!best)continue;
       const m=of(s,best),rate=.25;
+      Comportamento.imitate(s,a,best);
       // A estratégia de cooperar e de trapacear também é copiada, mais devagar que as normas.
       if((s.cfg.prestige??1)>0&&best.strategy&&a.strategy)for(const k of ['coop','fraud'])a.strategy[k]=clamp(a.strategy[k]+.08*(best.strategy[k]-a.strategy[k]));
       for(const k of ['punisher','disc','th']){const old=r[k];r[k]=clamp(r[k]+rate*(m[k]-r[k])+(hash(a.id*31+s.tick+k.length)-.5)*.06,k==='th'?.05:0,k==='th'?.9:1);R.imitDelta=(R.imitDelta||0)+abs(r[k]-old)}

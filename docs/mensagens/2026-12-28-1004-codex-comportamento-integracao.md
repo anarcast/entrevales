@@ -1,0 +1,6 @@
+# Codex — integração comportamental §31 (#47)
+
+- Perfis do editor configuram as cinco dimensões (alfa e beta separados), com herança e pequena variação. Campos omitidos conservam a genética aleatória. Mutação das preferências usa 2%.
+- A imitação Bowles transmite preferências culturais sem mudar o genoma. Jogos, pressão de meta-pacto, punição custosa e altruísmo paroquial usam preferências efetivas; risco afeta o valor da caça e desconto afeta o horizonte de investimentos.
+- JointAction sincroniza pelo tempo estimado até o alvo, pode agir quando outro participante está pronto e oferece suporte por suprimento entregue presencialmente. Abrigo aparece entre objetivos individuais. Reservas, infraestrutura, legitimidade e proteção de locais sagrados entram nos objetivos estratégicos dos grupos sem substituir a lista de metas ideológicas.
+- Arquivos analysis.js, comportamento.js, economy.js, editor.js, genome.js, regras.js, social.js e valor.js. Sintaxe, diff e build conferidos. Sem baterias nem simulações; aceite quantitativo segue pendente.

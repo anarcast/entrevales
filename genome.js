@@ -104,7 +104,7 @@ const Genome = (() => {
   }
   function mutateNum(rng,g,rate){
     // Campos de 3 dígitos: o bit invertido cai no último dígito na maioria das vezes (efeito sutil).
-    for(let f=0;f*3<g.length;f++)if(rng()<rate){const pos=f*3+2-(rng()<.15?(rng()<.3?2:1):0);g=flip(rng,g,pos,4)}
+    for(let f=0;f*3<g.length;f++)if(rng()<(typeof rate==='function'?rate(f):rate)){const pos=f*3+2-(rng()<.15?(rng()<.3?2:1):0);g=flip(rng,g,pos,4)}
     return g;
   }
   function mutateRule(rng,h,rate){
@@ -145,6 +145,14 @@ const Genome = (() => {
       const g=a.genome.temperamento,v=clamp(boldness+.14*(field(g,1)-.5));
       a.genome.temperamento=g.slice(0,3)+Math.round(v*4095).toString(16).padStart(3,'0')+g.slice(6);
     }
+    if(Comportamento.on(s)){
+      const p=s.cfg.profiles?.[a.profile],keys=['parochialism','inequityAlpha','inequityBeta','strongReciprocity','riskAversion','discountRate'];
+      if(p)for(let i=0;i<keys.length;i++){
+        const v=p[keys[i]];if(!Number.isFinite(v))continue;
+        const f=i+8,g=a.genome.temperamento,n=clamp(v/(i===1||i===2?2:1)+.14*(field(g,f)-.5));
+        a.genome.temperamento=g.slice(0,f*3)+Math.round(n*4095).toString(16).padStart(3,'0')+g.slice(f*3+3);
+      }
+    }
     express(s,a);
   }
   // Metade de cada gene vem de cada um dos pais (sorteando quais campos), e do programa inicial, metade das regras.
@@ -158,7 +166,7 @@ const Genome = (() => {
     const rng=s.rng,M=mother.genome,F=(father&&father.genome)||M;
     if(!M){found(s,child);return}
     child.genome={};
-    for(const [k,n] of Object.entries(GENES))child.genome[k]=mutateNum(rng,cross(rng,M[k],F[k],3,n),.12);
+    for(const [k,n] of Object.entries(GENES))child.genome[k]=mutateNum(rng,cross(rng,M[k],F[k],3,n),Comportamento.on(s)&&k==='temperamento'?f=>f>=8?.02:.12:.12);
     let prog=cross(rng,M.comportamento,F.comportamento,16,RULES),out='';
     for(let i=0;i<RULES;i++)out+=mutateRule(rng,prog.substr(i*16,16),.35);
     child.genome.comportamento=out;
@@ -320,12 +328,12 @@ const Genome = (() => {
       const side=a.side??={};
       const goal=side.goal;
       if(goal&&goal.until>s.frame)continue;
-      const need=s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
+      const need=Comportamento.on(s)?s.econ.FOOD.reduce((n,k)=>n+CavernaUso.available(a,k),0):s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
       const family=s.agents.filter(b=>!b.dead&&b.cave===a.cave);
       const kinNeed=family.some(b=>b!==a&&b.energy<38);
       const group=s.groups.find(g=>g.id===a.group);
       const collective=group?.mapGoal&&group.mapGoal.until>s.frame;
-      side.goal=need<2?{kind:'survival',until:s.frame+2*FPM}:kinNeed?{kind:'care',until:s.frame+FPM}:collective?{kind:'collective',purpose:group.mapGoal.purpose,until:group.mapGoal.until}:{kind:a.cul?.[2]>.7?'ritual':'craft',until:s.frame+2*FPM};
+      side.goal=Comportamento.on(s)&&need>=2&&(a.chill||0)>.9?{kind:'shelter',until:s.frame+2*FPM}:need<2?{kind:'survival',until:s.frame+2*FPM}:kinNeed?{kind:'care',until:s.frame+FPM}:collective?{kind:'collective',purpose:group.mapGoal.purpose,until:group.mapGoal.until}:{kind:a.cul?.[2]>.7?'ritual':'craft',until:s.frame+2*FPM};
     }
     for(const g of s.groups){
       const members=g.members.map(id=>s.all[id]).filter(a=>a&&!a.dead&&a.adult);
@@ -411,6 +419,7 @@ const Genome = (() => {
     if(joint?.until>s.frame){const matches=joint.kind==='survival'?['gather','harvest','hunt','fish','cook','fund']:joint.kind==='care'?['gift','deliver','fund']:joint.kind==='share'?['gift','contribute','fund']:joint.kind==='rite'?['ritual','rite','plaza']:joint.kind==='craft'?['craft','process','build']:[];if(matches.includes(o.kind))return .06}
     const goal=a.side?.goal;if(!goal||goal.until<=s.frame)return 0;
     if(goal.kind==='survival')return ['gather','harvest','hunt','fish','cook','fund'].includes(o.kind)?.16:0;
+    if(goal.kind==='shelter')return ['settle','prepareCave','construct','upgrade','build','sleep'].includes(o.kind)?.14:0;
     if(goal.kind==='care')return ['share','gift','deliver','fund'].includes(o.kind)?.12:0;
     if(goal.kind==='ritual')return ['ritual','rite','plaza'].includes(o.kind)?.08:0;
     if(goal.kind==='craft')return ['craft','build','process'].includes(o.kind)?.06:0;

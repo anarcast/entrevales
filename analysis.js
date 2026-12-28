@@ -868,7 +868,7 @@ const Analysis = (() => {
     area.querySelectorAll('select[data-f]').forEach(el=>el.onchange=()=>{adicoF[el.dataset.f]=el.value;adicoTab(area,s)});
   }
   function phenomena(s){
-    const live=s.agents.filter(a=>!a.dead),goalName={survive:'sobreviver',subsistence:'subsistir',share:'partilhar',rite:'fazer ritos',protectSacra:'proteger o sagrado',publicWork:'fazer obras públicas',exchange:'trocar'};
+    const live=s.agents.filter(a=>!a.dead),goalName={survive:'sobreviver',subsistence:'subsistir',share:'partilhar',rite:'fazer ritos',protectSacra:'proteger o sagrado',publicWork:'fazer obras públicas',exchange:'trocar',shelter:'buscar abrigo',solvency:'manter reservas',infrastructure:'melhorar infraestrutura',legitimacy:'manter legitimidade',sacraProtection:'proteger locais sagrados'};
     const goals={};for(const a of live){const g=a.ideologyGoal;if(g&&g.until>s.frame)goals[g.kind]=(goals[g.kind]||0)+1}
     const goalRows=Object.entries(goals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(safe(goalName[k]||k),v+' pessoas'));
     const groupGoals=(s.groups||[]).filter(g=>g.goals?.length).map(g=>row(safe(g.name),g.goals.map(x=>safe(goalName[x.kind]||x.kind)+' '+pct(x.share||0)).join(', ')));

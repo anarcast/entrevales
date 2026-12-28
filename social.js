@@ -1293,7 +1293,7 @@ const Social = (() => {
     X=X||pactRel(s,me,peer);
     if(X.costK!=null)cost*=X.costK;
     // Horizonte: quem olha mais longe dá mais valor ao que o pacto devolve depois.
-    return (X.trust*benefit*1.15*scale)*X.pat*(1-.5*(me.behavior5D?.discountRate||0))+X.bond+.22*X.willingness*me.solidarity*s.cfg.altruism*help-cost-X.cheat;
+    return (X.trust*benefit*1.15*scale)*X.pat*(1-.5*((Comportamento.on(s)?Comportamento.prefs(me):me.behavior5D)?.discountRate||0))+X.bond+.22*X.willingness*me.solidarity*s.cfg.altruism*help-cost-X.cheat;
   }
 
   // ---------- Desenhos de pacto ----------
@@ -2193,7 +2193,7 @@ const Social = (() => {
     const memory=a.experience?.get(b.id);
     const incentive=traits ? .4*(traits.loyal-traits.fraud)+.25*(traits.coop-.5)
       +(ruleObj?0:.5*traits.copy*((memory?.rate??.5)-.5)):0;
-    const joint=.12+.3*strength,prefs=a.behavior5D||{};
+    const joint=.12+.3*strength,prefs=Comportamento.on(s)?Comportamento.prefs(a):a.behavior5D||{};
     const inGroup=1-.25*(prefs.parochialism||0)*(a.group>=0&&a.group===b.group?0:1);
     return (me,peer)=>{
       const ret=y?(peer?joint:-.12*(1-strength)):.07*strength;
@@ -2614,8 +2614,10 @@ const Social = (() => {
         for(let i=0;i<poor.length&&i<rich.length;i++){
           const v=poor[i],d=rich[i];
           const k=s.econ.FOOD.filter(z=>!s.econ.unit(z)).sort((p,q)=>d.stock[q]-d.stock[p])[0];if(!k)continue;
-          const x=min(.6,.2*(food(d)-3*hh(d)),d.stock[k]);if(x<.1)continue;
-          const paid=s.econ.use(d,k,x);v.stock[k]+=paid;
+          const willingness=Comportamento.on(s)? .5+(Comportamento.prefs(d).parochialism??.5):1;
+          const x=min(.6,.2*(food(d)-3*hh(d))*willingness,d.stock[k]);if(x<.1)continue;
+          if(CavernaUso.on(s)&&dist(d,v)>65)continue;
+          const paid=s.econ.use(d,k,x);v.stock[k]+=paid;if(paid<=0)continue;
           tie(v,d,.15);tie(d,v,.05);
           const t=s.tot??={};t.parochial=(t.parochial||0)+paid;t.parochialN=(t.parochialN||0)+1;
         }
