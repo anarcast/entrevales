@@ -252,10 +252,14 @@ const Works = (() => {
     return clamp(.12*sick+(r?.event==='seca'||r?.event==='geada'?.5:0));
   }
   // ---------- Valor dos materiais para quem tem um projeto em mente ----------
+  const materialOn=s=>s.cfg.materialObra!==0&&Valor.on(s);
   function values(s,a,V,stock){
     if(!a.designs?.size||!a.adult)return;
     const want=a.intent?DESIGNS[a.intent]:null;
-    if(want)for(const [k,n] of Object.entries(want.cost)){const lack=max(0,n-stock(a,k));if(lack>0)V[k]=max(V[k]||0,(.25+.35*(a.intentV||0))*min(1,lack/n+.3))}
+    // Demanda derivada (#397): o material vale o que a obra pronta rende no horizonte da pessoa, menos os turnos de erguê-la, por unidade que ainda falta.
+    // Antes valia pelo rendimento de um só minuto (a obra já era avaliada pela vida toda, em Valor.projeto) e ninguém ia buscá-lo. cfg.materialObra=0 volta ao antigo.
+    if(want&&materialOn(s)){for(const [k,n] of Object.entries(want.cost))if(n-stock(a,k)>0)V[k]=max(V[k]||0,a.intentV||0)}
+    else if(want)for(const [k,n] of Object.entries(want.cost)){const lack=max(0,n-stock(a,k));if(lack>0)V[k]=max(V[k]||0,(.25+.35*(a.intentV||0))*min(1,lack/n+.3))}
     if(a.designs.has('carroca')&&stock(a,'cr')<.5)V.cr=max(V.cr||0,.3+.12*min(10,a.hauls)+(a.mount?1.4:0));
   }
   // ---------- Opções ----------
@@ -303,8 +307,16 @@ const Works = (() => {
       let B=benefit(s,a,type);if(B<=0)continue;
       if(D.capBonus||D.gate||D.trap){const q=expectQ(a,D.cost);if(q<1)B*=q}
       const cost=Object.entries(D.cost).reduce((v,[k,n])=>v+n*(ctx.V[k]||.1)*.45,0);
-      if(B>iv&&!affordable(a,D.cost)){iv=B;intent=type}
-      if(!affordable(a,D.cost))continue;
+      if(!affordable(a,D.cost)){
+        let v=B;
+        if(materialOn(s)){
+          const turnos=max(1,Math.ceil(D.h/max(.6,a.capacity)));
+          const liquido=turnos*(Valor.projeto(s,a,{fluxoPorMin:B,turnosFaltam:turnos,custoTurno:ctx.work(D.h/turnos)})-max(0,a.vAvg||0));
+          v=liquido/max(.1,Object.entries(D.cost).reduce((n,[k,c])=>n+max(0,c-CavernaUso.available(a,k)),0));
+        }
+        if(v>iv){iv=v;intent=type}
+        continue;
+      }
       let site=a.cave;
       if(type==='escavacao'){site=digSpot(s,a);if(!site)continue}
       // Uma obra dura: o benefício conta por muitos usos futuros.
