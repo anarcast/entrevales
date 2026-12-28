@@ -93,7 +93,11 @@ const Combate = (() => {
     count(s,'combatLanded');
   }
   function avoid(s, a, target) {
-    return on(s) && target && a.combatAvoid?.opponent === target && a.combatAvoid.until > s.frame;
+    if (!on(s) || !target) return false;
+    if (a.combatAvoid?.opponent === target && a.combatAvoid.until > s.frame) return true;
+    // Sem forcas para lutar, nao comeca cacada perigosa nem ataque: comecaria, fugiria no primeiro passo e escolheria outro
+    // alvo, parado no mesmo lugar (combatAvoid so lembra um). A folga de folego evita ir e voltar no limiar. cfg.fugaFolga=0 volta ao antigo.
+    return s.cfg.fugaFolga !== 0 && (!able(a) || (a.stamina ?? 100) <= 25) && !harmlessPrey(s, a, target, 'attacker', false);
   }
   function end(s, a, replace, reason) {
     const state = a.combat;
