@@ -663,7 +663,7 @@ const Social = (() => {
       }
       const name=(d.name||'').trim()||DEFAULT_NAMES[i%DEFAULT_NAMES.length];
       s.groupNames[id]=name;
-      s.groups.push({id,name,members:members.map(m=>m.id),leader:members[0].id,initial:true,born:0,cul:center});
+      s.groups.push({id,name,members:members.map(m=>m.id),leader:members[0].id,initial:true,def:i,born:0,cul:center});
       addTerms(d.terms,id);flushSeeds();
     });
     for(const a of s.agents)disposition(s,a);

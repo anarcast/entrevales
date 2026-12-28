@@ -107,6 +107,7 @@ const Editor = (() => {
         return normalized;
       });
       next.spawns=next.spawns.map(point=>isObject(point)?{...point,x:point.x??.5,y:point.y??.5,share:point.share??0,profile:point.profile??-1,group:point.group??-1}:point);
+      next.groups.forEach((group,i)=>Partida.confere(group,i));
       for(const group of next.groups)if(!Number.isFinite(group.share)||group.share<0||group.share>1)throw new Error('A parcela de cada grupo precisa estar entre 0 e 1.')
       for(const profile of next.profiles){
         if(!Number.isFinite(profile.share)||profile.share<0||profile.share>1)throw new Error('A parcela de cada perfil precisa estar entre 0 e 1.')
@@ -214,13 +215,32 @@ const Editor = (() => {
         ${plain?'':`<label>${fracLabel}<span class="erow"><input type="range" min="0" max="100" value="${Math.round((r.frac||0)*100)}" data-tk="${k}" data-field="frac"><output>${Math.round((r.frac||0)*100)}%</output></span></label>`}
         </div>${condHTML(k,r)}</div>`;
     }
+    // Condições de partida do grupo (partida.js): reservas, fala, saberes, crença, moral e relação com os grupos anteriores.
+    function partidaGrupo(g,gi){
+      const I=g.inicio||{},at=k=>`data-gi="${gi}" data-gf="${k}"`,pct=(k,v,min,max,txt)=>`<span class="erow"><input type="range" min="${min}" max="${max}" step="5" value="${v}" ${at(k)}><output>${txt(v)}</output></span>`;
+      const grade=t=>'<div class="egrid">'+Partida.GRUPO.filter(f=>f.t===t).map(f=>`<label>${f.name}${t==='num'?`<input type="number" min="0" max="${f.max}" step="${f.k==='lanca'?1:.5}" placeholder="Como hoje" value="${I[f.k]??''}" ${at('ini:'+f.k)}>`:pct('ini:'+f.k,Math.round(100*(I[f.k]||0)),-50,50,v=>v+'%')}</label>`).join('');
+      return `<details><summary>Reservas, saberes, crença e relações</summary>
+        <p>Vale só no início. Em branco ou zero, é como hoje.</p>${grade('num')}<label>Fala de 1 a 5<input type="number" min="1" max="5" step="1" placeholder="Como hoje" value="${I.fala??''}" ${at('ini:fala')}></label></div>
+        <p style="margin:10px 0 4px">Técnicas que todos os adultos do grupo já sabem</p><div class="egrid">${Partida.TECNICAS.map(t=>`<label><span><input type="checkbox" style="width:auto" ${(I.tec||[]).includes(t.id)?'checked':''} ${at('tec:'+t.id)}> ${t.name}</span></label>`).join('')}</div>
+        <p style="margin:10px 0 4px">Crença e moral, somadas às de cada pessoa</p>${grade('desl')}</div>
+        ${gi?'<p style="margin:10px 0 4px">Relação com os outros grupos</p><div class="egrid">'+cfg.groups.slice(0,gi).map((h,i)=>`<label>${esc(h.name||'Grupo '+(i+1))}${pct('rel:'+i,Math.round(100*(g.rel?.[i]||0)),-100,100,relTexto)}</label>`).join('')+'</div>':''}</details>`;
+    }
+    const relTexto=v=>+v===0?'neutros':(v<0?'rixa ':'aliados ')+Math.abs(v)+'%';
+    function mudaPartida(g,f,t){
+      const [tipo,k]=f.split(':'),I=g.inicio??={};
+      if(tipo==='rel'){const i=+k;g.rel??=[];while(g.rel.length<=i)g.rel.push(0);g.rel[i]=t.value/100;t.nextElementSibling.textContent=relTexto(t.value)}
+      else if(tipo==='tec'){const L=new Set(I.tec||[]);t.checked?L.add(k):L.delete(k);if(L.size)I.tec=[...L];else delete I.tec}
+      else if(t.type==='range'){if(+t.value)I[k]=t.value/100;else delete I[k];t.nextElementSibling.textContent=t.value+'%'}
+      else if(t.value==='')delete I[k];else if(t.validity.valid)I[k]=t.valueAsNumber;
+      if(!Object.keys(I).length)delete g.inicio;
+    }
     function page(){
       if(tab===0)return title('Início','Escolha os habitantes, o território e as condições de partida.')+
         card('Cenário de partida','<select id="epreset"><option value="">Escolher um cenário</option><option value="free">Sem regras iniciais</option><option value="aid">Ajuda mútua</option><option value="share">Contribuição ao fundo e partilha da comida</option><option value="scarce">Alta escassez</option><option value="property">Respeito ao que é reivindicado e repasse de parte do que se extrai</option><option value="market">Honrar marcas de crédito e contar quem trapaceia</option><option value="chief">Entrega de parte da produção ao grupo e defesa mútua</option><option value="clans">Dois clãs de costumes diferentes</option><option value="lineage">Uniões exclusivas, endogamia e cuidado dos filhos</option><option value="drought">Seca e migração</option><option value="commons">Fundo comum e pastagens</option><option value="frontier">Fronteira disputada</option><option value="raidprobe">Sondagem de saque e violência</option><option value="trade">Rotas de troca</option><option value="war">Trégua após guerra</option><option value="island">Vale isolado</option></select>','Os cenários preparam população, território, recursos, grupos e normas. Você pode ajustar tudo depois.')+
         fieldGrid('inicio')+
         title(CatalogoMenu.byKey('seed').name,CatalogoMenu.byKey('seed').help)+'<div class="eseed"><input id="eseed" aria-label="Semente do mundo" required><button class="secondary" data-do="seed">Sortear semente</button></div>';
       if(tab===1)return title('Mundo','Recursos naturais, fauna, clima e litoral.')+fieldGrid('mundo',f=>!f.more)+'<details><summary>Mais opções do mundo</summary>'+fieldGrid('mundo',f=>f.more)+'</details>';
-      if(tab===2)return title('Trabalho e saber','Rendimentos das atividades e aprendizado.')+'<h3>Rendimento por trabalho</h3>'+fieldGrid('trabalho',f=>f.family==='rendimento')+'<h3>Saber e organização do trabalho</h3>'+fieldGrid('trabalho',f=>f.family!=='rendimento');
+      if(tab===2)return title('Trabalho e saber','Rendimentos das atividades e aprendizado.')+'<h3>Rendimento por trabalho</h3>'+fieldGrid('trabalho',f=>f.family==='rendimento')+'<h3>Saber e organização do trabalho</h3>'+fieldGrid('trabalho',f=>!['rendimento','tecnica'].includes(f.family))+'<details><summary>Técnicas que todos já sabem</summary><p>Além do que cada um saberia por acaso. Com "Começar sem receitas" ligado, só estas.</p>'+fieldGrid('trabalho',f=>f.family==='tecnica')+'</details>';
       if(tab===3)return title('Temperamento','Influência social, cooperação e conflito.')+fieldGrid('temperamento');
       if(tab===5)return title('Vida','Idades, saúde, reprodução e perigos. Um ano dura 2 minutos simulados; um dia, 5.')+fieldGrid('vida');
       if(tab===9)return title('Cultura e língua','Costumes, diversidade e capacidade de comunicação.')+fieldGrid('cultura');
@@ -250,6 +270,7 @@ const Editor = (() => {
             <label>Parcela dos habitantes<span class="erow"><input type="range" min="0" max="100" value="${Math.round(g.share*100)}" data-gi="${gi}" data-gf="share"><output>${Math.round(g.share*100)}%</output></span></label></div>
             <p style="margin:10px 0 4px">Cultura de partida</p><div class="egrid">${Life.TRAIT_TEXT.map((n,i)=>`<label>${n}<span class="erow"><input type="range" min="0" max="100" value="${Math.round(g.culture[i]*100)}" data-gi="${gi}" data-gf="cul" data-ci="${i}"><output>${Math.round(g.culture[i]*100)}%</output></span></label>`).join('')}</div>
             <p>Tendências do grupo. 50% mantém o perfil individual.</p><div class="egrid">${percentage('groups',gi,'claim','Reivindicação')}${percentage('groups',gi,'fraud','Trapaça')}</div>
+            ${partidaGrupo(g,gi)}
             <p style="margin:10px 0 4px">Normas que valem só para este grupo</p>
             ${g.terms.map((r,ti)=>termHTML('g:'+gi+':'+ti,r,'Norma '+(ti+1),`data-gtremove="${gi}:${ti}"`)).join('')}
             <button class="secondary" data-gtadd="${gi}">Adicionar norma ao grupo</button></div>`).join('')+
@@ -300,7 +321,8 @@ const Editor = (() => {
       }
       if(t.dataset.gi!==undefined){
         const g=cfg.groups[+t.dataset.gi],f=t.dataset.gf;
-        if(f==='name')g.name=t.value;
+        if(f.includes(':'))mudaPartida(g,f,t);
+        else if(f==='name')g.name=t.value;
         else if(f==='share'){
           const others=cfg.groups.reduce((v,x)=>v+(x===g?0:x.share),0);
           g.share=Math.min(t.value/100,Math.max(0,1-others));t.value=Math.round(g.share*100);
@@ -481,7 +503,7 @@ const Editor = (() => {
       if(b.dataset.do==='apply-code'){configCode=el.querySelector('#econfig-code').value;if(!applyConfigCode()){render();return}render();return}
       if(b.dataset.tab===undefined)markPreset();
       if(b.dataset.tab!==undefined){const nextTab=+b.dataset.tab;if(tab===8)configCode=el.querySelector('#econfig-code').value;if(nextTab===8&&!configDirty){configCode=JSON.stringify(cfg,null,2);configMessage=''}tab=nextTab}
-      if(b.dataset.gremove!==undefined){detach('group',+b.dataset.gremove);cfg.groups.splice(+b.dataset.gremove,1)}
+      if(b.dataset.gremove!==undefined){detach('group',+b.dataset.gremove);Partida.tiraGrupo(cfg.groups,+b.dataset.gremove)}
       if(b.dataset.drop){if(b.dataset.drop==='profiles')detach('profile',+b.dataset.i);cfg[b.dataset.drop].splice(+b.dataset.i,1)}
       if(b.dataset.do==='profile')cfg.profiles.push({name:'Perfil '+(cfg.profiles.length+1),share:0,...Object.fromEntries(Object.keys(traits).map(k=>[k,.5]))});
       if(b.dataset.do==='spawn')cfg.spawns.push({x:.5,y:.5,share:0,profile:-1,group:-1});
