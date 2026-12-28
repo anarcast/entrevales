@@ -7,6 +7,7 @@ const Combate = (() => {
   const isAttack = t => t?.site && (t.kind === 'hunt' || t.kind === 'assault' || (t.kind === 'raid' && t.site?.kind === 'agent'));
   const species = a => Nature.SPECIES[a.species];
   const health = a => a.kind === 'animal' ? a.hp / (species(a)?.hp || 1) : a.hp / 100;
+  const apart = (a, b) => !!(a.dentro || b.dentro) && Dentro.separados(a, b); // CV-4: um dentro da caverna, o outro fora
   const count = (s, name) => { const T = s.tot ??= {}; T[name] = (T[name] || 0) + 1 };
   function mark(map, victim, attacker) {
     if (!victim || victim.dead || !attacker || attacker.dead || victim === attacker) return;
@@ -36,9 +37,9 @@ const Combate = (() => {
     if (!list?.length) return null;
     let best = null, bd = a.kind === 'animal' ? 105 : a.task?.kind === 'sleep' ? 45 : 105 + 35 * (a.traits?.attention ?? .5);
     const hit=a.recentCombatThreat;
-    if(hit?.until>s.frame&&!hit.attacker.dead&&dist(a,hit.attacker)<=155&&hit.attacker.combat?.mode!=='flee')return hit.attacker;
+    if(hit?.until>s.frame&&!hit.attacker.dead&&!apart(a,hit.attacker)&&dist(a,hit.attacker)<=155&&hit.attacker.combat?.mode!=='flee')return hit.attacker;
     for (const x of list) {
-      if (x.dead || (x.kind === 'agent' && x.combat?.mode === 'flee')) continue;
+      if (x.dead || (x.kind === 'agent' && x.combat?.mode === 'flee') || apart(a, x)) continue;
       const d = dist(a, x);
       if (d <= bd) { best = x; bd = d }
     }
@@ -157,6 +158,7 @@ const Combate = (() => {
     if (!state) return;
     const opponent = state.opponent, distance = dist(a, opponent);
     if (opponent.dead) { end(s, a, replace, 'combatEndedDeath'); return }
+    if (apart(a, opponent)) { end(s, a, replace, state.mode === 'flee' ? 'combatEscaped' : 'combatLostTarget'); return }
     if (distance <= 130) { state.lastContact = s.frame; state.contacted = true }
     if (state.mode === 'flee') {
       if (distance > 155 || (!incoming && s.frame - state.retreatAt > 45 && distance > 100)) end(s, a, replace, 'combatEscaped');

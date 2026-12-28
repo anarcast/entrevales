@@ -124,7 +124,7 @@ const Climate = (() => {
       // Roupa quente e adaptação ao frio (Oficios) reduzem a perda; roupa pesada no calor atrapalha.
       const P=s.protect?s.protect(a,c):null;
       if(s.cfg.thermalStress!==0){
-        const inside=!!(a.cave&&roof(a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
+        const inside=!!a.dentro||!!(a.cave&&roof(a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
         const sleeping=!!(sheltered&&Math.hypot(a.x-t.site.x,a.y-t.site.y)<35);
         const stress=thermalExposure(c,P,Life.isNight(s),inside||sleeping,s.econ.toolTier(a,'torch')>0);
         a.thermalStress=stress;
