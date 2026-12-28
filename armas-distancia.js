@@ -76,7 +76,7 @@ const ArmasDistancia=(()=>{
     const wall=n.kind==='agent'&&n.cave&&dist(n,n.cave)<45?(s.wallAt?.(n.cave)||0):0;
     const movement=dist({x:p.x1,y:p.y1},n);
     const chance=clamp(.94-.42*p.dist/D.range-.22*Number(p.dark)-.13*obstacles-.25*wall-.018*movement-(n.running?.12:0)+.15*(1-Math.exp(-p.skill/5)),.03,.96);
-    const hit=!n.dead&&s.rng()<chance;
+    const hit=!n.dead&&s.rng()<chance&&!((a.dentro||n.dentro)&&Dentro.separados(a,n)); // quem entrou na caverna com o tiro no ar nao e atingido
     count(s,'tiros_'+k);count(s,'tirosDist_'+(Math.floor(p.dist/30)*30));
     if(hit)count(s,'tirosAcertos');
     const data={de:a.id,em:n.id,arma:k,x0:p.x0,y0:p.y0,x1:hit?n.x:p.x1,y1:hit?n.y:p.y1,acertou:hit,guerra:t.why==='war'};

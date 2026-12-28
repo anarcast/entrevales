@@ -255,8 +255,9 @@ function render(now,alpha){
   for(const h of sim.hearths||[])if(!h.dead&&inView(h.x,h.y))items.push({kind:'hearth',o:h,y:h.y});
   for(const w of sim.wat?.wells||[])if(!w.dead&&inView(w.x,w.y))items.push({kind:'well',o:w,y:w.y});
   for(const m of sim.fer?.list||[])if(!m.dead&&inView(m.x,m.y))items.push({kind:'smithy',o:m,y:m.y});
-  for(const a of sim.agents){const p=pos(a,alpha);if(inView(p.x,p.y))items.push({kind:'agent',o:a,x:p.x,y:p.y})}
+  for(const a of sim.agents){const p=pos(a,alpha);if(sumiu(a,now)>=1)continue;if(inView(p.x,p.y))items.push({kind:'agent',o:a,x:p.x,y:p.y})}
   for(const g of sim.graves)if(inView(g.x,g.y))items.push({kind:'grave',o:g,y:g.y-2});
+  dentroDe=new Map();for(const a of sim.agents)if(a.dentro)dentroDe.set(a.dentro.caverna,(dentroDe.get(a.dentro.caverna)||0)+1);
   items.sort((a,b)=>(a.y??a.o.y)-(b.y??b.o.y));
   const fallingSet=new Map(falling.map(f=>[f.t,f]));
   for(const it of items){
@@ -313,6 +314,7 @@ function render(now,alpha){
       Props.shelter(ctx,o);
       if(overlay&&o.owner&&groupColor(o.owner.group))ring(o.x,o.y,26,groupColor(o.owner.group));
       if(o.guards?.size)shield(o.x+14,o.y-26);
+      sinalDentro(o);
       // Sinal da caverna (SPEC §24.2, #83): estaca verde = livre; estaca marrom = urso hibernando; ocupada não tem estaca.
       if(!o.camp){const hib=o.status==='hibernating',st=hib?'#7a4a22':(!o.owner||o.owner.dead||o.abandoned)?'#5fbf5f':null;if(st){const X=Math.round(o.x)-16,Y=Math.round(o.y)-24;ctx.fillStyle='#3a2a1a';ctx.fillRect(X+1,Y+3,2,9);ctx.fillStyle=st;ctx.fillRect(X-1,Y,7,4);if(hib){ctx.fillStyle='#f0e6d0';ctx.fillRect(X,Y+1,1,1);ctx.fillRect(X+4,Y+1,1,1)}}}
       if(hover===o||pinned===o)ring(o.x,o.y,22,'#ffe07a');
@@ -339,7 +341,12 @@ function render(now,alpha){
       if(hover===o||pinned===o)ring(o.x,o.y,20,'#ffe07a');
     }else{
       if((o.stock.cr||0)>.5&&o.walking)Props.cart(ctx,it.x,it.y,o.dir<0?-1:1,Math.floor(now/160));
-      drawAgent(o,it.x,it.y,now);
+      const f=sumiu(o,now);
+      if(f>0){
+        // Na boca da caverna: anda até ela, encolhe e escurece; ao sair, o contrário.
+        const c=naToca.get(o).c,x=it.x+(c.x-it.x)*f,y=it.y+(c.y-2-it.y)*f,k=1-.6*f;
+        ctx.save();ctx.globalAlpha=1-f*f;ctx.filter='brightness('+(1-.7*f).toFixed(2)+')';ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);drawAgent(o,x,y,now);ctx.restore();
+      }else drawAgent(o,it.x,it.y,now);
     }
   }
   for(const t of sim.fires)if(t.kind==='warFire'&&inView(t.x,t.y))Props.flames(ctx,t.x,t.y,now);
@@ -555,6 +562,24 @@ function drawOutfit(a,x,y,k){
   else if(arm>0){R(-4,-10,8,5,'#3d2416');R(-3,-10,6,4,'#7a4a28')}
   ctx.restore();
 }
+// Entrada na caverna (dentro.js, CV-4): só da tela. 0 = à vista, 1 = já sumiu lá dentro. A partida nunca lê isto.
+const naToca=new WeakMap(),semMovimento=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function sumiu(a,now){
+  const c=a.dentro?.caverna;let q=naToca.get(a);
+  if(!q){if(!c)return 0;naToca.set(a,q={c,f:0,t:now})}
+  const d=Math.max(0,Math.min(100,now-q.t))/450;q.t=now;if(c)q.c=c;
+  q.f=semMovimento?(c?1:0):Math.max(0,Math.min(1,q.f+(c?d:-d)));
+  if(!c&&q.f<=0){naToca.delete(a);return 0}
+  return q.f;
+}
+// Quantos estão dentro: escuro da boca com um pontinho claro por pessoa e o número.
+function sinalDentro(c){
+  const n=dentroDe.get(c);if(!n)return;
+  const x=Math.round(c.x),y=Math.round(c.y)-34;
+  ctx.fillStyle='#1c1b24dd';ctx.fillRect(x-9,y-6,18,11);ctx.fillStyle='#ffd98a';ctx.fillRect(x-6,y-3,3,2);ctx.fillRect(x-7,y-1,5,4);
+  ctx.fillStyle='#fff7df';ctx.font='bold 8px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(String(n),x+1,y);
+}
+let dentroDe=new Map();
 function drawAgent(a,x,y,now){
   if(overlay&&groupColor(a.group)){ctx.fillStyle=groupColor(a.group)+'88';ctx.beginPath();ctx.ellipse(x,y+1,8,3.4,0,0,Math.PI*2);ctx.fill()}
   if(pinned===a)ring(x,y,11,'#ffe07a');
@@ -634,7 +659,7 @@ function pick(sx,sy){
   const p=toWorld(sx,sy);
   let best=null,bd=1e9;
   const test=(o,x,y,r)=>{const d=Math.hypot(p.x-x,(p.y-y)*1.2);if(d<r&&d<bd){best=o;bd=d}};
-  for(const a of sim.agents)test(a,a.x,a.y-9,13);
+  for(const a of sim.agents)if(!a.dentro)test(a,a.x,a.y-9,13);
   if(best)return best;
   for(const c of world.caves)test(c,c.x,c.y-10,22);
   for(const f of world.funds){
@@ -679,6 +704,14 @@ function claimInfo(o){
     (prop?`<p class="subtle">⚑ Reconhecido como propriedade: ${prop.respect===1?'1 pessoa se comprometeu':prop.respect+' pessoas se comprometeram'} a não usar${prop.respect?'':' (vale a norma geral de respeito)'}.</p>`:own?'<p class="subtle">Ainda não é propriedade: a reivindicação precisa ser respeitada por outras pessoas.</p>':'')+
     (o.guards?.size?line('Vigias agora',[...o.guards].map(g=>esc(g.name)).join(', ')):'')+
     pactsAbout(o);
+}
+// CV-4: quem está dentro da caverna e o que se conhece dela.
+function dentroPainel(o){
+  if(o.camp||!Dentro.on(sim))return '';
+  const L=Dentro.gente(sim,o),B=sim.agents.filter(a=>a.boca===o);
+  return line('Dentro agora',L.length+' / '+Dentro.vagas(o))+(L.length?'<p class="subtle">'+L.map(a=>who(a.id)).join(', ')+'</p>':'')+
+    (B.length?'<p class="subtle">Na entrada: '+B.map(a=>who(a.id)).join(', ')+'</p>':'')+
+    '<p class="subtle">'+(o.prof?(o.prof>=3?'Caverna profunda':'Caverna rasa')+'. ':'')+'Só se conhece a entrada.</p>';
 }
 function pactsAbout(o){
   const list=sim.pacts.filter(p=>!p.misunderstood&&p.ta.concat(p.tb).some(c=>c.obj===o.uid));
@@ -768,7 +801,7 @@ function describe(o){
   if(o.kind==='cave')return {head:`<h3>${mark('cave')} ${o.owner?'Abrigo de '+esc(o.owner.name):'Caverna livre'}${o.owner&&o.abandoned?' (abandonado)':''}${o.status==='hibernating'?' · urso hibernando':''}</h3>`,
     body:`<p class="subtle">${o.owner?'':'Ninguém a ocupou ainda: qualquer pessoa pode reivindicá-la, guardar coisas nela e melhorá-la. '}Guarda até ${CavernaUso.capacity(sim,o,Economy.CAVE_CAP[o.level])} unidades. ${CavernaUso.on(sim)?'Melhorias preservam o abrigo; a pilha tem limite fisico.':'Melhorias com madeira e pedra aumentam a capacidade e reduzem o apodrecimento.'}</p>
     ${line('Nível',o.level+' / '+(Economy.CAVE_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+CavernaUso.capacity(sim,o,Economy.CAVE_CAP[o.level]+(o.silo?Economy.SILO_CAP:0)))}
-    <p class="subtle">${goodsLabel(o.stock)}</p>${line('Vigias agora',o.guards.size)}${pactsAbout(o)}`};
+    <p class="subtle">${goodsLabel(o.stock)}</p>${line('Vigias agora',o.guards.size)}${dentroPainel(o)}${pactsAbout(o)}`};
   if(o.kind==='flag'){
     const g=sim.groups.find(q=>q.id===o.group),b=o.banner||{};
     const near=sim.agents.filter(x=>Math.hypot(x.x-o.x,x.y-o.y)<o.radius);

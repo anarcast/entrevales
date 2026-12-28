@@ -377,6 +377,7 @@ const Economy = (() => {
           const d=dist(a,n);if(d>=bd)continue;
           if(night&&(toolTier(a,'torch')&&d<90||s.cfg.fireTactics!==0&&Fogueiras.lightAt(s,a,n)))continue;
           if(s.walled?.(a))continue;
+          if(a.dentro&&Dentro.escondida(a,n))continue; // CV-4: quem está na caverna não é presa de fera comum
           const sleeping=night&&a.task?.kind==='sleep';
           const weak=!a.adult||a.energy<70||a.hp<60||(night&&(sleeping||Life.defense(s,a)<.45));
           // Com fome, a fera arrisca atacar gente; saciada, só ataca os fracos à noite.
@@ -413,14 +414,14 @@ const Economy = (() => {
       if(n.fleeing>0){n.fleeing--;speed*=1.7}
       // Cobras: não perseguem, mas picam quem passa muito perto.
       if(SPEC(n).venom&&n.wild&&s.frame%20===n.id%20&&n.cool<=0){
-        for(const a of s.agents)if(abs(a.x-n.x)<9&&abs(a.y-n.y)<9&&rng()<.25){
+        for(const a of s.agents)if(!a.dentro&&abs(a.x-n.x)<9&&abs(a.y-n.y)<9&&rng()<.25){
           n.cool=600;m.attacks++;
           if(typeof Health!=='undefined')Health.expose(s,a,'veneno',.6+.4*rng());
           s.emit('attack',a.id,a.name+' foi picad'+(a.sex==='f'?'a':'o')+' por uma cobra.',4);break;
         }
       }
       if(n.prey&&n.cool<=0&&SPEC(n).predator){
-        if(n.prey.dead||dist(n,n.prey)>200){n.prey=null}
+        if(n.prey.dead||dist(n,n.prey)>200||n.prey.dentro&&Dentro.escondida(n.prey,n)){n.prey=null}
         else if(s.cfg.fireTactics!==0&&Life.isNight(s)&&Fogueiras.lightAt(s,n.prey,n)){
           const ang=Math.atan2(n.y-n.prey.y,n.x-n.prey.x);n.prey=null;n.cool=max(n.cool,40);
           n.tx=clamp(n.x+Math.cos(ang)*100,20,W.w-20);n.ty=clamp(n.y+Math.sin(ang)*100,40,W.h-20);
@@ -697,6 +698,7 @@ const Economy = (() => {
     };
     const AMBUSH=new Set(['gather','mine','hunt','clear','plant','harvest']);
     const consider=(o,value)=>{
+      if(typeof Dentro!=='undefined'&&Dentro.alvo(a,o))return;
       if(typeof Combate!=='undefined'&&['hunt','assault','raid'].includes(o.kind)&&Combate.avoid(s,a,o.site))return;
       if(!fighter&&(o.kind==='raid'||o.kind==='hunt'||o.kind==='burn'))return;
       value=ProvaEscrita.adjust(s,a,o,value,V);
@@ -1902,6 +1904,7 @@ const Economy = (() => {
     bind(s);
     s.effects=[];s.frame++;s.tick=floor(s.frame/FPM);
     const m=s.acc;
+    if(typeof Dentro!=='undefined')Dentro.frame(s);
     if(typeof ArmasDistancia!=='undefined')ArmasDistancia.frame(s);
     if(typeof Combate!=='undefined')Combate.frame(s);
     renew(s,m);

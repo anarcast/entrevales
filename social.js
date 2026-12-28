@@ -663,7 +663,7 @@ const Social = (() => {
       }
       const name=(d.name||'').trim()||DEFAULT_NAMES[i%DEFAULT_NAMES.length];
       s.groupNames[id]=name;
-      s.groups.push({id,name,members:members.map(m=>m.id),leader:members[0].id,initial:true,born:0,cul:center});
+      s.groups.push({id,name,members:members.map(m=>m.id),leader:members[0].id,initial:true,def:i,born:0,cul:center});
       addTerms(d.terms,id);flushSeeds();
     });
     for(const a of s.agents)disposition(s,a);
@@ -1980,6 +1980,7 @@ const Social = (() => {
       if((a.lastContact===o.id&&a.retryContact>s.frame)||(o.lastContact===a.id&&o.retryContact>s.frame))continue;
       if(abs(a.x-o.x)>best||abs(a.y-o.y)>best)continue;
       const d=dist(a,o);if(d>best)continue;
+      if((a.dentro||o.dentro)&&Dentro.separados(a,o))continue;
       if(o.task?.kind==='sleep'&&a.task?.kind!=='sleep')continue;
       if(s.world.walk(a,o)(0).dist>reach+12)continue;
       b=o;best=d;
