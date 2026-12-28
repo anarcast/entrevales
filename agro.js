@@ -53,6 +53,26 @@ const Agro = (() => {
   }
   const ox=(s,a)=>s.world.animals.some(n=>!n.dead&&!n.wild&&n.tamer===a.id&&Nature.SPECIES[n.species]?.draft);
   // ---------- Escolha ----------
+  // Colheita sem viagem perdida: antes, varios iam a mesma roca e a maioria chegava depois de colhida. Quem escolhe colher desconta o que os que ja
+  // estao a caminho (ou tem a colheita na fila) conseguem carregar; e quem vai a uma roca que ficou sem nada maduro desiste no caminho.
+  // cfg.colheitaAviso=0 volta ao antigo. s.tot.colheitaDesistida = viagens abandonadas.
+  const maduro=c=>c.crop&&c.crop.growth>=1;
+  function prometido(s,a,cells){
+    let n=0;
+    for(const b of s.agents){
+      if(b===a||b.dead)continue;
+      if([b.task,...b.queue].some(t=>t?.kind==='harvest'&&t.cells.some(c=>cells.includes(c))))n+=max(0,s.econ.hand(b)-s.econ.load(b.stock));
+    }
+    return n;
+  }
+  function every10(s){
+    if(s.cfg.colheitaAviso===0)return;
+    for(const a of s.agents){
+      const velha=t=>t?.kind==='harvest'&&!t.cells.some(maduro);
+      for(let i=a.queue.length-1;i>=0;i--)if(velha(a.queue[i]))a.queue.splice(i,1);
+      if(velha(a.task)&&a.task.phase==='walk'){s.release(a,a.task);a.task=null;const T=s.tot??={};T.colheitaDesistida=(T.colheitaDesistida||0)+1}
+    }
+  }
   function options(s,a,ctx){
     prep(s,a);if(!a.adult)return;
     const W=s.world,E=s.econ,hoe=E.toolTier(a,'hoe'),plow=ox(s,a);
@@ -106,10 +126,13 @@ const Agro = (() => {
     let h=0;
     for(const c of W.cells){
       if(!c.crop||c.crop.growth<1||h>=3)continue;
-      const d=dist(a,c);if(d>420)continue;h++;
+      const d=dist(a,c);if(d>420)continue;
       const k=c.crop.kind||'g',acc=ctx.access(c);
       const cells=[c,...neighbors(s,c).filter(x=>x.crop&&x.crop.growth>=1&&x.crop.planter===c.crop.planter)].slice(0,6);
-      const out=min(ctx.free,cells.reduce((v,x)=>v+x.crop.yield,0));
+      const resta=cells.reduce((v,x)=>v+x.crop.yield,0)-(s.cfg.colheitaAviso===0?0:prometido(s,a,cells));
+      if(resta<=.3)continue;
+      h++;
+      const out=min(ctx.free,resta);
       // Mutirão (SPEC §23, #93): colher a lavoura madura de um aliado (laço > .35, mesmo grupo ou parente) rende a parte do dia trabalhado (40%)
       // e o resto vai ao dono: quem ajuda ganha um pouco menos que colhendo o próprio, mas ganha o laço e vira credor de ajuda na sua colheita.
       // cfg.mutirao=0 desliga.
@@ -313,5 +336,5 @@ const Agro = (() => {
     m.cropKinds={};for(const c of W.cells)if(c.crop){const k=c.crop.kind||'g';m.cropKinds[k]=(m.cropKinds[k]||0)+1}
     m.soilN=W.cells.filter(c=>c.arable).reduce((v,c)=>v+(c.N||0),0)/max(1,W.cells.filter(c=>c.arable).length);
   }
-  return {init,options,values,label,finish,minute,KINDS,CROPS,neighbors,fit};
+  return {init,options,values,label,finish,minute,every10,KINDS,CROPS,neighbors,fit};
 })();
