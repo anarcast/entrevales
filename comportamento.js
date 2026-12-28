@@ -7,10 +7,11 @@ const Comportamento=(()=>{
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const key=o=>o.kind+':'+(o.site?.uid||'')+':'+(o.r||o.recipe?.id||'');
+  const KINDS=new Set(['jointSupport']);
   const habits=new Set(['gather','harvest','extract','hunt','craft','process','cook','fund','fish','rest','pause']);
   function begin(s,a){
     if(!on(s)||!a.adult)return;
-    const food=s.econ.foodOf(a.stock)+s.econ.foodOf(a.cave.stock);
+    const food=s.econ.FOOD.reduce((n,k)=>n+CavernaUso.available(a,k),0);
     const need=clamp((60-a.energy)/60)+clamp((2-food)/2);
     const expectation=.65+.35*(a.cul?.[5]??.5);
     a.aspiration=max(.1,(a.vAvg??.5)*(expectation+.25*need));
@@ -37,9 +38,22 @@ const Comportamento=(()=>{
     H.set(k,{success:.75*h.success+.25*(got>0||t.kind==='rest'||t.kind==='pause'?1:0),at:s.frame});
     if(H.size>40)H.delete(H.keys().next().value);
   }
+  function prefs(a){
+    const g=a.behavior5D||{},c=a.behaviorCulture;
+    if(!c)return g;
+    const result={...g};
+    for(const k in c)result[k]=.7*(g[k]??0)+.3*c[k];
+    return result;
+  }
+  function imitate(s,a,b){
+    if(!on(s)||!a.behavior5D||!b.behavior5D)return;
+    const p=prefs(b),g=a.behavior5D,c=a.behaviorCulture??={};
+    for(const k in g)c[k]=(c[k]??g[k])+.16*(p[k]-(c[k]??g[k]));
+    tally(s,'behaviorCultureCopy');
+  }
   // Reactive strategies are derived from inherited traits and the observed previous round.
   function reaction(a,b){
-    const t=a.strategy||{},p=a.behavior5D||{},h=a.reactiveGames?.get(b.id);
+    const t=a.strategy||{},p=prefs(a),h=a.reactiveGames?.get(b.id);
     if(!h)return 0;
     if((p.strongReciprocity||0)>.7&&h.defected)return -.25;
     if((t.loyal||0)>.7&&h.defected)return -.2;
@@ -79,7 +93,7 @@ const Comportamento=(()=>{
     const roles=new Map([[leader.id,'leader']]);
     const ranked=eligible.filter(a=>a!==leader).sort((a,b)=>b.strength-a.strength);
     ranked.forEach((a,i)=>roles.set(a.id,i<Math.ceil(ranked.length/2)?'vanguard':'support'));
-    return {...joint,kind,target:target.uid,leader:leader.id,roles,syncTick:s.frame+20};
+    return {...joint,kind,target:target.uid,leader:leader.id,roles,syncTick:s.frame+min(65,max(15,Math.ceil(dist(leader,target)/3)))};
   }
   function jointBias(s,a,o,joint){
     if(!on(s)||!joint?.roles?.has(a.id)||joint.until<=s.frame)return 0;
@@ -91,33 +105,71 @@ const Comportamento=(()=>{
     return 0;
   }
   function waitJoint(s,a,t){
-    if(!on(s)||t.elapsed>0)return false;
+    if(!on(s)||t.elapsed>0||a.combat?.role==='defender')return false;
     const j=s.groups.find(g=>g.id===a.group)?.jointAction;
     if(!j?.roles?.has(a.id)||j.until<=s.frame||s.frame>=j.syncTick||j.roles.get(a.id)==='support')return false;
     if((j.kind==='hunt'&&t.kind==='hunt'||j.kind==='build'&&t.kind==='contribute')&&(t.work||t.site)?.uid===j.target){
+      const ready=s.agents.filter(b=>b!==a&&!b.dead&&j.roles.has(b.id)&&j.roles.get(b.id)!=='support'&&b.task?.phase==='work'&&(b.task.work||b.task.site)?.uid===j.target).length;
+      if(ready>=1)return false;
       tally(s,'jointWait');return true;
     }
     return false;
   }
+  function options(s,a,ctx){
+    if(!on(s)||!a.adult||a.energy<40)return;
+    const j=s.groups.find(g=>g.id===a.group)?.jointAction;
+    if(j?.roles?.get(a.id)!=='support'||j.until<=s.frame||j.kind!=='hunt')return;
+    const target=s.objects.get(j.target);if(!target||target.dead)return;
+    const allies=s.agents.filter(b=>!b.dead&&j.roles.has(b.id)&&j.roles.get(b.id)!=='support'&&dist(b,target)<180);
+    const ally=allies.filter(b=>b.energy<70).sort((x,y)=>x.energy-y.energy)[0];
+    if(!ally||s.econ.foodOf(a.stock)<1.2)return;
+    const angle=Math.atan2(ally.y-target.y,ally.x-target.x);
+    const x=max(12,min(s.world.w-12,target.x+Math.cos(angle)*80));
+    const y=max(22,min(s.world.h-12,target.y+Math.sin(angle)*80));
+    if(s.world.bank(x,y)<6)return;
+    const site={kind:'spot',uid:'jointSupport'+j.target,x,y};
+    const v=(a.vAvg??1)*(.3+.6*(70-ally.energy)/70)*(.5+a.solidarity)-ctx.travel(site)-ctx.work(.15);
+    ctx.consider({kind:'jointSupport',site,ally:ally.id,jointTarget:j.target,t:.15},v);
+  }
+  function finish(s,a,t){
+    const b=s.all[t.ally],target=s.objects.get(t.jointTarget);
+    if(!b||b.dead||!target||target.dead||dist(a,b)>65||dist(a,target)>115)return 0;
+    const k=s.econ.FOOD.find(k=>(a.stock[k]||0)>.6);if(!k)return 0;
+    const n=s.econ.give(a,b,k,min(.5,(a.stock[k]||0)-.25));
+    if(n>0){tally(s,'jointSupportFood',n);Social.tie(b,a,.05);a.detail='Levou suprimento ao companheiro na cacada.'}
+    return n;
+  }
+  const label=()=>['Levando suprimento ao grupo','guard'];
   function acceptShare(s,a,amount,fair){
     if(!on(s)||amount<=0)return amount>0;
-    const alpha=a.behavior5D?.inequityAlpha||0;
+    const alpha=prefs(a).inequityAlpha||0;
     const need=1+max(0,(65-a.energy)/40);
     const yes=amount*need>=alpha*max(0,fair-amount);
     tally(s,'game_ultimatum');if(!yes)tally(s,'ultimatumRejected');return yes;
   }
   function goals(s,entity,kind,head,members,site){
     const belief=members.filter(a=>Reify.has(s,a,kind+':'+entity.id)).length/max(1,members.length);
-    if(belief<.55){if(entity.side)entity.side.goals=null;return}
+    if(belief<.55&&kind!=='group'){if(entity.side)entity.side.goals=null;return}
     const stock=kind==='fund'?entity.stock:head?.cave?.stock;
-    const reserve=stock?s.econ.foodOf(stock):0;
-    const roads=s.world.cells.filter(c=>dist(c,site)<260&&s.world.road?.[c.id]>0).length;
+    let reserve=stock?s.econ.foodOf(stock):0;
+    if(kind==='group'){
+      reserve=members.reduce((n,a)=>n+s.econ.foodOf(a.stock),0);
+      for(const c of new Set(members.map(a=>a.cave)))reserve+=s.econ.foodOf(c.stock);
+      for(const f of s.world.funds)if(f.built&&f.group===entity.id)reserve+=s.econ.foodOf(f.stock);
+    }
+    const roads=s.world.cells.filter(c=>dist(c,site)<260&&s.world.road?.[s.world.cellOf(c.x,c.y)]>0).length;
     const legitimacy=entity.legit??(kind==='fund'?Conselhos.of(s,entity)?.cohesion??.5:.5);
     const sacred=[...(s.temples||[]),...(s.works||[])].filter(o=>!o.dead&&dist(o,site)<350&&Conduct.sacraKey(o)&&members.some(a=>Reify.has(s,a,Conduct.sacraKey(o))));
-    const sacredIds=new Set([...(entity.side?.goals?.sacraProtection?.ids||[]),...sacred.map(o=>o.uid)]);
-    (entity.side??={}).goals={solvency:{target:1.5*members.length,current:reserve},
+    const sacredIds=new Set([...(entity.side?.goals?.sacraProtection?.ids||(Array.isArray(entity.goals)?entity.goals.find(x=>x.strategic&&x.kind==='sacraProtection')?.ids:null)||[]),...sacred.map(o=>o.uid)]);
+    const G={solvency:{target:1.5*members.length,current:reserve},
       infrastructure:{target:max(1,members.length/3),current:roads},
       legitimacy:{target:.6,current:legitimacy},sacraProtection:{ids:[...sacredIds],target:sacredIds.size,current:sacred.filter(o=>!o.dead).length}};
+    if(kind==='group'){
+      const desires={solvency:['survival','care'],infrastructure:['collective','craft'],legitimacy:['care','collective'],sacraProtection:['ritual']};
+      const entries=Object.entries(G).map(([k,g])=>({kind:k,...g,strategic:true,share:members.filter(a=>desires[k].includes(a.side?.goal?.kind)).length/members.length}));
+      entity.goals=[...(Array.isArray(entity.goals)?entity.goals.filter(x=>!x.strategic):[]),...entries];
+    }
+    if(belief>=.55)(entity.side??={}).goals=G;else if(entity.side)entity.side.goals=null;
   }
   function minute(s){
     if(!on(s)||typeof Reify==='undefined')return;
@@ -143,11 +195,11 @@ const Comportamento=(()=>{
     const entities=[s.groups.find(g=>g.id===a.group),s.world.funds[a.fund],Estado.stateOf(s,a)];
     let v=0;
     for(const e of entities){
-      const G=e?.side?.goals;if(!G)continue;
-      if(G.solvency.current<G.solvency.target&&['deposit','deliver','redistribute','fund'].includes(o.kind))v=max(v,.06);
-      if(G.infrastructure.current<G.infrastructure.target&&['pave','build','found','contribute'].includes(o.kind))v=max(v,.08);
-      if(G.legitimacy.current<G.legitimacy.target&&['gift','rite','plaza','repay'].includes(o.kind))v=max(v,.08);
-      if(G.sacraProtection.current<G.sacraProtection.target&&['guard','extinguish','build'].includes(o.kind))v=max(v,.1);
+      const G=e?.side?.goals||(Array.isArray(e?.goals)?Object.fromEntries(e.goals.filter(x=>x.strategic&&x.share>0).map(x=>[x.kind,x])):null);if(!G)continue;
+      if(G.solvency&&G.solvency.current<G.solvency.target&&['deposit','deliver','plant','harvest','gather','hunt'].includes(o.kind))v=max(v,.06);
+      if(G.infrastructure&&G.infrastructure.current<G.infrastructure.target&&['pave','build','found','contribute'].includes(o.kind))v=max(v,.08);
+      if(G.legitimacy&&G.legitimacy.current<G.legitimacy.target&&['gift','rite','plaza','repay'].includes(o.kind))v=max(v,.08);
+      if(G.sacraProtection&&G.sacraProtection.current<G.sacraProtection.target&&['guard','extinguish','build'].includes(o.kind))v=max(v,.1);
     }
     return v*(a.vAvg??1);
   }
@@ -159,7 +211,7 @@ const Comportamento=(()=>{
     s.cons.stats.recalls++;s.emit('rule',P.id,'A reserva e a legitimidade do fundo impediram o desvio e o planejador perdeu o mandato.',1,f.x,f.y);
     return true;
   }
-  return {on,begin,observe,choose,learned,adjustGame,recordGame,coordinate,jointBias,minute,goalBias,blockSkim,waitJoint,acceptShare};
+  return {on,prefs,imitate,KINDS,options,finish,label,begin,observe,choose,learned,adjustGame,recordGame,coordinate,jointBias,minute,goalBias,blockSkim,waitJoint,acceptShare};
 
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Comportamento',ordem:101,mod:Comportamento});

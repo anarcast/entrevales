@@ -833,7 +833,7 @@ const Economy = (() => {
       const p=power(a,.6,1.4*tierMult(hspear))*sqrt(q)*c.hunting*sk(a,'h');
       const chance=success(p,n.tough);
       const SP=Nature.SPECIES[n.species]||{};
-      const risk=(1-chance)*(SP.risk||0)*max(.1,1-.3*hspear)*V.f*1.2*(SP.venom?1.6:1);
+      const risk=(1-chance)*(SP.risk||0)*max(.1,1-.3*hspear)*V.f*1.2*(SP.venom?1.6:1)*(Comportamento.on(s)? .5+(Comportamento.prefs(a).riskAversion??.5):1);
       // Quem tem cercado poupa o cavalo bravo para domar, a menos que a fome aperte.
       const spare=SP.ride&&V.m<1.8;
       if(free>1&&!spare)consider({kind:'hunt',site:n,r:'m',t:.6,q},chance*gain('m',min(free,n.meat/q))-work(.6,.4,q)-risk-travel(n)-(hspear?0:.25));
