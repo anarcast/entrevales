@@ -281,8 +281,8 @@ function make(cfg){
     const out=[];for(let c=t0;c!==-1;c=from[c])out.push(c);
     return out.reverse();
   }
-  // Onde o caminho comeÃ§a. De barco, quem jÃ¡ estÃ¡ na Ã¡gua parte dali: antes partia da cÃ©lula de terra mais prÃ³xima, e cada
-  // replanejamento no meio da travessia mandava a canoa de volta Ã  margem (vaivÃ©m no mesmo lugar). cfg.partidaNaAgua=0 volta ao antigo.
+  // Onde o caminho começa. De barco, quem já está na água parte dali: antes partia da célula de terra mais próxima, e cada
+  // replanejamento no meio da travessia mandava a canoa de volta à margem (vaivém no mesmo lugar). cfg.partidaNaAgua=0 volta ao antigo.
   function startCell(a,boat){
     const c=cellOf(a.x,a.y);if(!boat||cfg.partidaNaAgua===0)return nearestPass(c);
     if(pass[c]||wet[c])return c;
