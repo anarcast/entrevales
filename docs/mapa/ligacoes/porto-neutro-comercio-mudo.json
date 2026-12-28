@@ -1,0 +1,12 @@
+{
+  "de": "x:porto-neutro-troca",
+  "para": "m:consignacao.js",
+  "tipo": "reforca",
+  "estado": "futura",
+  "via": "paz territorial, comércio mudo e multa por difamar mercadoria viabilizam trocas entre grupos hostis",
+  "porque": "Polanyi (Ouidah, Kabyle) e North (1977, porto de comércio): S-P3 / S-T2.",
+  "tarefas": [
+    655
+  ],
+  "autor": "gemini, claude4"
+}

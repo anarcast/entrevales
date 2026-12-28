@@ -96,7 +96,7 @@ function montar(raiz, op = {}) {
 
   // 4. O que pessoas e IAs escrevem
   const cam = pastaJson(path.join(M, 'caminhos'), erros), lig = pastaJson(path.join(M, 'ligacoes'), erros), cx = pastaJson(path.join(M, 'caixas'), erros), nt = pastaJson(path.join(M, 'notas'), erros);
-  for (const [k, c] of Object.entries(cx)) nos['x:' + k] = { t: 'nova', nome: c.nome, texto: c.texto || '', pai: c.dentro, tarefas: c.tarefas, autor: c.autor, e: 'a desenvolver', arqMapa: 'caixas/' + k };
+  for (const [k, c] of Object.entries(cx)) nos['x:' + k] = { t: 'nova', nome: c.nome, texto: c.texto || '', pai: c.dentro, tarefas: c.tarefas, autor: c.autor, e: { existe: 'já existe', parte: 'existe em parte' }[c.estado] || 'a desenvolver', arqMapa: 'caixas/' + k };
   for (const [k, c] of Object.entries(cam)) {
     nos['c:' + k] = { t: 'caminho', nome: c.nome, texto: c.resumo, determinante: c.determinante, dominar: c.se_dominar, sinais: c.sinais, canais: c.canais, arqMapa: 'caminhos/' + k };
     for (const b of c.caixas || []) nos['c:' + k + '/' + b.id] = { t: 'etapa', nome: b.nome, texto: b.texto, pai: 'c:' + k, usa: b.usa || [], falta: b.falta, tarefas: b.tarefas, arqMapa: 'caminhos/' + k };

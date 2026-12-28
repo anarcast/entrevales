@@ -1,0 +1,9 @@
+{
+  "de": "m:reify.js",
+  "para": "m:estratos.js",
+  "tipo": "trava",
+  "estado": "existe",
+  "via": "Reify.has(s, b, b.relKey || 'labor:wage') trava o reinvestimento (b.invest) onde a relação de trabalho não está reificada",
+  "porque": "Entrou na #266 (SPEC §17), desligável por cfg.reifyEstratos=0.",
+  "autor": "gemini"
+}

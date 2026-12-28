@@ -31,7 +31,7 @@ Pela página: *Ligar a outra caixa*, *Nova caixa daqui*, *Anotar*, *Editar*, *Ab
 | pasta | conteúdo |
 |---|---|
 | `ligacoes/<nome>.json` | `{de, para, tipo, estado, via, porque, passa_por, tarefas, autor}` |
-| `caixas/<nome>.json` | `{nome, texto, dentro, tarefas, autor}` |
+| `caixas/<nome>.json` | `{nome, texto, dentro, estado, tarefas, autor}`; `estado` é opcional: `existe`, `parte` ou nada (a desenvolver) |
 | `notas/<nome>.json` | `{em, texto, autor}` |
 | `caminhos/<nome>.json` | `{nome, resumo, determinante, se_dominar, sinais, canais, caixas, ligacoes}` |
 | `sistemas.json` | em que sistema fica cada módulo; **módulo novo entra aqui** |

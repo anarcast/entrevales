@@ -1,0 +1,9 @@
+{
+  "de": "x:relato-do-estoque",
+  "para": "x:pedido-levado",
+  "tipo": "leva",
+  "estado": "futura",
+  "via": "quem soube da falta pede a quem pode trazer",
+  "tarefas": [],
+  "autor": "claude4"
+}

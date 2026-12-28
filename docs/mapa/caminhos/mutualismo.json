@@ -30,7 +30,9 @@
       "usa": [
         "m:compensacao.js",
         "norma:honor",
-        "m:moeda.js"
+        "m:moeda.js",
+        "x:conta-unica-fundo",
+        "x:regras-da-conta"
       ],
       "falta": "A compensação de dívidas ocorreu em 2 de 30 partidas."
     },

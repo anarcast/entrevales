@@ -1,0 +1,15 @@
+{
+  "de": "x:nivel-constitucional",
+  "para": "c:comuns",
+  "tipo": "transforma",
+  "estado": "futura",
+  "via": "o grupo vota quórum, prazo e quem decide, conforme o recurso reage; hoje mudam sozinhos",
+  "porque": "Ostrom (2011, três níveis de ação): E4 / S-G2.",
+  "passa_por": [
+    "m:regras.js"
+  ],
+  "tarefas": [
+    528
+  ],
+  "autor": "gemini, claude4"
+}

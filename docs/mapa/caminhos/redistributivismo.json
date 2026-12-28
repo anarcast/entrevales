@@ -33,9 +33,10 @@
         "m:fundogrupo.js",
         "obra:silo",
         "m:mofo.js",
-        "m:racao.js"
+        "m:racao.js",
+        "x:separar-antes-de-repartir"
       ],
-      "falta": "Falta armazém grande: silo e celeiro nunca foram erguidos."
+      "falta": "Os fundos passam boa parte do tempo quase vazios. Silo e celeiro nunca foram erguidos nas 30 partidas de 22/12."
     },
     {
       "id": "devolve",
