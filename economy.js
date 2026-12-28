@@ -366,7 +366,7 @@ const Economy = (() => {
         if(SPEC(n).nocturnal&&!night){n.prey=null;continue}
         let best=null,bd=(night?(SPEC(n).nocturnal?280:210):130)*min(1.3,P);
         const sleepingPack=night?s.agents.filter(a=>a.task?.kind==='sleep'&&dist(a,n)<82):[];
-        if(sleepingPack.length>=4&&night){
+        if(sleepingPack.length>=4&&night&&!(UrsoInvasao.on(s)&&n.caveTarget)){
           n.prey=null;
           const away=Math.atan2(n.y-sleepingPack[0].y,n.x-sleepingPack[0].x);
           n.tx=clamp(n.x+Math.cos(away)*150,20,W.w-20);n.ty=clamp(n.y+Math.sin(away)*150,40,W.h-20);
@@ -430,6 +430,7 @@ const Economy = (() => {
           if(dist(n,n.prey)<11)bite(s,m,n,n.prey);
         }
       }
+      UrsoInvasao.steer(s,n);
       const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);
       n.walking=d>1.5;
       if(n.walking){
@@ -517,7 +518,7 @@ const Economy = (() => {
     }
     const def=Life.defense(s,prey);
     // Couraça e armadura amortecem a mordida.
-    const dmg=(16+14*s.rng())*(1-def)*(prey.adult?1:1.6)*(1-(s.armorOf?.(prey)||0))*(typeof UrsoFome!=='undefined'?UrsoFome.biteMul(s,wolf):1);
+    const dmg=(16+14*s.rng())*(1-def)*(prey.adult?1:1.6)*(1-(s.armorOf?.(prey)||0))*(typeof UrsoFome!=='undefined'?UrsoFome.biteMul(s,wolf):1)*UrsoInvasao.biteMul(s,wolf,prey);
     prey.energy=max(0,prey.energy-dmg*.6);
     m.attacks++;
     // Quem está por perto ajuda a espantar o lobo.

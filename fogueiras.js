@@ -33,7 +33,7 @@ const Fogueiras = (() => {
       for(const a of s.agents)if(!a.dead&&s.econ.toolTier(a,'torch'))sources.push({pos:a,r:60});else if(!a.dead&&s.cfg.velas!==0&&s.econ.toolTier(a,'candle'))sources.push({pos:a,r:35});
       s._nightLights={frame:s.frame,sources};
     }
-    const rep=n&&s.cfg.hearthRepel!==0,bear=rep&&n.species==='urso';
+    const rep=n&&(s.cfg.hearthRepel!==0||UrsoInvasao.on(s)&&n.species==='urso'),bear=rep&&n.species==='urso';
     return s._nightLights.sources.some(L=>L.hearth&&rep?!bear&&dist(L.pos,p)<180:dist(L.pos,p)<L.r);
   }
   function fireNeed(s,a){

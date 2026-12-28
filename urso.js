@@ -18,6 +18,14 @@ const Urso = (() => {
     if (enrage) n.enraged = s.frame + 10 * FPM;
     tally(s, why);
   }
+  function enter(s,n,c){
+    n.hibernating = true; n.hcave = c; n.x = c.x; n.y = c.y; c.status = 'hibernating';
+    let lost = 0;
+    for (const k of ['f', 'g', 'm', 'p']) { const x = (c.stock?.[k] || 0) * .5; if (x > 0) { c.stock[k] -= x; lost += x; if (s.acc?.lost) s.acc.lost[k] = (s.acc.lost[k] || 0) + x } }
+    tally(s, 'ursoHiberna'); tally(s, 'ursoComidaDestruida', lost);
+    if (s.acc) s.acc.burned = (s.acc.burned || 0) + 0;
+    s.emit('predator', null, 'Um urso se instalou numa caverna para hibernar.', 1, c.x, c.y);
+  }
   function minute(s) {
     if (s.cfg.hibernation === 0 || s.tick % 5) return;
     const W = s.world, season = s.climate?.season;
@@ -30,7 +38,7 @@ const Urso = (() => {
         if ((s.fires || []).some(f => hyp(f.x - c.x, f.y - c.y) < 60)) { wake(s, n, 'ursoDespertoFogo', false) }
         continue;
       }
-      if (season !== 3) continue;
+      if (season !== 3 || UrsoInvasao.on(s)) continue;
       let best = null, bd = 650;
       for (const c of W.caves) {
         if (!free(c)) continue; const d = hyp(n.x - c.x, n.y - c.y); if (d >= bd) continue;
@@ -40,15 +48,10 @@ const Urso = (() => {
         bd = d; best = c;
       }
       if (!best) continue;
-      n.hibernating = true; n.hcave = best; n.x = best.x; n.y = best.y; best.status = 'hibernating';
-      let lost = 0;
-      for (const k of ['f', 'g', 'm', 'p']) { const x = (best.stock?.[k] || 0) * .5; if (x > 0) { best.stock[k] -= x; lost += x; if (s.acc?.lost) s.acc.lost[k] = (s.acc.lost[k] || 0) + x } }
-      tally(s, 'ursoHiberna'); tally(s, 'ursoComidaDestruida', lost);
-      if (s.acc) s.acc.burned = (s.acc.burned || 0) + 0;
-      s.emit('predator', null, 'Um urso se instalou numa caverna para hibernar.', 1, best.x, best.y);
+      enter(s,n,best);
     }
   }
   const summary = s => { const t = s.tot || {}; return { hibernando: (s.world?.animals || []).filter(n => n.hibernating).length, entraram: t.ursoHiberna || 0, comidaDestruida: +(t.ursoComidaDestruida || 0).toFixed(2), provocados: t.ursoDespertoProvocado || 0 } };
-  return { minute, summary, free };
+  return { minute, summary, free, enter };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Urso', ordem: 100, mod: Urso });
