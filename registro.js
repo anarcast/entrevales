@@ -44,6 +44,7 @@ const Registro = (() => {
   // Motivo para buscar barro: há pactos por perto e nenhuma casa, ou há casa e uma receita rara por gravar.
   function clayWant(s,a){
     if(!facil(s)||s.cfg.registro===0||!a.adult)return 0;
+    const titleNeed=typeof Cartorio!=='undefined'?Cartorio.clayWant(s,a):0;if(titleNeed>0)return titleNeed;
     const have=claySt(a),house=H(s).houses.find(h=>!h.dead&&dist(h,a.cave)<650);
     if(!house&&standalone(s)&&a.regPersonal>0&&have<TAB_CLAY)return 1.2*(1-have/TAB_CLAY);
     if(!house)return (a.regDensity||0)>=2&&have<1.5?(1.2+.5*(a.strategy?.discipline??.5))*(1-have/1.5):0;
