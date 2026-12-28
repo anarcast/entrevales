@@ -2,6 +2,9 @@
   "nome": "Conta em horas",
   "texto": "Trabalho direto, insumos e desgaste de cada coisa, em voltas até parar de mudar. É um jeito de dar valor entre muitos.",
   "dentro": "s:troca",
-  "tarefas": [],
+  "tarefas": [
+    788,
+    789
+  ],
   "autor": "claude4"
 }

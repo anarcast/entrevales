@@ -2,6 +2,8 @@
   "nome": "Entrar, sair, ser posto para fora",
   "texto": "Pedido de entrada com motivo e resposta, até com espera. Quem sai pode levar nada, o que pôs, a sua parte, só depois de quitar, ou não poder sair.",
   "dentro": "s:poder",
-  "tarefas": [],
+  "tarefas": [
+    760
+  ],
   "autor": "claude4"
 }

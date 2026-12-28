@@ -2,6 +2,8 @@
   "nome": "Quem é de dentro",
   "texto": "Sete jeitos de pertencer ao pote: morar, nascer ou casar, ser aceito, pôr a entrada, trabalhar, ser obrigado, ou porta aberta. Entrar, tirar, gerir, excluir e passar adiante são direitos separados.",
   "dentro": "s:poder",
-  "tarefas": [],
+  "tarefas": [
+    760
+  ],
   "autor": "claude4"
 }

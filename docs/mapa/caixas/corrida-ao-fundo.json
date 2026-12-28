@@ -2,6 +2,8 @@
   "nome": "Corrida ao fundo",
   "texto": "Há mais vale do que comida e a notícia se espalha: todos tiram de uma vez. O fundo paga por fila, paga uma parte, fecha ou pede socorro.",
   "dentro": "s:troca",
-  "tarefas": [],
+  "tarefas": [
+    751
+  ],
   "autor": "claude4"
 }

@@ -2,6 +2,8 @@
   "nome": "Quando não dá para todos",
   "texto": "Por igual, proporcional, perdas iguais, prioridade, fila ou sorteio. O voto só aparece quando a falta aparece.",
   "dentro": "s:terra",
-  "tarefas": [],
+  "tarefas": [
+    720
+  ],
   "autor": "claude4"
 }

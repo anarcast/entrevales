@@ -2,6 +2,8 @@
   "nome": "Cuidar do que foi feito",
   "texto": "Canal entope, forja apaga, semente mofa. Terminada a obra, alguém precisa ficar com o cuidado, e quem cavou pergunta o que ganha.",
   "dentro": "s:obras",
-  "tarefas": [],
+  "tarefas": [
+    759
+  ],
   "autor": "claude4"
 }

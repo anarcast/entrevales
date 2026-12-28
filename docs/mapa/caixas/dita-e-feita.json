@@ -2,6 +2,9 @@
   "nome": "Regra dita e regra feita",
   "texto": "A ficha que o grupo diz seguir e a que aparece nas ações. Quando se afastam, alguém pode acusar, imitar ou mudar a regra.",
   "dentro": "s:poder",
-  "tarefas": [],
+  "tarefas": [
+    745,
+    753
+  ],
   "autor": "claude4"
 }

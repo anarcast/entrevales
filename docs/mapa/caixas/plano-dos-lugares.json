@@ -2,6 +2,8 @@
   "nome": "Plano dos lugares",
   "texto": "Curto prazo abastece, médio equipa e forma gente, longo ergue. Prédio pronto sem quem saiba é o erro mais caro.",
   "dentro": "s:obras",
-  "tarefas": [],
+  "tarefas": [
+    783
+  ],
   "autor": "claude4"
 }

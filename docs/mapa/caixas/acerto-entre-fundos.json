@@ -3,7 +3,9 @@
   "texto": "O saldo entre fundos federados já é somado, mas nunca pago em bens. Um lugar comum de acerto pode guardar a reserva de todos.",
   "dentro": "s:troca",
   "tarefas": [
-    656
+    656,
+    750,
+    751
   ],
   "autor": "claude4"
 }

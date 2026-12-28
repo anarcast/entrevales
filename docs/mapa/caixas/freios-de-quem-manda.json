@@ -2,6 +2,8 @@
   "nome": "Freios de quem manda",
   "texto": "Prazo, rodízio, conta na saída, retirada do cargo, dois com a chave, zombaria e ir embora. Peças soltas, votadas uma a uma.",
   "dentro": "s:poder",
-  "tarefas": [],
+  "tarefas": [
+    761
+  ],
   "autor": "claude4"
 }

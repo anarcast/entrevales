@@ -2,6 +2,9 @@
   "nome": "Estante do lugar",
   "texto": "O que se gasta ali: erva, lenha, argila. Cheia, poupa a busca; vazia, deixa o lugar no mínimo; grande demais, estraga.",
   "dentro": "s:obras",
-  "tarefas": [],
+  "tarefas": [
+    767,
+    772
+  ],
   "autor": "claude4"
 }

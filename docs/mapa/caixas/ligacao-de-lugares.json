@@ -2,6 +2,8 @@
   "nome": "Ligação entre lugares",
   "texto": "Coisa, notícia, pessoa, força ou conta que vai de um lugar a outro, com alguém levando. Se ninguém leva, a ligação acaba.",
   "dentro": "s:obras",
-  "tarefas": [],
+  "tarefas": [
+    777
+  ],
   "autor": "claude4"
 }

@@ -2,6 +2,10 @@
   "nome": "Tabela de valores com origem",
   "texto": "Cada linha diz medida, lugar, data e de quem foi copiada. Fundo, banco, feira, loja, oficina e Estado têm a sua.",
   "dentro": "s:troca",
-  "tarefas": [],
+  "tarefas": [
+    734,
+    793,
+    735
+  ],
   "autor": "claude4"
 }

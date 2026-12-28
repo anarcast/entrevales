@@ -2,6 +2,8 @@
   "nome": "Juntar razões",
   "texto": "Primeiro uma, depois outra; fatias; só se as duas; uma para cada bem; uma para a fome; uma para os de dentro. Quase todo regime conhecido é uma mistura.",
   "dentro": "s:terra",
-  "tarefas": [],
+  "tarefas": [
+    720
+  ],
   "autor": "claude4"
 }

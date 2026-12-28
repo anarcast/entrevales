@@ -2,6 +2,8 @@
   "nome": "Guardar tempo e comida para o longo prazo",
   "texto": "O grupo vota o que vem antes e do que vive quem trabalha na obra. A regra que para a obra na fome traz a que manda recomeçar.",
   "dentro": "s:terra",
-  "tarefas": [],
+  "tarefas": [
+    758
+  ],
   "autor": "claude4"
 }

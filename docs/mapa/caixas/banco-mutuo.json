@@ -2,6 +2,8 @@
   "nome": "Banco mútuo",
   "texto": "Crédito entre iguais: saldo que soma zero ou nota contra penhor. Cobra só o custo do serviço e publica quem oferece e quem procura.",
   "dentro": "s:troca",
-  "tarefas": [],
+  "tarefas": [
+    794
+  ],
   "autor": "claude4"
 }

@@ -2,6 +2,8 @@
   "nome": "Corrigir o rumo",
   "texto": "Olhar o pote, costume, ordem, propostas, valor que muda ou trato a dois. Começa por sinal combinado, alarme de alguém ou data marcada.",
   "dentro": "s:decisao",
-  "tarefas": [],
+  "tarefas": [
+    746
+  ],
   "autor": "claude4"
 }
