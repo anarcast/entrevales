@@ -60,7 +60,7 @@ var Galeria = (() => {
     const ov = document.createElement('div'); ov.id = 'galeria';
     ov.innerHTML = '<div class="galeria-caixa plate"><div class="galeria-topo"><b>Galeria de animações</b><span>Cada cena repete sozinha; 4× e 8× aceleram o relógio da tela, não a simulação.</span><button id="galeria-x" aria-label="Fechar">×</button></div><div class="galeria-grade"></div></div>';
     document.body.appendChild(ov);
-    const cels = CENAS.concat(Aparencia.cenas(),Obra.cenas()).map(c => celula(c, ov.querySelector('.galeria-grade')));
+    const cels = CENAS.concat(Aparencia.cenas(),Obra.cenas(),Corpo.cenas()).map(c => celula(c, ov.querySelector('.galeria-grade')));
     ov.querySelector('#galeria-x').onclick = fechar;
     const t0 = performance.now(); let vivo = true;
     const laco = () => {
