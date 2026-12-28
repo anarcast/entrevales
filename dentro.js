@@ -30,6 +30,7 @@ var Dentro = (() => {
     if (!c || !pedra(c) || dist(a, c) > PERTO + 10) return null;
     return ja === c || !ATAQUE.has(t.kind) ? { c, fora: false } : null; // visita em paz entra; quem ataca só se já estava lá
   }
+  const fundo = a => typeof Gruta !== 'undefined' ? Gruta.nivel(a) : 0; // quem explora passa pela entrada e não ocupa vaga de dormir (CV-5)
   // Uma vez por quadro, antes do combate e dos encontros. Quem já está dentro mantém a vaga; os outros entram na ordem da lista.
   function frame(s) {
     if (!on(s)) return;
@@ -37,14 +38,14 @@ var Dentro = (() => {
     for (const a of s.agents) {
       const o = onde(a);
       if (!o) { if (a.dentro) a.dentro = null; if (a.boca) a.boca = null; continue }
-      if (a.dentro?.caverna === o.c && !o.fora) { if (!colo(a)) cheio.set(o.c, (cheio.get(o.c) || 0) + 1); a.boca = null }
+      if (a.dentro?.caverna === o.c && !o.fora) { a.dentro.nivel = fundo(a); if (!colo(a) && !a.dentro.nivel) cheio.set(o.c, (cheio.get(o.c) || 0) + 1); a.boca = null }
       else espera.push(a, o);
     }
     for (let i = 0; i < espera.length; i += 2) {
-      const a = espera[i], { c, fora } = espera[i + 1], n = cheio.get(c) || 0;
-      if (fora || !colo(a) && n >= vagas(c)) { a.dentro = null; a.boca = c; continue }
-      if (!colo(a)) cheio.set(c, n + 1);
-      a.boca = null; a.dentro = { caverna: c, nivel: 0, desde: s.frame };
+      const a = espera[i], { c, fora } = espera[i + 1], n = cheio.get(c) || 0, nv = fundo(a);
+      if (fora || !colo(a) && !nv && n >= vagas(c)) { a.dentro = null; a.boca = c; continue }
+      if (!colo(a) && !nv) cheio.set(c, n + 1);
+      a.boca = null; a.dentro = { caverna: c, nivel: nv, desde: s.frame };
       const T = s.tot ??= {}; T.dentroEntradas = (T.dentroEntradas || 0) + 1;
     }
   }
