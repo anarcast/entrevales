@@ -16,7 +16,7 @@ var Aparencia = (() => {
   };
   const ORDEM = Object.keys(PAPEIS);
   let cache = { s: null, f: -1, m: new Map() };
-  const vistos = new WeakMap(), trocas = new Map();
+  const vistos = new WeakMap(), trocas = new WeakMap();
   function indice(s) {
     if (cache.s === s && cache.f === s.frame) return cache.m;
     const m = new Map(), poe = (id, papel, de) => { if (id == null) return; let l = m.get(id); if (!l) m.set(id, l = {}); l[papel] ??= de };
@@ -79,11 +79,11 @@ var Aparencia = (() => {
     const agora = lista.filter(p => PAPEIS[p.papel].mando).map(p => p.papel).join(), v = vistos.get(a);
     if (v === undefined) { vistos.set(a, agora); return }
     if (v === agora) return;
-    vistos.set(a, agora); trocas.set(a.id, { t0: now, sobe: agora.length > v.length });
+    vistos.set(a, agora); trocas.set(a, { t0: now, sobe: agora.length > v.length });
   }
-  function desenharTroca(ctx, id, x, y, c, now, para) {
-    const h = para || trocas.get(id); if (!h) return;
-    const t = (now - h.t0) / 1200; if (t >= 1 || t < 0) { if (!para) trocas.delete(id); return }
+  function desenharTroca(ctx, a, x, y, c, now, para) {
+    const h = para || trocas.get(a); if (!h) return;
+    const t = (now - h.t0) / 1200; if (t >= 1 || t < 0) { if (!para) trocas.delete(a); return }
     const Y = Math.round(y - 30 + (h.sobe ? -10 * t : 14 * t * t)), X = Math.round(x);
     ctx.globalAlpha = t < .6 ? 1 : (1 - t) / .4;
     ctx.fillStyle = INK; ctx.fillRect(X - 4, Y - 4, 9, 9); ctx.fillStyle = h.sobe ? c.c1 : '#8f8a9a'; ctx.fillRect(X - 3, Y - 3, 7, 7); ctx.fillStyle = h.sobe ? c.c2 : '#cfc6ad'; ctx.fillRect(X - 1, Y - 1, 3, 3);
@@ -94,10 +94,10 @@ var Aparencia = (() => {
   function desenhar(ctx, s, a, x, y, k, dir, now, cor, ky) {
     const lista = papeis(s, a), calmo = typeof Efeitos !== 'undefined' && !Efeitos.g.teto();
     troca(s, a, lista, now);
-    if (!lista.length && !trocas.has(a.id)) return;
+    if (!lista.length && !trocas.has(a)) return;
     const c = cores(s, a, cor);
     pintar(ctx, sinais(lista), x, y, k, dir, c, DESENHO, ky);
-    if (calmo) trocas.delete(a.id); else desenharTroca(ctx, a.id, x, y, c, now);
+    if (calmo) trocas.delete(a); else desenharTroca(ctx, a, x, y, c, now);
   }
   // Cenas da galeria: os dez papéis e a troca de papel.
   function cenas() {
