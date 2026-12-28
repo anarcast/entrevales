@@ -40,6 +40,7 @@ const Combate = (() => {
     if(hit?.until>s.frame&&!hit.attacker.dead&&!apart(a,hit.attacker)&&dist(a,hit.attacker)<=155&&hit.attacker.combat?.mode!=='flee')return hit.attacker;
     for (const x of list) {
       if (x.dead || (x.kind === 'agent' && x.combat?.mode === 'flee') || apart(a, x)) continue;
+      if(typeof ArmasDistancia!=='undefined'&&!ArmasDistancia.perceivedAttack(s,a,x))continue;
       const d = dist(a, x);
       if (d <= bd) { best = x; bd = d }
     }
@@ -125,12 +126,21 @@ const Combate = (() => {
     }
     return best;
   }
+  function shelter(s,a,source,replace){
+    if(typeof Dentro==='undefined'||!Dentro.on(s))return false;
+    const cave=(s.world.caves||[]).filter(c=>Dentro.pedra(c)&&dist(a,c)<145&&(a.cave===c||a.grutas?.has(c.uid))&&
+      dist(c,source)>dist(a,source)&&Dentro.gente(s,c).length<Dentro.vagas(c)&&
+      (typeof Urbano==='undefined'||Urbano.canEnter(s,a,c))).sort((x,y)=>dist(a,x)-dist(a,y))[0];
+    if(!cave)return false;
+    return replace(s,a,{kind:'shotShelter',site:cave,t:0,dur:55,dest:{x:cave.x,y:cave.y+8},main:true});
+  }
   function flee(s, a, state, replace) {
     if (state.mode !== 'flee') {
       state.mode = 'flee'; state.retreatAt = s.frame;
       count(s, state.role === 'attacker' ? 'combatRetreats' : 'combatFlees');
     }
-    if (a.task?.kind === 'combatFlee' && a.task.site === state.opponent) return;
+    if (a.task?.kind === 'combatFlee' && a.task.site === state.opponent||a.task?.kind==='shotShelter') return;
+    if(state.opponent.kind==='agent'&&typeof ArmasDistancia!=='undefined'&&ArmasDistancia.equipped(s,state.opponent)&&shelter(s,a,state.opponent,replace))return;
     const dest = away(s, a, state.opponent);
     replace(s, a, { kind: 'combatFlee', site: state.opponent, t: .12, dur: dest ? 1 : 8, dest, main: true });
   }
@@ -159,6 +169,12 @@ const Combate = (() => {
     if (!on(s) || a.dead || a.task?.prepaid) return;
     let state = a.combat;
     const incoming = threat(s, a);
+    if(!state&&!incoming&&a.unknownShot?.until>s.frame){
+      if(a.task?.kind==='shotFlee'||a.task?.kind==='shotShelter')return;
+      const p=a.unknownShot;
+      if(!shelter(s,a,p,replace)){const dest=away(s,a,p);replace(s,a,{kind:'shotFlee',site:null,t:0,dur:dest?1:15,dest,main:true})}
+      count(s,'combatUnknownShot');return;
+    }
     if (!state && isAttack(a.task)) state = engagement(s, a, a.task.site, 'attacker', a.task);
     // Uma ameaca nova interrompe trabalho, sono, conversa e entregas.
     if (incoming && (!state || (state.opponent !== incoming && state.mode !== 'flee'))) {

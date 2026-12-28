@@ -1151,7 +1151,7 @@ const Economy = (() => {
     if(t.kind==='sleep'&&(Life.isNight(s)||Life.isDusk(s)))u+=.6;
     if(a.energy<28&&(t.kind==='rest'||t.kind==='fund'||t.kind==='redeem'))u+=.6;
     if(t.kind==='extinguish'||t.kind==='assault')u+=1.1;
-    if(t.kind==='combatFlee'||t.kind==='combatReposition')u+=2.8;
+    if(t.kind==='combatFlee'||t.kind==='combatReposition'||t.kind==='shotFlee'||t.kind==='shotShelter')u+=2.8;
     if(t.kind==='deliver'||t.kind==='ritual')u+=.15;
     u+=.5*(a.traits?.haste??.4);
     return u;
@@ -1175,6 +1175,7 @@ const Economy = (() => {
   }
   function label(s,a,t){
     const site=t.site;
+    if(t.kind==='shotFlee'||t.kind==='shotShelter')return [t.kind==='shotShelter'?'Buscando abrigo contra disparos':'Fugindo de disparos','raid'];
     if(t.kind==='combatReposition')return ['Recuando para atirar','raid'];
     if(t.kind==='combatFlee')return ['Fugindo de '+(site?.name||Nature.animalName(site)),'raid'];
     let tl=Technic.label(s,a,t)||Conduct.label(s,a,t)||(typeof Polity!=='undefined'&&Polity.label(s,a,t));

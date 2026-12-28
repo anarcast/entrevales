@@ -358,14 +358,6 @@ function render(now,alpha){
   for(const t of sim.fires)if(t.kind==='warFire'&&inView(t.x,t.y))Props.flames(ctx,t.x,t.y,now);
   falling=falling.filter(f=>now-f.start<1500);
   // Ícones flutuantes de ações.
-  for(const shot of sim.rangedShots||[]){
-    const f=Math.max(0,Math.min(1,(sim.frame-shot.start+alpha)/(shot.until-shot.start)));
-    const x=shot.x0+(shot.x1-shot.x0)*f,y=shot.y0+(shot.y1-shot.y0)*f-10-12*Math.sin(Math.PI*f);
-    const angle=Math.atan2(shot.y1-shot.y0,shot.x1-shot.x0);
-    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-    ctx.strokeStyle='#dfd2b2';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(3,0);ctx.stroke();
-    ctx.fillStyle='#a9aeb6';ctx.fillRect(2,-1,2,3);ctx.restore();
-  }
   for(const f of floaters){
     const t=(now-f.start)/1300;
     if(t>=1||!inView(f.x,f.y))continue;
