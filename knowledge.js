@@ -141,5 +141,5 @@ const Knowledge=(()=>{
   }
   function label(s,a,t){return [{writeMap:'Desenhando mapa',readMap:'Lendo mapa',writeTally:'Marcando contas',writeCensus:'Contando moradores',writeLedger:'Registrando o fundo',writePortableManual:'Escrevendo receita',studyPortableManual:'Estudando receita',recite:'Recitando palavras',mapCouncil:'Deliberando sobre mapas',apprentice:'Aprendendo um oficio'}[t.kind],'build']}
   function summary(s){const K=state(s);return {...K.stats,ativos:K.records.length,fireKnown:s.agents.filter(a=>a.fireControl).length}}
-  return {KINDS,init,every10,minute,options,finish,label,canTeach,canIgnite,canCraft,discovery,startApprenticeship,hasManual,accounting,mapBias,summary,position,valid,affordable};
+  return {KINDS,init,every10,minute,options,finish,label,canTeach,canIgnite,canCraft,discovery,startApprenticeship,hasManual,accounting,mapBias,summary,position,valid,affordable,record};
 })();
