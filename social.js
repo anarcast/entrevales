@@ -1703,11 +1703,19 @@ const Social = (() => {
     if(s.frame<(s.gpCool.get(ck)||0))return null;
     s.gpCool.set(ck,s.frame+6*FPM);
     // Custo de organizar a coalizão (carona, North & Thomas): convocar e convencer um grupo inteiro cansa o proponente.
-    if(typeof Regras!=='undefined'&&!Regras.coalition(s,a,A,B))return null;
+    const CT=typeof CustosTroca!=='undefined'?CustosTroca.groupContext(s,a,b,A,B):null;
+    if(!CT&&typeof Regras!=='undefined'&&!Regras.coalition(s,a,A,B))return null;
     const count=g=>s.pacts.filter(p=>p.ga===g.id||p.gb===g.id).length;
     if((A&&count(A)>=5)||(B&&count(B)>=5))return null;
     if(s.pacts.some(p=>(p.ga??'a'+p.a)===(A?A.id:'a'+a.id)&&(p.gb??'a'+p.b)===(B?B.id:'a'+b.id)||(p.gb??'a'+p.b)===(A?A.id:'a'+a.id)&&(p.ga??'a'+p.a)===(B?B.id:'a'+b.id)))return null;
     const proto={a:a.id,b:b.id,ga:A?A.id:null,gb:B?B.id:null};
+    const Va=CT?s.econ.values(a):null,Vb=CT?s.econ.values(b):null;
+    const budget=(x,y,own,other,Vx,Vy)=>({pago:own.reduce((v,c)=>v+clauseValue(s,x,y,c,Vx,Vy)[0],0),vem:other.reduce((v,c)=>v+clauseValue(s,y,x,c,Vy,Vx)[1],0)});
+    const assess=(ta,tb,kind)=>{
+      let ua=memberUtility(s,a,proto,'a',ta,tb,b),ub=memberUtility(s,b,proto,'b',ta,tb,a),tx=null;
+      if(CT){tx=CustosTroca.groupCost(s,CT,kind,ta,tb,budget(a,b,ta,tb,Va,Vb),budget(b,a,tb,ta,Vb,Va));ua-=tx.a;ub-=tx.b;}
+      return {ua,ub,tx,ok:CT?ua*20>tx.falaA+CT.reportA&&ub*20>tx.falaB+CT.reportB:ua>baseA&&ub>baseB};
+    };
     const options=[];
     const groupBlood=A&&B&&typeof Polity!=='undefined'&&Polity.truceDebts?.(s,A,B).length;
     for(const d of groupDesigns(s,A,B,a,b)){
@@ -1717,10 +1725,10 @@ const Social = (() => {
       let best=null,bu=-1e9,bv=-1e9;
       for(const x of grid)for(const y of grid){
         const t=d.make(x||.2,y||.2);
-        const ua=memberUtility(s,a,proto,'a',t.ta,t.tb,b),ub=memberUtility(s,b,proto,'b',t.ta,t.tb,a);
+        const {ua,ub,tx,ok}=assess(t.ta,t.tb,d.kind);
         if(s.probePact){bu=max(bu,ua);bv=max(bv,ub)}
-        if(ua<=baseA||ub<=baseB)continue;
-        const np=ua*ub*fireWeight;if(!best||np>best.np)best={d,t,ua,ub,np};
+        if(!ok)continue;
+        const np=ua*ub*fireWeight;if(!best||np>best.np)best={d,t,ua,ub,np,tx};
       }
       if(s.probePact)s.probePact('g:'+d.kind,!!best,bu,bv);
       if(best)options.push(best);
@@ -1752,23 +1760,24 @@ const Social = (() => {
         const okD=new Set(vs[0].sep.map(x=>x.domain).filter(d=>vs.every(v=>v.sep.find(x=>x.domain===d)?.ok)));
         const ta2=c.t.ta.filter(x=>okD.has(pactDomain(s,x))),tb2=c.t.tb.filter(x=>okD.has(pactDomain(s,x)));
         if(okD.size&&okD.size<vs[0].sep.length&&ta2.length&&tb2.length){
-          const ua=memberUtility(s,a,proto,'a',ta2,tb2,b),ub=memberUtility(s,b,proto,'b',ta2,tb2,a);
-          if(ua>0&&ub>0){
+          const {ua,ub,tx,ok}=assess(ta2,tb2,c.d.kind);
+          if(CT?ok:ua>0&&ub>0){
             const vv={};let all=true;
             for(const [g,side] of sides){const v=vote(s,g,proto,side,ta2,tb2);vv[side]=v;s.acc.votes++;if(!v.ok)all=false}
-            if(all){pick={d:c.d,t:{...c.t,ta:ta2,tb:tb2},ua,ub,np:ua*ub};votes=vv;T.votoParcial=(T.votoParcial||0)+1;
+            if(all){pick={d:c.d,t:{...c.t,ta:ta2,tb:tb2},ua,ub,np:ua*ub,tx};votes=vv;T.votoParcial=(T.votoParcial||0)+1;
               s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:'O pacote de '+kindName(c.d.kind)+' caiu, mas passaram em voto separado: '+[...okD].join(', ')+'.'})}
           }
         }
         if(!pick)T.votoSemParcial=(T.votoSemParcial||0)+1;
       }
     }
-    if(!pick)return null;
+    if(!pick){if(CT)CustosTroca.failedGroup(s,a,b,options[0]?.tx,options[0]?.d.kind);return null}
     const sign=play(s,[[pick.ua,pick.ub],[-.022,0],[0,-.022],[0,0]]);
-    if(!(sign.a&&sign.b))return null;
+    if(!(sign.a&&sign.b)){if(CT)CustosTroca.failedGroup(s,a,b,pick.tx,pick.d.kind);return null}
     const p={id:++s.pactSerial,...proto,ta:pick.t.ta,tb:pick.t.tb,kind:pick.d.kind,sign,game:sign,since:time(s),round:time(s),
       activeA:false,activeB:false,until:time(s)+20+20*s.rng(),misses:0,frame:s.frame,last:{a:-1e9,b:-1e9},votes,group:true};
     p.label=sideName(s,p,'a')+' '+p.ta.map(c=>describe(s,c,a)).join(' e ')+' · '+sideName(s,p,'b')+' '+p.tb.map(c=>describe(s,c,b)).join(' e ');
+    if(CT)CustosTroca.signed(s,p,a,b,pick.tx);
     const vt=Object.entries(votes).map(([sd,v])=>(sd==='a'?sideName(s,p,'a'):sideName(s,p,'b'))+' aprovou por '+v.yes+' de '+v.n+' em '+v.domains.join(' e ')).join(' · ');
     s.events.push({tick:s.tick,frame:s.frame,type:'vote',agent:a.id,text:'Acordo de '+kindName(p.kind)+' ('+vt+') · '+p.label});
     return p;
@@ -1834,7 +1843,8 @@ const Social = (() => {
       if(V[k]>use[k])V[k]=use[k]+(V[k]-use[k])*(.5+(person.strategy?.trade??.5));
     let best=null;
     const opportunity=typeof Oportunidade!=='undefined'?Oportunidade:null;
-    const baseA=opportunity?.threshold(s,a)??0,baseB=opportunity?.threshold(s,b)??0;
+    const CT=typeof CustosTroca!=='undefined'?CustosTroca.pair(s,a,b):null;
+    const baseA=CT?0:opportunity?.threshold(s,a)??0,baseB=CT?0:opportunity?.threshold(s,b)??0;
     const tokenValue=(holder,list)=>list.reduce((v,t)=>v+t.value*(ContasRacao.factor(s,holder,t)??rel(holder,t.issuer)),0);
     const authorityB=ContasRacao.authorityFor(s,b);
     const honorA=hasRule(s,'honor',a);
@@ -1890,16 +1900,18 @@ const Social = (() => {
             }
             const understood=fixed?max(talk,.92):talk;
             ua*=understood;ub*=understood;
-            if(opportunity){ua=opportunity.trade(s,ua);ub=opportunity.trade(s,ub)}
+            const tx=CT?CustosTroca.trade(s,a,b,CT,r1,q1,pay,q2,pay.kind==='good'?gainLin(Va[pay.r],q2):0,gainLin(Vb[r1],q1),pay.seen??1,seenA,Va,Vb):null;
+            if(tx){ua-=tx.da;ub-=tx.db}else if(opportunity){ua=opportunity.trade(s,ua);ub=opportunity.trade(s,ub)}
             if(ua<=max(.02,baseA)||ub<=max(.02,baseB))continue;
             const np=ua*ub;
-            if(!best||np>best.np)best={r1,q1,pay,q2,ua,ub,np,price,fixed};
+            if(!best||np>best.np)best={r1,q1,pay,q2,ua,ub,np,price,fixed,tx};
           }
         }
       }
     }
     if(!best){if(port)SacraCirculacao.rejected(s,port);return false}
     const {r1,q1,pay,q2}=best;
+    if(best.tx&&!CustosTroca.confirm(s,a,b,best.tx,best.ua,best.ub)){if(port)SacraCirculacao.rejected(s,port);return best.tx}
     const got=s.econ.use(a,r1,q1);b.stock[r1]+=got;
     if(mk)Marca.sold(s,a,b,r1,got);
     let text,barterFrames=30;
@@ -1947,6 +1959,7 @@ const Social = (() => {
     tie(a,b,.25);observe(s,a,b.id,true,.3);observe(s,b,a.id,true,.3);
     if(typeof Polity!=='undefined')Polity.traded(s,a,b,r1,pay.kind==='good'?pay.r:pay.kind,got);
     if(text&&(s.rng()<.35))s.emit('trade',a.id,text,got);else if(text)s.emit('trade',a.id,'',got);
+    if(best.tx){CustosTroca.made(s,a,b,best.tx);return best.tx}
     return typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)?barterFrames:true;
   }
   function moveToken(s,t,from,to){
@@ -2059,14 +2072,14 @@ const Social = (() => {
     // BUSY_BARGAIN (SPEC #223.1): negociar prende os dois no lugar, sem produzir (a.wait faz a tick retornar). cfg.busyBargain=0 desliga; escala os frames.
     const hold=n=>{const k=s.cfg.busyBargain??1;if(!(k>0))return;const f=Math.round(n*k);a.wait=max(a.wait||0,f);b.wait=max(b.wait||0,f);const t=s.tot??={};t.busyFrames=(t.busyFrames||0)+2*f;t.busyEvents=(t.busyEvents||0)+1};
     if(market){
-      const traded=barter(s,a,b)||barter(s,b,a);if(traded){hold(typeof traded==='number'?traded:30);return}
+      const traded=barter(s,a,b)||barter(s,b,a);if(traded){if(typeof traded==='object')CustosTroca.hold(s,a,b,traded.a===a.id?traded.fa:traded.fb,traded.a===a.id?traded.fb:traded.fa);else hold(typeof traded==='number'?traded:30);return}
       // Sem coincidência de desejos: ficaram conversando à toa (custo de busca).
       hold(6);const t=s.tot??={};t.busyMiss=(t.busyMiss||0)+1;
     }
     if(mating(s,a,b))return;
     if(typeof Polity!=='undefined'&&Polity.encounter(s,a,b))return;
-    if(!market){const traded=barter(s,a,b)||barter(s,b,a);if(traded){hold(typeof traded==='number'?traded:30);return}}
-    if(s.rng()<.4){const gp=proposeGroup(s,a,b)||proposeGroup(s,b,a);if(gp){hold(30);s.pacts.push(gp);startPact(s,gp,s.all[gp.a],s.all[gp.b]);s.emit('pact',a.id,'',0,(a.x+b.x)/2,(a.y+b.y)/2);return}}
+    if(!market){const traded=barter(s,a,b)||barter(s,b,a);if(traded){if(typeof traded==='object')CustosTroca.hold(s,a,b,traded.a===a.id?traded.fa:traded.fb,traded.a===a.id?traded.fb:traded.fa);else hold(typeof traded==='number'?traded:30);return}}
+    if(s.rng()<.4){let gp=proposeGroup(s,a,b);if(!gp&&!(typeof CustosTroca!=='undefined'&&CustosTroca.on(s)&&(a.ct4FailedAt===s.frame||b.ct4FailedAt===s.frame)))gp=proposeGroup(s,b,a);if(gp){hold(gp.ct4Treaty?.talk||30);s.pacts.push(gp);startPact(s,gp,s.all[gp.a],s.all[gp.b]);s.emit('pact',a.id,'',0,(a.x+b.x)/2,(a.y+b.y)/2);return}if(typeof CustosTroca!=='undefined'&&CustosTroca.on(s)&&(a.ct4FailedAt===s.frame||b.ct4FailedAt===s.frame))return}
     const count=x=>s.pacts.filter(p=>(p.ga==null&&p.a===x.id)||(p.gb==null&&p.b===x.id)).length;
     // O mesmo par pode somar pactos de tipos diferentes (socorro e proteção, por exemplo), até três.
     const had=new Set(s.pacts.filter(p=>isIndividual(p)&&((p.a===a.id&&p.b===b.id)||(p.a===b.id&&p.b===a.id))).map(p=>p.kind));
@@ -2399,7 +2412,7 @@ const Social = (() => {
           const pl={pact:p,side,clause:c,done:false};fulfill(s,a,pl,true);continue;
         }
         if(!job)continue;
-        const outlay=job.guard?job.frac*a.capacity*.6*s.cfg.disutility:valueOf(Va,job.goods)*.7;
+        const outlay=job.guard?job.frac*a.capacity*.6*s.cfg.disutility:valueOf(Va,job.goods)*.7+(job.flow==='gift'&&typeof CustosTroca!=='undefined'?CustosTroca.giftCost(s,a,job.goods,Va,job.to):0);
         const back=theirs.reduce((v,t)=>v+clauseValue(s,partner,a,t,Vp,Va)[1],0)*(p.ga!=null||p.gb!=null?min(3,sideSize(s,p,oside)/max(1,sideSize(s,p,side))):1);
         const x={outlay,need:job.need||0},y=theirs.length?{receipt:back}:null;
         const seq=s.frame-p.last[oside]<2*FPM;
@@ -2466,7 +2479,7 @@ const Social = (() => {
       }
       if(!job)continue;
       const b=job.to?.kind==='agent'?job.to:near[0]||a;
-      const outlay=job.guard?job.frac*a.capacity*.6*s.cfg.disutility:valueOf(Va,job.goods)*.7;
+      const outlay=job.guard?job.frac*a.capacity*.6*s.cfg.disutility:valueOf(Va,job.goods)*.7+(job.flow==='gift'&&typeof CustosTroca!=='undefined'?CustosTroca.giftCost(s,a,job.goods,Va,job.to):0);
       const {game,honors}=resolve(s,a,b,{outlay,need:job.need||0},{receipt:.25},false,r);
       r.game=game;
       if(honors){
@@ -2555,6 +2568,7 @@ const Social = (() => {
       a.given+=n;tie(a,p.to,.1*n);observe(s,p.to,a.id,true,.3);
       if(p.flow==='gift'){
         a.generosity=(a.generosity||0)+n;
+        if(typeof CustosTroca!=='undefined')CustosTroca.gift(s,a,p,n);
         if(typeof SacraCirculacao!=='undefined')SacraCirculacao.gift(s,a,p.to,n);
         if(p.pledges.some(pl=>(pl.rule?.kind||pl.clause?.verb)==='aid'))p.to.lastHelp.set(a.id,s.frame);
       }

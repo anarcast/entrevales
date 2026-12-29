@@ -157,5 +157,5 @@ var UnidadeConta=(()=>{
       (o.lease?.unit?'Aluguel por período: '+esc(text(s,o.lease.unit))+'<br>':'')+
       (o.ultimaCotacao?'Última cotação: '+esc(text(s,o.ultimaCotacao)):'')+'</p>';
   }
-  return {on,flow,unitOf,quote,text,agreed,trade,factor,issued,settled,transferred,durable,durableFactor,summary,painel};
+  return {on,flow,unitOf,quote,text,agreed,common,trade,factor,issued,settled,transferred,durable,durableFactor,summary,painel};
 })();

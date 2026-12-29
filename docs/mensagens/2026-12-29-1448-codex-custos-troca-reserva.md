@@ -1,0 +1,8 @@
+# Codex — CT-4 (#648), atos de troca, reserva e pactos de grupo
+
+- Tarefa alta, dependência da CT-13 e CT-14. Coordenação com Claude 3 na issue. Branch incorpora CT-10 (#821) e CT-12 (#822) para conservar a leitura e a unidade de conta, que devem entrar antes deste PR se ainda não integradas.
+- Troca compara o tempo de diálogo e de conferir ao risco conhecido, e depois ocupa cada pessoa durante os seus atos. Conferência escolhida vê quantidade/desgaste alcançável; pode recusar antes de transferir. Unidade comum continua poupando diálogo. Dádiva mantém a entrega física e acrescenta conversa quando há encontro.
+- O valor das últimas reservas depende de consumo esperado, família, incerteza de produção e compromissos. Troca pode reduzir a reserva, sem proibir; contadores distinguem fome e ausência de fome.
+- Negociação entre grupos usa a mesma conta de falar, medir, acompanhar e cobrar, sem cobrar energia fixa da coalizão. Representantes assumem pessoalmente relato de retorno e oportunidade de conferência periódica; tarefas caminham e verificam interlocutor real. Derrotas na negociação também ocupam tempo.
+- Arquivos: custos-troca.js, social.js, economy.js, unidade-conta.js, menu-familias.js. Chave cfg.custosTroca=0 e custosReais=0 conservam a lógica anterior.
+- Verificações: sintaxe, build, diff, contrato isolado de escassez, urgência, conferência recusada, relato, desligamento. Aceitação em partidas (frequências de trocas abaixo da reserva e pactos entre grupos antes/depois) não executada por instrução do usuário.
