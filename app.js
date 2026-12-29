@@ -159,6 +159,7 @@ function zoom(f,sx=innerWidth/2,sy=innerHeight/2){
 }
 function pos(a,alpha){return {x:a.px==null?a.x:a.px+(a.x-a.px)*alpha,y:a.py==null?a.y:a.py+(a.y-a.py)*alpha}}
 function render(now,alpha){
+  const heatSites=OficiosVisual.heatSites(sim);
   const d=devicePixelRatio||1;
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#5f9a4f';ctx.fillRect(0,0,scene.width,scene.height);
@@ -288,7 +289,7 @@ function render(now,alpha){
       Props.deposit(ctx,o,now);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='device'){
-      Props.device(ctx,o);
+      Props.device(ctx,o,heatSites.has(o));if(heatSites.has(o))OficiosVisual.chimney(o,now,-12);
       if(hover===o||pinned===o)ring(o.x,o.y,12,'#ffe07a');
     }else if(it.kind==='rock'){
       if(o.removed)continue;
@@ -296,7 +297,8 @@ function render(now,alpha){
       if(overlay)claimFlag(o,o.y-22);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='work'){
-      if(!Obra.desenhar(ctx,o,now,sim))Props.work(ctx,o,now);
+      if(!Obra.desenhar(ctx,o,now,sim))Props.work(ctx,o,now,heatSites.has(o));
+      if(heatSites.has(o)&&o.type==='fornalha')OficiosVisual.chimney(o,now,-18);
       Obra.depois(ctx,o,now,sim);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='temple'){
@@ -325,7 +327,7 @@ function render(now,alpha){
       if(hover===o||pinned===o)ring(o.x,o.y,22,'#ffe07a');
     }else if(it.kind==='shore')Props.shore(ctx,o);
     else if(it.kind==='grave')Props.grave(ctx,o);
-    else if(it.kind==='smithy'){Props.smithy(ctx,o,now);if(hover===o||pinned===o)ring(o.x,o.y-8,26,'#ffe07a')}
+    else if(it.kind==='smithy'){Props.smithy(ctx,o,now,heatSites.has(o));if(heatSites.has(o))OficiosVisual.chimney(o,now,-32);if(hover===o||pinned===o)ring(o.x,o.y-8,26,'#ffe07a')}
     else if(it.kind==='well'){Props.well(ctx,o);if(hover===o||pinned===o)ring(o.x,o.y,16,'#ffe07a')}
     else if(it.kind==='hearth'){
       Props.hearth(ctx,o);
@@ -580,7 +582,7 @@ function sinalDentro(c){
 }
 let dentroDe=new Map();
 function drawAgent(a,x,y,now){
-  {const p0=Poses.de(a,now);if(p0&&p0.dx)x+=p0.dx}
+  const po=Poses.de(a,now,undefined,sim);if(po?.dx)x+=po.dx;
   const mal=Corpo.sinal(sim,a),cav=Corpo.cavalo(sim,a);
   if(overlay&&groupColor(a.group)){ctx.fillStyle=groupColor(a.group)+'88';ctx.beginPath();ctx.ellipse(x,y+1,8,3.4,0,0,Math.PI*2);ctx.fill()}
   if(pinned===a)ring(x,y,11,'#ffe07a');
@@ -625,8 +627,8 @@ function drawAgent(a,x,y,now){
   Aparencia.desenhar(ctx,sim,a,x,y-(sitting?0:bob),k,dir,now,groupColor,sitting?k*.78:k);
   Corpo.desenhar(ctx,mal,a,x,y-(sitting?0:bob),k,dir,now,sitting?k*.78:k);
   Obra.tarefa(ctx,a,x,y,now);
-  if(a.adult&&!sitting)drawHeld(a,x,y-bob,dir,now);
-  {const po=Poses.de(a,now);if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now)}}
+  if(a.adult&&!sitting&&!po?.occupation)drawHeld(a,x,y-bob,dir,now);
+  {if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now);else if(po.occupation)Efeitos.g.oficio(a.id,x,y-bob,po.dir,now,po)}}
   // Trombou num tronco ou pedra: estrelinhas girando.
   if(a.bumped!=null&&sim.frame-a.bumped<24){const t=now/110;ctx.fillStyle='#ffe07a';for(let i=0;i<3;i++){const an=t+i*2.1;ctx.fillRect(Math.round(x+6*Math.cos(an)),Math.round(y-27+2*Math.sin(an)),2,2)}}
   // Cantando o hino junto à bandeira.

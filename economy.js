@@ -96,11 +96,11 @@ const Economy = (() => {
   const hand=a=>{const p=packOf(a);const hz=a.mount&&!a.mount.dead&&a.mount.train>=.25?HAND*(.35+.5*a.mount.train)*((a.stock.cr||0)>.5?1.6:1):0;return HAND*(1+1.1*min(1,(a.stock.cr||0)+(a.cave?.stock.cr||0)))+(p?HAND*.55*GOODS[p].aff.pack:0)+hz};
   // Obstáculos: árvores e jazidas perto de onde se quer construir, plantar ou cercar.
   const CLEAR_R={fund:46,shelter:58,cave:30};
-  const DEFAULTS={seed:'abc',planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
+  const DEFAULTS={seed:'abc',relatoFundo:1,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
     prodS:1,prodG:1,hunting:1,wild:1,docile:1,fertility:1,utility:1,disutility:1,crowding:1,collective:1,spoilage:.08,
     altruism:1,pressure:1,gossip:1,punishment:1,evolve:true,contribution:0,reciprocity:0,protection:0,rho:.62,terms:[],
     fecundity:1,mortality:1,nightDanger:1,fireSpread:1,drift:1,conformity:1,diversity:1,learning:1,specialization:1,groups:[],
-    mapSize:2.4,innovation:1,ecology:1,war:1,institutions:1,trail:80,languages:3,langDrift:1,climate:1,disease:1,cuisine:1};
+    escritaRelatos:1,mapSize:2.4,innovation:1,ecology:1,war:1,institutions:1,trail:80,languages:3,langDrift:1,climate:1,disease:1,cuisine:1};
   const bag=()=>{const b={};for(const k of KEYS)b[k]=0;return b};
   // Uma encomenda contém apenas as chaves dos bens carregados.
   const quantity=b=>{let n=0;for(const k of KEYS)n+=b[k]??0;return n};
@@ -911,13 +911,20 @@ const Economy = (() => {
     const unauthorized=[];
     for(const site of W.funds){
       if(!site.built)continue;
+      if(typeof Relatos!=='undefined')Relatos.observe(s,a,site);
+      const report=typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.stock(s,a,site):null;
       for(const r of KEYS){
-        if(site.stock[r]<.045)continue;
-        const possible=Social.allow(s,a,site,r);
-        const n=min(site.stock[r]-FundoGrupo.ahead(s,a,site,r),possible,FOOD.includes(r)?2.45:1.7,free);
+        const known=(report||site.stock)[r]||0;
+        if(known<.045)continue;
+        const possible=Social.allow(s,a,site,r,false,report);
+        const n=min(known-FundoGrupo.ahead(s,a,site,r),possible,FOOD.includes(r)?2.45:1.7,free);
         const t=min(left,.13+.04*n);
-        if(n>.035)consider({kind:'fund',site,r,t,n},gain(r,n)-work(t)-travel(site)*.63);
-        if(site.stock[r]-possible>.12)unauthorized.push([site,r]);
+        if(n>.035){
+          const task={kind:'fund',site,r,t,n};
+          if(report)task.relatoFrame=Relatos.report(a,'fundo:'+site.id)?.frame;
+          consider(task,gain(r,n)-work(t)-travel(site)*.63);
+        }
+        if(known-possible>.12)unauthorized.push([site,r]);
       }
     }
     // Resgate de marcas de crédito.
@@ -931,7 +938,8 @@ const Economy = (() => {
     // Apropriação: quem está perto e com pouca defesa vem primeiro.
     const difficulty={},targets={};
     const inspect=(site,r,distance)=>{
-      const n=site.stock[r];if(n<.12)return;
+      const known=site.kind==='fund'&&typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.stock(s,a,site):null;
+      const n=(known||site.stock)[r]||0;if(n<.12)return;
       const res=resistance(s,site,a);
       const q=1+crewOf(s,site,'raid');
       const d=(.23+res+.004*distance)/(min(2.25,n/q)*sqrt(q));
@@ -955,8 +963,9 @@ const Economy = (() => {
       for(const t of times){
         const k=tierMult(spear),weight=power(a,t,k);
         const chance=success(q*raidPower(a,t,k),res);
-        const out=min(free,site.stock[r]/q,3.15*weight);
-        if(site.kind==='fund'&&out<=Social.allow(s,a,site,r)+EPS)continue;
+        const known=site.kind==='fund'&&typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.stock(s,a,site):null;
+        const out=min(free,((known||site.stock)[r]||0)/q,3.15*weight);
+        if(site.kind==='fund'&&out<=Social.allow(s,a,site,r,false,known)+EPS)continue;
         // Saque por excedente exposto e assimetria (SPEC §19.1): alvo mais farto que o atacante e bando por perto contra alvo isolado. cfg.raidOpp=0 desliga.
         let opp=0;
         if((s.cfg.raidOpp??1)>0&&victim&&victim.group!==a.group){
@@ -1477,6 +1486,7 @@ const Economy = (() => {
       got=draw(obj.stock,t.r,min(cap,FOOD.includes(t.r)?2.45:1.7,free()));
       a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);
       if(got>0)Social.take(s,a,obj,t.r,got);
+      if(typeof Relatos!=='undefined')Relatos.finish(s,a,obj,t,got);
       s.emit('take',a.id,'',got);
       a.detail=got>0?'Retirou '+fmt(got)+' de '+word(t.r)+' do fundo '+(obj.id+1)+'.':'O estoque do fundo se esgotou.';
     }else if(t.kind==='raid'){
@@ -1634,6 +1644,7 @@ const Economy = (() => {
     Comportamento.learned(s,a,t,got);
     Valor.avancar(s,a,t,got);
     Conduct.after(s,a,t,got);
+    if(typeof EscritaRelatos!=='undefined')EscritaRelatos.after(s,a,t,got);
     if(typeof Danos!=='undefined')Danos.after(s,a,t,got);
     m.labor+=t.t||0;
     a.lastGot=got;

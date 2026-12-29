@@ -158,9 +158,9 @@ var Previdencia = (() => {
     return !!x && a.adult && vuln(s, a) && food(s, a) < 1 && (x === 'universal' || contribuiu(a, f));
   }
   // social.js allow: ração por minuto, descontado o que já sacou. 0 = vale a regra de sempre.
-  function racao(s, a, f, r, sacado) {
+  function racao(s, a, f, r, sacado, known=null) {
     if (!s.econ.FOOD.includes(r) || !direito(s, a, f)) return 0;
-    return min(f.stock[r], max(0, RACAO - sacado));
+    return min((known||f.stock)[r]||0, max(0, RACAO - sacado));
   }
   // polity.js needyAt: com a norma, velhos e doentes com pouca comida entram e vêm primeiro.
   function ordena(s, g, f, a, lista) {

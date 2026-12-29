@@ -1,0 +1,8 @@
+# Codex — RF-2, relatos individuais (#714)
+
+- `relatos.js`: memória limitada por pessoa, assunto, quantidades aproximadas, autor, data original, transmissor, saltos. Observação próxima do fundo, conversas inteligíveis, preços realmente praticados e avistamentos locais de vigias/combatentes. Sem RNG. A omissão deliberada por rivalidade pode ser punida quando contradiz evidência direta contemporânea.
+- `economy.js`, `social.js`, `previdencia.js`: decidir retirada e saque usa o relato; retirada efetiva continua usando estoque e autorização reais. Registro da idade da informação na decisão e do erro constatado na viagem. `polity.js`: estimativa para redistribuir.
+- `conselhos.js`: estimativa de estoque por votante, planejador e intermediário do JFI; divergência de escolha do planejador contabilizada para medição. Contabilidade física intacta.
+- `menu-familias.js`: chave `relatoFundo` (1 padrão, 0 recupera os caminhos anteriores). A API Relatos.remember/report serve para RF-3, RF-13, RF-14, notícias e pedidos posteriores.
+- Verificações: node --check nos sete arquivos JS, git diff --check e build.ps1. Sem executar simulações nem baterias por pedido do usuário. Aceite quantitativo (erros do planejador, viagens por idade, conservação, comparação com chave 0) fica para medição autorizada.
+- A implementação não altera ainda a decisão militar com notícias, a leitura de registros (RF-3) ou a busca ativa de informação (RF-13); as tarefas próprias podem usar o mesmo relato.

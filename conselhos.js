@@ -24,6 +24,7 @@ const Conselhos = (() => {
   const REG = ['livre', 'fichas', 'plano', 'jfi'];
   const NOME = { livre: 'acesso livre', fichas: 'fichas de trabalho', plano: 'planejador central', jfi: 'iteração participativa' };
   const IDLE = new Set(['sleep', 'rest', 'idle', 'eat', 'wander', 'flee', 'play', 'visit', 'talk', 'chat', 'court', 'home']);
+  const reportsOn=s=>typeof Relatos!=='undefined'&&Relatos.on(s);
   const off = s => s.cfg.councils === 0 || s.cfg.councils === false;
   const rel = (a, b) => (typeof Social !== 'undefined' && Social.rel) ? Social.rel(a, b.id) : (a.ties?.get(b.id) || 0);
   const intel = (a, b) => typeof Lang !== 'undefined' ? Lang.intel(a, b) : 1;
@@ -112,21 +113,21 @@ const Conselhos = (() => {
     if (s.cfg.councilRecords !== 0 && f) { let tb = 0; for (const h of s.arch?.houses || []) if (!h.dead && Math.hypot(h.x - f.x, h.y - f.y) < 650) tb += h.tablets || 0; C.tablets = tb; records = min(3, records + .25 * tb) }
     // Densidade de laços: num grupo pequeno todos se conhecem; num grande, a fração cai e a capacidade não acompanha o tamanho.
     const density = N > 1 ? deg / (N * (N - 1)) : 1;
-    if(f&&typeof Knowledge!=='undefined')records+=min(2,Knowledge.accounting(s,f)*.5);
+    if(f&&typeof Knowledge!=='undefined'&&!(typeof EscritaRelatos!=='undefined'&&EscritaRelatos.on(s)))records+=min(2,Knowledge.accounting(s,f)*.5);
     C.cap = 4 + 8 * density * C.intel + .5 * roads + records;
     C.load = N / max(1, C.cap);
   }
 
-  function keysOf(s, f, ms, C) {
-    const sc = {};
-    for (const k in f.stock) if (f.stock[k] > .05) sc[k] = f.stock[k];
+  function keysOf(s, f, ms, C, observer=null) {
+    const sc = {}, stock=reportsOn(s)?(observer?Relatos.stock(s,observer,f):Object.assign({},...ms.map(a=>Relatos.stock(s,a,f)))):f.stock;
+    for (const k in stock) if (stock[k] > .05) sc[k] = stock[k];
     for (const k in C.draw) sc[k] = (sc[k] || 0) + 3 * C.draw[k];
     for (const a of ms) for (const k in a.rate || {}) if (a.rate[k] > .02) sc[k] = (sc[k] || 0) + a.rate[k];
     return Object.keys(sc).filter(k => s.econ.GOODS[k] && !s.econ.GOODS[k].inactive).sort((x, y) => sc[y] - sc[x]).slice(0, 8);
   }
 
-  function harmony(s, f, C, K) {
-    const snap = s.cfg.planLag > 0 && C.hist.length ? C.hist[max(0, C.hist.length - 1 - s.cfg.planLag)] : f.stock;
+  function harmony(s, f, C, K, observer=null) {
+    const snap = reportsOn(s)?(observer?Relatos.stock(s,observer,f):{}):s.cfg.planLag > 0 && C.hist.length ? C.hist[max(0, C.hist.length - 1 - s.cfg.planLag)] : f.stock;
     const H = {};
     const food = s.econ.FOOD;
     if (s.cfg.planAggregate) {
@@ -167,7 +168,8 @@ const Conselhos = (() => {
     const slack = bounded ? clamp((s.econ.foodOf(a.stock) + s.econ.foodOf(a.cave.stock)) / (1.5 * max(1, a.household || 1))) : 1;
     const meet = .02 * ms.length * (1 + C.load) ** 2 * (1 + 1.5 * (1 - slack));
     const abuse = (1 - trust) * min(1.5, C.load) * .3;
-    const P = C.prob, need = P.hunger + P.empty;
+    const P = C.prob, known=reportsOn(s)?Relatos.report(a,'fundo:'+C.id):null;
+    const need = P.hunger + (reportsOn(s)?(known&&Relatos.food(s,a,s.world.funds[C.id])<.3*ms.length?1:0):P.empty);
     const U = {
       livre: .2 * (1 - reliance) + .12 * (1 - sol) + .12 * means + .1 * market + .5 * max(0, drw - dep) + (a.service ? .1 : 0),
       fichas: reliance * (1.1 * P.freeRide * (dep >= drw ? 1 : .2) + .2 * max(0, work - 1)) + .06 * sol - .05 - .03 * C.load,
@@ -289,7 +291,7 @@ const Conselhos = (() => {
   }
   function trialAssembly(s,f,C,ms){
     if(C.trial||ms.length<2)return;
-    const K=keysOf(s,f,ms,C).filter(k=>(f.stock[k]||0)+(C.draw[k]||0)+(C.inflow[k]||0)>.05);
+    const K=keysOf(s,f,ms,C).filter(k=>(reportsOn(s)?ms.reduce((v,a)=>max(v,Relatos.qty(s,a,f,k)),0):f.stock[k]||0)+(C.draw[k]||0)+(C.inflow[k]||0)>.05);
     if(K.length<2)return;
     const present=ms.filter(a=>Math.hypot(a.x-f.x,a.y-f.y)<260);
     const cand=candidate(s,C,ms);
@@ -303,15 +305,15 @@ const Conselhos = (() => {
     let winner=null,best=0;
     for(const good of K){
       const current=regimeFor(s,C,good);
-      const need=clamp((C.draw[good]||0)/max(.1,f.stock[good]||0));
       for(const regime of REG){
         if(regime===current)continue;
         const past=C.trialResults?.[regime];
         const count=C.goodTrials?.[good+':'+regime]||0;
-        const info=(.12+.12*need+.08*C.prob.freeRide)/(1+(past?.n||0)+count);
         let yes=0,score=0;
         for(const {a,U} of utilities){
           const belief=typeof Reify==='undefined'||Reify.has(s,a,'fund:'+f.id)?1:.4;
+          const need=clamp((C.draw[good]||0)/max(.1,reportsOn(s)?Relatos.qty(s,a,f,good):f.stock[good]||0));
+          const info=(.12+.12*need+.08*C.prob.freeRide)/(1+(past?.n||0)+count);
           const v=(U[regime]-U[current])/K.length+info*belief+(past?.gain||0)*.15-meeting;
           if(v>0)yes++;
           score+=v;
@@ -343,10 +345,16 @@ const Conselhos = (() => {
     if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false }
     if (!P) return;
     C.tenure++;
-    const K = scope||keysOf(s, f, ms, C), H = harmony(s, f, C, K);
+    const knownKeys=keysOf(s,f,ms,C,P);
+    const K = scope?(reportsOn(s)?scope.filter(k=>knownKeys.includes(k)):scope):knownKeys, H = harmony(s, f, C, K,P);
     C.H = H;
     const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]);
     if (!ranked.length) return;
+    if(reportsOn(s)){
+      const actual=ranked.slice().sort((x,y)=>((f.stock[x]||0)+(C.inflow[x]||0))/(3*(C.draw[x]||0)+.5)-((f.stock[y]||0)+(C.inflow[y]||0))/(3*(C.draw[y]||0)+.5));
+      const T=s.tot??={};T.relatoPlanos=(T.relatoPlanos||0)+1;
+      if(actual[0]!==ranked[0])T.relatoPlanosDivergentes=(T.relatoPlanosDivergentes||0)+1;
+    }
     const k1 = !scope && s.cfg.planAggregate && s.econ.FOOD.includes(ranked[0]) ? s.econ.FOOD[0] : ranked[0], k2 = ranked[1] || k1;
     for (const k of K) { St.hSum += clamp(H[k], -3, 1); St.hN++ }
     // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
@@ -390,7 +398,8 @@ const Conselhos = (() => {
     const St = s.cons.stats;
     const K = scope||keysOf(s, f, ms, C);
     if (!K.length) return;
-    C.H = scope?{...C.H,...harmony(s,f,C,K)}:harmony(s,f,C,K);
+    const observer=reportsOn(s)?candidate(s,C,ms):null;
+    C.H = scope?{...C.H,...harmony(s,f,C,K,observer)}:harmony(s,f,C,K,observer);
     if(scope)C.alloc.clear();
     for (const k of K) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
     // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
@@ -403,7 +412,7 @@ const Conselhos = (() => {
     const rmean = rsum / ms.length || 1;
     let resid = 1, it = 0, choice = new Map(), S = {}, D = {};
     for (it = 0; it < 6; it++) {
-      for (const k of K) { S[k] = .3 * (f.stock[k] || 0); D[k] = 0 }
+      for (const k of K) { S[k] = .3 * (reportsOn(s)?Relatos.qty(s,observer,f,k):f.stock[k] || 0); D[k] = 0 }
       for (const a of ms) {
         let best = null, bv = 0;
         for (const k of K) { const v = C.price[k] * (a.rate?.[k] || 0); if (v > bv) { bv = v; best = k } }
@@ -611,7 +620,8 @@ const Conselhos = (() => {
     return P;
   }
   // Ganchos de social.js. null = deixar a regra de cota do fundo decidir.
-  function allow(s, a, f, r) {
+  function allow(s, a, f, r, known=null) {
+    const stock=known||f.stock;
     if (off(s) || !s.cons) return null;
     const C = of(s, f);
     if (!C) return null;
@@ -633,9 +643,9 @@ const Conselhos = (() => {
       const food = s.econ.FOOD;
       let base;
       if (s.cfg.planAggregate && food.includes(r)) {
-        let tot = 0; for (const k of food) tot += f.stock[k] || 0;
+        let tot = 0; for (const k of food) tot += stock[k] || 0;
         base = .3 * tot / food.length / N;
-      } else base = .3 * (f.stock[r] || 0) / N;
+      } else base = .3 * (stock[r] || 0) / N;
       // Aviso de seca (SPEC §12.1/§11.4): o conselho racionaria o estoque mais curto quando algum membro traz aviso de pluviômetro (a.dryWarn, de
       // pluviometro.js): a fração distribuída cai até metade conforme o maior aviso do conselho. Sem aviso (ou sem pluviômetro) nada muda. cfg.conselhoSeca=0 desliga.
       if (s.cfg.conselhoSeca !== 0) {

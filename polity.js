@@ -173,6 +173,7 @@ const Polity = (() => {
 
   // ---------- Infrações, multas e expulsão ----------
   function offense(s,off,victim,obj,info={}){
+    if(typeof EscritaRelatos!=='undefined')EscritaRelatos.dispute(s,off,victim,obj);
     F(off);off.offenses+=1;
     if(victim)victim.victimized=(victim.victimized||0)+1;
     // Quem pode cobrar: a vítima por perto, alguém que vigia, ou quem tem autoridade de juízo no grupo.
@@ -534,7 +535,7 @@ const Polity = (() => {
     if(pf&&pf.holders.includes(a.id)&&!night){
       for(const f of s.world.funds){
         if(!f.built||f.group!==g.id)continue;
-        const fs=s.econ.foodOf(f.stock);
+        const fs=typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.food(s,a,f):s.econ.foodOf(f.stock);
         const recipients=needyAt(s,g,f,a);
         if(!recipients.length||fs<.2)continue;
         // Até quatro porções. Só conta o benefício de quem pode receber agora.
