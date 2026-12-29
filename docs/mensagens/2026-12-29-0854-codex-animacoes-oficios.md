@@ -1,0 +1,7 @@
+# Codex — AN-8 (#671), ofícios em movimento
+
+- OfíciosVisual: 19 gestos de forja, fole, pilão, moinho, fiação, tear, couro, barro, alimentos, escrita/leitura, cuidado, abelhas e trabalho de matéria. A seleção usa a tarefa em fase work, a operação da receita (incluindo receita inventada) e as propriedades do resultado como alternativa.
+- Poses/app: gesto de trabalho cede ao golpe/recuo; ferramenta genérica não fica por cima da ferramenta do gesto. Efeitos usa o pool existente e relógio visual, com intensidade e movimento reduzido.
+- Props: instalações de calor mostram chama e fumaça durante o trabalho associado. Roda do moinho conserva o comportamento dependente de vazão; farinha só aparece pelo gesto de moagem. Galeria possui as 19 cenas.
+- Alterados oficios-visual.js, poses.js, efeitos.js, app.js, props.js e galeria.js. Nenhum sorteio do motor nem estado da simulação alterados.
+- node --check, git diff --check e build.ps1 concluídos; execução isolada dos desenhos em contexto de canvas de referência conferiu as 19 poses nos dois sentidos, seleção de moinho/pilão e ausência de gesto quando caminhando. Não rodamos simulação nem bateria. Inspeção estética em navegador fica para a revisão.
