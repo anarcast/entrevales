@@ -2258,7 +2258,8 @@ const Social = (() => {
     if(!a.adult||!f?.built||a.energy<50)return;
     if(s.cfg.granaryAdvantage===0&&(!(s.cfg.altruism>0)||!(a.solidarity>0)))return;
     if(E.foodOf(a.production)<=EPS)return;
-    const room=Economy.FUND_CAP[f.level]-E.load(f.stock);
+    const known=typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.stock(s,a,f):null;
+    const room=Economy.FUND_CAP[f.level]-E.load(known||f.stock);
     if(room<=EPS||f.quota.cap<=0)return;
     let reserve=0,output=0,free=0;
     const available={};
@@ -2281,7 +2282,7 @@ const Social = (() => {
     const users=s.agents.filter(b=>b!==a&&b.fund===f.id&&b.cave!==a.cave);
     if(!users.length)return;
     const target=min(Economy.FUND_CAP[f.level],1+users.length*.6);
-    const gap=target-E.foodOf(f.stock);
+    const gap=target-(known?E.FOOD.reduce((v,k)=>v+(known[k]||0),0):E.foodOf(f.stock));
     if(gap<=EPS)return;
     let hungry=0,trust=0,contributors=0;
     for(const b of users){

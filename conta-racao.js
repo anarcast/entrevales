@@ -39,7 +39,7 @@ const ContasRacao=(()=>{
     for(const [id,q] of f.contas||[])if(s.all[id]&&!s.all[id].dead)n+=q.ration;
     return n;
   }
-  const freeFood=(s,f)=>max(0,s.econ.foodOf(f.stock)-reserved(s,f));
+  const freeFood=(s,f,known=null)=>max(0,(known?s.econ.FOOD.reduce((v,k)=>v+(known[k]||0),0):s.econ.foodOf(f.stock))-reserved(s,f));
   const material=a=>(a.stock.s||0)+(a.cave.stock.s||0)>=.06?'s':(a.stock.w||0)+(a.cave.stock.w||0)>=.06?'w':null;
   function create(s,issuer,holder,authority,value,mat){
     const tok={id:s.tokens.length,issuer:issuer.id,holder:holder.id,value,born:s.frame,dead:false,mat,authority,path:[holder.id]};
@@ -122,9 +122,10 @@ const ContasRacao=(()=>{
     const free=max(0,s.econ.hand(a)-s.econ.load(a.stock));
     for(const f of s.world.funds){
       if(!f.built||dist(a,f)>650)continue;
+      const known=typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.stock(s,a,f):null;
       const q=account(f,a);
       if(q&&rationOn(s)&&q.balance>.15){
-        const n=min(1.5,q.balance,freeFood(s,f));
+        const n=min(1.5,q.balance,freeFood(s,f,known));
         if(n>.15)ctx.consider({kind:'bookRation',site:f,n,t:.15},.8*ctx.gain('f',n)-ctx.work(.15)-ctx.travel(f));
       }
       if(q?.ration>.15&&marksOn(s)&&material(a)){
@@ -139,9 +140,12 @@ const ContasRacao=(()=>{
       for(const t of rights){
         const n=min(free,claimable(s,a,f,t));
         if(n<=.05)continue;
-        const choices=food(s).map(k=>({k,n:min(n,Social.allow(s,a,f,k,true))})).filter(x=>x.n>.05);
-        for(const x of choices)ctx.consider({kind:'claimRation',site:f,r:x.k,n:x.n,token:t,t:.2},
-          ctx.gain(x.k,x.n)-ctx.work(.2)-ctx.travel(f));
+        const choices=food(s).map(k=>({k,n:min(n,Social.allow(s,a,f,k,true,known))})).filter(x=>x.n>.05);
+        for(const x of choices){
+          const task={kind:'claimRation',site:f,r:x.k,n:x.n,token:t,t:.2};
+          if(known)task.relatoFrame=Relatos.report(a,'fundo:'+f.id)?.frame;
+          ctx.consider(task,ctx.gain(x.k,x.n)-ctx.work(.2)-ctx.travel(f));
+        }
       }
     }
   }
@@ -166,10 +170,10 @@ const ContasRacao=(()=>{
     if(t.kind==='claimRation'){
       const free=max(0,s.econ.hand(a)-s.econ.load(a.stock));
       const n=min(free,t.n,claimable(s,a,f,t.token),Social.allow(s,a,f,t.r,true));
-      if(n<=EPS)return 0;
+      if(n<=EPS){if(typeof Relatos!=='undefined')Relatos.finish(s,a,f,t,0);return 0}
       const got=s.econ.draw(f.stock,t.r,n);a.stock[t.r]+=got;
       if(t.token)useMark(s,a,t.token,got);else q.ration-=got;
-      Social.take(s,a,f,t.r,got,true);s.acc.flows.common+=got;
+      Social.take(s,a,f,t.r,got,true);s.acc.flows.common+=got;if(typeof Relatos!=='undefined')Relatos.finish(s,a,f,t,got);
       tally(s,'racaoContaResgatada',got);a.detail='Resgatou sua racao no fundo.';return got;
     }
     return 0;
