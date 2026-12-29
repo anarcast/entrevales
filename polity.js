@@ -173,6 +173,7 @@ const Polity = (() => {
 
   // ---------- Infrações, multas e expulsão ----------
   function offense(s,off,victim,obj,info={}){
+    if(typeof EscritaRelatos!=='undefined')EscritaRelatos.dispute(s,off,victim,obj);
     F(off);off.offenses+=1;
     if(victim)victim.victimized=(victim.victimized||0)+1;
     // Quem pode cobrar: a vítima por perto, alguém que vigia, ou quem tem autoridade de juízo no grupo.
