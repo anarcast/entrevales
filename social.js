@@ -1794,6 +1794,7 @@ const Social = (() => {
     return p;
   }
   function startPact(s,p,a,b){
+    if(typeof ReifyPratica!=='undefined')ReifyPratica.signed(s,p,a,b);
     if(typeof FogoGuerra!=='undefined')FogoGuerra.formed(s,p,a,b);
     if(typeof Direito!=='undefined')Direito.pacto(s,p,a,b);
     for(const [side,list] of [['a',p.ta],['b',p.tb]])for(const c of list){

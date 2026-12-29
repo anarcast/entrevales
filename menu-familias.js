@@ -74,7 +74,7 @@ const MenuFamilias=(()=>{
       'clayIdea=Ideias com argila|cozerIdea=Ideias de cozer argila|vasoIdea=Ideias de recipientes|kilnPull=Interesse em instalações|kilnIdea=Ideia de forno|tinkerDeviceFix=Escolha entre instalações possíveis|batchProcessing=Processar lotes'],
     ['crenca','Crença, moral e religião','Desliga a reificação e as extensões de moral, religião e árvores de crença.',
       'reify moralTree religTree onto',
-      'reify=Reificação|reifyGate=Exigir crença para instituição|reifyReform=Reforma de reificação|reifyConfianca=Confiança na reificação|moralTree=Árvore moral|religTree=Árvore religiosa|onto=Ontologias|ritoConteudo=Conteúdo dos ritos|heresiaReal=Heresia de fato|sacra=Objetos sagrados|sacraCirculacao=Circulação do sagrado|sacraHist=História de objetos sagrados'],
+      'reify=Reificação|reifyGate=Exigir crença para instituição|reifyReform=Reforma de reificação|reifyPratica=Reificação por prática e compromisso|reifyConfianca=Confiança na reificação|moralTree=Árvore moral|religTree=Árvore religiosa|onto=Ontologias|ritoConteudo=Conteúdo dos ritos|heresiaReal=Heresia de fato|sacra=Objetos sagrados|sacraCirculacao=Circulação do sagrado|sacraHist=História de objetos sagrados'],
     ['ideologia','Ideologia e facções','Desliga ideologias, facções e objetivos ideológicos próprios.',
       'ideology ideologicalFactions',
       'ideology=Ideologias|ideologicalFactions=Facções ideológicas|ideologyLanguageGate=Requisito de língua para ideologia|ideolAto=Ideologia em atos|subgrupos=Subgrupos'],

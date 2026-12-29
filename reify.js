@@ -21,18 +21,18 @@ const Reify = (() => {
     publicWork: ['contribute', 'found', 'cleanditch', 'pave', 'repair'], exchange: ['market'] };
   let S = null;
   // Experiência direta: aproxima s de 1 (saturando) e recupera um pouco da confiança.
-  function bump(a, key, e) {
+  function bump(a, key, e, source = 'uso') {
     if (!a || a.dead) return;
     const B = a.instBelief ??= {};
     const b = B[key] ??= { s: 0, trust: .7, last: 0, old: 0 };
-    b.s += e * (1 - b.s); b.trust = Math.min(1, b.trust + .02); b.last = S.tick;
+    ReifyPratica.gain(S,b,b.s+e*(1-b.s),source); b.trust = Math.min(1, b.trust + .02); b.last = S.tick;
   }
   // Experiencia publica de alto impacto, com saturacao.
-  function bumpCRED(a, key, mult = 1) {
+  function bumpCRED(a, key, mult = 1, source = RITUAL(key)?'rito':'uso') {
     if (!a || a.dead || S.cfg.reifyReform === 0) return;
     const B = a.instBelief ??= {};
     const b = B[key] ??= { s: 0, trust: .7, last: 0, old: 0 };
-    b.s += Math.min(1, Math.max(0, .35 * mult)) * (1 - b.s);
+    ReifyPratica.gain(S,b,b.s+Math.min(1, Math.max(0,.35*mult))*(1-b.s),source);
     b.trust = Math.min(1, b.trust + .05);
     b.last = S.tick;
     S.reify.cache.clear();
@@ -44,12 +44,12 @@ const Reify = (() => {
     const goal = a.ideologyGoal?.kind;
     if (s.cfg.ideolAto === 0 || s.cfg.ideology === 0 || a.dead || !a.adult || !(a.group >= 0) || !PUBLIC[goal]?.includes(t.kind)) return;
     const saw = s.agents.filter(b => b !== a && !b.dead && b.adult && b.group === a.group && Math.hypot(b.x - a.x, b.y - a.y) <= 120); if (!saw.length) return;
-    S = s; bumpCRED(a, 'ideol:' + goal, .5); for (const b of saw) bump(b, 'ideol:' + goal, .1);
+    S = s; bumpCRED(a, 'ideol:' + goal, .5,'uso'); for (const b of saw) bump(b, 'ideol:' + goal, .1,'vizinhanca');
     (s.tot ??= {}).ideolAtos = (s.tot.ideolAtos || 0) + 1;
   }
-  function shock(a, key) {
+  function shock(a, key, severity=1) {
     const b = a?.instBelief?.[key];
-    if (b) { b.trust *= .65; b.s *= .85; b.last = S.tick }
+    if (b) { b.trust *= severity===1?.65:Math.pow(.65,severity); ReifyPratica.reduce(S,b,b.s*(severity===1?.85:Math.pow(.85,severity))); b.last = S.tick }
   }
   function init(s) { S = s; s.reify = { cache: new Map(), resumo: {}, chaves: 0, reificadas: 0, turn: 0 } }
   function membersOf(s, gid) { const g = s.groups.find(x => x.id === gid); return g ? g.members.map(id => s.all[id]).filter(a => a && !a.dead) : [] }
@@ -94,12 +94,12 @@ const Reify = (() => {
       // p._reifyKept); um pacto parado não fica mais real por existir. Desligado: reforça todo minuto sem calote (antigo).
       const kept = (p._reifyKept || 0) - (p._reifyKept0 || 0); p._reifyKept0 = p._reifyKept || 0;
       // Abster-se (cláusula 'not') não gera evento de cumprimento: cada minuto de abstenção mantida conta como uso fraco.
-      const abst = uso && kept <= 0 && [...(p.ta || []), ...(p.tb || [])].some(c => c && c.verb === 'not' && !c.done);
+      const abst = !ReifyPratica.on(s) && uso && kept <= 0 && [...(p.ta || []), ...(p.tb || [])].some(c => c && c.verb === 'not' && !c.done);
       const wk = uso ? (kept > 0 ? w * Math.min(1, kept) : abst ? w * .3 : 0) : w;
-      for (const a of sideA.concat(sideB)) { if (!a || a.dead) continue; if (miss) shock(a, key); else if (wk > 0) bump(a, key, wk) }
+      for (const a of sideA.concat(sideB)) { if (!a || a.dead) continue; if (miss) shock(a,key,ReifyPratica.on(s)&&p._reifySigned?.includes(a.id)?1.25:1); else if (wk > 0) bump(a,key,wk) }
       // O uso continuado de pactos registrados torna a casa conhecida pelas partes e pelo zelador.
       const archive = s.cfg.reifyGate !== 0 && archives.get(p.reg?.by);
-      if (archive) {
+      if (archive && (!ReifyPratica.on(s)||!miss&&wk>0)) {
         const users = new Set([...sideA, ...sideB, s.all[archive.keeper]]);
         for (const a of users) bump(a, 'house:' + archive.id, A_OBS * .4);
       }
@@ -164,7 +164,7 @@ const Reify = (() => {
     // 7. Transmissão: de mãe para filho pequeno e, em rodízio, por um laço por minuto. Só sobe (aprende com quem crê mais).
     for (const a of s.agents) {
       if (a.dead) continue;
-      if (!a.adult && a.mother != null) learn(a, s.all[a.mother], A_KIN);
+      if (!a.adult && a.mother != null) learn(a, s.all[a.mother], A_KIN,null,'familia');
       if (a.ties?.size) {
         const ids = [...a.ties.keys()], id = ids[(R.turn + a.id) % ids.length], y = s.all[id];
         if (y && !y.dead) learn(a, y, A_PEER * Math.min(1, a.ties.get(id) || 0));
@@ -172,16 +172,17 @@ const Reify = (() => {
     }
     // Presenciou o rito realizado neste minuto: aprende com o participante.
     for (const a of performers) for (const observer of s.agents) {
-      if (!observer.dead && observer !== a && Math.hypot(observer.x - a.x, observer.y - a.y) <= 120) learn(observer, a, A_PEER * 1.5, s.cfg.ritoConteudo === 0 ? null : RITUAL);
+      if (!observer.dead && observer !== a && Math.hypot(observer.x - a.x, observer.y - a.y) <= 120) learn(observer, a, A_PEER * 1.5, s.cfg.ritoConteudo === 0 ? null : RITUAL,'rito');
     }
-    if (reform) R.cache.clear();
+    ReifyPratica.minute(s);
+    if (reform||ReifyPratica.on(s)) R.cache.clear();
     // 8. Esquecimento: devagar para o que já foi real por muito tempo (histerese), rápido para o recente.
     const resumo = {}; let chaves = 0, reificadas = 0;
     for (const a of s.agents) {
       const B = a.instBelief; if (!B || a.dead) continue;
       for (const key in B) {
         const b = B[key];
-        if (b.last < s.tick) b.s *= 1 - DECAY / (1 + b.old / 30);
+        if (b.last < s.tick) ReifyPratica.reduce(s,b,b.s*(1-ReifyPratica.decay(s,a,key,DECAY/(1+b.old/30))));
         if (b.s >= THETA) b.old++;
         if (b.s < FLOOR) { delete B[key]; continue }
         chaves++;
@@ -229,14 +230,14 @@ const Reify = (() => {
       }
     }
   }
-  function learn(a, y, w, only = null) {
+  function learn(a, y, w, only = null, source = 'laco') {
     const By = y?.instBelief; if (!By || w <= 0) return;
     const B = a.instBelief ??= {};
     for (const key in By) {
       if (only && !only(key)) continue;
       const sy = By[key].s * By[key].trust;
       const b = B[key] ??= { s: 0, trust: .6, last: 0, old: 0 };
-      if (sy > b.s) b.s += w * (sy - b.s);
+      if (sy > b.s) ReifyPratica.gain(S,b,b.s+w*(sy-b.s),source);
     }
   }
   // Crença que vale no portão (#576): a confiança só desconta depois de calote ou quebra (.6 é a de quem só ouviu falar). cfg.reifyConfianca=0 ignora.
