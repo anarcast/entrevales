@@ -27,9 +27,9 @@ const Estado = (() => {
   function init(s){E(s);s.states=E(s).states}
   const alive=s=>E(s).states.filter(st=>!st.dead);
   const foodOf=(s,a)=>{let n=0;for(const k of s.econ.FOOD)n+=(a.stock[k]||0)+(a.cave.stock[k]||0);return n};
-  function take(s,from,to,amt){
+  function take(s,from,to,amt,unitState=null){
     let left=amt,paid=0;
-    for(const k of s.econ.FOOD){if(left<=EPS)break;const x=s.econ.use(from,k,left);to.stock[k]+=x;paid+=x;left-=x;if(x>EPS&&typeof Regras!=='undefined')Regras.flow?.(from,to,k,x)}
+    for(const k of s.econ.FOOD){if(left<=EPS)break;const x=s.econ.use(from,k,left);to.stock[k]+=x;paid+=x;left-=x;if(x>EPS&&unitState!=null&&typeof UnidadeConta!=='undefined')UnidadeConta.flow(s,'state',unitState,k,x);if(x>EPS&&typeof Regras!=='undefined')Regras.flow?.(from,to,k,x)}
     return paid;
   }
   function subjects(s,st){
@@ -313,8 +313,10 @@ const Estado = (() => {
           const f=foodOf(s,a);if(f<=4)continue;
           const w=wOf(a)/mW;
           const due=eff*w*(f-4)*.5*alcance;
+          if(typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s))a.unidadeTributo={id:st.id,due,unit:UnidadeConta.quote(s,'state',st.id,due)};
           const marks=ContasRacao.payTax(s,a,'state',st.id,due);
-          const x=take(s,a,R,due-marks);got+=x;a.taxPaid=(a.taxPaid||0)+x+marks;
+          const x=take(s,a,R,due-marks,st.id);got+=x;a.taxPaid=(a.taxPaid||0)+x+marks;
+          if(a.unidadeTributo&&typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)){a.unidadeTributo.due=max(0,due-x-marks);if(x+marks>EPS)UnidadeConta.agreed(s,a.unidadeTributo.unit,a,R)}
           tally(s,'estDiffTax',abs(x*(1-1/w)));
           bur.push([a.strength,(x+marks)/f]);
           if(a._muni!=null&&x>0)byMuni.set(a._muni,(byMuni.get(a._muni)||0)+x);

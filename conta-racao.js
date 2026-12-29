@@ -24,13 +24,13 @@ const ContasRacao=(()=>{
   }
   function put(s,a,f,k,n){
     if(!accountsOn(s)||!(n>EPS))return;
-    const q=ensure(f,a),v=n*price(s,k);q.in+=v;q.balance+=v;tally(s,'contaDepositos',v);
+    const q=ensure(f,a),v=n*price(s,k);q.in+=v;q.balance+=v;tally(s,'contaDepositos',v);if(typeof UnidadeConta!=='undefined')UnidadeConta.flow(s,'fund',f.id,k,n);
   }
   function take(s,a,f,k,n,credit=false){
     if(!accountsOn(s)||!(n>EPS))return;
     const q=ensure(f,a),v=n*price(s,k);q.out+=v;
     if(!credit)q.balance-=v;
-    tally(s,'contaRetiradas',v);
+    tally(s,'contaRetiradas',v);if(typeof UnidadeConta!=='undefined')UnidadeConta.flow(s,'fund',f.id,k,n);
   }
   const outstanding=(s,type,id)=>s.tokens.reduce((v,t)=>v+(own(t,type,id)?t.value:0),0);
   const food=s=>s.econ.FOOD;
@@ -43,7 +43,7 @@ const ContasRacao=(()=>{
   const material=a=>(a.stock.s||0)+(a.cave.stock.s||0)>=.06?'s':(a.stock.w||0)+(a.cave.stock.w||0)>=.06?'w':null;
   function create(s,issuer,holder,authority,value,mat){
     const tok={id:s.tokens.length,issuer:issuer.id,holder:holder.id,value,born:s.frame,dead:false,mat,authority,path:[holder.id]};
-    s.tokens.push(tok);holder.tokens.push(tok);
+    s.tokens.push(tok);holder.tokens.push(tok);if(typeof UnidadeConta!=='undefined')UnidadeConta.issued(s,tok,issuer,holder);
     tally(s,'marcaContaEmitida');return tok;
   }
   function mint(s,issuer,holder,authority,value){
@@ -53,13 +53,14 @@ const ContasRacao=(()=>{
     s.acc.issued++;s.acc.credIssuedNominal=(s.acc.credIssuedNominal||0)+value;return tok;
   }
   function moved(s,t,from,to){
+    if(typeof UnidadeConta!=='undefined')UnidadeConta.transferred(s,t,from,to);
     if(!t.authority)return;
     const path=t.path??=[from.id];
     if(!path.includes(to.id))path.push(to.id);
     tally(s,'marcaContaMovimentos');
     if(path.length>=3&&!t.chain){t.chain=true;tally(s,'marcaContaCadeias');tally(s,'marcaContaCadeias_'+t.authority.type);}
   }
-  function factor(s,a,t){
+  function legacyFactor(s,a,t){
     if(!t.authority)return null;
     if(!on(s)||t.dead)return 0;
     const {type,id}=t.authority;
@@ -77,6 +78,7 @@ const ContasRacao=(()=>{
     const g=group(s,id),tax=s.reg?.tax?.[id];if(!g||!tax)return 0;
     return (a.group===id?1:.25)*(accepts(s)?.9:.1);
   }
+  function factor(s,a,t){const base=legacyFactor(s,a,t);return typeof UnidadeConta!=='undefined'?UnidadeConta.factor(s,a,t,base):base}
   function authorityFor(s,a){
     if(!marksOn(s))return null;
     const st=typeof Estado!=='undefined'?Estado.stateOf(s,a):null;
@@ -92,10 +94,12 @@ const ContasRacao=(()=>{
     const n=min(value,t.value);t.value-=n;
     if(t.value<=EPS){t.dead=true;a.tokens=a.tokens.filter(x=>x!==t);s.acc.redeemed++}
     s.acc.credRedeemV=(s.acc.credRedeemV||0)+n;
+    if(n>EPS&&typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,t,a,true);
     return n;
   }
   function payTax(s,a,type,id,due){
-    if(!accepts(s)||!(due>EPS))return 0;
+    if(!(due>EPS))return 0;
+    if(!accepts(s)){if(typeof UnidadeConta!=='undefined')for(const t of a.tokens)if(own(t,type,id))UnidadeConta.settled(s,t,a,false);return 0}
     let paid=0;
     for(const t of a.tokens.slice())if(own(t,type,id)&&paid<due)paid+=useMark(s,a,t,due-paid);
     if(paid>EPS){tally(s,'marcaContaImposto',paid);if(typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,a,type,id,true)}
@@ -170,7 +174,7 @@ const ContasRacao=(()=>{
     if(t.kind==='claimRation'){
       const free=max(0,s.econ.hand(a)-s.econ.load(a.stock));
       const n=min(free,t.n,claimable(s,a,f,t.token),Social.allow(s,a,f,t.r,true));
-      if(n<=EPS){if(typeof Relatos!=='undefined')Relatos.finish(s,a,f,t,0);return 0}
+      if(n<=EPS){if(t.token&&free>EPS&&claimable(s,a,f,t.token)>EPS&&typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,t.token,a,false);if(typeof Relatos!=='undefined')Relatos.finish(s,a,f,t,0);return 0}
       const got=s.econ.draw(f.stock,t.r,n);a.stock[t.r]+=got;
       if(t.token)useMark(s,a,t.token,got);else q.ration-=got;
       Social.take(s,a,f,t.r,got,true);s.acc.flows.common+=got;if(typeof Relatos!=='undefined')Relatos.finish(s,a,f,t,got);
@@ -187,7 +191,7 @@ const ContasRacao=(()=>{
       const exists=type==='fund'?fund(s,id)?.built:type==='state'?state(s,id):group(s,id);
       if(exists)continue;
       t.dead=true;
-      const a=s.all[t.holder];if(a)a.tokens=a.tokens.filter(x=>x!==t);
+      const a=s.all[t.holder];if(a){a.tokens=a.tokens.filter(x=>x!==t);if(typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,t,a,false)}
       s.acc.defaults++;tally(s,'marcaContaPerdida');
     }
   }

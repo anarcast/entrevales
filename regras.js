@@ -563,13 +563,16 @@ const Regras = (() => {
         const m=s.all[id];if(!m||m.dead||!m.adult||m===lead)continue;
         const have=m.stock[T.good]+m.cave.stock[T.good];
         const unitPrice=ContasRacao.price(s,T.good);
+        if(typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s))T.unit=UnidadeConta.quote(s,'group',g.id,T.due*unitPrice,T.good);
         const marks=ContasRacao.payTax(s,m,'group',g.id,T.due*unitPrice)/unitPrice;
-        let pay=min(have,max(0,T.due-marks));if(s.econ.unit(T.good))pay=floor(pay+1e-9);
+        let pay=min(have,max(0,T.due-marks)),actualGood=0;if(s.econ.unit(T.good))pay=floor(pay+1e-9);
         if(pay>1e-9){
-          const x=s.econ.give(m,lead,T.good,pay);
+          const x=s.econ.give(m,lead,T.good,pay);actualGood=x;
           // O que está na caverna entra pelo estoque pessoal antes (use() consome os dois).
           s.acc.flows.tribute+=x;T.paid+=x;round+=x;
+          if(typeof UnidadeConta!=='undefined')UnidadeConta.flow(s,'group',g.id,T.good,x);
         }
+        if(T.unit&&actualGood+marks>1e-9&&typeof UnidadeConta!=='undefined')UnidadeConta.agreed(s,T.unit,m,lead);
         const lack=max(0,T.due-pay-marks);
         m.reg&&(m.reg.taxNeed=lack);
         if(lack>.05){
@@ -836,10 +839,12 @@ const Regras = (() => {
   // Quando o grupo tem um bem de tributo, as multas são contadas nele (S-D3): a unidade de conta passa a servir para o direito, não só para o imposto.
   function fineUnit(s,off,mon,fine){
     const R=s.reg,T=R?.tax?.[off.group];if(!T||s.cfg.tax===0||off.group<0)return 0;
-    const k=T.good,V=s.econ.values(off),r=(V.f||.6)/max(.1,V[k]||.6);
+    const selected=typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)?UnidadeConta.unitOf(s,'group',off.group):null;
+    const k=selected?.good||T.good,V=s.econ.values(off),r=selected?1/ContasRacao.price(s,k):(V.f||.6)/max(.1,V[k]||.6);
     let q=.6*fine*r;const have=off.stock[k]+off.cave.stock[k];q=min(q,have);if(s.econ.unit(k))q=floor(q+1e-9);
     if(q<=1e-9)return 0;
     const x=s.econ.give(off,mon,k,q);R.finesInUnit=(R.finesInUnit||0)+x;
+    if(x>0&&typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)){UnidadeConta.flow(s,'group',off.group,k,x);off.ultimaMulta=UnidadeConta.quote(s,'group',off.group,fine,k);UnidadeConta.agreed(s,off.ultimaMulta,off,mon)}
     return x/r;
   }
   // Dádiva competitiva (S-D7, potlatch): oferecer banquete rende mais quando há rival de status parecido que também oferece.

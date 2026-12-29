@@ -1884,7 +1884,7 @@ const Social = (() => {
             }else{
               q2=q1*price*Va[r1]/max(.01,Va.f);
               if(pay.authority&&q2>pay.authority.limit)continue;
-              const trust=(pay.authority?ContasRacao.factor(s,a,{authority:pay.authority,issuer:b.id}):rel(a,b.id))*(honorA?1.1:1);
+              const trust=(ContasRacao.factor(s,a,{authority:pay.authority,issuer:b.id})??rel(a,b.id))*(honorA?1.1:1);
               ua=q2*trust*Va.f*.8*s.cfg.utility-giveA;
               ub=getB-q2*Vb.f*.55*(1+.6*(1-b.social.betray));
             }
@@ -1902,9 +1902,10 @@ const Social = (() => {
     const {r1,q1,pay,q2}=best;
     const got=s.econ.use(a,r1,q1);b.stock[r1]+=got;
     if(mk)Marca.sold(s,a,b,r1,got);
-    let text;
+    let text,barterFrames=30;
     if(pay.kind==='good'){
       const back=s.econ.use(b,pay.r,q2);a.stock[pay.r]+=back;
+      if(typeof UnidadeConta!=='undefined')barterFrames=UnidadeConta.trade(s,a,b,r1,got,pay.r,back);
       if(best.fixed)SacraCirculacao.traded(s,port,a,b,got+back);
       if(mk)Marca.sold(s,b,a,pay.r,back);
       // A troca só depende da revenda se o valor de uso isolado não bastava.
@@ -1925,28 +1926,32 @@ const Social = (() => {
       text=a.name+' trocou '+fmt(got)+' de '+s.econ.GOODS[r1].name+' por '+fmt(back)+' de '+s.econ.GOODS[pay.r].name+' com '+b.name+'.';
       record(s,a,'trade');record(s,b,'trade');
     }else if(pay.kind==='tokens'){
-      if(Array.isArray(q2)){for(const t of q2)moveToken(s,t,b,a)}
-      else{const total=pay.list.reduce((v,t)=>v+t.value,0);let need=q2*total;
-        for(const t of pay.list.slice()){if(need<=EPS)break;moveToken(s,t,b,a);need-=t.value}}
+      const selected=Array.isArray(q2)?q2:[];
+      if(!Array.isArray(q2)){const total=pay.list.reduce((v,t)=>v+t.value,0);let need=q2*total;
+        for(const t of pay.list.slice()){if(need<=EPS)break;selected.push(t);need-=t.value}}
+      if(typeof UnidadeConta!=='undefined')barterFrames=UnidadeConta.trade(s,a,b,r1,got,null,0,selected.reduce((v,t)=>v+t.value,0));
+      for(const t of selected)moveToken(s,t,b,a);
       s.acc.flows.credit+=got;s.acc.tokenMoves++;s.acc.credTokenV=(s.acc.credTokenV||0)+got;
       text=a.name+' entregou '+fmt(got)+' de '+s.econ.GOODS[r1].name+' a '+b.name+' em troca de marcas de terceiros.';
     }else{
+      if(typeof UnidadeConta!=='undefined')barterFrames=UnidadeConta.trade(s,a,b,r1,got,null,0,q2);
       const mat=avail(b,'s')>=.06?'s':'w';const m=s.econ.use(b,mat,.06);s.acc.input[mat]+=m;
-      if(pay.authority)ContasRacao.create(s,b,a,{type:pay.authority.type,id:pay.authority.id},q2,mat);
-      else{const tok={id:s.tokens.length,issuer:b.id,holder:a.id,value:q2,born:s.frame,dead:false,mat};
-        s.tokens.push(tok);a.tokens.push(tok);}
+      let tok;
+      if(pay.authority)tok=ContasRacao.create(s,b,a,{type:pay.authority.type,id:pay.authority.id},q2,mat);
+      else{tok={id:s.tokens.length,issuer:b.id,holder:a.id,value:q2,born:s.frame,dead:false,mat};
+        s.tokens.push(tok);a.tokens.push(tok);if(typeof UnidadeConta!=='undefined')UnidadeConta.issued(s,tok,b,a);}
       s.acc.flows.credit+=got;s.acc.issued++;s.acc.credIssueV=(s.acc.credIssueV||0)+got;s.acc.credIssuedNominal=(s.acc.credIssuedNominal||0)+q2;
-      text=b.name+' recebeu '+fmt(got)+' de '+s.econ.GOODS[r1].name+' de '+a.name+' e deixou uma marca valendo '+fmt(q2)+' em comida.';
+      text=b.name+' recebeu '+fmt(got)+' de '+s.econ.GOODS[r1].name+' de '+a.name+' e deixou uma marca valendo '+(tok.unit?UnidadeConta.text(s,tok.unit):fmt(q2)+' em comida')+'.';
       s.emit('credit',b.id,s.rng()<.6?text:'',q2);text='';
     }
     tie(a,b,.25);observe(s,a,b.id,true,.3);observe(s,b,a.id,true,.3);
     if(typeof Polity!=='undefined')Polity.traded(s,a,b,r1,pay.kind==='good'?pay.r:pay.kind,got);
     if(text&&(s.rng()<.35))s.emit('trade',a.id,text,got);else if(text)s.emit('trade',a.id,'',got);
-    return true;
+    return typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)?barterFrames:true;
   }
   function moveToken(s,t,from,to){
     from.tokens=from.tokens.filter(x=>x!==t);
-    if(!t.authority&&t.issuer===to.id){t.dead=true;s.acc.redeemed++;s.acc.credRedeemV=(s.acc.credRedeemV||0)+(t.value||0);return} // #188
+    if(!t.authority&&t.issuer===to.id){t.dead=true;s.acc.redeemed++;s.acc.credRedeemV=(s.acc.credRedeemV||0)+(t.value||0);if(typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,t,from,true);return} // #188
     t.holder=to.id;to.tokens.push(t);
     ContasRacao.moved(s,t,from,to);
   }
@@ -1980,6 +1985,7 @@ const Social = (() => {
       s.emit('betray',issuer.id,issuer.name+' não honrou uma marca de '+holder.name+'.',0);
     }
     if(typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,holder,'pessoa',issuer.id,g.b&&paid+EPS>=tok.value);
+    if(typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,tok,holder,g.b&&paid+EPS>=tok.value);
     return {honored:g.b&&paid>EPS,paid};
   }
 
@@ -2053,13 +2059,13 @@ const Social = (() => {
     // BUSY_BARGAIN (SPEC #223.1): negociar prende os dois no lugar, sem produzir (a.wait faz a tick retornar). cfg.busyBargain=0 desliga; escala os frames.
     const hold=n=>{const k=s.cfg.busyBargain??1;if(!(k>0))return;const f=Math.round(n*k);a.wait=max(a.wait||0,f);b.wait=max(b.wait||0,f);const t=s.tot??={};t.busyFrames=(t.busyFrames||0)+2*f;t.busyEvents=(t.busyEvents||0)+1};
     if(market){
-      if(barter(s,a,b)||barter(s,b,a)){hold(30);return}
+      const traded=barter(s,a,b)||barter(s,b,a);if(traded){hold(typeof traded==='number'?traded:30);return}
       // Sem coincidência de desejos: ficaram conversando à toa (custo de busca).
       hold(6);const t=s.tot??={};t.busyMiss=(t.busyMiss||0)+1;
     }
     if(mating(s,a,b))return;
     if(typeof Polity!=='undefined'&&Polity.encounter(s,a,b))return;
-    if(!market&&(barter(s,a,b)||barter(s,b,a))){hold(30);return}
+    if(!market){const traded=barter(s,a,b)||barter(s,b,a);if(traded){hold(typeof traded==='number'?traded:30);return}}
     if(s.rng()<.4){const gp=proposeGroup(s,a,b)||proposeGroup(s,b,a);if(gp){hold(30);s.pacts.push(gp);startPact(s,gp,s.all[gp.a],s.all[gp.b]);s.emit('pact',a.id,'',0,(a.x+b.x)/2,(a.y+b.y)/2);return}}
     const count=x=>s.pacts.filter(p=>(p.ga==null&&p.a===x.id)||(p.gb==null&&p.b===x.id)).length;
     // O mesmo par pode somar pactos de tipos diferentes (socorro e proteção, por exemplo), até três.

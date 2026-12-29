@@ -756,6 +756,7 @@ const Analysis = (() => {
       if(kind==='labor')return ({wage:'trabalho assalariado',captive:'trabalho cativo',guard:'guarda paga'})[id]||'Trabalho: '+id;
       if(kind==='credit')return 'Crédito '+(id==='fiat'?'fiduciário':id);
       if(kind==='regime'||kind==='contas')return (kind==='regime'?'Regime ':'Contas ')+key.slice(kind.length+1);
+      if(kind==='unidade')return 'Unidade de conta '+key.slice(kind.length+1);
       return kind+': '+id;
     };
     const rows=[...beliefs.values()].map(x=>({ ...x,mean:x.sum/x.n,trust:x.trust/x.n,label:entityName(x.key)}))

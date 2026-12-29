@@ -62,7 +62,7 @@ const Estratos=(()=>{
     for(const r of views(s,a)){
       const k=r.k,own=a.stock[k]+a.cave.stock[k];
       if(s.econ.GOODS[k].inactive)continue;
-      V[k]=max(V[k],min(2,V.f)*r.liquid*1.5/(1+.35*own));
+      V[k]=max(V[k],min(2,V.f)*r.liquid*(typeof UnidadeConta!=='undefined'?UnidadeConta.durableFactor(s,a,k):1)*1.5/(1+.35*own));
     }
   }
   function movement(s,from,to,k,n,indirect){
@@ -81,6 +81,7 @@ const Estratos=(()=>{
       (to.resale??=new Map()).set(k,{at:s.frame,source:from.id,n});
       s.acc.forResale=(s.acc.forResale||0)+1;
     }
+    if(typeof UnidadeConta!=='undefined')UnidadeConta.durable(s,k,from,to,pass);
     const fact={id:P.dealSerial=(P.dealSerial||0)+1,at:s.frame,k,buyer:to.id,pass:!!pass};
     for(const a of s.agents){
       if(a===from||a===to||Math.hypot(a.x-from.x,a.y-from.y)<85)remember(s,a,fact,1);

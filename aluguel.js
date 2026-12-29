@@ -39,10 +39,11 @@ const Aluguel = (() => {
       if(!l||l.dead||!a||a.dead){endLease(s,ls,'morte');continue}
       if(s.tick<ls.next)continue;
       ls.next+=PERIOD;ls.n++;
+      if(typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)&&!ls.unit)ls.unit=UnidadeConta.quote(s,ls.reg!=null?'house':'pessoa',ls.reg??l.id,ls.rent);
       const x=min(ls.rent,foodOf(s,a));
       let paid=0;
-      for(const k of s.econ.FOOD){if(paid>=ls.rent-1e-9)break;const g=s.econ.give(a,l,k,min(ls.rent-paid,a.stock[k]||0));paid+=g}
-      tally(s,'aluguelPago',paid);
+      for(const k of s.econ.FOOD){if(paid>=ls.rent-1e-9)break;const g=s.econ.give(a,l,k,min(ls.rent-paid,a.stock[k]||0));paid+=g;if(g>0&&typeof UnidadeConta!=='undefined')UnidadeConta.flow(s,ls.reg!=null?'house':'pessoa',ls.reg??l.id,k,g)}
+      tally(s,'aluguelPago',paid);if(paid>0&&ls.unit&&typeof UnidadeConta!=='undefined')UnidadeConta.agreed(s,ls.unit,a,l);
       if(paid>=ls.rent-.05){ls.miss=0;Social.observe(s,l,a.id,true,.15)}
       else{
         ls.miss++;tally(s,'aluguelFalta');
@@ -76,6 +77,7 @@ const Aluguel = (() => {
       const rent=base*(1.2-.5*min(1,br))*(h?.9:1);
       const prev=move(s,a,best.cave);
       const ls={id:B.serial++,L:best.id,T:a.id,rent,prev,t0:s.tick,next:s.tick+PERIOD,n:0,miss:0,term:h?6:3,reg:h?h.id:null,done:false};
+      if(typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)){ls.unit=UnidadeConta.quote(s,h?'house':'pessoa',h?.id??best.id,rent);UnidadeConta.agreed(s,ls.unit,a,best)}
       B.leases.push(ls);a.lease=ls;taken.add(a.id);taken.add(best.id);
       tally(s,'aluguelN');if(h){tally(s,'aluguelRegistrado');h.leases=(h.leases||0)+1}
       s.emit('rule',a.id,a.name+' alugou lugar na caverna de '+best.name+(h?', com o contrato registrado na casa de tabuletas':'')+'.',1,best.cave.x,best.cave.y);
