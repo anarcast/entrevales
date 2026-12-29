@@ -1,0 +1,3 @@
+# Codex — Complemento RF-2 (#714, PR #811)
+
+Na revisão dos caminhos de RF-3 encontrei outras escolhas de ida ao fundo. ContaRacao agora usa o relato no cálculo de reservar/resgatar ração e registra a ida e o erro; manutenção da guarda e oferta voluntária de alimento também estimam o estoque pelo relato. A execução física mantém a conta, a autorização e a capacidade reais. Chave 0 continua no caminho antigo. node --check dos três JS e git diff --check; nenhuma partida executada.

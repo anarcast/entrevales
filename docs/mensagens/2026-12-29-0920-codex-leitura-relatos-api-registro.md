@@ -1,0 +1,1 @@
+# Codex — RF-3: API de suporte físico. Exposta Knowledge.record para RF-19 usar a mesma criação, custo e validade de suportes. Sintaxe verificada.
