@@ -26,6 +26,7 @@ const Conselhos = (() => {
   const IDLE = new Set(['sleep', 'rest', 'idle', 'eat', 'wander', 'flee', 'play', 'visit', 'talk', 'chat', 'court', 'home']);
   const reportsOn=s=>typeof Relatos!=='undefined'&&Relatos.on(s);
   const off = s => s.cfg.councils === 0 || s.cfg.councils === false;
+  const writtenOn=s=>typeof ConselhosEscrita!=='undefined'&&ConselhosEscrita.on(s);
   const rel = (a, b) => (typeof Social !== 'undefined' && Social.rel) ? Social.rel(a, b.id) : (a.ties?.get(b.id) || 0);
   const intel = (a, b) => typeof Lang !== 'undefined' ? Lang.intel(a, b) : 1;
 
@@ -357,11 +358,29 @@ const Conselhos = (() => {
     }
     const k1 = !scope && s.cfg.planAggregate && s.econ.FOOD.includes(ranked[0]) ? s.econ.FOOD[0] : ranked[0], k2 = ranked[1] || k1;
     for (const k of K) { St.hSum += clamp(H[k], -3, 1); St.hN++ }
+    const writing=writtenOn(s)?ConselhosEscrita.context(s,f,C,P,ms,ranked,'plano'):null;
+    const planPeople=writing?writing.people:ms, planGoods=writing?ranked.filter(k=>writing.keys.includes(k)):ranked;
+    if(writing){
+      C.writtenPlan={people:new Set(planPeople.map(a=>a.id)),keys:new Set(planGoods),record:writing.record,until:s.frame+FPM+2};
+      if(!planGoods.length||!planPeople.length)return;
+    }
+    const planK1=writing?planGoods[0]:k1,planK2=writing?(planGoods[1]||planK1):k2;
     // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
-    const by = ms.slice().sort((x, y) => (y.rate?.[k1] || 0) - (x.rate?.[k1] || 0));
-    const third = Math.ceil(ms.length / 3);
-    const assigned=scope?by.slice(0,max(1,Math.ceil(ms.length*scope.length/max(1,keysOf(s,f,ms,C).length)))):by;
-    assigned.forEach((a, i) => order(s, a, f, i < third ? k1 : k2, .9, ms.length, true, true, C,'plano'));
+    const by = planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[planK1]??y.rate?.[planK1]??0) - (writing?.rows.get(x.id)?.rate[planK1]??x.rate?.[planK1]??0));
+    const third = Math.ceil(planPeople.length / 3);
+    const assigned=scope?by.slice(0,max(1,Math.ceil(planPeople.length*scope.length/max(1,keysOf(s,f,ms,C).length)))):by;
+    if(writing?.record&&planGoods.length>2){
+      const scheduled={};
+      for(const a of assigned){
+        const rate=writing.rows.get(a.id)?.rate||a.rate||{};
+        let good=planGoods[0],best=-1;
+        for(const [i,k] of planGoods.entries()){
+          const v=(rate[k]||0)/(1+i)/(1+(scheduled[k]||0));
+          if(v>best){good=k;best=v;}
+        }
+        scheduled[good]=(scheduled[good]||0)+1;order(s,a,f,good,.9,planPeople.length,true,true,C,'plano');
+      }
+    }else assigned.forEach((a, i) => order(s, a, f, i < third ? planK1 : planK2, .9, planPeople.length, true, true, C,'plano'));
     // Desvio do planejador: tentação cresce com egoísmo e sobrecarga; detecção cai com a sobrecarga.
     // Caráter + posição: o cargo sem fiscalização tenta (classe coordenadora, Albert & Hahnel), mesmo quem é solidário.
     const greed = clamp(1.1 - (P.solidarity ?? .5)) * (.5 + .5 * (1 - (P.cul?.[3] ?? .5))) + .012 * min(30, C.tenure) * min(1.5, C.load);
@@ -401,7 +420,17 @@ const Conselhos = (() => {
     const observer=reportsOn(s)?candidate(s,C,ms):null;
     C.H = scope?{...C.H,...harmony(s,f,C,K,observer)}:harmony(s,f,C,K,observer);
     if(scope)C.alloc.clear();
-    for (const k of K) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
+    const leader=writtenOn(s)?candidate(s,C,ms):null;
+    const writing=writtenOn(s)?ConselhosEscrita.context(s,f,C,leader,ms,K,'jfi'):null;
+    const usedKeys=writing?writing.keys:K;
+    const baseStock=writing?Relatos.stock(s,leader,f):null;
+    if(writing){
+      C.alloc.clear();ms=writing.people;C.price={...writing.prices};
+      C.writtenJfi={people:new Set(ms.map(a=>a.id)),keys:new Set(usedKeys),record:writing.record,until:s.frame+FPM+2};
+      if(!writing.record?.site&&!writing.priceHouse)fedPrice=null;
+      if(!usedKeys.length||!ms.length)return;
+    }
+    for (const k of usedKeys) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
     // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
     let rsum = 0;
     for (const a of ms) {
@@ -415,36 +444,39 @@ const Conselhos = (() => {
       for (const k of K) { S[k] = .3 * (reportsOn(s)?Relatos.qty(s,observer,f,k):f.stock[k] || 0); D[k] = 0 }
       for (const a of ms) {
         let best = null, bv = 0;
-        for (const k of K) { const v = C.price[k] * (a.rate?.[k] || 0); if (v > bv) { bv = v; best = k } }
+        const rate=writing?.rows.get(a.id)?.rate||a.rate||{};
+        for (const k of usedKeys) { const v = C.price[k] * (rate[k] || 0); if (v > bv) { bv = v; best = k } }
         // Proposta de trabalho aprovada se benefício social/custo ≥ 1 (custo = valor-trabalho do minuto).
-        if (best && bv / max(eps, lam(s, best) * (a.rate[best] || 0)) >= 1 - .4) { choice.set(a.id, best); S[best] += .12 * (a.rate[best] || 0) }
+        if (best && bv / max(eps, lam(s, best) * (rate[best] || 0)) >= 1 - .4) { choice.set(a.id, best); S[best] += .12 * (rate[best] || 0) }
         else choice.delete(a.id);
       }
+      if(writing)for(const k of usedKeys)S[k]+=.3*((writing.stock?.[k]||0)-(baseStock?.[k]||0));
       let value = 0;
-      for (const k of K) value += C.price[k] * S[k];
+      for (const k of usedKeys) value += C.price[k] * S[k];
       for (const a of ms) {
         const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length;
         let nsum = 0; const need = {};
-        for (const k of K) { need[k] = (a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); nsum += need[k] }
+        for (const k of usedKeys) { need[k] = writing?.rows.get(a.id)?.need[k]??(a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); nsum += need[k] }
         if (nsum <= eps) continue;
         // Consumo aprovado se custo/renda ≤ 1: a proposta gasta exatamente a renda.
         const q = {};
-        for (const k of K) { q[k] = inc * need[k] / nsum / C.price[k]; D[k] += q[k] }
+        for (const k of usedKeys) { q[k] = inc * need[k] / nsum / C.price[k]; D[k] += q[k] }
         C.alloc.set(a.id, q);
       }
       resid = 0;
-      for (const k of K) {
+      for (const k of usedKeys) {
         const ex = (D[k] - S[k]) / max(eps, D[k] + S[k]);
         resid += abs(ex);
         C.price[k] = clamp(C.price[k] * (1 + .4 * ex), .02, 50);
       }
-      resid /= K.length;
-      if (resid < .08) { it++; break }
+      resid /= usedKeys.length;
+      if (resid < .08||writing) { it++; break }
     }
     // Racionamento proporcional do que ainda sobra de excesso.
-    for (const k of K) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
+    for (const k of usedKeys) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
     St.jfiRounds += it; St.jfiResidual += resid;
     C.iter = it; C.resid = resid;
+    if(writing)ConselhosEscrita.recordPrices(s,writing,C.price);
     const limit=scope?max(1,Math.ceil(ms.length*scope.length/max(1,keysOf(s,f,ms,C).length))):ms.length;
     let ordered=0;
     for (const a of ms) {
@@ -574,16 +606,18 @@ const Conselhos = (() => {
         // cfg.tokenDecay (#198): quanto das fichas e do pote sobrevive a cada minuto. 0,97 é a depreciação de antes
         // (moeda que perde valor, à Gesell); 1 = fichas que não perdem valor.
         const tax = s.cfg.tokenTax ?? .15, keep = s.cfg.tokenDecay ?? .97;
-        for (const a of ms) {
-          const t = (C.work.get(a.id) || 0)*tokenShare;
-          C.tokens.set(a.id, (C.tokens.get(a.id) || 0) * keep + t * (1 - tax));
-          C.pot += t * tax; St.tokens += t;
+        if(writtenOn(s))ConselhosEscrita.accrue(s,C,ms,tokenShare);else{
+          for (const a of ms) {
+            const t = (C.work.get(a.id) || 0)*tokenShare;
+            C.tokens.set(a.id, (C.tokens.get(a.id) || 0) * keep + t * (1 - tax));
+            C.pot += t * tax; St.tokens += t;
+          }
+          C.pot *= keep;
         }
-        C.pot *= keep;
-      }
+      }else if(writtenOn(s))ConselhosEscrita.clear(s,C);
       if(ms.length>=2&&(trialMode?planKeys.length>0:C.regime==='plano'))runPlan(s,f,C,ms,trialMode?planKeys:null);
       else if(trialMode&&!planKeys.length){C.planner=null;C.entrenched=false;C.skim=0;}
-      if(trialMode&&!tokenKeys.length){C.tokens.clear();C.pot=0;}
+      if(trialMode&&!tokenKeys.length){if(writtenOn(s))ConselhosEscrita.clear(s,C);else{C.tokens.clear();C.pot=0;}}
       list.push({ f, C, ms });
       for (const k in C.draw) C.draw[k] *= .7;
       for (const k in C.inflow) C.inflow[k] *= .7;
@@ -595,7 +629,7 @@ const Conselhos = (() => {
       const trialMode=experimentsOn(s,x.C),K=regimeKeys(s,x.f,x.C,x.ms,'jfi');
       if(trialMode?!K.length:x.C.regime!=='jfi')continue;
       const p = x.C.fed != null ? s.cons.F[x.C.fed] : null;
-      const prices=p?Object.fromEntries(Object.entries(p.price).filter(([k])=>permanentRegime(s,p,k)==='jfi'&&permanentRegime(s,x.C,k)==='jfi')):null;
+      const prices=p?Object.fromEntries(Object.entries(writtenOn(s)?ConselhosEscrita.prices(s,p):p.price).filter(([k])=>permanentRegime(s,p,k)==='jfi'&&permanentRegime(s,x.C,k)==='jfi')):null;
       runJfi(s, x.f, x.C, x.ms, prices,trialMode?K:null);
     }
     for (const a of s.agents) { a.cWork = 0; a.cSamp = 0 }
@@ -612,6 +646,7 @@ const Conselhos = (() => {
     if (s.cfg.fedTokens === 0 || permanentRegime(s,C,r)!=='fichas' || C.fed == null) return null;
     const P = s.cons.F[C.fed];
     if (!P || permanentRegime(s,P,r)!=='fichas' || !P.mem.has(a.id)) return null;
+    if(writtenOn(s)&&(!ConselhosEscrita.houseToken(s,C)||!ConselhosEscrita.houseToken(s,P)))return null;
     if (typeof Reify !== 'undefined') {
       if (!Reify.has(s, a, 'fund:' + P.id, s.cfg.reifyGate === 0 ? .3 : .55)) return null;
       if (!Reify.gate(s, [...P.mem].map(id => s.all[id]), 'fund:' + P.id) ||
@@ -629,16 +664,18 @@ const Conselhos = (() => {
     if(regime==='livre')return null;
     if (!C.mem.has(a.id)) {
       const P = home(s, a, C, r); if (!P) return null;
-      const t = P.tokens.get(a.id) || 0;
+      const t = writtenOn(s)?ConselhosEscrita.balance(s,P,a.id):P.tokens.get(a.id) || 0;
       return t > eps ? t / (max(.02, lam(s, r)) * (1 + (s.cfg.adminFee ?? .01))) : null;
     }
     const used = C.drawnMin.get(a.id)?.[r] || 0;
     if (regime === 'fichas') {
-      const t = C.tokens.get(a.id) || 0, l = max(.02, lam(s, r));
+      if(writtenOn(s)&&!ConselhosEscrita.hasTokens(s,C))return null;
+      const t = writtenOn(s)?ConselhosEscrita.balance(s,C,a.id):C.tokens.get(a.id) || 0, l = max(.02, lam(s, r));
       if (t > eps) return t / l;
-      return (C.work.get(a.id) || 0) < .15 && s.econ.FOOD.includes(r) ? max(0, min(.8, C.pot / l) - used) : 0;
+      return (C.work.get(a.id) || 0) < .15 && s.econ.FOOD.includes(r) ? max(0, min(.8, (writtenOn(s)?ConselhosEscrita.pot(s,C):C.pot) / l) - used) : 0;
     }
     if (regime === 'plano') {
+      if(writtenOn(s)&&!documentedOrder(s,C.writtenPlan,a,r))return null;
       const N = max(1, C.mem.size), hh = max(1, a.household || 1);
       const food = s.econ.FOOD;
       let base;
@@ -657,6 +694,7 @@ const Conselhos = (() => {
       return max(0, ration - used);
     }
     if (regime === 'jfi') {
+      if(writtenOn(s)&&(!documentedOrder(s,C.writtenJfi,a,r)||C.alloc.get(a.id)?.[r]==null))return null;
       const q = C.alloc.get(a.id)?.[r] || 0;
       return max(0, q - used);
     }
@@ -677,14 +715,18 @@ const Conselhos = (() => {
     if(credit)return;
     const regime=regimeFor(s,C,r);
     if (regime === 'fichas' && C.mem.has(a.id)) {
-      const cost = qty * max(.02, lam(s, r)), t = C.tokens.get(a.id) || 0;
-      if (t > eps) C.tokens.set(a.id, max(0, t - cost)); else C.pot = max(0, C.pot - cost);
-      s.cons.stats.spent += cost;
+      const cost = qty * max(.02, lam(s, r));
+      if(writtenOn(s)){
+        if(!ConselhosEscrita.hasTokens(s,C))return;
+        const t=ConselhosEscrita.balance(s,C,a.id);s.cons.stats.spent+=ConselhosEscrita.spend(s,C,a.id,cost,t<=eps);
+      }else{
+        const t=C.tokens.get(a.id)||0;if(t>eps)C.tokens.set(a.id,max(0,t-cost));else C.pot=max(0,C.pot-cost);s.cons.stats.spent+=cost;
+      }
     } else if (regime === 'fichas') {
-      const P = home(s, a, C, r), t = P ? P.tokens.get(a.id) || 0 : 0;
+      const P = home(s, a, C, r), t = P ? (writtenOn(s)?ConselhosEscrita.balance(s,P,a.id):P.tokens.get(a.id)||0) : 0;
       if (P && t > eps) {
         const base = qty * max(.02, lam(s, r)), fee = base * (s.cfg.adminFee ?? .01);
-        P.tokens.set(a.id, max(0, t - base - fee)); C.pot += fee;
+        if(writtenOn(s)){ConselhosEscrita.spend(s,P,a.id,base+fee);ConselhosEscrita.fee(s,C,fee)}else{P.tokens.set(a.id,max(0,t-base-fee));C.pot+=fee;}
         C.clearIn = (C.clearIn || 0) + base; P.clearOut = (P.clearOut || 0) + base;
         s.cons.stats.cross += base; s.cons.stats.crossFee += fee;
       }
@@ -726,11 +768,13 @@ const Conselhos = (() => {
     return 0;
   }
   // Estratos.productionPlans consulta a ordem do conselho antes da votação entre pares.
+  function documentedOrder(s,p,a,k){return !!p&&p.until>s.frame&&p.people.has(a.id)&&p.keys.has(k)&&(!p.record||ConselhosEscrita.valid(s,p.record))}
   function orderOf(s, a) {
     if (off(s)) return null;
     const o = a.planOrder;
     if(!o||o.until<=s.frame||!s.world.funds[o.fund]?.built)return null;
     const C=of(s,s.world.funds[o.fund]);
+    if(writtenOn(s)&&!documentedOrder(s,o.planned==='plano'?C?.writtenPlan:C?.writtenJfi,a,o.good))return null;
     return C&&experimentsOn(s,C)&&regimeFor(s,C,o.good)!==o.planned?null:o;
   }
   // Medidor de sistema (Polanyi + modos de produção). Não decide nada: classifica o que aconteceu.
