@@ -736,7 +736,11 @@ const Analysis = (() => {
     const living=s.agents.filter(a=>!a.dead),theta=Reify.THETA||.55,beliefs=new Map();
     for(const a of living)for(const [key,b] of Object.entries(a.instBelief||{})){
       if(!b||!Number.isFinite(b.s))continue;
-      const x=beliefs.get(key)||{key,n:0,sum:0,trust:0,believers:0,old:0};
+      const x=beliefs.get(key)||{key,n:0,sum:0,trust:0,believers:0,old:0,fontes:{}};
+      if(s.cfg.reifyPratica!==0){
+        let attributed=0;for(const [k,v] of Object.entries(b.fontes||{})){x.fontes[k]=(x.fontes[k]||0)+v;attributed+=v}
+        if(b.s>attributed)x.fontes.anterior=(x.fontes.anterior||0)+b.s-attributed;
+      }
       x.n++;x.sum+=b.s;x.trust+=b.trust||0;x.old+=b.old||0;if(b.s>=theta)x.believers++;
       beliefs.set(key,x);
     }
@@ -766,7 +770,7 @@ const Analysis = (() => {
       const levels=rows.map(x=>({label:x.label,value:Reify.level(s,people,x.key).s})).sort((a,b)=>b.value-a.value);
       return {name:g.name,n:levels.filter(x=>x.value>=theta).length,top:levels.filter(x=>x.value>=theta).slice(0,2)};
     });
-    const table=rows.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Ente reconhecido</th><th>Convicção média</th><th>Pessoas acima de ${pct(theta)}</th><th>Confiança</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="text-align:left"><b>${safe(x.label)}</b><br><small>${safe(x.key)}</small></td><td>${pct(x.mean)}</td><td>${x.believers}/${living.length}</td><td>${pct(x.trust)}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há crenças institucionais registradas. Pactos, grupos, fundos, Estados, trabalho, crédito, casas, entidades religiosas e troncos morais podem ser reconhecidos com o uso e a transmissão entre pessoas.');
+    const table=rows.length?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Ente reconhecido</th><th>Convicção média</th><th>Pessoas acima de ${pct(theta)}</th><th>Confiança</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="text-align:left"><b>${safe(x.label)}</b><br><small>${safe(x.key)}</small>${s.cfg.reifyPratica!==0&&x.sum>0&&Object.keys(x.fontes).length?'<br><small>'+Object.entries(x.fontes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>safe(ReifyPratica.labels[k]||k)+' '+pct(v/x.sum)).join(' · ')+'</small>':''}</td><td>${pct(x.mean)}</td><td>${x.believers}/${living.length}</td><td>${pct(x.trust)}</td></tr>`).join('')}</tbody></table></div>`:help('Ainda não há crenças institucionais registradas. Pactos, grupos, fundos, Estados, trabalho, crédito, casas, entidades religiosas e troncos morais podem ser reconhecidos com o uso e a transmissão entre pessoas.');
     return `<div class="an-inset"><div>Entes observados<b>${rows.length}</b></div><div>Crentes fortes<b>${s.reify.reificadas||0}</b></div><div>Chaves de crença<b>${s.reify.chaves||0}</b></div><div>Limiar de reificação<b>${pct(theta)}</b></div></div>
       <section class="an-block an-gap"><h3>Entes e crenças</h3>${help('Cada linha é uma instituição ou entidade que pelo menos alguém reconhece. Convicção média inclui também os agentes sem crença; “crentes fortes” exige '+pct(theta)+'. Confiança mede se a crença ainda é considerada confiável.')}${table}</section>
       <section class="an-block an-gap"><h3>Entes por categoria</h3>${kindRows.join('')||help('Sem categorias reconhecidas ainda.')}<div class="an-break"></div><h3>Doutrinas coletivas</h3>${doctrineTable}</section>
