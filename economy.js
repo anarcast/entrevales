@@ -1868,7 +1868,7 @@ const Economy = (() => {
     if(typeof Combate!=='undefined')Combate.tick(s,a,combatReplace);
     if(s.tampaN&&a.task&&Tampa.segura(s,a,release))return;
     if(a.wait>0){a.wait--;a.walking=false;return}
-    if(!a.task)assign(s,a,a.queue.shift()||choose(s,a));
+    if(!a.task)assign(s,a,a.queue.shift()||(typeof CustosTroca!=='undefined'?CustosTroca.next(s,a):null)||choose(s,a));
     const t=a.task;
     const pursuing=typeof AtaqueRapido!=='undefined'&&AtaqueRapido.mobile(s,t);
     if(t.phase==='walk'&&pursuing&&!t.site.dead&&AtaqueRapido.inRange(a,t,s)){
