@@ -348,17 +348,17 @@ const Conselhos = (() => {
     C.H = H;
     const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]);
     if (!ranked.length) return;
-    let k1 = !scope && s.cfg.planAggregate && s.econ.FOOD.includes(ranked[0]) ? s.econ.FOOD[0] : ranked[0], k2 = ranked[1] || k1;
+    const k1 = !scope && s.cfg.planAggregate && s.econ.FOOD.includes(ranked[0]) ? s.econ.FOOD[0] : ranked[0], k2 = ranked[1] || k1;
+    for (const k of K) { St.hSum += clamp(H[k], -3, 1); St.hN++ }
     const writing=writtenOn(s)?ConselhosEscrita.context(s,f,C,P,ms,ranked,'plano'):null;
     const planPeople=writing?writing.people:ms, planGoods=writing?ranked.filter(k=>writing.keys.includes(k)):ranked;
     if(writing){
       C.writtenPlan={people:new Set(planPeople.map(a=>a.id)),keys:new Set(planGoods),record:writing.record,until:s.frame+FPM+2};
       if(!planGoods.length||!planPeople.length)return;
-      k1=planGoods[0];k2=planGoods[1]||k1;
     }
-    for (const k of K) { St.hSum += clamp(H[k], -3, 1); St.hN++ }
+    const planK1=writing?planGoods[0]:k1,planK2=writing?(planGoods[1]||planK1):k2;
     // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
-    const by = planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[k1]??y.rate?.[k1]??0) - (writing?.rows.get(x.id)?.rate[k1]??x.rate?.[k1]??0));
+    const by = planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[planK1]??y.rate?.[planK1]??0) - (writing?.rows.get(x.id)?.rate[planK1]??x.rate?.[planK1]??0));
     const third = Math.ceil(planPeople.length / 3);
     const assigned=scope?by.slice(0,max(1,Math.ceil(planPeople.length*scope.length/max(1,keysOf(s,f,ms,C).length)))):by;
     if(writing?.record&&planGoods.length>2){
@@ -372,7 +372,7 @@ const Conselhos = (() => {
         }
         scheduled[good]=(scheduled[good]||0)+1;order(s,a,f,good,.9,planPeople.length,true,true,C,'plano');
       }
-    }else assigned.forEach((a, i) => order(s, a, f, i < third ? k1 : k2, .9, planPeople.length, true, true, C,'plano'));
+    }else assigned.forEach((a, i) => order(s, a, f, i < third ? planK1 : planK2, .9, planPeople.length, true, true, C,'plano'));
     // Desvio do planejador: tentação cresce com egoísmo e sobrecarga; detecção cai com a sobrecarga.
     // Caráter + posição: o cargo sem fiscalização tenta (classe coordenadora, Albert & Hahnel), mesmo quem é solidário.
     const greed = clamp(1.1 - (P.solidarity ?? .5)) * (.5 + .5 * (1 - (P.cul?.[3] ?? .5))) + .012 * min(30, C.tenure) * min(1.5, C.load);
