@@ -70,6 +70,7 @@ const Consignacao = (() => {
       if(s.econ.FOOD.reduce((v,f)=>v+have(b,f)*(Vb[f]||.5),0)<cost*q+2)continue;
       if(pay(s,b,k,Vb,Vb,cost*q)<cost*q-.05)continue;
       s.econ.give(k,b,c.g,q);c.sold+=q;
+      if(typeof UnidadeConta!=='undefined'){UnidadeConta.flow(s,'mercador',k.id,c.g,q);UnidadeConta.flow(s,'pessoa',k.id,c.g,q);}
       pay(s,k,p,s.econ.values(k),s.econ.values(k),c.pmin*q);
       B.lots.push({B:b.id,g:c.g,q,cost,M:best.j,until:s.tick+40,done:false});busy.add(b.id);
       tally(s,'mercadorCompra',q);tally(s,'consigVenda',q);vaiPara(s,b,s.pol.markets[best.j]);

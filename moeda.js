@@ -51,7 +51,7 @@ const Moeda = (() => {
       if (M.hist.length > 120) M.hist.shift();
     }
   }
-  function summary(s) { const { _last, ev, hist, ...r } = s.moeda || {}; return r }
+  function summary(s) { const { _last, ev, hist, ...r } = s.moeda || {}; return typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)?{...r,unidades:UnidadeConta.summary(s)}:r }
   return { init, minute, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Moeda', ordem: 100, mod: Moeda });

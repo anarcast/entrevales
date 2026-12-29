@@ -1,0 +1,8 @@
+# Codex — CT-12 (#656), unidade de conta e aceitação
+
+- Dependências CT-6 #820 e CT-10 #821. Unidade de conta escolhida pelo volume dos bens que de fato entram e saem, com equivalência e cotação explícitas. Fundos, Estado, grupo, casa de registros, mercador e pessoa podem ter referências distintas.
+- Marcas, tributo, multa, aluguel e compra a crédito guardam a denominação escolhida, com valor canônico em comida usado pela contabilidade anterior. Nenhuma bolsa ou unidade de valor é criada pela conversão.
+- O usuário da marca aprende ao passar adiante, resgatar, pagar tributo ou ter a marca recusada. Testemunha próxima aprende menos. Emissor desaparecido ou reserva pequena diante do saldo circulante reduz a aceitação. Bem durável reutiliza a prova de revenda de Estratos.
+- Troca na qual os dois conhecem a mesma referência e equivalência poupa dois trechos reais de conversa (12 quadros), com medida no total. Chave cfg.unidadeConta=0 conserva o fluxo antigo. Painel mostra referência, marcas denominadas, aluguel e última cotação.
+- Arquivos: unidade-conta.js, social.js, conta-racao.js, estado.js, regras.js, aluguel.js, consignacao.js, estratos.js, moeda.js, app.js, analysis.js, menu-familias.js.
+- Verificação: sintaxe, build e diff; contrato isolado de referência, saldo nominal, aceitação, emissão excessiva, morte, bem durável, conversa curta e desligamento. Cenários de partidas e medidas completas mantidos para a aceitação futura, conforme pedido do usuário de não fazer baterias.

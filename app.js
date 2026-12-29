@@ -919,7 +919,7 @@ function describe(o){
   if(!pinned){pin.hidden=true;return}
   const d=describe(pinned);
   const close=`<button data-unpin aria-label="Fechar">${icon('close',16)}</button></div>`;
-  pin.innerHTML=(pinned.type==='agent'?d.head+close:`<div class="avatar">${d.head}${close}`)+d.body+Lugares.painel(sim,pinned,esc)+
+  pin.innerHTML=(pinned.type==='agent'?d.head+close:`<div class="avatar">${d.head}${close}`)+d.body+Lugares.painel(sim,pinned,esc)+UnidadeConta.painel(sim,pinned,esc)+
     (pinned.type==='agent'?`<button class="follow" data-follow>${following?'Parar de seguir':'Seguir com a câmera'}</button>`:'');
   pin.hidden=false;
 }
