@@ -743,8 +743,9 @@ const Social = (() => {
     if(direito){const t=s.tot??={};t.prevRacao=(t.prevRacao||0)+1}
     ContasRacao.take(s,a,f,r,qty,credit);
     if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
+    const legal=credit||direito||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
+    if(typeof ReifyRegimes!=='undefined')ReifyRegimes.partilha(s,a,f,r,qty,legal,credit);
     if(!f.accessRule)return;
-    const legal=credit||direito||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     tally(s,a,legal,f.accessRule);
     if(!legal)witnesses(s,a,f,false,.6);
   }
@@ -1978,6 +1979,7 @@ const Social = (() => {
       tally(s,issuer,false,honor);
       s.emit('betray',issuer.id,issuer.name+' não honrou uma marca de '+holder.name+'.',0);
     }
+    if(typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,holder,'pessoa',issuer.id,g.b&&paid+EPS>=tok.value);
     return {honored:g.b&&paid>EPS,paid};
   }
 
