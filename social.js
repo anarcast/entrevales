@@ -708,7 +708,8 @@ const Social = (() => {
     while(list.length&&list[0].frame<=s.frame-FPM)list.shift();
     return list.reduce((v,x)=>v+x.qty,0);
   }
-  function allow(s,a,f,r,credit=false){
+  function allow(s,a,f,r,credit=false,known=null){
+    const stock=known||f.stock;
     if(!f.built)return 0;
     decay(s,a);
     for(const g of f.guards)if(g!==a&&blocks(s,g,a,f))return 0;
@@ -716,13 +717,13 @@ const Social = (() => {
       const members=s.agents.filter(b=>b.group===f.group);
       if(hasRule(s,'boycott',members[0]||a)&&members.filter(b=>cheater(b,a.id)).length>members.length*.3)return 0;
     }
-    if(credit)return f.stock[r]||0;
-    if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r));if(p>0)return p}
-    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r);if(c!=null)return clamp(c,0,f.stock[r])}
+    if(credit)return stock[r]||0;
+    if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r),known);if(p>0)return known?min(p,stock[r]||0):p}
+    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return clamp(c,0,stock[r]||0)}
     if(ratio(a,f,r)+1e-8<f.quota.min)return 0;
-    if(f.quota.cap>=1)return f.stock[r];
+    if(f.quota.cap>=1)return stock[r]||0;
     const drawn=usedFund(s,a,f,r);
-    return clamp((f.stock[r]+drawn)*f.quota.cap-drawn,0,f.stock[r]);
+    return clamp(((stock[r]||0)+drawn)*f.quota.cap-drawn,0,stock[r]||0);
   }
   function put(s,a,f,r,qty){
     decay(s,a);const z=led(a,f).sum;z[r]=(z[r]||0)+qty;
@@ -1915,7 +1916,7 @@ const Social = (() => {
        T['circ'+gk+'N']=(T['circ'+gk+'N']||0)+1;T['circ'+gk+'V']=(T['circ'+gk+'V']||0)+v;
        T[known?'circConhN':'circEstrN']=(T[known?'circConhN':'circEstrN']||0)+1;T[known?'circConhV':'circEstrV']=(T[known?'circConhV':'circEstrV']||0)+v}
       const food=s.econ.FOOD;
-      const priceIn=(k,qk,qf)=>{(s.prices[k]=s.prices[k]||[]).push({frame:s.frame,p:qf/max(.01,qk)});if(s.prices[k].length>60)s.prices[k].shift()};
+      const priceIn=(k,qk,qf)=>{(s.prices[k]=s.prices[k]||[]).push({frame:s.frame,p:qf/max(.01,qk)});if(s.prices[k].length>60)s.prices[k].shift();if(typeof Relatos!=='undefined')Relatos.price(s,a,b,k,qf/max(.01,qk))};
       if(food.includes(pay.r)&&!food.includes(r1))priceIn(r1,got,back);
       else if(food.includes(r1)&&!food.includes(pay.r))priceIn(pay.r,back,got);
       text=a.name+' trocou '+fmt(got)+' de '+s.econ.GOODS[r1].name+' por '+fmt(back)+' de '+s.econ.GOODS[pay.r].name+' com '+b.name+'.';
@@ -2007,6 +2008,7 @@ const Social = (() => {
     a.busyUntil=b.busyUntil=s.frame+24;
     a.retryContact=b.retryContact=s.frame+200;
     Lang.meet(s,a,b);
+    if(typeof Relatos!=='undefined')Relatos.meet(s,a,b);
     if(typeof Moral!=='undefined')Moral.meet(s,a,b);
     if(typeof Custos!=='undefined'){Custos.conta(s,a,b);Custos.conta(s,b,a)}
     if(typeof Relig!=='undefined')Relig.meet(s,a,b);
