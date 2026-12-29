@@ -1111,7 +1111,7 @@ const Technic = (() => {
     const T=s.tot??={};
     if(s.cfg.fireSkill===0||!a)return {ok:true,method:'livre',accel:0};
     const E=s.econ,G=E.GOODS,at=site||a.cave,sk=a.fireSkill||0;
-    const brasa=(a.emberUntil||0)>s.frame||(s.hearths||[]).some(h=>!h.dead&&h.lit&&dist(h,at)<120)||(s.fires||[]).some(t=>dist(t,at)<100);
+    const brasa=(typeof AncestralFire!=='undefined'&&AncestralFire.canRestore(s,a,at))||(a.emberUntil||0)>s.frame||(s.hearths||[]).some(h=>!h.dead&&h.lit&&dist(h,at)<120)||(s.fires||[]).some(t=>dist(t,at)<100);
     const stone=CavernaUso.available(a,'s')>=.2&&(s.cfg.knowledgeZero!==1||a.flintKnapping);
     const method=brasa?'brasa':stone?'pederneira':'fricção',base=brasa?.95:stone?.78:.5;
     let best=null,bv=0;

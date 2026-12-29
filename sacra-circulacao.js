@@ -9,7 +9,8 @@ const SacraCirculacao = (() => {
   const state=s=>s.sacraCirculacao??={objects:[],serial:0,losses:0,portTrades:0,portVolume:0,portRejected:0,registered:0,gifts:0,giftsAcross:0};
   const own=(a,k)=>CavernaUso.available(a,k);
   const group=(s,gid)=>s.groups.find(g=>g.id===gid);
-  const exists=(s,gid,type)=>state(s).objects.some(o=>o.group===gid&&o.type===type);
+  const ancestralOn=s=>typeof AncestralFire!=='undefined'&&AncestralFire.on(s);
+  const exists=(s,gid,type)=>state(s).objects.some(o=>o.group===gid&&o.type===type&&(!(ancestralOn(s)&&type==='fire')||!o.dead));
   const key=o=>'sacra:'+o.uid;
   const sealOf=(s,h)=>state(s).objects.find(o=>o.uid===h.sacraSeal&&!o.dead);
   function create(s,a,type,site,extra={}){
@@ -43,7 +44,7 @@ const SacraCirculacao = (() => {
     }
     if(!enabled(s)||!Life.canFight(a)||a.pregnant)return;
     for(const o of state(s).objects){
-      if(o.dead||!hostile(s,a,o)||dist(a,o)>500)continue;
+      if(o.dead||(ancestralOn(s)&&o.type==='fire'&&o.waitingAt!=null)||!hostile(s,a,o)||dist(a,o)>500)continue;
       const defenders=s.agents.filter(b=>!b.dead&&b.group===o.group&&dist(b,o)<90&&Life.canFight(b)).length;
       const v=.6+.8*(a.boldness||0)+.35*(a.grudge.get(o.owner)||0)-.5*defenders-ctx.work(.25)-ctx.travel(o);
       ctx.consider({kind:'profanesacra',site:o,t:.25},v);
@@ -53,7 +54,10 @@ const SacraCirculacao = (() => {
   function finish(s,a,t){
     if(t.kind==='profanesacra'){
       const o=t.site;
-      if(!enabled(s)||!o||o.dead||!state(s).objects.includes(o)||!hostile(s,a,o)||dist(a,o)>40||!Life.canFight(a))return 0;
+      if(!enabled(s)||!o||o.dead||!state(s).objects.includes(o)||!hostile(s,a,o)||dist(a,o)>40||!Life.canFight(a)||(ancestralOn(s)&&o.type==='fire'&&o.waitingAt!=null))return 0;
+      if(ancestralOn(s)&&o.type==='fire'&&o.anchor){
+        AncestralFire.out(s,o.anchor,false);wait(s,o,a);a.detail='Profanou '+names[o.type]+'.';return 1;
+      }
       if(o.type==='fire'&&o.anchor){
         o.anchor.lit=false;o.anchor.fuel=0;
         if(o.anchor.type==='wood'){o.anchor.dead=true;s.objects.delete(o.anchor.uid)}
@@ -67,29 +71,55 @@ const SacraCirculacao = (() => {
     if(x.type==='seal')x.site.sacraSeal=o.uid;
     a.detail='Preservou '+names[x.type]+'.';return 1;
   }
-  function lose(s,o,actor){
-    if(o.dead)return;
-    o.dead=true;s.objects.delete(o.uid);state(s).losses++;
+  function impact(s,o,actor,allBelievers=false){
     if(actor&&!actor.dead)Conduct.sacraViolation(s,actor,o);
-    for(const a of s.agents)if(!a.dead&&a.group===o.group){
+    for(const a of s.agents)if(!a.dead&&(allBelievers||a.group===o.group)){
       const belief=a.instBelief?.[key(o)]?.s||0;
+      if(allBelievers&&!belief)continue;
       if(!actor)Reify.shock(a,key(o));
       a.sat=max(0,a.sat-8*belief);a.danger=min(1,(a.danger||0)+.15*belief);
       const leader=s.all[group(s,o.group)?.leader];
       if(leader&&leader!==a)Social.tie(a,leader,-.12*belief);
     }
+  }
+  function lose(s,o,actor,alreadyShocked=false){
+    if(o.dead)return;
+    o.dead=true;s.objects.delete(o.uid);state(s).losses++;
+    if(!alreadyShocked)impact(s,o,actor);
     s.emit('destroy',actor?.id??null,names[o.type]+' foi perdido pela comunidade.',1,o.x,o.y);
+  }
+  function wait(s,o,actor){
+    if(!AncestralFire.pause(s,o))return;
+    impact(s,o,actor,true);
+    s.emit('burn',actor?.id??null,'A fogueira ancestral apagou, e a comunidade espera uma brasa sua.',1,o.x,o.y);
   }
   function minute(s){
     if(!enabled(s))return;
     for(const h of s.hearths||[]){
       if(h.dead||!h.lit||h.group==null||exists(s,h.group,'fire'))continue;
-      const a=s.all[h.owner];if(a&&!a.dead&&a.group===h.group)create(s,a,'fire',h,{anchor:h});
+      if(ancestralOn(s)&&!SacraHist.ancestralReady(s,h))continue;
+      const owner=s.all[h.owner];
+      const a=ancestralOn(s)?(s.agents.find(b=>!b.dead&&b.adult&&b.group===h.group&&dist(b,h)<90)||owner):owner;
+      if(a&&!a.dead&&a.group===h.group){const o=create(s,a,'fire',h,{anchor:h});if(ancestralOn(s))AncestralFire.bind(s,o,h)}
     }
     for(const o of state(s).objects){
       if(o.dead)continue;
       const fire=(s.fires||[]).find(f=>dist(f,o)<24);
-      if(o.anchor?.dead||o.type==='fire'&&!o.anchor?.lit||fire){lose(s,o,fire&&s.all[fire.firedBy]);continue}
+      if(ancestralOn(s)&&o.type==='fire'){
+        const h=o.anchor;
+        if(h&&!h.ancestralRoot&&!h.dead)AncestralFire.bind(s,o,h);
+        if(fire&&h?.lit)AncestralFire.out(s,h,false);
+        if(h?.dead||!h?.lit||fire){
+          wait(s,o,fire&&s.all[fire.firedBy]);
+          if(AncestralFire.forgotten(s,o)){
+            if(h?.type==='wood'){h.dead=true;s.objects.delete(h.uid);(s.tot??={}).fireDied=(s.tot.fireDied||0)+1}
+            if(h)delete h.ancestralRoot;
+            (s.tot??={}).ancestralLost=(s.tot.ancestralLost||0)+1;lose(s,o,null,true);
+          }
+          continue;
+        }
+        AncestralFire.recover(s,o);(s.tot??={}).ancestralLitMin=(s.tot.ancestralLitMin||0)+1;
+      }else if(o.anchor?.dead||o.type==='fire'&&!o.anchor?.lit||fire){lose(s,o,fire&&s.all[fire.firedBy]);continue}
       // Presença e uso públicos mantêm a memória; a perda continua irreversível.
       for(const a of s.agents)if(!a.dead&&a.adult&&a.group===o.group&&dist(a,o)<90)Reify.bump(a,key(o),.035);
     }

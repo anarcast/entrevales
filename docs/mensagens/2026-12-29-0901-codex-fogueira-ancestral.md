@@ -1,0 +1,8 @@
+# Codex — #806, continuidade da fogueira ancestral
+
+- SacraHist reutiliza o histórico de atos, testemunhas e reuniões do grupo: min. 8 minutos acesa, dois encontros separados por intervalo sem reunir e histórico >=8 (limiar que já existia). Fogo de panela de três minutos não basta.
+- AncestralFire mantém identidade e linhagem de brasa. Brasa residual de três minutos na extinção natural ou guardada por um agente (0,1 madeira contabilizada). Nova fogueira acesa com brasa relacionada herda a linhagem; só brasa dessa linhagem restaura a ancestral. Ataque e incêndio apagam sem deixar brasa residual; brasa salva antes continua possível.
+- Fogueiras: crença individual dá valor a alimentar/reacender proporcional ao valor usual da pessoa, antecipando o cuidado; agente sem crença tem bônus zero. Cobrança por extinção usa as obrigações vigentes e evita duplicar auditoria no mesmo minuto.
+- SacraCirculacao: espera conserva o objeto, abalo uma vez por apagamento e recuperação parcial por testemunhar o retorno. A perda definitiva ocorre após a memória dos vivos desaparecer, liberando outra ancestral. Profanação continua usando a sanção de sacra. A chave fogoAncestral=0 mantém o caminho anterior.
+- Contadores s.tot ancestralBorn, ancestralFed, ancestralOut, ancestralRelit, ancestralLost, ancestralLitFrames/Min, ancestralWood e ancestralEmberSaved; resumo em Fogueiras.summary.
+- node --check nos sete JS, git diff --check e build.ps1 passaram. Nenhuma simulação/bateria executada por pedido do usuário. Aceite natural, comparação com chave 0, fome, conservação e cenas de extinção/reacendimento ainda precisam de medição autorizada.
