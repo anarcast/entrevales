@@ -17,6 +17,7 @@ const Mofo = (() => {
   function minute(s) {
     if (s.cfg.mofo === 0 || typeof Climate === 'undefined' || !Climate.at) return;
     const sites = new Set([...(s.world.caves || []), ...(s.world.camps || []), ...(s.world.funds || [])]);
+    if(typeof Estantes!=='undefined')Estantes.each(s,(stock,o)=>sites.add({...o,stock,x:o.x??o.a?.x,y:o.y??o.a?.y}));
     for (const c of sites) {
       if (!c.stock || c.dead || c.abandoned && !c.stock.g) continue;
       const ex = exposure(c, s), rain = Climate.at(s, c.x, c.y).rain, wet = Math.max(0, (rain - .45) / .55);

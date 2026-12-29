@@ -83,13 +83,22 @@ var Lugares = (() => {
     }
     list.forEach((r,i)=>{r.usuarios=[...entries[i].values()]});
   }
+  function comodos(s,o) {
+    const active=o.kind==='work'?!!o.done:['fund','ditch','smithy'].includes(o.kind)?!!o.built:true;
+    return rooms(s,o,active);
+  }
   function ficha(s,o) {
     if(!on(s)||!o||o.dead||!kinds.has(o.kind))return null;
     const active=o.kind==='work'?!!o.done:['fund','ditch','smithy'].includes(o.kind)?!!o.built:true;
-    const comodos=rooms(s,o,active);
-    fillUsers(s,o,comodos);
+    const cs=comodos(s,o);
+    if(typeof Estantes!=='undefined'&&Estantes.on(s))for(const r of cs){
+      const e=Estantes.get(s,r.id);if(!e)continue;
+      r.estoqueLegado=r.estante;r.estante={...e.stock};r.alvo=Object.fromEntries(Object.entries(e.alvo).map(([k,v])=>[k,{...v}]));
+      r.ficha={dono:e.dono,grupo:e.grupo,publico:e.publico};
+    }
+    fillUsers(s,o,cs);
     return {id:identity(o),em:o.uid??o.id,tipo:o.kind,x:o.x??o.a?.x,y:o.y??o.a?.y,
-      ativo:active,dono:ownership(s,o),encarregado:person(o.keeper??o.officiant)??null,comodos};
+      ativo:active,dono:ownership(s,o),encarregado:person(o.keeper??o.officiant)??null,comodos:cs};
   }
   const list=s=>on(s)?objects(s).map(o=>ficha(s,o)):[];
   function resolve(s,id) {
@@ -107,11 +116,12 @@ var Lugares = (() => {
     let html='<section><h4>Ficha do lugar</h4><p class="subtle">Dono: '+esc(owner)+'</p>';
     for(const r of f.comodos){
       const functions=r.funcoes.map(p=>p[0]+(p[1]===1?'':' × '+p[1])).join(', ');
+      const stock=Object.entries(r.estante||{}).filter(([,n])=>n>0.01).map(([k,n])=>(s.econ?.GOODS[k]?.name||k)+' '+n.toFixed(2)).join(', ');
       const users=r.usuarios.slice(0,8).map(u=>u.nome+' ('+u.funcoes.join(', ')+')').join('; ');
       html+='<p class="subtle"><b>'+esc(r.nome)+'</b> · '+esc(r.ativo?(functions||'Sem função instalada'):'Em construção')+
-        '<br>Uso: '+esc(users||'Ninguém identificado')+(r.usuarios.length>8?' +'+(r.usuarios.length-8):'')+'</p>';
+        (stock?'<br>Estante: '+esc(stock):'')+'<br>Uso: '+esc(users||'Ninguém identificado')+(r.usuarios.length>8?' +'+(r.usuarios.length-8):'')+'</p>';
     }
     return html+'</section>';
   }
-  return {on,objects,ficha,list,resolve,painel};
+  return {on,objects,ficha,list,resolve,painel,comodos,dono:ownership};
 })();

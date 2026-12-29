@@ -137,6 +137,7 @@ const Economy = (() => {
     for(const o of s.world.camps)addB(o.stock);
     for(const o of s.world.funds)addB(o.stock);
     for(const w of s.works||[])if(w.consStock)addB(w.consStock);
+    if(typeof Estantes!=='undefined')Estantes.each(s,addB);
     for(const a of s.dead||[]){addB(a.stock);addB(a.carry)}
     // Ferramentas emprestadas saem da caverna do dono e ficam com quem pegou até a devolução.
     for(const a of s.agents.concat(s.dead||[]))for(const b of a.borrowed||[])if(t[b.key]!=null)t[b.key]+=b.n;
@@ -350,6 +351,7 @@ const Economy = (() => {
     for(const c of W.camps)rot(c.stock,KEEP[0]*.8);
     for(const f of W.funds)rot(f.stock,storageKeep(s,f));
     for(const w of s.works||[])if(w.consStock)rot(w.consStock,.8);
+    if(typeof Estantes!=='undefined')Estantes.each(s,(bag,o)=>rot(bag,o.kind==='cave'||o.kind==='fund'?storageKeep(s,o):.8));
     animals(s,m);
   }
   const SPEC=n=>Nature.SPECIES[n.species]||{};
@@ -1306,7 +1308,7 @@ const Economy = (() => {
     s.acc.raids++;
     if(!ok){
       a.energy=max(0,a.energy-4-6*s.rng());
-      const g=[...t.site.guards][0];
+      const g=[...(t.site.guards||[])][0];
       Life.hurt(s,a,(4+10*s.rng())*min(2,acc.resist),'conflito',g||null);
       Social.blocked(s,a,t.site,acc);
       a.detail='Foi impedido por quem vigiava '+(t.site.kind==='tree'?'a árvore':t.site.kind==='plot'?'o terreno':t.site.kind==='rock'?'a jazida':'o local')+'.';
@@ -1772,7 +1774,7 @@ const Economy = (() => {
     }else if(t.kind==='store'){
       if(CavernaUso.on(s)&&!CavernaUso.inside(a))return;
       const cap=CavernaUso.capacity(s,a.cave,CAVE_CAP[a.cave.level]+(a.cave.store?.cap||0)+(a.cave.silo?SILO_CAP:0));
-      let room=max(0,cap-load(a.cave.stock)),n=0;
+      let room=max(0,cap-load(a.cave.stock)-(typeof Estantes!=='undefined'&&Estantes.on(s)?Estantes.carga(s,a.cave):0)),n=0;
       for(const r of KEYS){
         const wt=unit(r)?.3:1;
         const x=move(a.stock,a.cave.stock,r,min(a.stock[r],room/wt));
