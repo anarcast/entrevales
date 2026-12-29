@@ -156,6 +156,7 @@ const Social = (() => {
   // ---------- Reivindicações ----------
   function claim(s,a,obj,x){
     if(!obj?.claims||!a||a.dead)return;
+    if(obj.kind==='cave'&&!CavernaUso.canClaim(s,a,obj))return;
     obj.claims.set(a.id,(obj.claims.get(a.id)||0)+x*(.5+(a.strategy?.claim??.5)));
     a.claims.add(obj.uid);
   }

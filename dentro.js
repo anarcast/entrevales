@@ -22,6 +22,12 @@ var Dentro = (() => {
   function onde(a) {
     if (a.dead) return null;
     const t = a.task, ja = lugar(a);
+    // Store e entrega são tarefas auxiliares sem site; a entrada física mesmo
+    // assim corresponde ao abrigo onde a carga vai ser deixada.
+    if(a.caveAccess===1&&t?.phase==='work'){
+      const target=t.kind==='store'?a.cave:t.kind==='deliver'&&t.to?.kind==='agent'?t.to.cave:null;
+      if(target)return pedra(target)&&dist(a,target)<=PERTO?{c:target,fora:false}:null;
+    }
     if (!t || t.phase !== 'walk' && !t.site) return ja && pedra(ja) && dist(a, ja) <= PERTO ? { c: ja, fora: !a.dentro } : null;
     if (t.phase === 'walk') return null;
     if (pedra(t.site)) return dist(a, t.site) <= PERTO ? { c: t.site, fora: FORA.has(t.kind) } : null;

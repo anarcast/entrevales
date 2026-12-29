@@ -5,7 +5,11 @@ const CavernaUso=(()=>{
   const on=s=>s.cfg.cavernaPosse===1;
   const enabled=a=>a.caveAccess===1;
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
-  const inside=(a,c=a.cave)=>!!c&&dist(a,c)<=65&&c.status!=='hibernating'&&(!c.closed||a.preso===c);
+  const near=(a,c)=>!!c&&dist(a,c)<=65&&(!enabled(a)||!c.dead)&&c.status!=='hibernating'&&(!c.closed||a.preso===c);
+  const interior=(a,c)=>a.caveInterior===1&&c?.kind==='cave'&&!c.camp;
+  const inside=(a,c=a.cave)=>near(a,c)&&(!interior(a,c)||a.dentro?.caverna===c||a.preso===c);
+  const mouth=(a,c)=>near(a,c)&&interior(a,c)&&a.boca===c;
+  function bind(s,a){if(on(s)){a.caveAccess=1;a.caveInterior=typeof Dentro!=='undefined'&&Dentro.on(s)?1:0}}
   const available=(a,k)=>(a.stock[k]||0)+(!enabled(a)||inside(a)?a.cave.stock[k]||0:0);
   const localBag=a=>!enabled(a)||inside(a)?a.cave.stock:null;
   const capacity=(s,c,legacy)=>on(s)?(c.camp?6:(c.prof||1)>=3?14:6):legacy;
@@ -14,19 +18,52 @@ const CavernaUso=(()=>{
   const seen=(a,c)=>a.cavePresence?.get(c.uid)||0;
   const prepared=(a,c)=>a.cavePrepared?.get(c.uid)||0;
   const beds=c=>c.camp?Infinity:(c.prof||1)>=3?3:1;
-  const bedPerson=a=>a.age>=3||a.adult;
+  const bedPerson=a=>!!a.adult||(a.dev?.body??(a.age>=3?1:0))>=.2;
   function canSleep(s,a,c){
     if(!on(s)||!c||c.kind!=='cave'||c.camp)return true;
     if(c.closed||c.status==='hibernating'||c.dead)return false;
     if(!bedPerson(a))return true;
+    if((a.sleepDenied?.get(c.uid)||0)>s.frame)return false;
+    if(interior(a,c)&&a.dentro?.caverna!==c&&typeof Dentro!=='undefined'&&Dentro.gente(s,c).filter(b=>b!==a&&!b.dead&&bedPerson(b)&&!b.dentro?.nivel).length>=Dentro.vagas(c))return false;
     return s.agents.filter(b=>b!==a&&!b.dead&&bedPerson(b)&&b.task?.kind==='sleep'&&b.task.site===c).length<beds(c);
   }
-  const canSettle=(s,a,c)=>on(s)&&!c.status&&!c.closed&&seen(a,c)>=2&&prepared(a,c)>=1.2&&
-    s.agents.filter(b=>b!==a&&!b.dead&&bedPerson(b)&&b.cave===c).length<beds(c);
+  function sleepDenied(s,a,t){
+    const c=t.site;if(!on(s)||t.kind!=='sleep'||!interior(a,c)||a.preso===c||!(mouth(a,c)||c.dead||c.closed||c.status==='hibernating'))return false;
+    const M=a.sleepDenied??=new Map();M.delete(c.uid);M.set(c.uid,s.frame+FPM);
+    if(M.size>12)M.delete(M.keys().next().value);tally(s,'cavernaVagaNegada');return true;
+  }
+  function fits(s,a,c){
+    const residents=s.agents.filter(b=>b!==a&&!b.dead&&bedPerson(b)&&b.cave===c).length;
+    const moving=s.agents.filter(b=>b!==a&&!b.dead&&!b.adult&&bedPerson(b)&&b.cave===a.cave&&((a.kids||[]).includes(b.id)||b.reg?.ward===a.id)).length;
+    return residents+moving+1<=beds(c);
+  }
+  const canSettle=(s,a,c)=>on(s)&&!c.dead&&!c.status&&!c.closed&&seen(a,c)>=2&&prepared(a,c)>=1.2&&fits(s,a,c);
   const room=(s,c)=>max(0,capacity(s,c,Infinity)-s.econ.load(c.stock));
+  function upgradeQuote(a,c,cost){
+    const paid=c.upgradePaid?.level===c.level?c.upgradePaid.goods:{},total=Object.values(cost).reduce((v,n)=>v+n,0);
+    let amount=0,remaining=0;
+    for(const [k,n] of Object.entries(cost)){const left=max(0,n-(paid[k]||0));remaining+=left;amount+=min(left,a.stock[k]||0)}
+    return {amount,remaining,total,progress:total-remaining};
+  }
+  function payUpgrade(s,a,c,cost){
+    if(!mouth(a,c)&&!inside(a,c))return null;
+    const q=upgradeQuote(a,c,cost);if(q.amount<=1e-8)return null;
+    const rec=c.upgradePaid?.level===c.level?c.upgradePaid:(c.upgradePaid={level:c.level,goods:{}});
+    let moved=0;
+    for(const [k,n] of Object.entries(cost)){
+      const x=s.econ.draw(a.stock,k,max(0,n-(rec.goods[k]||0)));
+      rec.goods[k]=(rec.goods[k]||0)+x;s.acc.input[k]+=x;moved+=x;
+    }
+    Social.claim(s,a,c,.45*moved/q.total);
+    const done=Object.entries(cost).every(([k,n])=>(rec.goods[k]||0)>=n-1e-8);
+    if(done){c.level++;delete c.upgradePaid}
+    tally(s,'cavernaMelhoriaMaterial',moved);
+    return {done,moved,remaining:max(0,q.remaining-moved)};
+  }
   const handRoom=(s,a,k)=>max(0,s.econ.hand(a)-s.econ.load(a.stock))/(s.econ.unit(k)?.3:1);
   function handoff(s,a,b,k,n){
     if(dist(a,b)>65||a.dead||b.dead)return 0;
+    if(on(s)&&typeof Dentro!=='undefined'&&Dentro.separados(a,b))return 0;
     const q=s.econ.whole(k,min(n,handRoom(s,b,k),available(a,k)));
     if(q<=0)return 0;
     return s.econ.give(a,b,k,q);
@@ -43,7 +80,7 @@ const CavernaUso=(()=>{
   function animalProduct(s,a,p,k,n){
     if(!on(s)){a.cave.stock[k]+=n;s.acc.produced[k]+=n;return n}
     if(dist(a,p)<45){
-      const x=min(n,handRoom(s,a,k));if(x>0)s.econ.produce(s,a,k,x);n-=x;
+      const x=s.econ.whole(k,min(n,handRoom(s,a,k)));if(x>0)s.econ.produce(s,a,k,x);n-=x;
     }
     if(n<=0)return 0;
     const c=p.kind==='cave'?p:physicalPile(s,p);
@@ -55,7 +92,7 @@ const CavernaUso=(()=>{
   function minute(s){
     if(!on(s))return;
     const caves=[...s.world.caves,...s.world.camps];
-    const residents=new Map();for(const a of s.agents)if(!a.dead){a.caveAccess=1;residents.set(a.cave,(residents.get(a.cave)||0)+1)}
+    const residents=new Map();for(const a of s.agents)if(!a.dead){bind(s,a);residents.set(a.cave,(residents.get(a.cave)||0)+1)}
     for(const c of caves){
       if(c.dead)continue;
       c.abandoned=!residents.has(c);
@@ -80,7 +117,7 @@ const CavernaUso=(()=>{
       }
       if(c.camp||c===a.cave)continue;
       const crowd=s.agents.filter(b=>!b.dead&&b.cave===c&&bedPerson(b)).length,limit=beds(c);
-      if(crowd>=limit)continue;
+      if(crowd>=limit||!fits(s,a,c))continue;
       const gain=(a.cave.camp?1.25:.25)+.25*((c.prof||1)-1)-.25*crowd;
       if(canSettle(s,a,c))ctx.consider({kind:'settle',site:c,t:.25},gain-ctx.work(.25)-ctx.travel(c));
       else ctx.consider({kind:'prepareCave',site:c,t:.6},gain*.85-ctx.work(.6)-ctx.travel(c));
@@ -117,7 +154,7 @@ const CavernaUso=(()=>{
     tally(s,'cavernaNovaBase');s.emit('cave',a.id,a.name+' preparou a caverna e passou a usa-la como base.',1,c.x,c.y);
     return true;
   }
-  function canClaim(s,a,c){return !on(s)||c.kind!=='cave'||inside(a,c)&&seen(a,c)>=2&&prepared(a,c)>=1.2}
+  function canClaim(s,a,c){return !on(s)||c.kind!=='cave'||(inside(a,c)||mouth(a,c))&&seen(a,c)>=2&&prepared(a,c)>=1.2}
   function deathPile(s,a){
     if(a.preso)return a.preso;
     if(!on(s)||inside(a))return a.cave;
@@ -130,9 +167,9 @@ const CavernaUso=(()=>{
     const L=c.stockDepositors??=new Map(),bag=L.get(a.id)||{};
     bag[k]=(bag[k]||0)+n;L.set(a.id,bag);
   }
-  function defended(s,a,c,h){if(on(s)&&c?.kind==='cave'&&inside(a,c)&&seen(a,c)>=2)Social.claim(s,a,c,.12*h)}
+  function defended(s,a,c,h){if(on(s)&&c?.kind==='cave'&&(inside(a,c)||mouth(a,c))&&seen(a,c)>=2)Social.claim(s,a,c,.12*h)}
   const KINDS=new Set(['cavePickup','prepareCave']);
   const label=(s,a,t)=>[t.kind==='prepareCave'?'Preparando abrigo':'Pegando bens da pilha','build'];
-  return {on,enabled,inside,available,localBag,capacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
+  return {on,enabled,inside,interior,bind,sleepDenied,upgradeQuote,payUpgrade,available,localBag,capacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'CavernaUso',ordem:100,mod:CavernaUso});
