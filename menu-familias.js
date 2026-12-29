@@ -105,6 +105,7 @@ const MenuFamilias=(()=>{
     fundRules:'Mapa de regras por fundo',fundOff:'Controle experimental de fundos',dbgDebt:'Diagnóstico interno',dbgInstall:'Diagnóstico interno',
     length:'Propriedade de lista no panorama',slice:'Método de lista no panorama'};
   const families=groups.map(([id,name,warning,off,entries])=>({id,name,warning,off:off.split(' '),entries:entries.split('|').map(e=>e.split('='))}));
+  families.find(f=>f.id==='fundos').entries.push(['conselhosEscrita','Contas e propostas com suporte escrito']);
   const fields=[],seen=new Set();
   for(const family of families)for(const [key,name] of family.entries){
     if(seen.has(key))continue;seen.add(key);
