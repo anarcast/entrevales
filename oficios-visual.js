@@ -28,7 +28,8 @@ const OficiosVisual = (() => {
     cook:model('receita',null),setpot:G.trabalhar,stove:G.trabalhar,
     archive:G.escrever,writeManual:G.escrever,writeHomeTablet:G.escrever,
     cartTitulo:G.escrever,cartTabuleta:G.escrever,cartBaixa:G.escrever,mapagruta:G.escrever,
-    studyManual:G.ler,cartConsulta:G.ler,cartVerTabuleta:G.ler,
+    writeMap:G.escrever,writeTally:G.escrever,writeLedger:G.escrever,writeCensus:G.escrever,writePortableManual:G.escrever,
+    studyManual:G.ler,cartConsulta:G.ler,cartVerTabuleta:G.ler,readMap:G.ler,studyPortableManual:G.ler,readInfoRecord:G.ler,readInfoAloud:G.ler,writeCouncilToken:G.escrever,writeCouncilSession:G.escrever,transferCouncilToken:G.escrever,
     treat:G.tratar,feedsick:G.tratar,sheltersick:G.tratar,
     apiary:G.apiario
   };
