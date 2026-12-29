@@ -888,11 +888,17 @@ const Economy = (() => {
     const lvl=a.cave.level;
     if(lvl<CAVE_UP.length-1&&!a.cave.camp){
       const ob=obstacles(s,a.cave,CLEAR_R.cave+4*lvl);
-      if(ob.length&&quantity(a.cave.stock)/CAVE_CAP[lvl]>.5)clearOption(ob[0],.6);
+      if(ob.length&&(CavernaUso.on(s)?load(a.cave.stock)/CavernaUso.capacity(s,a.cave,CAVE_CAP[lvl]):quantity(a.cave.stock)/CAVE_CAP[lvl])>.5)clearOption(ob[0],.6);
     }
     if(lvl<CAVE_UP.length-1&&!a.cave.camp&&!obstacles(s,a.cave,CLEAR_R.cave+4*lvl).length){
-      const cost=CavernaUso.cost(s,CAVE_UP[lvl+1]),fill=quantity(a.cave.stock)/CavernaUso.capacity(s,a.cave,CAVE_CAP[lvl]);
-      if(Object.entries(cost).every(([r,n])=>stock(a,r)>=n)&&fill>.55)
+      const cost=CavernaUso.cost(s,CAVE_UP[lvl+1]),fill=(CavernaUso.on(s)?load(a.cave.stock):quantity(a.cave.stock))/CavernaUso.capacity(s,a.cave,CAVE_CAP[lvl]);
+      if(CavernaUso.interior(a,a.cave)){
+        const q=CavernaUso.upgradeQuote(a,a.cave,cost);
+        if(q.amount>.05&&(fill>.55||q.progress>0)){
+          const part=q.amount/max(q.remaining,EPS),t=.8*max(.25,part);
+          consider({kind:'upgrade',site:a.cave,t,upgradeLevel:lvl},1.1*max(fill,q.progress>0?.55:0)*(1+V.f*.3)*part-work(t)-.25*travel(a.cave));
+        }
+      }else if(Object.entries(cost).every(([r,n])=>stock(a,r)>=n)&&fill>.55)
         consider({kind:'upgrade',site:a.cave,t:.8},1.1*fill*(1+V.f*.3)-work(.8)-.25*travel(a.cave));
     }
     // Depósitos dos biomas, transformações, experimentos e instalações.
@@ -1461,12 +1467,19 @@ const Economy = (() => {
       }
     }else if(t.kind==='upgrade'){
       const lvl=a.cave.level,cost=CavernaUso.cost(s,CAVE_UP[lvl+1]);
-      if(cost&&Object.entries(cost).every(([r,n])=>stock(a,r)>=n)){
-        for(const [r,n] of Object.entries(cost)){m.input[r]+=use(a,r,n)}
-        a.cave.level++;
-        if(CavernaUso.on(s))Social.claim(s,a,a.cave,.45);
-        s.emit('build',a.id,a.name+' ampliou o abrigo para o nível '+a.cave.level+'.',1,a.cave.x,a.cave.y);
-        a.detail='Ampliou o abrigo. Agora cabem '+CAVE_CAP[a.cave.level]+' unidades.';
+      if(cost&&(t.upgradeLevel==null||t.site===a.cave&&t.upgradeLevel===lvl)){
+        let done=false;
+        if(CavernaUso.interior(a,a.cave)){
+          const paid=CavernaUso.payUpgrade(s,a,a.cave,cost);done=!!paid?.done;if(paid)got=1;
+          if(paid&&!done)a.detail='Reforçou a entrada. Faltam '+fmt(paid.remaining)+' unidades de material.';
+        }else if(Object.entries(cost).every(([r,n])=>stock(a,r)>=n)){
+          for(const [r,n] of Object.entries(cost)){m.input[r]+=use(a,r,n)}
+          a.cave.level++;done=true;if(CavernaUso.on(s))Social.claim(s,a,a.cave,.45);
+        }
+        if(done){
+          s.emit('build',a.id,a.name+' ampliou o abrigo para o nível '+a.cave.level+'.',1,a.cave.x,a.cave.y);
+          a.detail='Ampliou o abrigo. Agora cabem '+CavernaUso.capacity(s,a.cave,CAVE_CAP[a.cave.level])+' unidades.';
+        }
       }
     }else if(t.kind==='fund'){
       const cap=Social.allow(s,a,obj,t.r);
@@ -1877,6 +1890,13 @@ const Economy = (() => {
         t.phase='work';t.started=true;a.running=false;begin(s,a,t);
       }
       return;
+    }
+    // Reavaliar uma vaga que ficou cheia, fechada ou ocupada por um urso.
+    if(CavernaUso.sleepDenied(s,a,t)){
+      release(s,a,t);a.lodge?.cave?.guests?.delete(a.id);a.lodge=null;
+      if(!Life.canWork(a)){assign(s,a,childTask(s,a));return;}
+      const site=Social.sleepSite(s,a);
+      assign(s,a,task(s,a,{kind:'sleep',site,t:0,dur:Life.untilMorning(s),dest:site?spot(s,a,site):null,main:true}));return;
     }
     let chargingMove=false;
     if(t.shot&&!t.shot.done){a.walking=false;return}

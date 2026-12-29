@@ -169,7 +169,7 @@ const Life = (() => {
   function makeChild(s,mother,father,age,fatherId){
     const rng=s.rng;
     const child=s.makeAgent({x:mother.x+4,y:mother.y+2,cave:mother.cave,sex:rng()<.5?'f':'m',age,mother:mother.id,father:fatherId??(father?father.id:null)});
-    child.adult=false;child.child=true;if(CavernaUso.on(s))child.caveAccess=1;
+    child.adult=false;child.child=true;if(CavernaUso.on(s))CavernaUso.bind(s,child);
     child.dev={work:0,pact:0,body:.05};
     child.talent={
       work:inherit(rng,mother,father,a=>a.talent.work,()=>.6+.8*rng())*(.9+.2*rng()),
@@ -359,10 +359,10 @@ const Life = (() => {
     let d=.28*s.econ.toolTier(a,'spear')+.12*min(6,allies)+.08*a.strength+(a.adult?0:-.1)+(a.especDef||0);
     const site=a.task?.kind==='sleep'?a.task.site:null;
     if(site?.kind==='fund')d+=.18*site.shelter+.15*site.guards.size;
-    else if(site?.kind==='cave')d+=.08*site.level+.12*site.guards.size;
+    else if(site?.kind==='cave'&&(!CavernaUso.interior(a,site)||dist(a,site)<=65))d+=(CavernaUso.interior(a,site)&&!CavernaUso.inside(a,site)?0:.08*site.level)+.12*site.guards.size;
     if(s.econ.toolTier(a,'torch'))d+=.3;
     else if(s.cfg.fireTactics!==0&&isNight(s)&&typeof Fogueiras!=='undefined'&&Fogueiras.lightAt(s,a))d+=.2;
-    if(site&&s.wallAt)d+=.5*s.wallAt(site);
+    if(site&&s.wallAt&&(!CavernaUso.interior(a,site)||dist(a,site)<=65))d+=.5*s.wallAt(site);
     return clamp(d,0,.92);
   }
 

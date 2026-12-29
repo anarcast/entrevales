@@ -201,7 +201,7 @@ const Claims = (() => {
         return 1;
       }
       case 'claimgroup':{
-        if(!g||!o||o.dead||o.removed)return 0;
+        if(!g||!o||o.dead||o.removed||!CavernaUso.canClaim(s,a,o))return 0;
         // Se a pessoa tinha uma reivindicação própria ali, ela a cede ao grupo.
         const mineV=o.claims?.get(a.id)||0;
         if(mineV>0){o.claims.set(a.id,mineV*.3);gclaim(s,o,g.id,.7*mineV);Social.record(s,a,'noclaimself')}
@@ -311,7 +311,7 @@ const Claims = (() => {
       if(info?.got>.3&&s.rng()<.06)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' tirou '+info.got.toFixed(1).replace('.',',')+' de '+what(obj)+' que '+(g?.name||'outro grupo')+' reivindica.'});
       return;
     }
-    if(a.group>=0&&!Social.owner(s,obj)&&obj.kind!=='animal'&&((a.ident||0)>.6||Social.hasRule(s,'gclaim',a)||Social.hasRule(s,'noclaimself',a))){
+    if(a.group>=0&&!Social.owner(s,obj)&&obj.kind!=='animal'&&CavernaUso.canClaim(s,a,obj)&&((a.ident||0)>.6||Social.hasRule(s,'gclaim',a)||Social.hasRule(s,'noclaimself',a))){
       gclaim(s,obj,a.group,.1);
       return true;
     }
