@@ -534,7 +534,7 @@ const Polity = (() => {
     if(pf&&pf.holders.includes(a.id)&&!night){
       for(const f of s.world.funds){
         if(!f.built||f.group!==g.id)continue;
-        const fs=s.econ.foodOf(f.stock);
+        const fs=typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.food(s,a,f):s.econ.foodOf(f.stock);
         const recipients=needyAt(s,g,f,a);
         if(!recipients.length||fs<.2)continue;
         // Até quatro porções. Só conta o benefício de quem pode receber agora.
