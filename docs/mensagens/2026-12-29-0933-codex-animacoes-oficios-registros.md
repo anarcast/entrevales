@@ -1,0 +1,1 @@
+# Codex — AN-8: complemento dos gestos de escrever e ler para tarefas existentes de Knowledge (mapa, talha, livro, censo, manual) e tarefas de RF-3/RF-19. Sintaxe e diff conferidos.

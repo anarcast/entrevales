@@ -104,7 +104,7 @@ const Vigia = (() => {
     const f = a.fund != null ? W.funds[a.fund] : null;
     if (f?.built && !(f.wall > 0) && near(f, a, 420)) {
       const n = max(1, s.agents.filter(b => !b.dead && b.fund === f.id).length);
-      offer(f, 'fundo', ctx.gain('f', s.econ.foodOf(f.stock) * (1 / n + .15 * a.solidarity)), .05 * min(5, s.pol?.recentRaids || 0) + .1 * min(3, f.attacks || 0) + .015 * strangers(f));
+      offer(f, 'fundo', ctx.gain('f', (typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.food(s,a,f):s.econ.foodOf(f.stock)) * (1 / n + .15 * a.solidarity)), .05 * min(5, s.pol?.recentRaids || 0) + .1 * min(3, f.attacks || 0) + .015 * strangers(f));
     }
   }
   // Começo do turno (economy.js choose): a tarefa dura o turno, não a fração de hora de trabalho.
