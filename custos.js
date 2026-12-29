@@ -68,7 +68,9 @@ const Custos = (() => {
     let casa = Infinity;
     if (s.arch?.houses.length && typeof Escritura !== 'undefined' && Escritura.cover(s, a, b) > 0) for (const h of s.arch.houses) if (!h.dead) casa = min(casa, d(ha, h));
     const volta = 2 * longe / PASSO;
+    const actual=typeof ReifyRegimes!=='undefined'&&ReifyRegimes.on(s);
     return { a, b, intel: max(.05, Lang.intel(a, b)), comuns, livre: 1 - (1 - vejo) * (1 - comuns), volta, ver: min(volta, 2 * casa / PASSO),
+      verA:actual?min(volta,ReifyRegimes.route(s,a,b,PASSO)):null,verB:actual?min(volta,ReifyRegimes.route(s,b,a,PASSO)):null,
       exame: Regras.measureOf(s, a, b), marca: typeof Marca !== 'undefined' ? 1 - Marca.ease(s, a, b) : 1 };
   }
   // Quadros de conversa esperados para combinar este número de cláusulas.
@@ -83,14 +85,14 @@ const Custos = (() => {
     const v = quadro(me), dia = porDia(), falha = clamp(recorda(s, me, peer, kind, 'falha', 1 - Social.rel(me, peer.id)));
     const ocultas = deles.filter(c => !CHEGA.has(c.verb)).length, chega = deles.some(c => CHEGA.has(c.verb) || c.verb === 'share');
     const conferir = chega ? min(RODADA * (1 + 4 * max(0, P.exame)) * P.marca * v * dia, falha * max(0, P.exame) * P.marca * vem) : 0;
-    const escuro = 1 - P.livre, acompanhar = ocultas ? min(ocultas * escuro * P.ver * v * dia, falha * escuro * pago) : 0;
+    const escuro = 1 - P.livre, acompanhar = ocultas ? min(ocultas * escuro * ((me===P.a?P.verA:P.verB)??P.ver) * v * dia, falha * escuro * pago) : 0;
     const conversa = RODADA / P.intel, cobrar = falha * min((P.volta + conversa) * v * dia, ((1 - P.comuns) * P.volta + 2 * conversa) * v * dia, pago);
     return { conferir, acompanhar, cobrar, total: conferir + acompanhar + cobrar };
   }
   // Mesmo formato de Regras.txCost, mais o tempo de fala (que entra no limiar, uma vez).
   function trato(s, P, kind, ta, tb, va, vb) {
     const k = s.cfg.tcost ?? 1, A = lado(s, P, P.a, P.b, kind, tb, va.pago, va.vem), B = lado(s, P, P.b, P.a, kind, ta, vb.pago, vb.vem);
-    const known=typeof Cartorio!=='undefined'&&Cartorio.on(s)?[...ta,...tb].filter(c=>Cartorio.sharedProof(s,P.a,P.b,c)).length:0;
+    const known=[...ta,...tb].filter(c=>typeof Cartorio!=='undefined'&&Cartorio.on(s)&&Cartorio.sharedProof(s,P.a,P.b,c)||typeof ReifyRegimes!=='undefined'&&ReifyRegimes.knownTerms(s,P.a,P.b,c)).length;
     const quadros = fala(s, P, kind, max(1,ta.length + tb.length-known)), fA = k * quadros * quadro(P.a), fB = k * quadros * quadro(P.b);
     return { a: k * A.total, b: k * B.total, total: k * (A.total + B.total) + fA + fB, falaA: fA, falaB: fB, quadros,
       negotiate: fA + fB, measure: k * (A.conferir + B.conferir), monitor: k * (A.acompanhar + B.acompanhar), enforce: k * (A.cobrar + B.cobrar) };

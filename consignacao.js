@@ -104,6 +104,7 @@ const Consignacao = (() => {
       // Repasse ao produtor: P_mín por unidade; o resto é a comissão do keeper.
       const due=c.pmin*q,paid=pay(s,k,p,Vkf,Vkf,due);
       tally(s,'consigVenda',q);tally(s,'consigComissao',max(0,got-paid));
+      if(typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,p,'mercador',k.id,paid>=due-.05);
       if(paid>=due-.05){Social.observe(s,p,k.id,true,.2)}
       else{
         tally(s,'consigFalta');Social.observe(s,p,k.id,false,.6);Social.grudge(p,k.id,.3);

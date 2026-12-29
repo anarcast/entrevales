@@ -180,7 +180,7 @@ const Conselhos = (() => {
     // Sobrecarga sem escrita (#223.3): acima da capacidade cada um avalia pior (mais ruído) e se apoia no regime atual (tradição).
     const over = bounded ? max(0, C.load - 1) : 0;
     for (const k in U) U[k] += .8 * (C.score[k] || 0) + .04 * (1 + over) * (s.rng() - .5);
-    U[C.regime] += .12 * (1 + over); // inércia e custo de mudar
+    U[C.regime] += .12 * (1 + over)+(typeof ReifyRegimes!=='undefined'?ReifyRegimes.changeCost(s,a,C,meet):0); // inércia e custo de mudar
     return U;
   }
 

@@ -250,7 +250,7 @@ const Registro = (() => {
       s.acc.input.a+=E.use(a,'a',TAB_CLAY);
       const tablet={pact:p.id,home:a.cave.uid,author:a.id,frame:s.frame,weight:TAB_W};
       homeTablets(s).push(tablet);
-      p.reg={by:null,home:a.cave.uid,author:a.id,frame:s.frame,tb:true};
+      p.reg={by:null,home:a.cave.uid,author:a.id,frame:s.frame,tb:true};if(typeof ReifyRegimes!=='undefined')ReifyRegimes.record(s,p);
       a.writing_system=true;
       tally(s,'regRegistered');tally(s,'regHomeTablets');tally(s,'regTabletClay',TAB_CLAY);
       s.emit('rule',a.id,a.name+' registrou um pacto em uma tabuleta guardada em casa.',1,a.cave.x,a.cave.y);
@@ -294,7 +294,7 @@ const Registro = (() => {
         for(const tablet of homeTablets(s).filter(r=>r.author===a.id&&r.home===a.cave.uid)){
           const p=s.pacts.find(p=>p.id===tablet.pact&&p.reg?.author===a.id&&p.reg.by==null);
           if(!p)continue;
-          p.reg={by:h.id,frame:tablet.frame,tb:true};
+          const proof=p.reg.ct10;p.reg={by:h.id,frame:tablet.frame,tb:true};if(proof&&typeof ReifyRegimes!=='undefined')ReifyRegimes.record(s,p,proof);
           h.tablets++;h.regs++;h.tb=(h.tb||0)+1;h.tbWeight=(h.tbWeight||0)+tablet.weight;
           if(typeof SacraCirculacao!=='undefined')SacraCirculacao.register(s,h,p);
           book.homeTablets=book.homeTablets.filter(r=>r!==tablet);
@@ -324,7 +324,7 @@ const Registro = (() => {
           if(s.cfg.reifyGate!==0&&!witnesses.includes(a))witnesses.push(a);
           for(const q of witnesses)if(q&&!q.dead)Reify.bump(q,'house:'+h.id,.08);
         }
-        p.reg={by:h.id,frame:s.frame,tb:true};h.tablets++;h.regs++;tally(s,'regRegistered');
+        p.reg={by:h.id,frame:s.frame,tb:true};if(typeof ReifyRegimes!=='undefined')ReifyRegimes.record(s,p);h.tablets++;h.regs++;tally(s,'regRegistered');
         if(standalone(s))a.writing_system=true;
         if(typeof SacraCirculacao!=='undefined')SacraCirculacao.register(s,h,p);
         for(const side of ['a','b']){
@@ -338,7 +338,7 @@ const Registro = (() => {
         for(const d of p.unrepaired||[]){
           if(d.amount<=.3||s.frame-(d.audited||-1e9)<5*FPM)continue;
           const bad=s.all[d.agentId];if(!bad||bad.dead)continue;
-          d.audited=s.frame;h.audits++;work++;tally(s,'regAudits');
+          d.audited=s.frame;if(typeof ReifyRegimes!=='undefined')ReifyRegimes.audit(s,p);h.audits++;work++;tally(s,'regAudits');
           const partner=Social.repOf(s,p,Social.sideOf(p,bad)==='a'?'b':'a');
           if(partner&&!partner.dead){Social.observe(s,partner,bad.id,false,1.2);Social.grudge(partner,bad.id,.4)}
           let n=0;for(const b of s.agents){if(b===bad||b.dead||dist(b,h)>280||n>=6)continue;Social.observe(s,b,bad.id,false,.5);n++}

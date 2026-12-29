@@ -60,7 +60,7 @@ const ConselhosEscrita = (() => {
       const n=Math.min(left,r[field]||0);
       r[field]-=n;left-=n;if(left<=EPS)break;
     }
-    sync(s,C);return amount-left;
+    sync(s,C);if(amount-left>EPS&&typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,s.all[id],'fund',C.id,true);return amount-left;
   }
   function fee(s,C,n){
     const r=houseToken(s,C);

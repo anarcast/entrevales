@@ -14,6 +14,7 @@ const Escritura = (() => {
   const near = (h, a) => hypot(h.x - a.cave.x, h.y - a.cave.y) < R;
   // 0 a 1: o quanto os dois podem contar com o registro do pacto.
   function cover(s, a, b) {
+    if(typeof ReifyRegimes!=='undefined'&&ReifyRegimes.on(s))return 0;
     const hs = s.arch?.houses; if (!hs?.length || !on(s)) return 0;
     let w = 0;
     for (const h of hs) { if (h.dead || !h.regs) continue; const k = s.all[h.keeper]; if (!k || k.dead || !near(h, a) || !near(h, b)) continue; w = max(w, h.regs / (h.regs + 3)); }

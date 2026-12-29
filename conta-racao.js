@@ -98,7 +98,7 @@ const ContasRacao=(()=>{
     if(!accepts(s)||!(due>EPS))return 0;
     let paid=0;
     for(const t of a.tokens.slice())if(own(t,type,id)&&paid<due)paid+=useMark(s,a,t,due-paid);
-    if(paid>EPS)tally(s,'marcaContaImposto',paid);
+    if(paid>EPS){tally(s,'marcaContaImposto',paid);if(typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,a,type,id,true)}
     return paid;
   }
   function payWage(s,st,ruler,a,wage){
@@ -155,7 +155,7 @@ const ContasRacao=(()=>{
     if(t.kind==='bookRation'){
       if(!rationOn(s)||!q)return 0;
       const n=min(t.n,q.balance,freeFood(s,f));if(n<=EPS)return 0;
-      q.balance-=n;q.ration+=n;tally(s,'racaoContaEmitida',n);a.detail='Recebeu uma racao anotada no fundo.';return n;
+      q.balance-=n;q.ration+=n;tally(s,'racaoContaEmitida',n);if(typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,a,'fund',f.id,true);a.detail='Recebeu uma racao anotada no fundo.';return n;
     }
     if(t.kind==='mintRation'){
       if(!marksOn(s)||!q)return 0;
