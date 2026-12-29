@@ -1,0 +1,1 @@
+# Codex — RF-19, composição: merge-tree de RF-2 + RF-3 + RF-19 sem conflitos e sintaxe dos arquivos comuns verificada. A chave está no catálogo dos fundos, padrão 1 por ausência e desligamento explícito 0. O build final passou. Nenhuma partida foi executada.
