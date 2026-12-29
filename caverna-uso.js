@@ -38,7 +38,7 @@ const CavernaUso=(()=>{
     return residents+moving+1<=beds(c);
   }
   const canSettle=(s,a,c)=>on(s)&&!c.dead&&!c.status&&!c.closed&&seen(a,c)>=2&&prepared(a,c)>=1.2&&fits(s,a,c);
-  const room=(s,c)=>max(0,capacity(s,c,Infinity)-s.econ.load(c.stock));
+  const room=(s,c)=>max(0,capacity(s,c,Infinity)-s.econ.load(c.stock)-(typeof Estantes!=='undefined'&&Estantes.on(s)?Estantes.carga(s,c):0));
   function upgradeQuote(a,c,cost){
     const paid=c.upgradePaid?.level===c.level?c.upgradePaid.goods:{},total=Object.values(cost).reduce((v,n)=>v+n,0);
     let amount=0,remaining=0;

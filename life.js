@@ -301,6 +301,7 @@ const Life = (() => {
         if(s.rng()<.016*dry*(s.dryAt?s.dryAt(u):1)*s.cfg.fireSpread*Math.pow(.7,t.fireGen)*(1-d/62)*(typeof Fogo!=='undefined'?Fogo.spreadMul(s,t,u):1)*(typeof FogoGuerra!=='undefined'?FogoGuerra.spreadMul(s,t):1)){if(ignite(s,u,t.fireGen+1,t.firedBy,controlled)&&typeof FogoGuerra!=='undefined')FogoGuerra.inherit(t,u)}
       }
       if(typeof FogoGuerra!=='undefined')FogoGuerra.tickFire(s,t);
+      if(typeof Estantes!=='undefined')Estantes.fire(s,t);
       for(const a of s.agents.slice())if(abs(a.x-t.x)<24&&dist(a,t)<24){
         const by=t.warFireData&&s.cfg.warFireReform!==0?s.all[t.firedBy]:null;
         if(by&&by!==a&&typeof Combate!=='undefined')Combate.noteHit(s,a,by);
