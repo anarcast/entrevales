@@ -20,6 +20,7 @@ var Poses = (() => {
     fenceland: { pose: 'martelar', objeto: 'martelo', efeito: 'poeira pequena' },
     queda: { pose: 'queda', objeto: null, efeito: 'poeira' },
   };
+  Object.assign(TABELA,OficiosVisual.TABELA);
   const R = (c, x, y, w, h, k) => { c.fillStyle = k; c.fillRect(Math.round(x), Math.round(y), w, h); };
   // Um braço do ombro à mão: contorno escuro de 4 px, miolo de 2 px na cor da pessoa e mão clara de 3×3, para se ler por cima do corpo.
   function braco(c, sx, sy, hx, hy, tom) {
@@ -48,15 +49,15 @@ var Poses = (() => {
     R(c, hx + dir * 1 - (dir < 0 ? 2 : 0), hy - 2, 3, 2, '#8f8a9a'); R(c, hx + dir * 1, hy, 1, 4, '#7a4a2c');
   }
   const FUNC = { golpear, levar_golpe, martelar };
-  function desenhar(c, pose, x, y, dir, t, tom) { const f = FUNC[pose]; if (f) f(c, x, y, dir, t, tom); }
+  function desenhar(c, pose, x, y, dir, t, tom) { const f = FUNC[pose]; if (f) f(c, x, y, dir, t, tom); else OficiosVisual.draw(c,pose,x,y,dir,t,tom); }
   // Qual pose a pessoa tem agora: o golpe recém dado ou levado (Efeitos) vale mais do que a tarefa.
-  function de(a, now, fx) {
+  function de(a, now, fx, s) {
     const fx_ = fx || Efeitos.g, dir = a.dir < 0 ? -1 : 1;
     const inv = fx_.investida(a.id, now); if (inv) return { pose: 'golpear', t: inv.t, dir: inv.dir, dx: inv.dx };
     const rec = fx_.recuo(a.id, now); if (rec) return { pose: 'levar_golpe', t: rec.t, dir, dx: rec.dx, claro: rec.claro };
     const k = a.task?.kind;
     if (k && a.task.phase === 'work' && !a.walking && !a.task.give && TABELA[k]?.pose === 'martelar') return { pose: 'martelar', t: (now % 600) / 600, dir, dx: 0 };
-    return null;
+    return OficiosVisual.pose(a,now,s);
   }
   // Corpo caído (queda) como desenho próprio da galeria e do corpo por alguns segundos: ver Efeitos.desenharCorpos.
   return { TABELA, desenhar, de, braco };

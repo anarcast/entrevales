@@ -194,15 +194,15 @@ const Props = (() => {
     ctx.fillStyle = '#a5643a'; ctx.fillRect(x - 2, y - 17, 4, 4);
   }
   // Oficina do ferreiro: paredes de pedra e argila, telhado de tábuas, forja acesa e bigorna na frente.
-  function smithy(ctx, m, now) {
-    const x = Math.round(m.x), y = Math.round(m.y), hot = (m.users?.size || 0) > 0;
+  function smithy(ctx, m, now, hot=false) {
+    const x = Math.round(m.x), y = Math.round(m.y);
     ctx.fillStyle = '#00000024'; ctx.beginPath(); ctx.ellipse(x, y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#2c2738'; ctx.fillRect(x - 17, y - 22, 34, 24);
     ctx.fillStyle = m.integrity > .4 ? '#8c7f78' : '#6e6660'; ctx.fillRect(x - 16, y - 21, 32, 22);
     ctx.fillStyle = '#4a3226'; ctx.fillRect(x - 19, y - 28, 38, 7); ctx.fillStyle = '#6b4a37'; ctx.fillRect(x - 19, y - 28, 38, 2);
     ctx.fillStyle = '#1a1620'; ctx.fillRect(x - 6, y - 15, 12, 15);
     const f = 1 + Math.floor((now || 0) / 140) % 2;
-    ctx.fillStyle = '#e8742a'; ctx.fillRect(x - 4, y - 7, 8, 6 + (hot ? f : 0)); ctx.fillStyle = '#ffd36a'; ctx.fillRect(x - 2, y - 5, 4, 3);
+    if(hot){ctx.fillStyle = '#e8742a'; ctx.fillRect(x - 4, y - 7, 8, 6 + f); ctx.fillStyle = '#ffd36a'; ctx.fillRect(x - 2, y - 5, 4, 3);}
     ctx.fillStyle = '#3a3640'; ctx.fillRect(x + 8, y - 5, 9, 3); ctx.fillRect(x + 10, y - 2, 5, 3);
     ctx.fillStyle = '#5a5560'; ctx.fillRect(x + 8, y - 6, 9, 1);
     ctx.fillStyle = '#4a3226'; ctx.fillRect(x + 8, y - 36, 3, 8); ctx.fillStyle = '#9a948f'; ctx.fillRect(x + 7, y - 40, 5, 5);
@@ -375,18 +375,18 @@ const Props = (() => {
     ctx.drawImage(c, Math.round(d.x - 13), Math.round(d.y - 13));
   }
   // Instalações: armadilha, jiqui, cerco de pesca, forno, celeiro, canal, moquém.
-  function device(ctx, d) {
-    const c = canvas('dev-' + d.type + (d.stock > .2 || d.agua > 0 ? 1 : 0), 20, 18, g => {
+  function device(ctx, d, hot=false) {
+    const c = canvas('dev-' + d.type + (d.stock > .2 || d.agua > 0 ? 1 : 0)+(hot?'h':''), 20, 18, g => {
       g.fillStyle = '#12302a30'; g.fillRect(2, 14, 16, 3);
       const o = '#2a1d18', w = '#8b5a34', l = '#c8955c';
       if (d.type === 'armadilha') { g.fillStyle = o; g.fillRect(4, 8, 12, 6); g.fillStyle = w; g.fillRect(5, 9, 10, 4); g.fillStyle = l; g.fillRect(4, 6, 1, 3); g.fillRect(15, 6, 1, 3); g.fillRect(4, 6, 12, 1); }
       else if (d.type === 'covo' || d.type === 'cerco') { g.fillStyle = o; for (let i = 0; i < 6; i++) g.fillRect(3 + i * 3, 4 + (i % 2), 1, 10); g.fillStyle = l; g.fillRect(3, 8, 16, 1); g.fillRect(3, 12, 16, 1); }
-      else if (d.type === 'forno') { g.fillStyle = '#5c3a2c'; g.fillRect(3, 6, 14, 8); g.fillStyle = '#b06a42'; g.fillRect(4, 5, 12, 8); g.fillStyle = '#241414'; g.fillRect(8, 9, 4, 4); g.fillStyle = '#ffb04a'; g.fillRect(9, 11, 2, 2); }
+      else if (d.type === 'forno') { g.fillStyle = '#5c3a2c'; g.fillRect(3, 6, 14, 8); g.fillStyle = '#b06a42'; g.fillRect(4, 5, 12, 8); g.fillStyle = '#241414'; g.fillRect(8, 9, 4, 4); if(hot){g.fillStyle = '#ffb04a'; g.fillRect(9, 11, 2, 2);} }
       else if (d.type === 'celeiro') { g.fillStyle = o; g.fillRect(4, 3, 12, 11); g.fillStyle = '#c9a25a'; g.fillRect(5, 4, 10, 9); g.fillStyle = '#7a5a30'; g.fillRect(3, 2, 14, 2); }
-      else if (d.type === 'forja') { g.fillStyle = '#4a2c22'; g.fillRect(2, 7, 12, 8); g.fillStyle = '#9a5a3c'; g.fillRect(3, 6, 10, 7); g.fillStyle = '#241414'; g.fillRect(5, 9, 5, 3); g.fillStyle = '#ff8a2a'; g.fillRect(6, 10, 3, 2); g.fillStyle = '#5a6068'; g.fillRect(14, 10, 5, 2); g.fillRect(16, 12, 1, 3); }
-      else if (d.type === 'altoforno') { g.fillStyle = '#4a2c22'; g.fillRect(5, 1, 10, 14); g.fillStyle = '#a8653f'; g.fillRect(6, 1, 8, 13); g.fillStyle = '#7a4630'; for (let j = 0; j < 4; j++) g.fillRect(6, 3 + j * 3, 8, 1); g.fillStyle = '#241414'; g.fillRect(8, 10, 4, 4); g.fillStyle = '#ffb04a'; g.fillRect(9, 11, 2, 3); g.fillStyle = '#cfcfcf88'; g.fillRect(9, 0, 2, 1); }
+      else if (d.type === 'forja') { g.fillStyle = '#4a2c22'; g.fillRect(2, 7, 12, 8); g.fillStyle = '#9a5a3c'; g.fillRect(3, 6, 10, 7); g.fillStyle = '#241414'; g.fillRect(5, 9, 5, 3); if(hot){g.fillStyle = '#ff8a2a'; g.fillRect(6, 10, 3, 2);} g.fillStyle = '#5a6068'; g.fillRect(14, 10, 5, 2); g.fillRect(16, 12, 1, 3); }
+      else if (d.type === 'altoforno') { g.fillStyle = '#4a2c22'; g.fillRect(5, 1, 10, 14); g.fillStyle = '#a8653f'; g.fillRect(6, 1, 8, 13); g.fillStyle = '#7a4630'; for (let j = 0; j < 4; j++) g.fillRect(6, 3 + j * 3, 8, 1); g.fillStyle = '#241414'; g.fillRect(8, 10, 4, 4); if(hot){g.fillStyle = '#ffb04a'; g.fillRect(9, 11, 2, 3);} }
       else if (d.type === 'pote') { g.fillStyle = '#8a4a2e'; g.fillRect(4, 6, 12, 8); g.fillStyle = '#c0703f'; g.fillRect(5, 5, 10, 8); g.fillStyle = d.agua > 0 ? '#5f7f86' : '#d9b877'; g.fillRect(6, 5, 8, 2); g.fillStyle = '#5c2f20'; g.fillRect(8, 4, 4, 2); }
-      else if (d.type === 'moquem') { g.fillStyle = o; g.fillRect(3, 4, 1, 10); g.fillRect(16, 4, 1, 10); g.fillStyle = l; g.fillRect(3, 6, 14, 1); g.fillRect(3, 9, 14, 1); g.fillStyle = '#b23a2a'; g.fillRect(6, 7, 3, 2); g.fillRect(11, 7, 3, 2); g.fillStyle = '#ffb04a'; g.fillRect(8, 12, 4, 2); }
+      else if (d.type === 'moquem') { g.fillStyle = o; g.fillRect(3, 4, 1, 10); g.fillRect(16, 4, 1, 10); g.fillStyle = l; g.fillRect(3, 6, 14, 1); g.fillRect(3, 9, 14, 1); g.fillStyle = '#b23a2a'; g.fillRect(6, 7, 3, 2); g.fillRect(11, 7, 3, 2); if(hot){g.fillStyle = '#ffb04a'; g.fillRect(8, 12, 4, 2);} }
       else { g.fillStyle = '#3d8fb0'; g.fillRect(2, 10, 16, 3); g.fillStyle = w; g.fillRect(2, 9, 16, 1); g.fillRect(2, 13, 16, 1); }
       if (d.stock > .2 && d.type !== 'canal') { g.fillStyle = '#fff3b0'; g.fillRect(15, 2, 3, 3); }
     });
@@ -423,18 +423,18 @@ const Props = (() => {
     });
     ctx.drawImage(c, Math.round(w.x - 15), Math.round(w.y - 20));
   }
-  function work(ctx, w, now = 0) {
+  function work(ctx, w, now = 0, hot=false) {
     if (w.type === 'moinho' && w.done) { moinho(ctx, w, now); return; }
     if (w.type === 'templo' && w.done) return;
     if (w.type === 'praca' && w.done) { plaza(ctx, w); return; }
     if (w.type === 'ponte' && w.done) { bridge(ctx, w); return; }
-    const key = 'wk-' + w.type + (w.done ? 1 : 0) + (w.found || '') + (w.lenha > .02 ? 'f' : '');
+    const key = 'wk-' + w.type + (w.done ? 1 : 0) + (w.found || '') + (w.lenha > .02 ? 'f' : '')+(hot?'h':'');
     const c = canvas(key, 24, 22, g => {
       const o = '#2a1d18';
       g.fillStyle = '#12302a30'; g.fillRect(2, 18, 20, 3);
       if (!w.done) { g.fillStyle = '#8a5a34'; g.fillRect(3, 14, 18, 3); g.fillRect(5, 11, 14, 3); g.fillStyle = '#9a96a8'; g.fillRect(6, 8, 6, 3); g.fillStyle = o; g.fillRect(19, 2, 1, 16); g.fillStyle = '#ffd35a'; g.fillRect(20, 2, 3, 2); return; }
-      if (w.type === 'panela') { g.fillStyle = '#5c5a66'; g.fillRect(5, 15, 14, 3); g.fillStyle = '#8a4a2a'; g.fillRect(6, 8, 12, 8); g.fillStyle = '#b8683a'; g.fillRect(7, 8, 10, 2); g.fillStyle = '#ffb04a'; g.fillRect(8, 17, 8, 2); g.fillStyle = '#d8f0ff'; g.fillRect(9, 5, 1, 2); g.fillRect(13, 4, 1, 3); }
-      else if (w.type === 'fornalha') { g.fillStyle = '#4a4656'; g.fillRect(4, 6, 16, 13); g.fillStyle = '#7a7690'; g.fillRect(5, 6, 14, 2); g.fillRect(9, 1, 6, 6); g.fillStyle = '#1e1218'; g.fillRect(9, 12, 6, 6); g.fillStyle = '#ff8a3a'; g.fillRect(10, 15, 4, 3); }
+      if (w.type === 'panela') { g.fillStyle = '#5c5a66'; g.fillRect(5, 15, 14, 3); g.fillStyle = '#8a4a2a'; g.fillRect(6, 8, 12, 8); g.fillStyle = '#b8683a'; g.fillRect(7, 8, 10, 2); if(hot){g.fillStyle = '#ffb04a'; g.fillRect(8, 17, 8, 2);} }
+      else if (w.type === 'fornalha') { g.fillStyle = '#4a4656'; g.fillRect(4, 6, 16, 13); g.fillStyle = '#7a7690'; g.fillRect(5, 6, 14, 2); g.fillRect(9, 1, 6, 6); g.fillStyle = '#1e1218'; g.fillRect(9, 12, 6, 6); if(hot){g.fillStyle = '#ff8a3a'; g.fillRect(10, 15, 4, 3);} }
       else if (w.type === 'decantador') { for (const [x, h] of [[4, 10], [10, 12], [16, 9]]) { g.fillStyle = o; g.fillRect(x - 1, 18 - h, 6, h); g.fillStyle = '#c58a5c'; g.fillRect(x, 19 - h, 4, h - 2); g.fillStyle = '#e0b48a'; g.fillRect(x, 19 - h, 4, 1); } g.fillStyle = '#6a8a3a'; g.fillRect(3, 7, 18, 1); }
       else if (w.type === 'poco') { g.fillStyle = '#5c5a66'; g.fillRect(4, 10, 16, 8); g.fillStyle = '#9a96a8'; g.fillRect(5, 10, 14, 3); g.fillStyle = '#1e4a6a'; g.fillRect(7, 11, 10, 2); g.fillStyle = o; g.fillRect(5, 2, 1, 9); g.fillRect(18, 2, 1, 9); g.fillRect(5, 2, 14, 1); g.fillStyle = '#c8955c'; g.fillRect(11, 3, 2, 5); }
       else if (w.type === 'escavacao') { g.fillStyle = '#3a2a20'; g.fillRect(4, 10, 16, 7); g.fillStyle = '#1a120e'; g.fillRect(7, 12, 10, 4); g.fillStyle = '#8a6a4a'; g.fillRect(2, 9, 6, 2); g.fillRect(16, 8, 6, 3); if (w.found === 'o') { g.fillStyle = '#d08a52'; g.fillRect(10, 13, 2, 1); } }

@@ -16,6 +16,7 @@ var Efeitos = (() => {
     const P = Array.from({ length: MAX }, () => ({ on: false }));
     const golpeados = new Map(), atacantes = new Map(), pares = new Map(), corpos = [], martelos = new Map(), tiros = [];
     const st = { ms: 0, vivas: 0, quadros: 0 };
+    const oficios = new Map();
     const teto = () => reduz() ? Math.min(nivel, 1) : nivel;
     function lugar(prio, now) {
       let melhor = null, pior = Infinity;
@@ -75,6 +76,19 @@ var Efeitos = (() => {
       martelos.set(id, ciclo);
       for (let i = 0; i < Math.max(1, Math.round(2 * MULT[n])); i++) solta(now, x + dir * 7, y - 1, dir * (6 + 10 * Math.random()), -8 - 12 * Math.random(), 300 + 250 * Math.random(), '#d9cfb5', 1, 1);
     }
+    function oficio(id,x,y,dir,now,p){
+      const n=teto();if(!n||!p.efeito)return;
+      const cycle=Math.floor((now+(typeof id==='number'?id*97:0))/p.periodo);
+      if(p.t<.45||p.t>.9||oficios.get(id)===cycle)return;
+      oficios.set(id,cycle);if(oficios.size>512)oficios.delete(oficios.keys().next().value);
+      const kind=p.efeito,smoke=kind==='fumaca'||kind==='vapor';
+      const palette={faisca:['#ffb347','#fff0a0'],farinha:['#eee1c1','#d6bc91'],vapor:['#dff3ed','#eef5e9'],fumaca:['#aaa5a1','#77747a'],serragem:['#c6a06b','#aa8758'],poeira:['#cfc6ad','#929299']};
+      const colors=palette[kind];if(!colors)return;
+      for(let i=0;i<Math.max(1,Math.round(3*MULT[n]));i++){
+        const vx=dir*(smoke?2+i*3:5+i*7),vy=smoke?-31-i*4:-12-i*9;
+        solta(now,x+dir*(8+i),y-7,vx,vy,smoke?570:340,colors[i%2],smoke?2:1,1);
+      }
+    }
     function coletar(s, now) {
       if (!s.vis || !s.vis.length) return;
       if (!teto()) { s.vis.length = 0; return; }
@@ -120,7 +134,7 @@ var Efeitos = (() => {
       }
       ctx.globalAlpha = 1;
     }
-    return { golpe, tiro, recuo, investida, martelo, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
+    return { golpe, tiro, recuo, investida, martelo, oficio, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
   }
   const g = nova();
   function alternar() {
