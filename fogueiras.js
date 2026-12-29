@@ -61,6 +61,8 @@ const Fogueiras = (() => {
     if(d.who==='members')return a.group===d.gid;
     return true;
   }
+  const ancestral=(s,h)=>typeof AncestralFire!=='undefined'&&AncestralFire.ancestor(s,h);
+  const faith=(s,a,h)=>typeof AncestralFire!=='undefined'?AncestralFire.faith(s,a,h):0;
   const dutiesFor=(s,a,h)=>DUT(s).filter(d=>d.active&&applies(s,d,a,h));
   const dutyWeight=(s,a,h)=>{const L=dutiesFor(s,a,h);if(!L.length)return 0;const w=.45+.5*(a.solidarity??.5)+.3*(a.strategy?.discipline??.5);return w*(1+.2*(L.length-1))};
   function describe(s,d){
@@ -119,9 +121,10 @@ const Fogueiras = (() => {
     }
   }
   // Cobrança: fogueira prestes a morrer com obrigado por perto que não a alimentou perde-lhe a confiança.
-  function audit(s){
-    for(const h of live(s)){
+  function audit(s,only=null){
+    for(const h of only?[only]:live(s)){
       if(!h.lit||h.fuel/CAP[h.type]>.2)continue;
+      if(ancestral(s,h)){if(h.ancestralAuditAt===s.frame)continue;h.ancestralAuditAt=s.frame;}
       for(const d of dutiesOn(s,h)){
         const bound=s.agents.filter(a=>!a.dead&&a.adult&&applies(s,d,a,h)&&dist(a,h)<260);
         if(!bound.length)continue;
@@ -174,10 +177,11 @@ const Fogueiras = (() => {
     a.fireAt=s.frame+floor(FPM*(.4+1.2*s.rng()));
     const w=(a.stock.w||0)+(a.cave.stock.w||0),st=(a.stock.s||0)+(a.cave.stock.s||0);
     const hs=live(s),need=fireNeed(s,a);
+    const usable=hs.filter(h=>h.lit||h.type==='stone'||!ancestral(s,h));
     // 1. Construir onde ainda não há fogueira por perto.
-    if(w>=1.5&&hs.length<max(3,floor(s.agents.length/3))){
+    if(w>=1.5&&usable.length<max(3,floor(s.agents.length/3))){
       const where=anchor(s,a);
-      if(!hs.some(h=>dist(h,where)<130)&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,where))){
+      if(!usable.some(h=>dist(h,where)<130)&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,where))){
         // Fogueiras de madeira que já se apagaram por aqui empurram para a de pedra, que dura e reacende.
         const lost=min(.5,.05*((s.tot?.fireDied)||0)+.12*((s.tot?.fireSpark)||0));
         const type=st>=2&&(a.strategy?.discipline??.5)+.5*s.rng()+lost>.7?'stone':'wood';
@@ -205,22 +209,22 @@ const Fogueiras = (() => {
       const recent=s.frame-(h.users.get(a.id)??-1e9)<12*FPM;
       const fund=h.fund!=null?s.world.funds[h.fund]:null;
       const member=fund&&(a.group>=0&&fund.group===a.group||dist(a,fund)<220);
-      const duty=dutyWeight(s,a,h);
-      const stake=(h.owner===a.id?.5:0)+(recent?.5:0)+(member?.35:0)+(h.users.size>1?.25*(a.solidarity??.5):0)+duty;
+      const duty=dutyWeight(s,a,h),belief=faith(s,a,h),sacred=belief*Math.max(0,a.vAvg??1);
+      const stake=(h.owner===a.id?.5:0)+(recent?.5:0)+(member?.35:0)+(h.users.size>1?.25*(a.solidarity??.5):0)+duty+sacred;
       if(h.lit){
         const low=1-h.fuel/CAP[h.type];
-        const thr=duty?1-Math.max(...dutiesFor(s,a,h).map(d=>d.minFrac||.5)):.45;
+        const thr=(duty?1-Math.max(...dutiesFor(s,a,h).map(d=>d.minFrac||.5)):.45)*(1-.5*belief);
         if(low<thr||w<1)continue;
         const legacy=.15+.55*low+.7*stake+(a.fireDebt>0?.8*min(1,a.fireDebt/2):0)-.8*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h);
         const wood=min(w,1.5,(CAP[h.type]-h.fuel)/PER_WOOD);
         const extension=min(wood*PER_WOOD,max(0,Valor.horizonte(s,a)-h.fuel));
         const debt=a.fireDebt>0?.8*min(1,a.fireDebt/2):0;
         ctx.consider({kind:'feedfire',site:h,t:.25},projectOn(s)?
-          flameValue(s,a,ctx,h,{fuel:extension,cost:wood*(ctx.V.w??.3),t:.25,stake:duty+debt}):legacy);
-      }else if(h.type==='stone'&&w>=.5&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,h))){
+          flameValue(s,a,ctx,h,{fuel:extension,cost:wood*(ctx.V.w??.3),t:.25,stake:duty+debt+sacred}):legacy);
+      }else if(w>=.5&&(ancestral(s,h)?AncestralFire.canRestore(s,a,h)&&(h.type==='stone'||belief>0):h.type==='stone'&&(typeof Knowledge==='undefined'||Knowledge.canIgnite(s,a,h)))){
         const legacy=.1+.5*need+.6*stake-.5*(ctx.V.w||.3)-ctx.work(.25)-.5*ctx.travel(h);
         ctx.consider({kind:'relight',site:h,t:.25},projectOn(s)?
-          flameValue(s,a,ctx,h,{fuel:4,cost:.5*(ctx.V.w??.3),t:.25,stake:duty}):legacy);
+          flameValue(s,a,ctx,h,{fuel:4,cost:.5*(ctx.V.w??.3),t:.25,stake:duty+sacred}):legacy);
       }
     }
   }
@@ -228,12 +232,12 @@ const Fogueiras = (() => {
   // A lenha já foi gasta e contada por quem chama; aqui só nasce (ou se reaviva) a fogueira, com 'fuel' de chama.
   function kindle(s,a,site,fuel,type){
     if(s.cfg.fogueiras===0)return null;
-    if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,site))return null;
-    let h=live(s).find(x=>dist(x,site)<110);
-    if(h){if(type==='stone'&&h.type!=='stone'){h.type='stone';tally(s,'fireBuilt_stone')}if(!h.lit){h.lit=true;h.fuel=0;tally(s,'fireRelit')}h.fuel=min(CAP[h.type],h.fuel+fuel);used(s,a,h);return h}
+    let h=live(s).find(x=>dist(x,site)<110&&(!ancestral(s,x)||x.lit||AncestralFire.canRestore(s,a,x)));
+    if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,site)&&!(h&&ancestral(s,h)&&AncestralFire.canRestore(s,a,h)))return null;
+    if(h){if(type==='stone'&&h.type!=='stone'){h.type='stone';tally(s,'fireBuilt_stone')}if(!h.lit){h.lit=true;h.fuel=0;tally(s,'fireRelit');if(typeof AncestralFire!=='undefined'){if(ancestral(s,h))AncestralFire.restored(s,a,h);else AncestralFire.inherit(s,a,h)}}h.fuel=min(CAP[h.type],h.fuel+fuel);used(s,a,h);return h}
     h={id:s.hearthSerial++,uid:'H'+s.hearthSerial,kind:'hearth',type:type==='stone'?'stone':'wood',x:round(site.x),y:round(site.y),fuel,lit:true,owner:a.id,fund:null,born:s.frame,users:new Map([[a.id,s.frame]]),fed:0,dead:false,group:a.group>=0?a.group:null};
     const f=s.world.funds.find(f=>f.built&&dist(f,h)<90);if(f)h.fund=f.id;
-    s.register(h);H(s).push(h);
+    s.register(h);H(s).push(h);if(typeof AncestralFire!=='undefined')AncestralFire.inherit(s,a,h);
     tally(s,'fireBuilt');tally(s,'fireBuilt_'+h.type);tally(s,'fireCook');
     return h;
   }
@@ -244,33 +248,36 @@ const Fogueiras = (() => {
       if(typeof Technic!=='undefined'&&Technic.ignite){const ig=Technic.ignite(s,a,t.site);if(!ig.ok){a.detail='Tentou acender uma fogueira por '+ig.method+', sem conseguir.';return 0}}
       const type=t.ftype==='stone'?'stone':'wood';
       const w=(a.stock.w||0)+(a.cave.stock.w||0),st=(a.stock.s||0)+(a.cave.stock.s||0);
-      if(live(s).some(h=>dist(h,t.site)<110))return 0;
+      if(live(s).some(h=>dist(h,t.site)<110&&(h.lit||h.type==='stone'||!ancestral(s,h))))return 0;
       if(type==='stone'?(st<2||w<1):w<1.2)return 0;
       if(type==='stone'){s.acc.input.s+=E.use(a,'s',2);s.acc.input.w+=E.use(a,'w',1)}else s.acc.input.w+=E.use(a,'w',1.2);
       const h={id:s.hearthSerial++,uid:'H'+s.hearthSerial,kind:'hearth',type,x:round(t.site.x),y:round(t.site.y),fuel:type==='stone'?8:10,lit:true,owner:a.id,fund:null,born:s.frame,users:new Map([[a.id,s.frame]]),fed:0,dead:false,group:a.group>=0?a.group:null};
       const f=s.world.funds.find(f=>f.built&&dist(f,h)<90);if(f)h.fund=f.id;
-      s.register(h);H(s).push(h);
+      s.register(h);H(s).push(h);if(typeof AncestralFire!=='undefined')AncestralFire.inherit(s,a,h);
       tally(s,'fireBuilt');tally(s,'fireBuilt_'+type);if(f)tally(s,'fireAtFund');
       s.emit('build',a.id,a.name+' acendeu uma fogueira de '+(type==='stone'?'pedra':'madeira')+(f?' junto ao fundo '+(f.id+1):'')+'.',1,h.x,h.y);
       a.detail='Acendeu uma fogueira.';return 1;
     }
     const h=t.site;if(!h||h.dead)return 0;
     if(t.kind==='feedfire'){
+      if(ancestral(s,h)&&!h.lit)return 0;
       const room=(CAP[h.type]-h.fuel)/PER_WOOD;if(room<.3)return 0;
       const x=E.use(a,'w',min(1.5,room));if(x<EPS)return 0;
       s.acc.input.w+=x;h.fuel=min(CAP[h.type],h.fuel+x*PER_WOOD);h.fed++;h.lastFed=s.frame;h.lastFedBy=a.id;used(s,a,h);(h.contrib??=new Map()).set(a.id,(h.contrib.get(a.id)||0)+x);if(a.fireDebt>0)a.fireDebt=max(0,a.fireDebt-x);
       for(const d of dutiesFor(s,a,h)){d.fed++;tally(s,'fireDutyDone')}
-      tally(s,'fireFeed');tally(s,'fireWood',x);
+      tally(s,'fireFeed');tally(s,'fireWood',x);if(typeof AncestralFire!=='undefined')AncestralFire.fed(s,h,x);
       a.detail='Alimentou a fogueira.';return 1;
     }
     if(t.kind==='relight'){
-      if(typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
+      const sacred=ancestral(s,h);
       if(h.lit)return 0;
+      if(sacred?(dist(a,h)>65||!AncestralFire.canRestore(s,a,h)):typeof Knowledge!=='undefined'&&!Knowledge.canIgnite(s,a,t.site))return 0;
       if(typeof Technic!=='undefined'&&Technic.ignite){const ig=Technic.ignite(s,a,h);if(!ig.ok){a.detail='Tentou reacender a fogueira por '+ig.method+', sem conseguir.';return 0}}
       const x=E.use(a,'w',.5);if(x<EPS)return 0;
       s.acc.input.w+=x;h.fuel=2+x*PER_WOOD;h.lit=true;used(s,a,h);
       tally(s,'fireRelit');tally(s,'fireWood',x);
-      s.emit('build',a.id,a.name+' reacendeu uma fogueira de pedra.',1,h.x,h.y);
+      if(typeof AncestralFire!=='undefined'){if(sacred){AncestralFire.wood(s,h,x);AncestralFire.restored(s,a,h)}else AncestralFire.inherit(s,a,h)}
+      if(!sacred)s.emit('build',a.id,a.name+' reacendeu uma fogueira de pedra.',1,h.x,h.y);
       a.detail='Reacendeu a fogueira.';return 1;
     }
     return 0;
@@ -309,7 +316,7 @@ const Fogueiras = (() => {
   }
   function minute(s,acc){
     if(s.cfg.fogueiras===0)return;
-    for(const h of live(s)){const o=s.all[h.owner];if(o&&!o.dead&&o.group>=0)h.group=o.group;const f=h.fund!=null?s.world.funds[h.fund]:null;if(h.group==null&&f?.group>=0)h.group=f.group}
+    for(const h of live(s)){const o=s.all[h.owner];if(o&&!o.dead&&o.group>=0&&!ancestral(s,h))h.group=o.group;const f=h.fund!=null?s.world.funds[h.fund]:null;if(h.group==null&&f?.group>=0)h.group=f.group}
     if(Math.floor(s.frame/FPM)%2===0){propose(s);audit(s);sanctions(s)}
     for(const h of live(s)){
       if(!h.lit)continue;
@@ -344,6 +351,7 @@ const Fogueiras = (() => {
         for(let i=0;i<min(4,around.length);i++){const b=around[i],c=around[(i+1)%around.length];if(b!==c)Social.tie?.(b,c,.03)}
       }
       if(h.fuel<=0){
+        if(ancestral(s,h)){audit(s,h);AncestralFire.out(s,h,true);tally(s,'fireOut');continue;}
         h.fuel=0;h.lit=false;
         if(h.type==='wood'){h.dead=true;s.objects.delete(h.uid);tally(s,'fireDied');s.emit('burn',h.owner,'Uma fogueira de madeira se apagou e acabou.',0,h.x,h.y)}
         else{tally(s,'fireOut');s.emit('burn',h.owner,'Uma fogueira de pedra se apagou; as pedras ficaram para reacender.',0,h.x,h.y)}
@@ -355,6 +363,7 @@ const Fogueiras = (() => {
     const t=s.tot||{},hs=live(s);
     return {vivas:hs.length,acesas:hs.filter(h=>h.lit).length,pedra:hs.filter(h=>h.type==='stone').length,juntoDeFundo:hs.filter(h=>h.fund!=null).length,
       construidas:t.fireBuilt||0,fagulhas:t.fireSpark||0,sancoes:{leve:t.fireSanc_leve||0,moderada:t.fireSanc_moderada||0,grave:t.fireSanc_grave||0,crime:t.fireSanc_crime||0},wergeld:+(t.fireWergeld||0).toFixed(2),fagulhaEvitada:+(t.fireSparkAvoided||0).toFixed(2),madeiraQueimada:+(t.fireWood||0).toFixed(1),alimentacoes:t.fireFeed||0,reacendidas:t.fireRelit||0,sumiram:t.fireDied||0,apagadas:t.fireOut||0,minutosAcesas:t.fireMin||0,
+      ancestrais:{nascidas:t.ancestralBorn||0,alimentadas:t.ancestralFed||0,apagadas:t.ancestralOut||0,reacendidas:t.ancestralRelit||0,perdidas:t.ancestralLost||0,minutos:t.ancestralLitMin||0,madeira:t.ancestralWood||0,brasas:t.ancestralEmberSaved||0},
       obrigacoes:DUT(s).filter(d=>d.active).length,obrigacoesCriadas:t.fireDuty||0,porAlcance:{fogueira:t.fireDuty_hearth||0,grupo:t.fireDuty_group||0,geral:t.fireDuty_any||0},
       cumpridas:t.fireDutyDone||0,descumpridas:t.fireDutyMissed||0,culpados:t.fireDutyBroken||0,revogadas:t.fireDutyRevoked||0,encerradas:t.fireDutyEnded||0};
   }
