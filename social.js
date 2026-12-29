@@ -745,6 +745,7 @@ const Social = (() => {
     if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
     const legal=credit||direito||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     if(typeof ReifyRegimes!=='undefined')ReifyRegimes.partilha(s,a,f,r,qty,legal,credit);
+    if(legal&&a.task?.kind!=='raid'&&typeof CustosPainel!=='undefined')CustosPainel.flow(s,'partilha',a,f,qty);
     if(!f.accessRule)return;
     tally(s,a,legal,f.accessRule);
     if(!legal)witnesses(s,a,f,false,.6);
@@ -1914,9 +1915,9 @@ const Social = (() => {
     if(best.tx&&!CustosTroca.confirm(s,a,b,best.tx,best.ua,best.ub)){if(port)SacraCirculacao.rejected(s,port);return best.tx}
     const got=s.econ.use(a,r1,q1);b.stock[r1]+=got;
     if(mk)Marca.sold(s,a,b,r1,got);
-    let text,barterFrames=30;
+    let text,barterFrames=30,tradeVolume=got;
     if(pay.kind==='good'){
-      const back=s.econ.use(b,pay.r,q2);a.stock[pay.r]+=back;
+      const back=s.econ.use(b,pay.r,q2);a.stock[pay.r]+=back;tradeVolume+=back;
       if(typeof UnidadeConta!=='undefined')barterFrames=UnidadeConta.trade(s,a,b,r1,got,pay.r,back);
       if(best.fixed)SacraCirculacao.traded(s,port,a,b,got+back);
       if(mk)Marca.sold(s,b,a,pay.r,back);
@@ -1959,6 +1960,7 @@ const Social = (() => {
     tie(a,b,.25);observe(s,a,b.id,true,.3);observe(s,b,a.id,true,.3);
     if(typeof Polity!=='undefined')Polity.traded(s,a,b,r1,pay.kind==='good'?pay.r:pay.kind,got);
     if(text&&(s.rng()<.35))s.emit('trade',a.id,text,got);else if(text)s.emit('trade',a.id,'',got);
+    if(typeof CustosPainel!=='undefined')CustosPainel.flow(s,'troca',a,b,tradeVolume);
     if(best.tx){CustosTroca.made(s,a,b,best.tx);return best.tx}
     return typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s)?barterFrames:true;
   }
@@ -2070,23 +2072,23 @@ const Social = (() => {
       return;
     }
     // BUSY_BARGAIN (SPEC #223.1): negociar prende os dois no lugar, sem produzir (a.wait faz a tick retornar). cfg.busyBargain=0 desliga; escala os frames.
-    const hold=n=>{const k=s.cfg.busyBargain??1;if(!(k>0))return;const f=Math.round(n*k);a.wait=max(a.wait||0,f);b.wait=max(b.wait||0,f);const t=s.tot??={};t.busyFrames=(t.busyFrames||0)+2*f;t.busyEvents=(t.busyEvents||0)+1};
+    const hold=(n,kind='pactos')=>{const k=s.cfg.busyBargain??1;if(!(k>0))return;const f=Math.round(n*k),wa=a.wait||0,wb=b.wait||0;a.wait=max(wa,f);b.wait=max(wb,f);const t=s.tot??={};t.busyFrames=(t.busyFrames||0)+2*f;t.busyEvents=(t.busyEvents||0)+1;if(typeof CustosPainel!=='undefined')CustosPainel.time(s,a,b,a.wait-wa,b.wait-wb,kind)};
     if(market){
-      const traded=barter(s,a,b)||barter(s,b,a);if(traded){if(typeof traded==='object')CustosTroca.hold(s,a,b,traded.a===a.id?traded.fa:traded.fb,traded.a===a.id?traded.fb:traded.fa);else hold(typeof traded==='number'?traded:30);return}
+      const traded=barter(s,a,b)||barter(s,b,a);if(traded){if(typeof traded==='object')CustosTroca.hold(s,a,b,traded.a===a.id?traded.fa:traded.fb,traded.a===a.id?traded.fb:traded.fa);else hold(typeof traded==='number'?traded:30,'troca');return}
       // Sem coincidência de desejos: ficaram conversando à toa (custo de busca).
-      hold(6);const t=s.tot??={};t.busyMiss=(t.busyMiss||0)+1;
+      hold(6,'busca');const t=s.tot??={};t.busyMiss=(t.busyMiss||0)+1;
     }
     if(mating(s,a,b))return;
     if(typeof Polity!=='undefined'&&Polity.encounter(s,a,b))return;
-    if(!market){const traded=barter(s,a,b)||barter(s,b,a);if(traded){if(typeof traded==='object')CustosTroca.hold(s,a,b,traded.a===a.id?traded.fa:traded.fb,traded.a===a.id?traded.fb:traded.fa);else hold(typeof traded==='number'?traded:30);return}}
-    if(s.rng()<.4){let gp=proposeGroup(s,a,b);if(!gp&&!(typeof CustosTroca!=='undefined'&&CustosTroca.on(s)&&(a.ct4FailedAt===s.frame||b.ct4FailedAt===s.frame)))gp=proposeGroup(s,b,a);if(gp){hold(gp.ct4Treaty?.talk||30);s.pacts.push(gp);startPact(s,gp,s.all[gp.a],s.all[gp.b]);s.emit('pact',a.id,'',0,(a.x+b.x)/2,(a.y+b.y)/2);return}if(typeof CustosTroca!=='undefined'&&CustosTroca.on(s)&&(a.ct4FailedAt===s.frame||b.ct4FailedAt===s.frame))return}
+    if(!market){const traded=barter(s,a,b)||barter(s,b,a);if(traded){if(typeof traded==='object')CustosTroca.hold(s,a,b,traded.a===a.id?traded.fa:traded.fb,traded.a===a.id?traded.fb:traded.fa);else hold(typeof traded==='number'?traded:30,'troca');return}}
+    if(s.rng()<.4){let gp=proposeGroup(s,a,b);if(!gp&&!(typeof CustosTroca!=='undefined'&&CustosTroca.on(s)&&(a.ct4FailedAt===s.frame||b.ct4FailedAt===s.frame)))gp=proposeGroup(s,b,a);if(gp){hold(gp.ct4Treaty?.talk||30,typeof CustosPainel!=='undefined'?CustosPainel.pactKind(gp):'pactos');s.pacts.push(gp);startPact(s,gp,s.all[gp.a],s.all[gp.b]);s.emit('pact',a.id,'',0,(a.x+b.x)/2,(a.y+b.y)/2);return}if(typeof CustosTroca!=='undefined'&&CustosTroca.on(s)&&(a.ct4FailedAt===s.frame||b.ct4FailedAt===s.frame))return}
     const count=x=>s.pacts.filter(p=>(p.ga==null&&p.a===x.id)||(p.gb==null&&p.b===x.id)).length;
     // O mesmo par pode somar pactos de tipos diferentes (socorro e proteção, por exemplo), até três.
     const had=new Set(s.pacts.filter(p=>isIndividual(p)&&((p.a===a.id&&p.b===b.id)||(p.a===b.id&&p.b===a.id))).map(p=>p.kind));
     if(count(a)>=4||count(b)>=4||had.size>=3)return;
     const p=propose(s,a,b,had);
     if(!p)return;
-    hold(20);
+    hold(20,typeof CustosPainel!=='undefined'?CustosPainel.pactKind(p):'pactos');
     stipulate(s,p,a,b);
     s.pacts.push(p);
     startPact(s,p,a,b);
@@ -2555,6 +2557,7 @@ const Social = (() => {
   function delivered(s,a,p,n){
     if(n<=EPS)return;
     if(p.to.kind==='fund'){
+      if(typeof CustosPainel!=='undefined')CustosPainel.flow(s,'partilha',a,p.to,n);
       const offer=p.pledges.find(pl=>pl.voluntary&&pl.output>0);
       if(offer){
         record(s,a,'deposit:food',n/offer.output);
@@ -2567,6 +2570,7 @@ const Social = (() => {
       if(p.pledges.some(pl=>pl.service))return;
       a.given+=n;tie(a,p.to,.1*n);observe(s,p.to,a.id,true,.3);
       if(p.flow==='gift'){
+        if(typeof CustosPainel!=='undefined')CustosPainel.flow(s,CustosPainel.giftKind(p),a,p.to,n);
         a.generosity=(a.generosity||0)+n;
         if(typeof CustosTroca!=='undefined')CustosTroca.gift(s,a,p,n);
         if(typeof SacraCirculacao!=='undefined')SacraCirculacao.gift(s,a,p.to,n);

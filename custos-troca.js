@@ -83,16 +83,17 @@ var CustosTroca=(()=>{
       if(now<r.target-EPS&&now<r.food-EPS){tally(s,'ct4ReservaVendida');tally(s,x.energy<35?'ct4ReservaFome':'ct4ReservaSemFome')}
     }
   }
-  function hold(s,a,b,fa,fb=fa){
+  function hold(s,a,b,fa,fb=fa,kind='troca'){
     const k=Math.max(0,s.cfg.busyBargain??1);if(!k)return;
-    const x=Math.round(fa*k),y=Math.round(fb*k);
-    a.wait=Math.max(a.wait||0,x);b.wait=Math.max(b.wait||0,y);
+    const x=Math.round(fa*k),y=Math.round(fb*k),wa=a.wait||0,wb=b.wait||0;
+    a.wait=Math.max(wa,x);b.wait=Math.max(wb,y);
+    if(typeof CustosPainel!=='undefined')CustosPainel.time(s,a,b,a.wait-wa,b.wait-wb,kind);
     tally(s,'busyFrames',x+y);tally(s,'busyEvents');
   }
   function gift(s,a,p,n){
     if(!on(s)||p.flow!=='gift'||p.to.kind!=='agent'||dist(a,p.to)>65||!(n>EPS))return;
     const b=p.to,P=Custos.par(s,a,b),f=Math.ceil(Custos.fala(s,P,'dadiva',1));
-    hold(s,a,b,f);Custos.falou(s,a,b,'dadiva',true);tally(s,'ct4Dadivas');tally(s,'ct4QuadrosDadiva',2*f);
+    hold(s,a,b,f,f,typeof CustosPainel!=='undefined'?CustosPainel.giftKind(p):'ajuda');Custos.falou(s,a,b,'dadiva',true);tally(s,'ct4Dadivas');tally(s,'ct4QuadrosDadiva',2*f);
   }
   function reportTarget(s,a,g){
     if(!g)return null;
@@ -119,7 +120,7 @@ var CustosTroca=(()=>{
   }
   function failedGroup(s,a,b,tx,kind){
     if(!on(s)||!tx)return;
-    hold(s,a,b,Math.ceil(tx.quadros));Custos.falou(s,a,b,kind,false);a.ct4FailedAt=s.frame;b.ct4FailedAt=s.frame;tally(s,'ct4PactosGrupoFalhos');
+    hold(s,a,b,Math.ceil(tx.quadros),Math.ceil(tx.quadros),'pactos');Custos.falou(s,a,b,kind,false);a.ct4FailedAt=s.frame;b.ct4FailedAt=s.frame;tally(s,'ct4PactosGrupoFalhos');
   }
   function next(s,a){
     if(!on(s)||!a.ct4Reports?.length||typeof Combate!=='undefined'&&Combate.busy(s,a))return null;
