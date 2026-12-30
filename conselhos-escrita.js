@@ -191,7 +191,7 @@ const ConselhosEscrita = (() => {
     const prior=records(s,C,'councilSession').filter(r=>r.sessionKind==='jfi'&&r.prices&&accessible(s,r,leader)).sort((a,b)=>b.born-a.born)[0];
     tally(s,'conselhoPropostasOmitidas',Math.max(0,ms.length*K.length-people.length*keys.length));
     tally(s,record?'conselhoRodadasEscritas':'conselhoRodadasOrais');
-    return {people,keys,rows,record,stock:record?.stock||Relatos.stock(s,leader,f),prices:prior?.prices||{},priceHouse:prior?.site||null};
+    return {people,keys,rows,record,stock:(typeof RegistrosFundo!=='undefined'&&RegistrosFundo.on(s)?RegistrosFundo.mixed(s,leader,'fundo:'+f.id)?.values:null)||record?.stock||Relatos.stock(s,leader,f),prices:prior?.prices||{},priceHouse:prior?.site||null};
   }
   function prices(s,C){return records(s,C,'councilSession').filter(r=>r.site&&r.sessionKind==='jfi'&&r.prices).sort((a,b)=>b.born-a.born)[0]?.prices||{}}
   function recordPrices(s,group,p){
