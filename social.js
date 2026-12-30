@@ -731,6 +731,7 @@ const Social = (() => {
     decay(s,a);const z=led(a,f).sum;z[r]=(z[r]||0)+qty;
     f.depositors.set(a.id,(f.depositors.get(a.id)||0)+qty);
     a.given+=qty*.5;
+    if(typeof ProvaFundo!=='undefined')ProvaFundo.transaction(s,a,f,r,qty,'put');
     if(typeof Conselhos!=='undefined')Conselhos.put(s,a,f,r,qty);
     ContasRacao.put(s,a,f,r,qty);
   }
@@ -739,6 +740,7 @@ const Social = (() => {
     decay(s,a);
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
+    if(typeof ProvaFundo!=='undefined')ProvaFundo.transaction(s,a,f,r,qty,'take');
     if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty,credit);
     const direito=typeof Previdencia!=='undefined'&&Economy.FOOD.includes(r)&&drawn<=.8+1e-8&&Previdencia.direito(s,a,f);
     if(direito){const t=s.tot??={};t.prevRacao=(t.prevRacao||0)+1}
