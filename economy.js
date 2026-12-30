@@ -666,6 +666,7 @@ const Economy = (() => {
     const home=dist(a,a.cave)<160;
     let best={kind:'rest',site:home?a.cave:null,t:0,value:.035};
     const escolha=Escolha.iniciar(s,a,best.value);
+    const infoChoice=typeof InfoBusca!=='undefined'?InfoBusca.begin(s,a):null;
     Comportamento.begin(s,a);
     Valor.iniciarEscolha(s,a);
     const V=values(s,a);a.lastV=V;
@@ -736,6 +737,7 @@ const Economy = (() => {
       Valor.observar(s,a,o,value);
       s.labOption?.(a,o,value);
       if(s.labRequests?.get(a.id)===o.kind&&(!requested||value>requested.value))requested={...o,value};
+      if(infoChoice)InfoBusca.option(s,a,infoChoice,o,value);
       if(escolha.consider(value)){o.value=value;best=o}
     };
     // Pausa: sentar e recuperar o fôlego onde se está, sem dormir. Vale mais quanto mais cansado.
@@ -1097,6 +1099,7 @@ const Economy = (() => {
         if(by)consider({kind:'court',site:by,t:.15},desire*min(1,bu)*a.vAvg-work(.15)-travel(by)-(typeof Casamento!=='undefined'?Casamento.searchCost(s,a,by):0));
       }
     }
+    if(infoChoice)InfoBusca.evaluate(s,a,octx,infoChoice);
     best=Comportamento.choose(s,a,best,requested);
     if(requested)s.labRequests.delete(a.id);
     return Valor.escolher(s,a,best,requested);
@@ -1648,6 +1651,7 @@ const Economy = (() => {
     Valor.avancar(s,a,t,got);
     Conduct.after(s,a,t,got);
     if(typeof EscritaRelatos!=='undefined')EscritaRelatos.after(s,a,t,got);
+    if(typeof InfoBusca!=='undefined')InfoBusca.after(s,a,t,got);
     if(typeof Danos!=='undefined')Danos.after(s,a,t,got);
     m.labor+=t.t||0;
     a.lastGot=got;
