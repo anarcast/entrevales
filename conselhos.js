@@ -346,10 +346,11 @@ const Conselhos = (() => {
     if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false }
     if (!P) return;
     C.tenure++;
+    if(typeof ConsultaFundo!=='undefined')ConsultaFundo.schedule(s,P,f,C);
     const knownKeys=keysOf(s,f,ms,C,P);
     const K = scope?(reportsOn(s)?scope.filter(k=>knownKeys.includes(k)):scope):knownKeys, H = harmony(s, f, C, K,P);
     C.H = H;
-    const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]);
+    const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]-(typeof ConsultaFundo!=='undefined'?ConsultaFundo.preference(s,P,C,x)-ConsultaFundo.preference(s,P,C,y):0));
     if (!ranked.length) return;
     if(reportsOn(s)){
       const actual=ranked.slice().sort((x,y)=>((f.stock[x]||0)+(C.inflow[x]||0))/(3*(C.draw[x]||0)+.5)-((f.stock[y]||0)+(C.inflow[y]||0))/(3*(C.draw[y]||0)+.5));
@@ -365,6 +366,7 @@ const Conselhos = (() => {
       if(!planGoods.length||!planPeople.length)return;
     }
     const planK1=writing?planGoods[0]:k1,planK2=writing?(planGoods[1]||planK1):k2;
+    if(typeof ConsultaFundo!=='undefined')ConsultaFundo.decision(s,P,C,planK1);
     // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
     const by = planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[planK1]??y.rate?.[planK1]??0) - (writing?.rows.get(x.id)?.rate[planK1]??x.rate?.[planK1]??0));
     const third = Math.ceil(planPeople.length / 3);
@@ -421,6 +423,7 @@ const Conselhos = (() => {
     C.H = scope?{...C.H,...harmony(s,f,C,K,observer)}:harmony(s,f,C,K,observer);
     if(scope)C.alloc.clear();
     const leader=writtenOn(s)?candidate(s,C,ms):null;
+    if(typeof ConsultaFundo!=='undefined')ConsultaFundo.schedule(s,leader||observer,f,C);
     const writing=writtenOn(s)?ConselhosEscrita.context(s,f,C,leader,ms,K,'jfi'):null;
     const usedKeys=writing?writing.keys:K;
     const baseStock=writing?Relatos.stock(s,leader,f):null;
@@ -456,7 +459,7 @@ const Conselhos = (() => {
       for (const a of ms) {
         const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length;
         let nsum = 0; const need = {};
-        for (const k of usedKeys) { need[k] = writing?.rows.get(a.id)?.need[k]??(a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); nsum += need[k] }
+        for (const k of usedKeys) { need[k] = writing?.rows.get(a.id)?.need[k]??(a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); if(typeof ConsultaFundo!=='undefined')need[k]*=1+ConsultaFundo.preference(s,leader||observer,C,k); nsum += need[k] }
         if (nsum <= eps) continue;
         // Consumo aprovado se custo/renda ≤ 1: a proposta gasta exatamente a renda.
         const q = {};
@@ -477,6 +480,7 @@ const Conselhos = (() => {
     St.jfiRounds += it; St.jfiResidual += resid;
     C.iter = it; C.resid = resid;
     if(writing)ConselhosEscrita.recordPrices(s,writing,C.price);
+    if(typeof ConsultaFundo!=='undefined'&&usedKeys.length)ConsultaFundo.decision(s,leader||observer,C,usedKeys.slice().sort((x,y)=>(D[y]||0)-(D[x]||0))[0]);
     const limit=scope?max(1,Math.ceil(ms.length*scope.length/max(1,keysOf(s,f,ms,C).length))):ms.length;
     let ordered=0;
     for (const a of ms) {

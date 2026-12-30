@@ -505,6 +505,7 @@ const Social = (() => {
         }))return;
         if(s.rules.some(r=>r.site==null&&r.kind===kind&&(r.res||'all')===(rk||'all')&&(r.scope==null||r.scope===scope)))return;
         const frac=voters.reduce((v,id)=>v+c.votes[id].frac,0)/n;
+        if(kind==='deposit'&&frac>0&&typeof ConsultaFundo!=='undefined'&&!ConsultaFundo.allowIncrease(s,scope,voters))return;
         // Norma composta: a cláusula (com ofício e condições) nasceu num pacto e vem junto (regras.js).
         const def=kind==='composed'?s.composedDefs?.[rk]:null;
         if(kind==='composed'&&!def)return;

@@ -3,7 +3,7 @@ var RegistrosFundo=(()=>{
   const FPM=120,KINDS=new Set(['writeFundShelf','readFundShelf']);
   const on=s=>s.cfg.registrosFundo!==0&&EscritaRelatos.on(s)&&InfoBusca.on(s);
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  const topics={contas:['fundo','depositos','retiradas'],gente:['censo'],equivalencias:['preco','precomercado'],mapa:['mapa','roca','agua'],obras:['obras'],guerra:['avistamento'],mural:['mural']};
+  const topics={contas:['fundo','depositos','retiradas'],gente:['censo','consulta'],equivalencias:['preco','precomercado'],mapa:['mapa','roca','agua'],obras:['obras'],guerra:['avistamento'],mural:['mural']};
   const category=k=>Object.keys(topics).find(x=>topics[x].includes(k.split(':')[0]));
   const source=(a,r)=>InfoBusca.source(a,r);
   const family=k=>k==='vista'?'vistoria':k.startsWith('pessoa:')?'conversa':k.split(':')[0];
