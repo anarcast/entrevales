@@ -109,7 +109,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 function collect(now){
-  CombateVisual.collect(sim,now);Efeitos.g.coletar(sim,now);
+  ExercitoVisual.collect(sim);CombateVisual.collect(sim,now);Efeitos.g.coletar(sim,now);
   for(const e of sim.effects){
     if(e.x==null)continue;
     if(e.type==='cut'){
@@ -159,6 +159,7 @@ function zoom(f,sx=innerWidth/2,sy=innerHeight/2){
 }
 function pos(a,alpha){return {x:a.px==null?a.x:a.px+(a.x-a.px)*alpha,y:a.py==null?a.y:a.py+(a.y-a.py)*alpha}}
 function render(now,alpha){
+  ExercitoVisual.prepare(sim);
   const heatSites=OficiosVisual.heatSites(sim);
   const d=devicePixelRatio||1;
   ctx.setTransform(1,0,0,1,0,0);
@@ -257,7 +258,7 @@ function render(now,alpha){
   for(const h of sim.hearths||[])if(!h.dead&&inView(h.x,h.y))items.push({kind:'hearth',o:h,y:h.y});
   for(const w of sim.wat?.wells||[])if(!w.dead&&inView(w.x,w.y))items.push({kind:'well',o:w,y:w.y});
   for(const m of sim.fer?.list||[])if(!m.dead&&inView(m.x,m.y))items.push({kind:'smithy',o:m,y:m.y});
-  for(const a of sim.agents){const p=pos(a,alpha);if(sumiu(a,now)>=1)continue;if(inView(p.x,p.y))items.push({kind:'agent',o:a,x:p.x,y:p.y})}
+  for(const a of sim.agents){const p=pos(a,alpha),f=ExercitoVisual.offset(a);p.x+=f.dx;p.y+=f.dy;if(sumiu(a,now)>=1)continue;if(inView(p.x,p.y))items.push({kind:'agent',o:a,x:p.x,y:p.y})}
   for(const g of sim.graves)if(inView(g.x,g.y))items.push({kind:'grave',o:g,y:g.y-2});
   dentroDe=new Map();for(const a of sim.agents)if(a.dentro)dentroDe.set(a.dentro.caverna,(dentroDe.get(a.dentro.caverna)||0)+1);
   items.sort((a,b)=>(a.y??a.o.y)-(b.y??b.o.y));
@@ -367,7 +368,7 @@ function render(now,alpha){
     ctx.drawImage(markCanvas(f.type),Math.round(f.x-7),Math.round(f.y-38-22*t),14,14);
   }
   ctx.globalAlpha=1;
-  Obra.quadro(ctx,sim,now);CombateVisual.draw(ctx,sim,now,(x,y)=>inView(x,y,20),groupColor);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
+  Obra.quadro(ctx,sim,now);ExercitoVisual.draw(ctx,sim,now,(x,y)=>inView(x,y,20),groupColor);CombateVisual.draw(ctx,sim,now,(x,y)=>inView(x,y,20),groupColor);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
@@ -589,7 +590,7 @@ function drawAgent(a,x,y,now){
   else if(hover===a)ring(x,y,11,'#ffffffaa');
   if(cav){Corpo.montaria(ctx,x,y,a.dir,Math.floor(now/120+a.id));y-=Corpo.ALTURA}
   else if(mal){const p=Corpo.passo(mal,a,now);x+=p.dx;y+=p.dy}
-  const walk=a.walking&&!cav?Math.floor(now/120+a.id)%4:0;
+  const walk=a.walking&&!cav?(ExercitoVisual.step(a,now)??Math.floor(now/120+a.id)%4):0;
   const asleep=a.task?.kind==='sleep'&&a.task.phase==='work';
   const blink=asleep||(Math.floor(now/90)+a.id*13)%47===0;
   const bob=!a.walking&&a.task?.phase==='work'&&['fruit','wood','tool','raid'].includes(a.taskType)?(Math.floor(now/160+a.id)%2):0;
@@ -627,9 +628,9 @@ function drawAgent(a,x,y,now){
   Aparencia.desenhar(ctx,sim,a,x,y-(sitting?0:bob),k,dir,now,groupColor,sitting?k*.78:k);
   Corpo.desenhar(ctx,mal,a,x,y-(sitting?0:bob),k,dir,now,sitting?k*.78:k);
   Obra.tarefa(ctx,a,x,y,now);
-  if(a.adult&&!sitting&&!po?.occupation)drawHeld(a,x,y-bob,dir,now);
+  if(a.adult&&!sitting&&!po?.occupation&&!ExercitoVisual.armed(sim,a))drawHeld(a,x,y-bob,dir,now);
   {if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone,po);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now);else if(po.occupation)Efeitos.g.oficio(a.id,x,y-bob,po.dir,now,po)}}
-  CombateVisual.badge(ctx,sim,a,x,y-bob,now,groupColor,dir);
+  CombateVisual.badge(ctx,sim,a,x,y-bob,now,groupColor,dir);ExercitoVisual.badge(ctx,sim,a,x,y-bob,dir,now,groupColor);
   // Trombou num tronco ou pedra: estrelinhas girando.
   if(a.bumped!=null&&sim.frame-a.bumped<24){const t=now/110;ctx.fillStyle='#ffe07a';for(let i=0;i<3;i++){const an=t+i*2.1;ctx.fillRect(Math.round(x+6*Math.cos(an)),Math.round(y-27+2*Math.sin(an)),2,2)}}
   // Cantando o hino junto à bandeira.
@@ -669,7 +670,7 @@ function pick(sx,sy){
   const p=toWorld(sx,sy);
   let best=null,bd=1e9;
   const test=(o,x,y,r)=>{const d=Math.hypot(p.x-x,(p.y-y)*1.2);if(d<r&&d<bd){best=o;bd=d}};
-  for(const a of sim.agents)if(!a.dentro)test(a,a.x,a.y-9,13);
+  for(const a of sim.agents)if(!a.dentro){const f=ExercitoVisual.offset(a);test(a,a.x+f.dx,a.y+f.dy-9,13)}
   if(best)return best;
   for(const c of world.caves)test(c,c.x,c.y-10,22);
   for(const f of world.funds){
