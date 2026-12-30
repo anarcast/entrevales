@@ -85,10 +85,11 @@ var CustosPainel=(()=>{
     const titles=(s.arch?.houses||[]).flatMap(h=>h.dead?[]:(h.titles||[]).filter(t=>t.active&&t.obj===o.uid).map(t=>({h,t}))).sort((a,b)=>b.t.frame-a.t.frame);
     const copies=s.agents.reduce((v,a)=>v+(a.dead?0:(a.titleCopies||[]).filter(t=>t.obj===o.uid&&t.active).length),0);
     const titleRows=titles.slice(0,3).map(({h,t})=>esc(ownerName(s,t.owner))+' · casa '+esc(h.id+1)+' · '+Math.floor(t.frame/120)+' min');
+    const liens=typeof CartorioGarantias!=='undefined'?CartorioGarantias.list(s,o):[];
     const acceptance=s.cfg.direito===0?'Desligado':r.count?Math.round(100*r.sum/r.count)+'% · '+r.count+' vizinhos avaliados':'Sem vizinhos avaliados';
     return '<section><h4>Força e direito</h4><p class="subtle">Dono de fato: '+esc(ownerName(s,dn))+'<br>Força: '+esc(force)+
       '<br>Direito aceito: '+esc(acceptance)+'<br>Normas: '+esc([...norms].slice(0,3).join('; ')||'Nenhuma identificada')+
-      '<br>Títulos ativos: '+(titleRows.join('<br>')||'Nenhum')+(titles.length>3?' +'+(titles.length-3):'')+(copies?'<br>Cópias em mãos: '+copies:'')+'</p></section>';
+      '<br>Títulos ativos: '+(titleRows.join('<br>')||'Nenhum')+(titles.length>3?' +'+(titles.length-3):'')+(copies?'<br>Cópias em mãos: '+copies:'')+liens.map(g=>'<br>Garantia '+esc(g.status)+': '+esc((g.remaining||0).toFixed(2))+' em comida, credor '+esc(s.all[g.creditor]?.name||g.creditor)).join('')+'</p></section>';
   }
   return {on,flow,giftKind,pactKind,time,panel,property};
 })();
