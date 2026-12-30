@@ -10,10 +10,11 @@ const Relatos = (() => {
     const step=(q>=10?1:q>=1?.25:.05)*(1+hops);
     return Math.max(0,Math.round(q/step)*step);
   }
-  function remember(s,a,subject,values,{author=a.id,frame=s.frame,hops=0,via=author}={}){
+  function remember(s,a,subject,values,{author=a.id,frame=s.frame,hops=0,via=author,source=null,scope=null,concealed=false}={}){
     if(!on(s)||a.dead)return null;
     const list=a.relatos??=new Map();
     const record={subject,values:{...values},author,frame,hops,via,received:s.frame};
+    if(source)record.source=source;if(scope)record.scope={...scope};if(concealed)record.concealed=true;
     const old=list.get(subject);
     if(old&&(old.frame>frame||(old.frame===frame&&old.hops<=hops&&hops!==0)))return old;
     list.delete(subject);list.set(subject,record);
@@ -26,6 +27,7 @@ const Relatos = (() => {
     if(!force&&previous?.hops===0&&previous.frame===s.frame)return;
     const values={};
     for(const [r,q] of Object.entries(f.stock))if(q>0)values[r]=precision(q,0);
+    if(typeof InfoBusca!=='undefined')InfoBusca.verify(s,a,key(f),values);
     remember(s,a,key(f),values);
   }
   function report(a,subject){return a?.relatos?.get(subject)||null}
@@ -56,7 +58,7 @@ const Relatos = (() => {
     if(record.hops>=5||age(s,record)>60)return;
     const old=report(to,record.subject);
     const trust=Social.rel(to,from.id);
-    if(trust<.25)return;
+    if(trust<.25||typeof InfoBusca!=='undefined'&&InfoBusca.on(s)&&InfoBusca.trust(s,to,record.subject,'pessoa:'+from.id)<.15)return;
     const values={};
     for(const [r,q] of Object.entries(record.values))values[r]=precision(q,record.hops+1);
     // Quem disputa o mesmo sustento pode ocultar comida de um rival. A fonte deve
@@ -68,7 +70,7 @@ const Relatos = (() => {
       Social.observe(s,to,from.id,false,1);Social.grudge(to,from.id,.5);tally(s,'relatoMentiraDescoberta');return;
     }
     if(old&&(old.frame>record.frame||(old.frame===record.frame&&old.hops<=record.hops+1)))return;
-    remember(s,to,record.subject,values,{author:record.author,frame:record.frame,hops:record.hops+1,via:from.id});
+    remember(s,to,record.subject,values,{author:record.author,frame:record.frame,hops:record.hops+1,via:from.id,scope:typeof InfoBusca!=='undefined'&&InfoBusca.on(s)?record.scope:null,concealed:typeof InfoBusca!=='undefined'&&InfoBusca.on(s)&&conceals});
     tally(s,'relatoTransmitido');
   }
   function meet(s,a,b){
@@ -84,6 +86,7 @@ const Relatos = (() => {
     const subject='preco:'+r;
     remember(s,a,subject,{[r]:precision(p,0)});
     remember(s,b,subject,{[r]:precision(p,0)});
+    if(typeof InfoBusca!=='undefined')InfoBusca.marketPrice(s,a,b,r,p);
   }
   function finish(s,a,f,t,got){
     if(!on(s))return;
