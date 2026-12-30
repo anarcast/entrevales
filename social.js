@@ -1156,7 +1156,7 @@ const Social = (() => {
       const p=s.pacts[i];
       if((p.ga==null&&p.a===a.id)||(p.gb==null&&p.b===a.id)){endPact(s,p);s.pacts.splice(i,1)}
     }
-    for(const t of a.tokens)t.dead=true;a.tokens=[];
+    for(const t of a.tokens){t.dead=true;if(typeof CartorioGarantias!=='undefined')CartorioGarantias.expired(s,t)}a.tokens=[];
     // Herança das reivindicações: o filho adulto mais velho, ou quem tinha mais laços.
     const kids=a.kids.map(id=>s.all[id]).filter(k=>k&&!k.dead&&k.adult).sort((x,y)=>y.age-x.age);
     let heir=kids[0]||null;
@@ -1966,8 +1966,8 @@ const Social = (() => {
   }
   function moveToken(s,t,from,to){
     from.tokens=from.tokens.filter(x=>x!==t);
-    if(!t.authority&&t.issuer===to.id){t.dead=true;s.acc.redeemed++;s.acc.credRedeemV=(s.acc.credRedeemV||0)+(t.value||0);if(typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,t,from,true);return} // #188
-    t.holder=to.id;to.tokens.push(t);
+    if(!t.authority&&t.issuer===to.id){t.dead=true;s.acc.redeemed++;s.acc.credRedeemV=(s.acc.credRedeemV||0)+(t.value||0);if(typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,t,from,true);if(typeof CartorioGarantias!=='undefined')CartorioGarantias.settled(s,t,t.value);return} // #188
+    t.holder=to.id;to.tokens.push(t);if(typeof CartorioGarantias!=='undefined')CartorioGarantias.transferred(s,t,to);
     ContasRacao.moved(s,t,from,to);
   }
   function redeem(s,holder,issuer,tok){
@@ -2001,6 +2001,7 @@ const Social = (() => {
     }
     if(typeof ReifyRegimes!=='undefined')ReifyRegimes.account(s,holder,'pessoa',issuer.id,g.b&&paid+EPS>=tok.value);
     if(typeof UnidadeConta!=='undefined')UnidadeConta.settled(s,tok,holder,g.b&&paid+EPS>=tok.value);
+    if(typeof CartorioGarantias!=='undefined')CartorioGarantias.settled(s,tok,paid);
     return {honored:g.b&&paid>EPS,paid};
   }
 
