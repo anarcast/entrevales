@@ -109,6 +109,8 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 function collect(now){
+  const audible=(x,y)=>{if(!Number.isFinite(x)||!Number.isFinite(y))return false;const p=toScreen(x,y);return p.x>=0&&p.x<=innerWidth&&p.y>=0&&p.y<=innerHeight};
+  if(sound)MarcasMapa.cue(sim,now,audible,beep);
   ExercitoVisual.collect(sim);CombateVisual.collect(sim,now);Efeitos.g.coletar(sim,now);
   for(const e of sim.effects){
     if(e.x==null)continue;
@@ -119,22 +121,23 @@ function collect(now){
     if(e.type==='eat'&&Math.random()<.6)continue;
     if(['fruit','wood','tool','take','store','give'].includes(e.type)&&!(e.amount>.04))continue;
     floaters.push({type:e.type,x:e.x,y:e.y,start:now,amount:e.amount});
-    if(sound&&['pact','raid','cut','betray'].includes(e.type))beep(e.type,now);
+    if(sound&&['pact','raid','cut','betray'].includes(e.type)&&(!MarcasMapa.on(sim)||audible(e.x,e.y)))beep(e.type,now);
   }
   if(floaters.length>160)floaters.splice(0,floaters.length-160);
-  for(const e of sim.events.slice(-3))if(sound&&e.type==='rule'&&e.frame===sim.frame)beep('rule',now);
+  for(const e of sim.events.slice(-3))if(sound&&e.type==='rule'&&e.frame===sim.frame&&(!MarcasMapa.on(sim)||audible(sim.all[e.agent]?.x,sim.all[e.agent]?.y)))beep('rule',now);
 }
 function beep(type,now){
   if(now-lastSound<90)return;lastSound=now;
   try{
     audio??=new (window.AudioContext||window.webkitAudioContext)();
     const o=audio.createOscillator(),g=audio.createGain();
-    const f={pact:660,raid:180,cut:120,betray:240,rule:880}[type]||440;
-    o.type=type==='raid'||type==='cut'?'square':'triangle';
+    const profile={stone:[440,175,.09,'square'],axe:[160,75,.10,'triangle'],hammer:[245,95,.12,'triangle'],arrow:[1200,480,.09,'triangle'],clash:[790,290,.10,'square'],drum:[95,48,.16,'sine']}[type];
+    const f=profile?.[0]||{pact:660,raid:180,cut:120,betray:240,rule:880}[type]||440;
+    o.type=profile?.[3]||(type==='raid'||type==='cut'?'square':'triangle');
     o.frequency.setValueAtTime(f,audio.currentTime);
-    o.frequency.exponentialRampToValueAtTime(f*(type==='pact'||type==='rule'?1.5:.6),audio.currentTime+.16);
-    g.gain.setValueAtTime(.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.2);
-    o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.22);
+    o.frequency.exponentialRampToValueAtTime(profile?.[1]||f*(type==='pact'||type==='rule'?1.5:.6),audio.currentTime+(profile?.[2]||.16));
+    g.gain.setValueAtTime(profile?.[3]==='square'?.025:.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+(profile?.[2]||.16)+.04);
+    o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+(profile?.[2]||.16)+.06);
   }catch{}
 }
 
@@ -159,7 +162,7 @@ function zoom(f,sx=innerWidth/2,sy=innerHeight/2){
 }
 function pos(a,alpha){return {x:a.px==null?a.x:a.px+(a.x-a.px)*alpha,y:a.py==null?a.y:a.py+(a.y-a.py)*alpha}}
 function render(now,alpha){
-  ExercitoVisual.prepare(sim);
+  ExercitoVisual.prepare(sim);MarcasMapa.prepare(sim);
   const heatSites=OficiosVisual.heatSites(sim);
   const d=devicePixelRatio||1;
   ctx.setTransform(1,0,0,1,0,0);
@@ -368,10 +371,11 @@ function render(now,alpha){
     ctx.drawImage(markCanvas(f.type),Math.round(f.x-7),Math.round(f.y-38-22*t),14,14);
   }
   ctx.globalAlpha=1;
-  Obra.quadro(ctx,sim,now);ExercitoVisual.draw(ctx,sim,now,(x,y)=>inView(x,y,20),groupColor);CombateVisual.draw(ctx,sim,now,(x,y)=>inView(x,y,20),groupColor);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
+  Obra.quadro(ctx,sim,now);ExercitoVisual.draw(ctx,sim,now,(x,y)=>(!MarcasMapa.on(sim)||cam.z>=.85)&&inView(x,y,20),groupColor);CombateVisual.draw(ctx,sim,now,(x,y)=>(!MarcasMapa.on(sim)||cam.z>=.85)&&inView(x,y,20),groupColor);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>(!MarcasMapa.on(sim)||cam.z>=.85)&&inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>(!MarcasMapa.on(sim)||cam.z>=.85)&&inView(x,y,10));
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
+  MarcasMapa.draw(ctx,sim,cam.z,(x,y)=>inView(x,y,20));
   drawMini(alpha);
 }
 // Tempo: chuva, neve, névoa de calor e céu de tempestade, região por região.
@@ -583,7 +587,7 @@ function sinalDentro(c){
 }
 let dentroDe=new Map();
 function drawAgent(a,x,y,now){
-  const po=Poses.de(a,now,undefined,sim);if(po?.dx)x+=po.dx;if(po?.dy)y+=po.dy;
+  const po=MarcasMapa.on(sim)&&cam.z<.85?null:Poses.de(a,now,undefined,sim);if(po?.dx)x+=po.dx;if(po?.dy)y+=po.dy;
   const mal=Corpo.sinal(sim,a),cav=Corpo.cavalo(sim,a);
   if(overlay&&groupColor(a.group)){ctx.fillStyle=groupColor(a.group)+'88';ctx.beginPath();ctx.ellipse(x,y+1,8,3.4,0,0,Math.PI*2);ctx.fill()}
   if(pinned===a)ring(x,y,11,'#ffe07a');
@@ -660,6 +664,7 @@ function drawMini(alpha){
     mctx.fillStyle=pinned===a?'#ffffff':tones[a.id%tones.length][0];
     mctx.fillRect(Math.round(a.x*sx)-1,Math.round(a.y*sy)-1,3,3);
   }
+  MarcasMapa.mini(mctx,sim,sx,sy);
   const v=toWorld(0,0),e=toWorld(innerWidth,innerHeight);
   mctx.strokeStyle='#fff7df';mctx.lineWidth=2;
   mctx.strokeRect(v.x*sx,v.y*sy,(e.x-v.x)*sx,(e.y-v.y)*sy);
@@ -1023,22 +1028,24 @@ scene.addEventListener('pointermove',e=>{
     if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;following=false}
     if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam();$('tooltip').hidden=true;return}
   }
-  hover=pick(e.clientX,e.clientY);
-  scene.style.cursor=drag?'grabbing':hover?'pointer':'grab';
-  showTip(e.clientX,e.clientY);
+  const p=toWorld(e.clientX,e.clientY),marker=MarcasMapa.pick(sim,p.x,p.y,cam.z);
+  hover=marker?null:pick(e.clientX,e.clientY);
+  scene.style.cursor=drag?'grabbing':hover||marker?'pointer':'grab';scene.title=marker?.label||'';
+  if(marker)$('tooltip').hidden=true;else showTip(e.clientX,e.clientY);
 });
 scene.addEventListener('pointerup',e=>{
   if(drag&&!drag.moved&&sim){
-    const o=pick(e.clientX,e.clientY);
-    pinned=o;following=false;showPin();$('tooltip').hidden=true;
+    const p=toWorld(e.clientX,e.clientY),marker=MarcasMapa.pick(sim,p.x,p.y,cam.z);
+    if(marker){cam.x=marker.x;cam.y=marker.y;cam.z=Math.max(1.6,cam.z);following=false;clampCam();$('tooltip').hidden=true}
+    else{const o=pick(e.clientX,e.clientY);pinned=o;following=false;showPin();$('tooltip').hidden=true}
   }
   drag=null;scene.style.cursor=hover?'pointer':'grab';
 });
 scene.addEventListener('pointerleave',()=>{hover=null;$('tooltip').hidden=true});
 scene.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
 let miniDrag=false;
-const miniGo=e=>{const r=mini.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*world.w;cam.y=(e.clientY-r.top)/r.height*world.h;following=false;clampCam()};
-mini.addEventListener('pointerdown',e=>{miniDrag=true;mini.setPointerCapture(e.pointerId);miniGo(e)});
+const miniGo=(e,snap=false)=>{const r=mini.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*mini.width,y=(e.clientY-r.top)/r.height*mini.height;const m=snap?MarcasMapa.pickMini(sim,x,y,mini.width/world.w,mini.height/world.h):null;cam.x=m?m.x:x/mini.width*world.w;cam.y=m?m.y:y/mini.height*world.h;if(m)cam.z=Math.max(1.6,cam.z);following=false;clampCam()};
+mini.addEventListener('pointerdown',e=>{miniDrag=true;mini.setPointerCapture(e.pointerId);miniGo(e,true)});
 mini.addEventListener('pointermove',e=>miniDrag&&miniGo(e));
 mini.addEventListener('pointerup',()=>miniDrag=false);
 addEventListener('keydown',e=>{
