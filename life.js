@@ -228,8 +228,9 @@ const Life = (() => {
   }
   const isNightCount=s=>isNight(s);
   // Morte: os bens ficam no abrigo; o abrigo passa a quem mora nele.
-  function die(s,a,cause,killer=null){
+  function die(s,a,cause,killer=null,visualHit=false){
     if(a.dead)return;
+    if(!visualHit&&typeof CombateVisual!=='undefined')CombateVisual.death(s,a);
     if(a.preso&&!killer)killer=Tampa.culpado(s,a);
     a.dead=true;a.hp=0;a.cause=cause;a.diedAt=s.frame;
     if(typeof ArmasDistancia!=='undefined')ArmasDistancia.death(s,a);
@@ -260,8 +261,10 @@ const Life = (() => {
     // Armadura protege de golpes (conflito, caça, feras), não de fome, fogo ou doença.
     if(s.armorOf&&(options.projectile||cause==='conflito'||cause==='caça'||cause==='lobo'||String(cause).startsWith('fera')))dmg*=1-.6*s.armorOf(a);
     a.hp-=dmg;
-    if(options.visual!==false&&s.visualOn&&killer&&killer.id!=null&&s.all?.[killer.id]===killer&&killer!==a)s.visual('golpe',{de:killer.id,em:a.id,x0:killer.x,y0:killer.y,x1:a.x,y1:a.y,dano:dmg,motivo:cause==='conflito'?'briga':cause==='caça'?'caça':'outro',morreu:a.hp<=0,tom:a.look?.tone??a.id%9});
-    if(a.hp<=0)die(s,a,cause,killer);else if(typeof PCD!=='undefined')PCD.hurt(s,a,dmg,cause);
+    const AN=typeof CombateVisual!=='undefined'&&CombateVisual.on(s);
+    const visualHit=options.visual!==false&&s.visualOn&&killer&&killer.id!=null&&s.all?.[killer.id]===killer&&killer!==a&&(!AN||CombateVisual.physical(cause,options.combatReason));
+    if(visualHit)s.visual('golpe',typeof CombateVisual!=='undefined'&&CombateVisual.on(s)?CombateVisual.data(s,killer,a,dmg,cause,options.combatReason):{de:killer.id,em:a.id,x0:killer.x,y0:killer.y,x1:a.x,y1:a.y,dano:dmg,motivo:cause==='conflito'?'briga':cause==='caça'?'caça':'outro',morreu:a.hp<=0,tom:a.look?.tone??a.id%9});
+    if(a.hp<=0)die(s,a,cause,killer,visualHit||!!options.projectile);else if(typeof PCD!=='undefined')PCD.hurt(s,a,dmg,cause);
   }
 
   // ---------- Fogo ----------

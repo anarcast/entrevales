@@ -165,6 +165,7 @@ const Conduct = (() => {
     for(const b of s.agents){
       if(b===actor||b===victim||abs(b.x-place.x)>170||dist(b,place)>170||b.task?.kind==='sleep')continue;
       remember(b,fact,1);
+      if(typeof CombateVisual!=='undefined')CombateVisual.witness(s,b,actor,kind);
       // O que se vê muda a opinião sobre quem age, conforme o julgamento de quem vê.
       let deserved=kind==='defense'||victim&&(Social.cheater(b,victim.id)||(b.grudge.get(victim.id)||0)>.8);
       if(victim&&kind==='raid'){
@@ -385,14 +386,15 @@ const Conduct = (() => {
     if(typeof Combate!=='undefined')Combate.noteHit(s,v,a);
     if(win){
       const dmg=(10+18*s.rng())*a.strength*(1+.4*s.econ.toolTier(a,'spear'))*(lethal?3:1);
-      Life.hurt(s,v,dmg,'agressão',a);v.threat+=1;
+      Life.hurt(s,v,dmg,'agressão',a,{combatReason:why});v.threat+=1;
       if(typeof Combate!=='undefined')Combate.noteStrike(s,a,v,dmg);
       if(v.dead)s.violence.deaths++;
       a.detail='Agrediu '+v.name+(v.dead?', que morreu.':'.');
       s.emit('attack',a.id,a.name+' agrediu '+v.name+(WHY[why]||'')+'.',dmg);
     }else{
       const dmg=(6+14*s.rng())*v.strength*(1+.4*s.econ.toolTier(v,'spear'))*(1+.3*helpers);
-      Life.hurt(s,a,dmg,'agressão',v);
+      if(typeof CombateVisual!=='undefined')CombateVisual.miss(s,a,v,why,'agressão');
+      Life.hurt(s,a,dmg,'agressão',v,{combatReason:why});
       if(typeof Combate!=='undefined'){Combate.noteHit(s,a,v);Combate.noteStrike(s,v,a,dmg)}
       a.detail='Tentou agredir '+v.name+' e levou a pior.';
       s.emit('attack',a.id,a.name+' atacou '+v.name+(WHY[why]||'')+' e foi repelido'+(helpers?' por quem estava junto':'')+'.',dmg);

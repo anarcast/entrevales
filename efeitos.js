@@ -42,9 +42,9 @@ var Efeitos = (() => {
       const n=teto();if(!n||![d.x0,d.y0,d.x1,d.y1].every(Number.isFinite))return;
       const ranged=d.arma==='bow'||d.arma==='dart';
       if(ranged)now+=TEMPO_TIRO;
-      if(d.acertou===false){if(ranged)solta(now,d.x1,d.y1-3,6,-8,250,'#a99b80',1,1);return}
+      if(d.acertou===false){if(ranged)solta(now,d.x1,d.y1-3,6,-8,250,'#a99b80',1,1);else atacantes.set(d.de,{t0:now,dir:d.x1>=d.x0?1:-1,arma:d.arma,motivo:d.motivo});return}
       const dir = d.x1 >= d.x0 ? 1 : -1, chave = d.de + '>' + d.em, p = pares.get(chave);
-      if(!ranged)atacantes.set(d.de, { t0: now, dir });
+      if(!ranged)atacantes.set(d.de, { t0: now, dir, arma:d.arma, motivo:d.motivo });
       golpeados.set(d.em, { t0: now, dir, forca: Math.min(1, .35 + (d.dano || 0) / 30) });
       const junta = p && now - p.t0 < 450; pares.set(chave, { t0: now });
       const guerra = d.motivo === 'guerra', cor = guerra ? '#ffd35a' : '#e9dcc0';
@@ -67,7 +67,7 @@ var Efeitos = (() => {
     function investida(id, now) {
       const h = atacantes.get(id); if (!h) return null;
       const t = (now - h.t0) / 420;if(t<0)return null; if (t >= 1) { atacantes.delete(id); return null; }
-      return { t, dir: h.dir, dx: reduz() ? 0 : h.dir * 3 * Math.sin(Math.PI * t) };
+      return { t, dir: h.dir, dx: reduz() ? 0 : h.dir * 3 * Math.sin(Math.PI * t), arma:h.arma,motivo:h.motivo };
     }
     // Martelo de obra: uma poeirinha por batida (a cada 600 ms de tela), só enquanto se vê o trabalho.
     function martelo(id, x, y, dir, now) {
@@ -92,7 +92,7 @@ var Efeitos = (() => {
     function coletar(s, now) {
       if (!s.vis || !s.vis.length) return;
       if (!teto()) { s.vis.length = 0; return; }
-      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now)}
+      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now);else if(v.t==='queda')corpos.push({x:v.d.x,y:v.d.y,tom:v.d.tom,dir:v.d.dir,t0:now})}
       s.vis.length = 0;
     }
     function desenhar(ctx, now, dentro) {

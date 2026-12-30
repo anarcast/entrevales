@@ -109,7 +109,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 function collect(now){
-  Efeitos.g.coletar(sim,now);
+  CombateVisual.collect(sim,now);Efeitos.g.coletar(sim,now);
   for(const e of sim.effects){
     if(e.x==null)continue;
     if(e.type==='cut'){
@@ -367,7 +367,7 @@ function render(now,alpha){
     ctx.drawImage(markCanvas(f.type),Math.round(f.x-7),Math.round(f.y-38-22*t),14,14);
   }
   ctx.globalAlpha=1;
-  Obra.quadro(ctx,sim,now);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
+  Obra.quadro(ctx,sim,now);CombateVisual.draw(ctx,sim,now,(x,y)=>inView(x,y,20),groupColor);Efeitos.g.desenharCorpos(ctx,now,actor,(x,y)=>inView(x,y,20));Efeitos.g.desenhar(ctx,now,(x,y)=>inView(x,y,10));
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
@@ -582,7 +582,7 @@ function sinalDentro(c){
 }
 let dentroDe=new Map();
 function drawAgent(a,x,y,now){
-  const po=Poses.de(a,now,undefined,sim);if(po?.dx)x+=po.dx;
+  const po=Poses.de(a,now,undefined,sim);if(po?.dx)x+=po.dx;if(po?.dy)y+=po.dy;
   const mal=Corpo.sinal(sim,a),cav=Corpo.cavalo(sim,a);
   if(overlay&&groupColor(a.group)){ctx.fillStyle=groupColor(a.group)+'88';ctx.beginPath();ctx.ellipse(x,y+1,8,3.4,0,0,Math.PI*2);ctx.fill()}
   if(pinned===a)ring(x,y,11,'#ffe07a');
@@ -628,7 +628,8 @@ function drawAgent(a,x,y,now){
   Corpo.desenhar(ctx,mal,a,x,y-(sitting?0:bob),k,dir,now,sitting?k*.78:k);
   Obra.tarefa(ctx,a,x,y,now);
   if(a.adult&&!sitting&&!po?.occupation)drawHeld(a,x,y-bob,dir,now);
-  {if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now);else if(po.occupation)Efeitos.g.oficio(a.id,x,y-bob,po.dir,now,po)}}
+  {if(po&&!sitting){if(po.claro){ctx.globalAlpha=po.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-6),Math.round(y-bob-22),12,22);ctx.globalAlpha=1}Poses.desenhar(ctx,po.pose,x,y-bob,po.dir,po.t,tone,po);if(po.pose==='martelar')Efeitos.g.martelo(a.id,x,y-bob,po.dir,now);else if(po.occupation)Efeitos.g.oficio(a.id,x,y-bob,po.dir,now,po)}}
+  CombateVisual.badge(ctx,sim,a,x,y-bob,now,groupColor,dir);
   // Trombou num tronco ou pedra: estrelinhas girando.
   if(a.bumped!=null&&sim.frame-a.bumped<24){const t=now/110;ctx.fillStyle='#ffe07a';for(let i=0;i<3;i++){const an=t+i*2.1;ctx.fillRect(Math.round(x+6*Math.cos(an)),Math.round(y-27+2*Math.sin(an)),2,2)}}
   // Cantando o hino junto à bandeira.
