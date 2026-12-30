@@ -1391,7 +1391,7 @@ const Economy = (() => {
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
         force=t.t;
         if(s.rng()<success(p,n.tough)){
-          n.hp-=1;(s.tot??={}).hit=(s.tot.hit||0)+1;if(s.visualOn)s.visual('golpe',{de:a.id,em:'b'+(n.uid??n.id??''),x0:a.x,y0:a.y,x1:n.x,y1:n.y,dano:3,motivo:'caça',morreu:false,tom:0});
+          n.hp-=1;(s.tot??={}).hit=(s.tot.hit||0)+1;if(s.visualOn)s.visual('golpe',typeof CombateVisual!=='undefined'&&CombateVisual.on(s)?CombateVisual.data(s,a,n,1,'caça','hunt'):{de:a.id,em:'b'+(n.uid??n.id??''),x0:a.x,y0:a.y,x1:n.x,y1:n.y,dano:3,motivo:'caça',morreu:false,tom:0});
           if(typeof Combate!=='undefined')Combate.noteStrike(s,a,n,100/(Nature.SPECIES[n.species]?.hp||1));
           if(n.hp<=0){
             n.dead=true;n.cause='caça';m.kills++;(s.tot??={}).kills=(s.tot.kills||0)+1;
@@ -1404,6 +1404,7 @@ const Economy = (() => {
             if(!n.wild)Social.used(s,a,n,{got,kind:'slaughter'});
           }else a.detail='Feriu o animal, que fugiu.';
         }else{
+          if(typeof CombateVisual!=='undefined')CombateVisual.miss(s,a,n,'hunt','caça');
           const SP=Nature.SPECIES[n.species]||{};
           if(SP.risk>0){
             const dmg=18*SP.risk*max(.1,1-.3*spear)*s.rng();
@@ -1499,13 +1500,13 @@ const Economy = (() => {
       const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>85);
       const chance=escaped?0:success(pw,typeof FlechaFogo!=='undefined'?FlechaFogo.apply(s,a,obj,resistance(s,obj,a)):resistance(s,obj,a));
       const loot=s.rng()<chance?draw(obj.stock,t.r,min(free(),raidPower(a,t.t,spear)*3.15)):0;
-      got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;
+      got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;if(typeof CombateVisual!=='undefined')CombateVisual.loot(s,a,obj,t.r,loot);
       if(obj.kind==='fund'&&loot>0)Social.take(s,a,obj,t.r,loot);
       const victim=obj.kind==='cave'&&!obj.abandoned?obj.owner:obj.kind==='agent'?obj:null;
       if(victim)victim.threat+=obj.kind==='cave'?1:.6;
       // Luta corporal: quem defende pode ferir quem ataca, e vice-versa.
       const present=!escaped&&victim&&!victim.dead&&dist(victim,obj.kind==='cave'?obj:victim)<75&&Life.canFight(victim);
-      if(present&&!loot){const dmg=(6+16*s.rng())*victim.strength*(1+.4*toolTier(victim,'spear'));Life.hurt(s,a,dmg,'conflito',victim);if(typeof Combate!=='undefined'){Combate.noteHit(s,a,victim);Combate.noteStrike(s,victim,a,dmg)}}
+      if(present&&!loot){const dmg=(6+16*s.rng())*victim.strength*(1+.4*toolTier(victim,'spear'));if(typeof CombateVisual!=='undefined')CombateVisual.miss(s,a,victim,'raid');Life.hurt(s,a,dmg,'conflito',victim,{combatReason:'raid'});if(typeof Combate!=='undefined'){Combate.noteHit(s,a,victim);Combate.noteStrike(s,victim,a,dmg)}}
       else if(present&&loot){
         // Primeiro golpe (SPEC §19.1, #111): quem saqueia com arma um alvo ISOLADO (sem colega de grupo a <160 px, nem parente em casa) acerta antes de a vítima reagir:
         // dano x(1+.8) com lança, x(1+.4) sem; se a vítima já tem hp baixo (<35%) o golpe pode ser letal (o hurt normal já mata se hp<=0). cfg.primeiroGolpe=0 desliga.
@@ -1515,7 +1516,7 @@ const Economy = (() => {
           if(!mates){first=1+(spear?.8:.4);const T=s.tot??={};T.primeiroGolpe=(T.primeiroGolpe||0)+1}
         }
         const dmg=(3+12*s.rng())*a.strength*(1+.4*toolTier(a,'spear'))*first;
-        Life.hurt(s,victim,dmg,'conflito',a);
+        Life.hurt(s,victim,dmg,'conflito',a,{combatReason:'raid'});
         if(typeof Combate!=='undefined'){Combate.noteHit(s,victim,a);Combate.noteStrike(s,a,victim,dmg)}
       }
       Social.raided(s,a,victim,obj,loot);

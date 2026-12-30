@@ -1802,6 +1802,7 @@ const Social = (() => {
       const tot=s.tot??={};tot.truceMoratoria=(tot.truceMoratoria||0)+1;
     }
     s.pacts.push(p);startPact(s,p,a,b);
+    if(kind==='surrender'&&typeof CombateVisual!=='undefined')CombateVisual.surrender(s,a,b);
     return p;
   }
   function startPact(s,p,a,b){
