@@ -24,6 +24,7 @@ var InfoBusca=(()=>{
   }
   function verify(s,a,k,values,scope=null){
     if(!on(s))return;
+    if(typeof RegistrosFundo!=='undefined')RegistrosFundo.verify(s,a,k,values,scope);
     const old=Relatos.report(a,k);if(!old)return;
     const key=source(a,old),age=Relatos.age(s,old);
     if(key==='vista'||age>10)return;
@@ -199,7 +200,7 @@ var InfoBusca=(()=>{
     if(!on(s))return;
     const m=(s.pol?.markets||[]).find(x=>dist(a,x)<=90&&dist(b,x)<=90);if(!m)return;
     const subject='precomercado:'+m.c+':'+k;
-    for(const x of [a,b])Relatos.remember(s,x,subject,{[k]:p},{source:'vista',scope:{x:m.x,y:m.y,r:90}});
+    for(const x of [a,b])Relatos.remember(s,x,subject,{[k]:p},{source:'mercado:'+m.c,scope:{x:m.x,y:m.y,r:90}});
   }
   function after(s,a,t,got){
     if(!on(s)||!['fund','claimRation','redistribute','harvest','plant','market','collect','buscagua'].includes(t.kind))return;

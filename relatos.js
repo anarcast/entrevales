@@ -15,6 +15,7 @@ const Relatos = (() => {
     const list=a.relatos??=new Map();
     const record={subject,values:{...values},author,frame,hops,via,received:s.frame};
     if(source)record.source=source;if(scope)record.scope={...scope};if(concealed)record.concealed=true;
+    if(typeof RegistrosFundo!=='undefined')RegistrosFundo.remember(s,a,record);
     const old=list.get(subject);
     if(old&&(old.frame>frame||(old.frame===frame&&old.hops<=hops&&hops!==0)))return old;
     list.delete(subject);list.set(subject,record);
@@ -33,7 +34,7 @@ const Relatos = (() => {
   function report(a,subject){return a?.relatos?.get(subject)||null}
   function stock(s,a,f){
     if(!on(s))return f.stock;
-    return report(a,key(f))?.values||{};
+    return (typeof RegistrosFundo!=='undefined'?RegistrosFundo.mixed(s,a,key(f))?.values:null)||report(a,key(f))?.values||{};
   }
   function qty(s,a,f,r){return stock(s,a,f)[r]||0}
   function food(s,a,f){return s.econ.FOOD.reduce((v,r)=>v+qty(s,a,f,r),0)}
@@ -69,7 +70,7 @@ const Relatos = (() => {
     if(conceals&&old?.hops===0&&old.frame===record.frame&&s.econ.FOOD.some(r=>(old.values[r]||0)>=.5&&!(values[r]>0))){
       Social.observe(s,to,from.id,false,1);Social.grudge(to,from.id,.5);tally(s,'relatoMentiraDescoberta');return;
     }
-    if(old&&(old.frame>record.frame||(old.frame===record.frame&&old.hops<=record.hops+1)))return;
+    if(old&&(old.frame>record.frame||(old.frame===record.frame&&old.hops<=record.hops+1))&&!(typeof RegistrosFundo!=='undefined'&&RegistrosFundo.on(s)&&!RegistrosFundo.knows(to,record.subject,'pessoa:'+from.id,record.frame)))return;
     remember(s,to,record.subject,values,{author:record.author,frame:record.frame,hops:record.hops+1,via:from.id,scope:typeof InfoBusca!=='undefined'&&InfoBusca.on(s)?record.scope:null,concealed:typeof InfoBusca!=='undefined'&&InfoBusca.on(s)&&conceals});
     tally(s,'relatoTransmitido');
   }

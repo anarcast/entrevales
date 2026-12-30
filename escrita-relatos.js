@@ -75,9 +75,9 @@ const EscritaRelatos = (() => {
     // limitada: o próprio saldo, a contagem do grupo e o estoque do fundo.
     const priority=f=>f.subject.startsWith('fundo:')||f.subject.startsWith('censo:')?2:f.subject.endsWith(':'+a.id)?1:0;
     for(const f of facts(r).sort((x,y)=>priority(x)-priority(y))){
-      if(!fresh(a,f.subject,f.frame,f.hops))continue;
-      const p=Relatos.remember(s,a,f.subject,f.values,{author:f.author,frame:f.frame,hops:f.hops,via});
-      if(p){p.record={id:r.id,author:r.holder,born:r.born,support:r.support};n++}
+      if(!fresh(a,f.subject,f.frame,f.hops)&&!(typeof RegistrosFundo!=='undefined'&&RegistrosFundo.on(s)))continue;
+      const p=Relatos.remember(s,a,f.subject,f.values,{author:f.author,frame:f.frame,hops:f.hops,via,source:typeof RegistrosFundo!=='undefined'&&RegistrosFundo.on(s)?(r.kind==='tally'?'talha:':'tabuleta:')+(r.site?.uid??r.holder):null});
+      if(p&&p.frame===f.frame&&p.via===via){p.record={id:r.id,author:r.holder,born:r.born,support:r.support};n++}
     }
     if(n){tally(s,'escritaLeituras');tally(s,'escritaRelatosLidos',n)}
     return n;
