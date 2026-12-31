@@ -37,7 +37,8 @@ var MostraLugar = (() => {
   const andar = n => n === 0 ? 'térreo' : n > 0 ? n + 'º andar' : -n + 'º nível abaixo';
   function painel(s, o, esc) {
     const x = on(s) ? ler(s, o) : null; if (!x) return ''; const p = (k, t) => '<p class="subtle"><b>' + esc(k) + ':</b> ' + esc(t) + '</p>';
-    return p('Para que serve', x.serve) + p('O que falta', x.falta) + p('Quem manda', x.manda) + p('Por que rende ou não', x.rende) + '<div class="infoLine"><span>Por dentro</span></div>' +
+    const ap = typeof Aparelhos !== 'undefined' ? Aparelhos.texto(s, o) : [];
+    return p('Para que serve', x.serve) + p('O que falta', x.falta) + p('Quem manda', x.manda) + p('Por que rende ou não', x.rende) + '<div class="infoLine"><span>Por dentro</span></div>' + (ap.length ? p('Aparelhos', lista(ap, 6) + '.') : '') +
       x.comodos.map(r => p(r.nome + (x.comodos.length > 1 ? ' (' + andar(r.andar) + ')' : ''), 'Montado: ' + (r.monta.length ? lista(r.monta) : 'nada') + '. Guardado: ' + (r.guarda.length ? lista(r.guarda, 5) : 'nada') + '. Gente: ' + (r.gente.length ? lista(r.gente, 5) : 'ninguém') + '.' + (r.espera ? ' À espera: ' + r.espera + '.' : ''))).join('') + '<hr>';
   }
   // ---------- no mapa ----------

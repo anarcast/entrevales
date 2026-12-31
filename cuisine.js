@@ -289,9 +289,10 @@ const Cuisine = (() => {
     const G=s.econ.GOODS,tr=truth(s,best.ings,best.meth);
     let rawE=0;for(const k of best.ings)if(!a.avoid?.has(k))rawE+=(ING[k].amt||1)*(G[k].food||0);
     const material=max(0,tr.bio-rawE)*min(3,ctx.V.f)*.5;
+    const fL=typeof Lugares!=='undefined'?Lugares.passo(s,a,'cozinhar',where):1,tt=M.t*fL;
     const share=1+.2*min(3,family)*(.5+.5*a.solidarity/1.8);
-    const v=(.4*(s.cfg.cuisine??1)*bv*(.6+.4*min(3,ctx.V.f))+material)*share-.25*inputs-ctx.work(M.t)-ctx.travel(where)*.5;
-    ctx.consider({kind:'cook',site:where,ings:best.ings,meth:best.meth,t:M.t},v);
+    const v=(.4*(s.cfg.cuisine??1)*bv*(.6+.4*min(3,ctx.V.f))+material)*share-.25*inputs-ctx.work(tt)-ctx.travel(where)*.5;
+    ctx.consider({kind:'cook',site:where,ings:best.ings,meth:best.meth,t:tt,...(fL<1?{lugarF:fL}:{})},v);
   }
   // ---------- Execução ----------
   const KINDS=new Set(['cook','setpot','stove']);
