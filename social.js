@@ -2077,7 +2077,7 @@ const Social = (() => {
       return;
     }
     // BUSY_BARGAIN (SPEC #223.1): negociar prende os dois no lugar, sem produzir (a.wait faz a tick retornar). cfg.busyBargain=0 desliga; escala os frames.
-    const hold=(n,kind='pactos')=>{const k=s.cfg.busyBargain??1;if(!(k>0))return;const f=Math.round(n*k),wa=a.wait||0,wb=b.wait||0;a.wait=max(wa,f);b.wait=max(wb,f);const t=s.tot??={};t.busyFrames=(t.busyFrames||0)+2*f;t.busyEvents=(t.busyEvents||0)+1;if(typeof CustosPainel!=='undefined')CustosPainel.time(s,a,b,a.wait-wa,b.wait-wb,kind)};
+    const hold=(n,kind='pactos')=>{const k=s.cfg.busyBargain??1;if(!(k>0))return;const f=Math.round(n*k),wa=a.wait||0,wb=b.wait||0;a.wait=max(wa,f);b.wait=max(wb,f);const t=s.tot??={};t.busyFrames=(t.busyFrames||0)+2*f;t.busyEvents=(t.busyEvents||0)+1;if(typeof CustosPainel!=='undefined')CustosPainel.time(s,a,b,a.wait-wa,b.wait-wb,kind);if(typeof LivroTempo!=='undefined'){LivroTempo.fala(s,a,a.wait-wa);LivroTempo.fala(s,b,b.wait-wb)}};
     if(market){
       const traded=barter(s,a,b)||barter(s,b,a);if(traded){if(typeof traded==='object')CustosTroca.hold(s,a,b,traded.a===a.id?traded.fa:traded.fb,traded.a===a.id?traded.fb:traded.fa);else hold(typeof traded==='number'?traded:30,'troca');return}
       // Sem coincidência de desejos: ficaram conversando à toa (custo de busca).
@@ -2348,7 +2348,7 @@ const Social = (() => {
     decay(s,a);
     for(const k of s.econ.KEYS){
       const n=a.production[k];if(!(n>1e-7))continue;
-      a.generated[k]=(a.generated[k]||0)+n;a.minuteProd[k]=(a.minuteProd[k]||0)+n;
+      a.generated[k]=(a.generated[k]||0)+n;a.minuteProd[k]=(a.minuteProd[k]||0)+n;if(typeof LivroTempo!=='undefined')LivroTempo.fez(s,a,k,n);
       a.lastOutput[k]={frame:s.frame,amount:n};
     }
     if(!Life.canPact(a)&&!a.adult){plan.parcels=[];return plan}

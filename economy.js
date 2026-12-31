@@ -1243,6 +1243,7 @@ const Economy = (() => {
       if(previous.kind==='deliver'&&t.kind!=='deliver')for(const [r,n] of Object.entries(previous.parcel.goods))a.stock[r]+=draw(a.carry,r,n);
     }
     a.task=t;
+    if(typeof LivroTempo!=='undefined')LivroTempo.sai(s,a,t);
     if(t.site&&t.site.crew!=null)t.site.crew++;
     if(t.kind==='gather')s.natureLabor+=t.t;
     const [action,type]=label(s,a,t);
@@ -1250,6 +1251,7 @@ const Economy = (() => {
     a.taskType=type;a.target=t.site?{uid:t.site.uid,id:t.site.id,type:t.site.kind}:null;a.progress=0;
   }
   function release(s,a,t){
+    if(typeof LivroTempo!=='undefined')LivroTempo.larga(s,a);
     if(t.site&&t.site.crew!=null)t.site.crew=max(0,t.site.crew-1);
     if(t.kind==='gather')s.natureLabor=max(0,s.natureLabor-t.t);
     if(t.kind==='guard')t.site.guards.delete(a);
@@ -1807,6 +1809,7 @@ const Economy = (() => {
     s.emit('build',null,'O fundo '+(f.id+1)+' foi ampliado com materiais depositados (nível '+f.level+').',1,f.x,f.y);
   }
   function begin(s,a,t){
+    if(typeof LivroTempo!=='undefined')LivroTempo.chega(s,a);
     if(t.kind==='guard'){t.site.guards.add(a);a.guarding=t.site;a.guardAgainst=t.against||null}
     const [action,type]=label(s,a,t);a.action=action;a.taskType=type;
   }
@@ -1950,6 +1953,7 @@ const Economy = (() => {
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
       if(!a.dead){if(typeof Combate!=='undefined')Combate.after(s,a,t);settle(s,a,t,f)}}
     else {finishAux(s,a,t);s.labAction?.(a,t,null)}
+    if(typeof LivroTempo!=='undefined')LivroTempo.fim(s,a);
     if(typeof Reify!=='undefined')Reify.act(s,a,t);
     a.wait=pursuing?1:3+floor(s.rng()*8);
   }
