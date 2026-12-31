@@ -188,8 +188,25 @@ const Conselhos = (() => {
   const politica = s => s.cfg.politicaFundo !== 0 && typeof Objetivos !== 'undefined' && Objetivos.on(s), AGENDA = 4 * FPM;
   const pauta = a => { let k = null, v = .15; for (const t in a.viveu || {}) if (a.viveu[t] > v) { v = a.viveu[t]; k = t } return k };
   // Divergência: a maioria sente outra coisa que o planejador e prefere quem a defende; a troca não precisa de flagrante.
+  // Regra sobre quem cuida: depois de um flagrante, a maioria pode pôr prazo no cargo. Vencido, outro assume (o espelho: alguém tem de assumir).
+  const PRAZO = 10 * FPM;
+  function rodizio(s, f, C, ms, P) {
+    if (!C.prazo) {
+      if (!C.grudged?.size || ms.filter(b => (b.traits?.discipline ?? .5) + (C.grudged.has(b.id) ? -1 : 0) > .4).length * 2 <= ms.length) return P;
+      C.prazo = PRAZO; C.cargoDesde = s.frame; s.cons.stats.termRules = (s.cons.stats.termRules || 0) + 1;
+      event(s, P, 'Fundo ' + f.id + ': depois do desvio, quem planeja passa a ter prazo.');
+      return P;
+    }
+    if (s.frame - (C.cargoDesde ?? 0) < C.prazo) return P;
+    C.cargoDesde = s.frame;
+    const N = candidate(s, C, ms.filter(b => b !== P)); if (!N) return P;
+    C.planner = N.id; C.tenure = 0; C.skimmed = 0; C.entrenched = false; s.cons.stats.termSwaps = (s.cons.stats.termSwaps || 0) + 1;
+    event(s, N, 'Venceu o prazo de ' + P.name + ' no fundo ' + f.id + '; ' + N.name + ' passa a planejar.');
+    return N;
+  }
   function diverge(s, f, C, ms, P) {
-    if (!politica(s) || s.frame < (C.agendaEm ?? 0)) return P;
+    if (!politica(s)) return P;
+    const R = rodizio(s, f, C, ms, P); if (R !== P || s.frame < (C.agendaEm ?? 0)) return R;
     C.agendaEm = s.frame + AGENDA;
     const N = candidate(s, C, ms), nova = N && pauta(N), velha = pauta(P);
     if (!N || N === P || !nova || nova === velha) return P;
@@ -482,6 +499,10 @@ const Conselhos = (() => {
       if(!writing.record?.site&&!writing.priceHouse)fedPrice=null;
       if(!usedKeys.length||!ms.length)return;
     }
+    // TC-11 (rodadas.js): só quem está perto fala; sem ninguém junto não há rodada.
+    const R = typeof Rodadas !== 'undefined' && Rodadas.on(s) ? Rodadas : null;
+    if (R && !writing) { const P = R.presentes(s, f, ms); if (!P) { R.tally(s, 'vazia'); return } ms = P }
+    const voltas = R ? R.paciencia(s, ms) : 6;
     for (const k of usedKeys) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
     // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
     let rsum = 0;
@@ -492,7 +513,8 @@ const Conselhos = (() => {
     }
     const rmean = rsum / ms.length || 1;
     let resid = 1, it = 0, choice = new Map(), S = {}, D = {};
-    for (it = 0; it < 6; it++) {
+    for (it = 0; it < voltas; it++) {
+      if (R) R.gasta(s, ms);
       for (const k of K) { S[k] = .3 * (reportsOn(s)?Relatos.qty(s,observer,f,k):f.stock[k] || 0); D[k] = 0 }
       for (const a of ms) {
         let best = null, bv = 0;
@@ -506,7 +528,7 @@ const Conselhos = (() => {
       let value = 0;
       for (const k of usedKeys) value += C.price[k] * S[k];
       for (const a of ms) {
-        const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length;
+        const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length * (R ? R.parte(s, a, ms, it) : 1);
         let nsum = 0; const need = {};
         for (const k of usedKeys) { need[k] = writing?.rows.get(a.id)?.need[k]??(a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); if(typeof ConsultaFundo!=='undefined')need[k]*=1+ConsultaFundo.preference(s,leader||observer,C,k); nsum += need[k] }
         if (nsum <= eps) continue;
@@ -527,6 +549,7 @@ const Conselhos = (() => {
     // Racionamento proporcional do que ainda sobra de excesso.
     for (const k of usedKeys) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
     St.jfiRounds += it; St.jfiResidual += resid;
+    if (R) { R.tally(s, 'planos'); if (resid >= .08) R.tally(s, 'aberto') }
     C.iter = it; C.resid = resid;
     if(writing)ConselhosEscrita.recordPrices(s,writing,C.price);
     if(typeof ConsultaFundo!=='undefined'&&usedKeys.length)ConsultaFundo.decision(s,leader||observer,C,usedKeys.slice().sort((x,y)=>(D[y]||0)-(D[x]||0))[0]);

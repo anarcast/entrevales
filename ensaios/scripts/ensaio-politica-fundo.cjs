@@ -20,3 +20,16 @@ const com = cena(1), sem = cena(0);
 assert(com.trocas >= 1 && com.mudou, 'troca por divergência ' + JSON.stringify(com));
 assert(sem.trocas === 0, 'desligado não troca por pauta ' + JSON.stringify(sem));
 console.log('política do fundo: OK', JSON.stringify({ com, sem }));
+// Prazo do cargo: nasce depois de um flagrante e, vencido, outro assume.
+{
+  const cfg = { ...E.defaults(), seed: 'rio' }, W = World.make(cfg); cfg.population = Math.min(cfg.population, W.lugares || cfg.population);
+  const s = E.create(cfg, W, World.random('riosim')); const roda = n => { for (let f = 0; f < n; f++) E.advance(s) };
+  roda(8 * 120);
+  const f = s.world.funds.filter(f => f.built && K.of(s, f)).sort((x, y) => K.of(s, y).mem.size - K.of(s, x).mem.size)[0], C = K.of(s, f), ms = [...C.mem].map(id => s.all[id]).filter(a => !a.dead);
+  for (const a of ms) (a.traits ??= {}).discipline = .9;
+  Object.assign(C, { forced: true, regime: 'plano', goodRegimes: {}, trial: null, planner: ms[0].id, agendaEm: 1e9, grudged: new Set([999]) });
+  const vez = () => { C.draw.f = 2; C.inflow.f = 2; C.regime = 'plano'; roda(120) };
+  vez(); vez(); assert(C.prazo && s.cons.stats.termRules >= 1, 'prazo adotado');
+  const antes = C.planner; C.cargoDesde = s.frame - C.prazo; vez(); assert(C.planner !== antes && s.cons.stats.termSwaps >= 1, 'outro assume');
+  console.log('prazo do cargo: OK');
+}

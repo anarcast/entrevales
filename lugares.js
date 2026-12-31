@@ -143,15 +143,20 @@ var Lugares = (() => {
     }
     memo.set(s, { f: s.frame, l }); return l;
   }
-  function passo(s, a, ato, pt) {
-    if (!on(s) || s.cfg.lugarPasso === 0 || ato !== 'tratar' || !pt) return 1;
+  // O mesmo fator, aberto em partes, para a tela dizer de onde vem o ganho (mostra-lugar.js).
+  function conta(s, pt) {
+    if (!on(s) || s.cfg.lugarPasso === 0 || !pt) return null;
     const fn = new Set(); let estante = false;
     for (const p of pontos(s)) {
       if (Math.hypot(p.x - pt.x, p.y - pt.y) > 90) continue;
       for (const f of p.fn) if (AJUDA.tratar.includes(f)) fn.add(f);
       if (ERVAS.some(k => (p.bag[k] || 0) >= .3)) estante = true;
     }
-    return 1 - (estante ? .35 * .6 : 0) - .45 * .15 * Math.min(3, fn.size);
+    const deEstante = estante ? .35 * .6 : 0, deFuncoes = .45 * .15 * Math.min(3, fn.size);
+    return { fator: 1 - deEstante - deFuncoes, estante, deEstante, deFuncoes, funcoes: [...fn] };
   }
-  return {on,objects,ficha,list,resolve,painel,comodos,dono:ownership,passo};
+  function passo(s, a, ato, pt) {
+    return ato !== 'tratar' ? 1 : conta(s, pt)?.fator ?? 1;
+  }
+  return {on,objects,ficha,list,resolve,painel,comodos,dono:ownership,passo,conta};
 })();

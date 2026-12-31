@@ -2,7 +2,7 @@
    Antes, membro era quem usava e morava perto: ninguém aceitava nem recusava. Quando quem chegou depois tira mais do que põe, quem já estava
    pode votar a porta "ser aceito": quem chega continua podendo usar (ninguém fica sem comer por isso), mas não vota até receber resposta.
    O espelho da porta é o dever de responder: o pedido sem resposta vale como aceito depois de ESPERA.
-   Porta aberta de novo se os de dentro deixam de querer. Falta da #760: entrada paga, direitos à parte, sair levando o que pôs e expulsão.
+   Porta aberta de novo se os de dentro deixam de querer. Falta da #760: entrada paga, direitos à parte e sair levando o que pôs.
    Sem s.rng. cfg.pertencer=0 desliga. Medidas: s.tot.dentro_*. */
 var Pertencer = (() => {
   'use strict';
@@ -17,6 +17,17 @@ var Pertencer = (() => {
     let sim = 0, nao = 0;
     for (const b of dentro) { const r = rel(b, a); if (r < .35 || C.grudged?.has(a.id)) nao++; else if (r > .65 || !carona(C, a)) sim++ } // reputação de 0 a 1; .5 é desconhecido
     return sim * 2 > dentro.length ? 'aceito' : nao * 2 > dentro.length ? 'recusado' : 'espera';
+  }
+  // Pôr para fora (§7.6): os outros de dentro decidem, sem o acusado; antes ele é ouvido (doença, ferida ou fome explicam). Ele não leva nada,
+  // continua podendo usar e pode pedir de novo depois de ESPERA.
+  const explica = a => !!(a.wound > .1 || Object.values(a.ills || {}).some(v => v > .2) || a.energy < 45);
+  function expulsa(s, f, C, P, dentro) {
+    if (dentro.length < 4) return;
+    const contraDe = a => dentro.filter(b => b !== a && rel(b, a) < .35).length;
+    const a = dentro.filter(a => carona(C, a) && !explica(a) && contraDe(a) * 2 > dentro.length - 1).sort((x, y) => pesa(C, y) - pesa(C, x))[0]; if (!a) return;
+    const outros = dentro.filter(b => b !== a), contra = contraDe(a);
+    P.dentro.delete(a.id); P.pedidos.set(a.id, { desde: s.frame, em: s.frame + ESPERA, resposta: 'recusado' }); tally(s, 'expulso');
+    diz(s, f, a.name + ' perdeu o voto (' + contra + ' de ' + outros.length + ').', a);
   }
   // Devolve quem vota. Chamado uma vez por minuto para cada fundo, com quem usa o fundo.
   function votam(s, f, C, ms) {
@@ -40,13 +51,13 @@ var Pertencer = (() => {
       let p = P.pedidos.get(a.id);
       if (!p) { P.pedidos.set(a.id, p = { desde: s.frame, em: s.frame + FPM, resposta: 'espera' }); tally(s, 'pedido'); continue }
       if (s.frame < p.em) continue;
-      p.em = s.frame + REVE; const antes = p.resposta; p.resposta = responde(s, C, dentro, a);
+      p.em = s.frame + REVE; if (p.resposta === 'recusado' && s.frame - p.desde >= 2 * ESPERA) { p.desde = s.frame; p.resposta = 'espera' } const antes = p.resposta; p.resposta = responde(s, C, dentro, a);
       if (p.resposta === 'espera' && s.frame - p.desde >= ESPERA) p.resposta = 'aceito';
       if (p.resposta === 'aceito') { P.dentro.add(a.id); P.pedidos.delete(a.id); tally(s, 'aceito'); diz(s, f, a.name + ' foi aceito e agora vota.', a) }
       else if (p.resposta !== antes) { tally(s, p.resposta); if (p.resposta === 'recusado') diz(s, f, a.name + ' pediu para entrar e foi recusado.', a) }
     }
     if (s.frame >= P.em) { // a porta só continua se quem está dentro ainda quer
-      P.em = s.frame + 3 * REVE;
+      P.em = s.frame + 3 * REVE; expulsa(s, f, C, P, dentro);
       if (dentro.filter(a => (a.solidarity ?? .5) < .6).length * 2 <= dentro.length) { P.regra = 'mora'; P.pedidos.clear(); tally(s, 'abriu'); return ms }
     }
     return ms.filter(a => P.dentro.has(a.id));

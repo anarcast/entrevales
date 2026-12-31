@@ -1,0 +1,9 @@
+'use strict';
+// RF-1 (#713): quanto tempo o fundo passa quase vazio (menos de 0,5 de comida, depois da primeira entrada) e quem o esvazia.
+// Uso, da raiz: node ensaios/scripts/medir-fundo-vazio.cjs <semente> <minutos> ['{"fundoVivido":0}']
+const vm=require('vm'),{engineSource}=require(process.cwd()+'/deploy/engine-source');const g={console,Math,Map,Set,Date,Uint8Array,Float32Array,Float64Array,Int32Array,ArrayBuffer,Blob,URL,TextEncoder,TextDecoder,structuredClone};vm.createContext(g);vm.runInContext(engineSource()+'\n;globalThis.e={World,Economy,Social};',g);
+const {World,Economy:E,Social:So}=g.e,[,,seed,min,extra]=process.argv,cfg={...E.defaults(),seed,population:60,...JSON.parse(extra||'{}')},W=World.make(cfg),s=E.create(cfg,W,World.random(seed+'sim'));
+const comida=st=>E.FOOD.reduce((v,k)=>v+(st[k]||0),0),T={n:0,q:0,fome:0,qFome:0,casaCheia:0,qCheia:0,fora:0,qFora:0},sai={},usa=So.take;let vaz=0,mm=0,est=0,com=new Set();
+So.take=function(s,a,f,k,q,...r){if(E.FOOD.includes(k)){const c=(comida(a.stock)+comida(a.cave.stock)-q)/Math.max(1,a.household||1);T.n++;T.q+=q;if(a.energy<45||c<.7){T.fome++;T.qFome+=q}else if(c>=1.5){T.casaCheia++;T.qCheia+=q}if(a.fund!==f.id){T.fora++;T.qFora+=q}const tk=a.task?.kind;sai[tk]=(sai[tk]||0)+q}return usa.call(this,s,a,f,k,q,...r)};
+let ent=0,ant=new Map();for(let i=1;i<=min*120;i++){E.advance(s);if(i%120==0)for(const f of W.funds)if(f.built){const c=comida(f.stock);if(c>0)com.add(f.id);if(com.has(f.id)){mm++;est+=c;if(c<.5)vaz++}}}
+for(const k in T)T[k]=+T[k].toFixed(1);let m=s.agents.filter(a=>!a.dead);console.log(seed,'vazio',(100*vaz/Math.max(1,mm)).toFixed(0)+'%','media',(est/Math.max(1,mm)).toFixed(1),'fundoMin',mm,JSON.stringify(T),JSON.stringify(sai,(k,v)=>typeof v=='number'?+v.toFixed(1):v),'acc.lost comida',+comida(s.totals?.lost||{}).toFixed(1),'vivos',m.length,'fome',m.filter(a=>a.energy<45).length);
