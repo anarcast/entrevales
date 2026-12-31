@@ -91,7 +91,8 @@ const Climate = (() => {
     }
     // Cheia: quando chove muito em boa parte do vale, os vaus ficam intransitáveis.
     const flood=wet>=C.regions.length*.4;
-    if(flood!==C.flood){
+    if(typeof Estacoes!=='undefined'&&Estacoes.porRio(s))C.flood=Estacoes.cheio(s); // mundo novo: cada rio enche por si (estacoes.js)
+    else if(flood!==C.flood){
       C.flood=flood;s.world.flood(flood);
       s.emit('night',null,flood?'O rio encheu: os vaus estão fundos demais para atravessar.':'O rio baixou e os vaus voltaram a dar passagem.',0);
     }

@@ -15,7 +15,7 @@ var Visao = (() => {
   // Quanto o mato de um lote tampa, por px de olhar.
   function mato(W, c) { const k = c.kBioma ??= K[W.bioma(c.x, c.y)] || 0; return c.fechado ? FECHADO : c.copa == null ? k : k * (.35 + .65 * c.copa) + .006 * max(0, (c.moita || 0) - .3) }
   const luz = s => Life.isNight(s) ? floor(s.frame / (5 * FPM)) % 4 < 2 ? .25 : .4 : Life.isDusk(s) ? .7 : 1; // metade das noites tem lua
-  function tempo(s, x, y) { if (typeof Climate === 'undefined' || !s.climate) return 1; const c = Climate.at(s, x, y); return c.event === 'tempestade' ? .4 : c.neblina ? .4 : c.rain > .75 ? .7 : 1 }
+  function tempo(s, x, y) { if (typeof Climate === 'undefined' || !s.climate) return 1; const c = Climate.at(s, x, y); return c.event === 'tempestade' ? .4 : typeof Estacoes !== 'undefined' && Estacoes.neblina(s, x, y) ? .4 : c.rain > .75 ? .7 : 1 }
   // Quanto do olhar de p chega a q: 0 (não vê) a 1.
   function olho(s, p, q, claro = luz(s) * tempo(s, p.x, p.y)) {
     const W = s.world, d = hypot(p.x - q.x, p.y - q.y); if (d < 30) return 1; const h0 = W.alt(p.x, p.y) * 14, h1 = W.alt(q.x, q.y) * 14, alc = max(50, ALCANCE * claro * (1 + .06 * max(0, h0 - h1))); if (d > alc) return 0;
@@ -34,7 +34,7 @@ var Visao = (() => {
     const W = s.world, M = cabeca(a); if (!M.v) nasce(s, a); const claro = luz(s) * tempo(s, a.x, a.y), at = .4 + .6 * (a.traits?.attention ?? .6), h0 = W.alt(a.x, a.y) * 14, alc = max(60, ALCANCE * claro * (1 + .02 * h0)), g0 = s.rng() * 6.283;
     nota(s, a, W.cellAt(a.x, a.y)); for (let r = 0; r < RAIOS; r++) { const g = g0 + r * 6.283 / RAIOS, ux = cos(g), uy = sin(g); let passa = 1, topo = -9; for (let d = PASSO; d <= alc && passa > .06; d += PASSO) { const x = a.x + ux * d, y = a.y + uy * d; if (x < 0 || y < 0 || x >= W.w || y >= W.h) break; const c = W.cellAt(x, y), sobe = (W.alt(x, y) * 14 - h0 - .4) / d; if (sobe >= topo - .002 && (M.v[c.id] > s.frame - FPM || s.rng() < passa * at)) nota(s, a, c); topo = max(topo, sobe); passa *= exp(-PASSO * mato(W, c)) } }
     for (const d of W.deposits || []) if (abs(d.x - a.x) < 200 && abs(d.y - a.y) < 200 && d._k != null && !a.spots?.has(d._k) && s.rng() < .7 * at * olho(s, a, d, claro)) { (a.spots ??= new Map()).set(d._k, s.frame); tally(s, 'jazidas') }
-    const B = a.bichos ??= new Map(); for (const n of W.animals) if (!n.dead && n.wild && abs(n.x - a.x) < 330 && abs(n.y - a.y) < 330) { const m = n.fleeing > 0 ? 1.5 : .8, v = olho(s, a, n, claro) * m * (Nature.SPECIES[n.species]?.small ? .5 : 1) * at * (1 + .3 * (1 - exp(-(a.exp.h || 0) / 7))); if (s.rng() < v) { if (!B.has(n)) tally(s, 'bichos'); B.set(n, s.frame) } } for (const [n, f] of B) if (n.dead || s.frame - f > 1.5 * FPM) B.delete(n);
+    const B = a.bichos ??= new Map(); for (const n of W.animals) if (!n.dead && n.wild && abs(n.x - a.x) < 330 && abs(n.y - a.y) < 330) { const m = (n.fleeing > 0 ? 1.5 : .8) * (W.cellAt(n.x, n.y).neve > 1 ? 1.5 : 1), v = olho(s, a, n, claro) * m * (Nature.SPECIES[n.species]?.small ? .5 : 1) * at * (1 + .3 * (1 - exp(-(a.exp.h || 0) / 7))); if (s.rng() < v) { if (!B.has(n)) tally(s, 'bichos'); B.set(n, s.frame) } } for (const [n, f] of B) if (n.dead || s.frame - f > 1.5 * FPM) B.delete(n);
   }
   // ---------- Fumaça, som e se perder (MV-13, #915) ----------
   // Fumaça de dia e fogo de noite passam por cima do mato: vê-se até 900 px (o relevo e o tempo fechado encurtam). Mostra onde há gente e serve de marco.

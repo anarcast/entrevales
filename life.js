@@ -252,7 +252,7 @@ const Life = (() => {
     s.acc.deaths++;s.acc.deathCauses[cause]=(s.acc.deathCauses[cause]||0)+1;
     s.graves.push({x:a.x,y:a.y,frame:s.frame,name:a.name,id:a.id});
     if(s.graves.length>40)s.graves.shift();
-    const txt={fome:'morreu de fome',velhice:'morreu de velhice',lobo:'foi morto por um lobo',conflito:'morreu num conflito',fogo:'morreu num incêndio',parto:'morreu no parto','caça':'morreu numa caçada',barranco:'morreu numa queda'}[cause]||s.causeText?.(cause)||'morreu';
+    const txt={fome:'morreu de fome',velhice:'morreu de velhice',lobo:'foi morto por um lobo',conflito:'morreu num conflito',fogo:'morreu num incêndio',parto:'morreu no parto','caça':'morreu numa caçada',barranco:'morreu numa queda',gelo:'morreu na água gelada'}[cause]||s.causeText?.(cause)||'morreu';
     s.emit('death',null,a.name+' '+txt+(killer?' com '+killer.name:'')+(a.adult?'':' ainda criança')+' ('+floor(a.age)+' anos).',1,a.x,a.y);
     s.onDeath?.(a,cause,killer);
   }

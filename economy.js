@@ -349,9 +349,10 @@ const Economy = (() => {
     if(s.frame%60===0)for(const c of W.caves.concat(W.funds))c.store=Technic.storeOf(s,c);
     // Mochila forrada ou revestida protege a comida que se leva no corpo.
     for(const a of s.agents){const p=PACKS.length?packOf(a):null,dry=p?GOODS[p].aff.dry||0:0;rot(a.stock,1-dry);rot(a.carry,1-dry)}
-    for(const c of W.caves)rot(c.stock,storageKeep(s,c));
-    for(const c of W.camps)rot(c.stock,KEEP[0]*.8);
-    for(const f of W.funds)rot(f.stock,storageKeep(s,f));
+    const fr=typeof Estacoes!=='undefined'&&Estacoes.on(s)?Estacoes.frio:()=>1; // neve e frio conservam o que está guardado
+    for(const c of W.caves)rot(c.stock,storageKeep(s,c)*fr(c));
+    for(const c of W.camps)rot(c.stock,KEEP[0]*.8*fr(c));
+    for(const f of W.funds)rot(f.stock,storageKeep(s,f)*fr(f));
     for(const w of s.works||[])if(w.consStock)rot(w.consStock,.8);
     if(typeof Estantes!=='undefined')Estantes.each(s,(bag,o)=>rot(bag,o.kind==='cave'||o.kind==='fund'?storageKeep(s,o):.8));
     animals(s,m);

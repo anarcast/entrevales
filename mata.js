@@ -26,7 +26,7 @@ var Mata = (() => {
   // Passa para a grade de andar os lotes que fecharam ou abriram.
   function passagem(s) {
     const W = s.world, L = W.ladeira; let mudou = 0; for (const c of W.cells) { const f = c.moita >= FECHA || !!c.fechado && c.moita > ABRE; if (f !== !!c.fechado) { c.fechado = f; mudou++ } }
-    if (!mudou || !L) return mudou; const { gc, GS } = W; let trocou = 0; for (let k = 0; k < L.chao.length; k++) { const f = W.cellAt(k % gc * GS + GS / 2, floor(k / gc) * GS + GS / 2).fechado, e = f ? max(1.8, L.base[k]) : L.base[k]; if (e !== L.esforco[k]) { L.poe(k, e); trocou++ } } if (trocou) W.refaz(); return mudou;
+    if (!mudou || !L) return mudou; const { gc, GS } = W; let trocou = 0; for (let k = 0; k < L.chao.length; k++) { const f = W.cellAt(k % gc * GS + GS / 2, floor(k / gc) * GS + GS / 2).fechado, e = f ? 1.8 : 0; if (L.pesa('mata', k, e)) trocou++ } if (trocou) W.refaz(); return mudou;
   }
   function minute(s) {
     if (!on(s)) return; const W = s.world, grow = s.cfg.growth || 1; sombra(s); const pasta = new Map(); for (const n of W.animals) if (!n.dead && Nature.DIET[n.species] === 'pasto') { const c = W.cellAt(n.x, n.y); pasta.set(c, (pasta.get(c) || 0) + (n.species === 'cabra' ? .14 : .05)) }
