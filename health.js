@@ -89,6 +89,32 @@ const Health = (() => {
   }
   const waterCrowd=(s,home)=>s.agents.filter(b=>abs(b.cave.x-home.x)<180&&abs(b.cave.y-home.y)<180).length;
   const waterDose=(a,crowd,well=1)=>.004*max(0,crowd-8)*well*(a.climate?.biome==='pantano'?1.8:1);
+  const courseDelta=(D,x,vig,rest,nut,tr)=>D.grow*x*(1-x)*(1.25-vig)-D.heal*(.4+.6*vig)*(.6+.4*rest)*(.7+.6*nut)*(.5+x)*.5-.45*tr;
+  // Custo marginal de uma exposição à água: probabilidade, agravamento e curso partilham as equações clínicas do motor.
+  function waterBurden(s,a,crowd){
+    const k='disenteria',D=DIS[k],had=a.ills?.[k]||0;
+    const vig=clamp(a.energy/80)*clamp((a.hp??100)/100),rest=a.task&&['rest','sleep'].includes(a.task.kind)?1:0;
+    const nut=a.nut?clamp(.4+.6*(a.nut.vit+a.nut.prot)/2):.6,intensity=intensidade(a,k);
+    const course=x=>{
+      let food=0,work=0;
+      for(let i=0;i<12&&x>=.03;i++){
+        x=clamp(x+courseDelta(D,x,vig,rest,nut,0)*.5);if(x<.03)break;
+        food+=D.drain*x*intensity/34;
+        work+=(1-D.work)*min(1,x*intensity);
+      }
+      return {food,work};
+    };
+    const base=course(had);
+    const expected=well=>{
+      let dose=waterDose(a,crowd,well);if(a.immune?.[k]>s.frame)dose*=.08;
+      const p=1-exp(-dose*suscept(a)*(s.cfg.disease??1));
+      const onset=clamp(max(had,.12+.3*min(1,dose))+(had?.06*dose:0),0,1),after=course(onset);
+      return {food:p*(after.food-base.food),work:p*(after.work-base.work)};
+    };
+    const dirty=expected(1),clean=expected(.15);
+    // A exposição ambiental é verificada a cada dois minutos.
+    return {food:max(0,(dirty.food-clean.food)/2),work:max(0,(dirty.work-clean.work)/2)};
+  }
   function expose(s,a,k,dose){
     if(!DIS[k]||a.dead)return false;
     prep(a);
@@ -164,7 +190,7 @@ const Health = (() => {
       for(const k of Object.keys(a.ills)){
         const D=DIS[k],x=a.ills[k];
         const tr=a.treat?.[k]||0;
-        const course=D.grow*x*(1-x)*(1.25-vig)-D.heal*(.4+.6*vig)*(.6+.4*rest)*(.7+.6*nut)*(.5+x)*.5-.45*tr;
+        const course=courseDelta(D,x,vig,rest,nut,tr);
         const before=x;
         let y=clamp(x+course*.5);
         // A expectativa de cada um sobre a doença: média do que viu acontecer sem tratamento.
@@ -315,5 +341,5 @@ const Health = (() => {
     for(const k in best)V[k]=max(V[k]||0,(.15+.8*need*best[k])*exp(-stock(a,k)/2));
   }
   // Fé: quem está muito doente procura o templo; o efeito sobre a doença é só o do descanso e do ânimo.
-  return {init:(s,...r)=>{LEVE=s.cfg.nivelDoente??.025;return init(s,...r)},minute,expose,suscept,waterCrowd,waterDose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,get LEVE(){return LEVE},prep};
+  return {init:(s,...r)=>{LEVE=s.cfg.nivelDoente??.025;return init(s,...r)},minute,expose,suscept,waterCrowd,waterDose,waterBurden,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,get LEVE(){return LEVE},prep};
 })();

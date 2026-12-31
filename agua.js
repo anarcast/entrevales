@@ -63,13 +63,10 @@ const Agua = (() => {
       if(b.dead||dist(b.cave,site)>=220||!waterAllowed(s,b,site)||(existing?.excl?.get(b.id)||0)>s.frame)continue;
       if(existing?wells(s).some(w=>w!==existing&&w.q>.35&&dist(w,b.cave)<220&&!(w.excl?.get(b.id)>s.frame)&&waterAllowed(s,b,w)):s.wellNear?.(b.cave,b))continue;
       if(!crowdByHome.has(b.cave))crowdByHome.set(b.cave,Health.waterCrowd(s,b.cave));
-      let dose=Health.waterDose(b,crowdByHome.get(b.cave));
-      if(b.immune?.disenteria>s.frame)dose*=.08;
-      const exposure=dose*Health.suscept(b)*(s.cfg.disease??1);
-      const avoided=(Math.exp(-.15*exposure)-Math.exp(-exposure))/2;
-      const severity=.12+.3*min(1,dose),duration=min(12,severity/max(.015,b.course?.disenteria?.d||.025));
-      const burden=.5*severity*duration*(6/34*(ctx.V.f||.3)+.45*max(.1,b.vAvg||1));
-      flow+=avoided*burden*(b===a?1:kin);
+      const loss=Health.waterBurden(s,b,crowdByHome.get(b.cave));
+      const gain=(k,n)=>ctx.gain?ctx.gain(k,n):n*(ctx.V[k]||0);
+      const lostOutput=Object.entries(b.rate||{}).reduce((sum,[k,n])=>sum+gain(k,n*loss.work),0);
+      flow+=(gain('f',loss.food)+lostOutput)*(b===a?1:kin);
     }
     return flow;
   }
