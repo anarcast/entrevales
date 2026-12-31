@@ -396,7 +396,10 @@ const Conselhos = (() => {
     if(delegated)St.trialDelegated=(St.trialDelegated||0)+1;
     event(s,voters[0], 'Fundo '+f.id+' iniciou prova de '+NOME[winner.regime]+' para '+s.econ.GOODS[winner.good].name+' por 6 minutos.');
   }
-  function order(s, a, f, good, support, n, delegated, mandate, C, regime=C.regime) {
+  function order(s, a, f, good, support, n, delegated, mandate, C, regime=C.regime, chegou=false) {
+    // RF-7 (#724): a ordem do planejador só vale quando alguém a leva até a pessoa (pedido-levado.js).
+    const P0 = !chegou && regime === 'plano' && C.planner != null && typeof PedidoLevado !== 'undefined' && PedidoLevado.on(s) ? s.all[C.planner] : null;
+    if (P0 && P0 !== a) { PedidoLevado.envia(s, P0, a, f.id, good, !!C.writtenPlan?.record, () => order(s, a, f, good, support, n, delegated, mandate, C, regime, true)); return }
     a.planOrder = { good, support, contributors: n, delegated, mandate, fund: f.id, planned: regime, until: s.frame + FPM + 2 };
     if (typeof Encargo !== 'undefined' && Encargo.on(s)) { const P = regime === 'plano' ? s.all[C.planner] : null; Encargo.escreve(s, a, a.planOrder, { modo: regime === 'plano' ? 'plano' : 'jfi', quem: P?.id ?? null, falta: Encargo.faltaDe(s, f, C, good, P) }) }
     if (typeof MapaFundo !== 'undefined') { const l = MapaFundo.lugar(s, C, a, good); if (l) a.planOrder.lugar = l } // RF-22: onde buscar, pelo que alguém viu
