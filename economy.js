@@ -856,7 +856,9 @@ const Economy = (() => {
       const risk=(1-chance)*(SP.risk||0)*max(.1,1-.3*hspear)*V.f*1.2*(SP.venom?1.6:1)*(Comportamento.on(s)? .5+(Comportamento.prefs(a).riskAversion??.5):1);
       // Quem tem cercado poupa o cavalo bravo para domar, a menos que a fome aperte.
       const spare=SP.ride&&V.m<1.8;
-      if(free>1&&!spare)consider({kind:'hunt',site:n,r:'m',t:.6,q},chance*gain('m',min(free,n.meat/q))-work(.6,.4,q)-risk-travel(n)-(hspear?0:.25));
+      // Matar o cavalo bravo custa o que ele valeria vivo (montaria, tração) quando há com que domá-lo: sem isso a caça o abatia antes de alguém chegar (#162). cfg.cavaloVivo=0 volta.
+      const viveria=s.cfg.cavaloVivo!==0&&SP.ride&&SP.tame&&seed>=.6?.9*(V.m+.6*V.f)+.4*(a.strategy?.explore??.5)+2.4:0;
+      if(free>1&&!spare)consider({kind:'hunt',site:n,r:'m',t:.6,q},chance*gain('m',min(free,n.meat/q))-work(.6,.4,q)-risk-travel(n)-(hspear?0:.25)-viveria);
       // Domesticar: vale pela carne futura e pelo que o animal dá vivo (leite, ovos, tração).
       // O cavalo não precisa de cercado: vive solto junto ao abrigo de quem o domou (cria só nasce em cercado).
       const tpen=pen||(SP.ride?a.cave:null)||(typeof Domar!=='undefined'?Domar.stakeOption(s,a):null);
