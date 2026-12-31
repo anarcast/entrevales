@@ -184,7 +184,7 @@ const Lands = (() => {
     for(const l of tend){
       const own=!l.commons&&mine.includes(l);
       // 2. Impor uma obrigação sobre a terra (vale mesmo sem reconhecimento).
-      const pend=Object.keys(RULES).filter(k=>!l.rules[k]);
+      const pend=Object.keys(RULES).filter(k=>!l.rules[k]&&!(typeof RegraDono!=='undefined'&&RegraDono.segura(s,l,k)));
       if(own&&pend.length&&dist(a,l)<600){
         const press=min(3,l.intr)+(l.contested?.4:0);
         const w={excl:1+.6*press,fee:.5+(a.strategy?.trade??.5)+.2*l.r/100,noEntry:.2+.9*press*(.5+a.boldness*.5)};
@@ -398,13 +398,14 @@ const Lands = (() => {
     for(const l of waterBridge(s)&&waterObject(obj)?waterTerritories(s,obj):at(s,obj.x,obj.y)){
       if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
       // Dever do dono (normasdono.js): passagem à noite ou a quem está fraco.
-      if(typeof NormasDono!=='undefined'&&NormasDono.passa(s,a,l))continue;
+      if(typeof NormasDono!=='undefined'&&NormasDono.passa(s,a,l)||typeof RegraDono!=='undefined'&&RegraDono.tem(s,a,l))continue;
       const fs=fenceStat(l),d=defense(s,l);
       const fear=fenceFear(l,d,fs);
       // Muro baixo e incompleto se pula; a abertura continua passando.
       out.resist+=.8*fear;
       if(l.rules.fee)out.cost+=l.rules.fee*.9;
       if(l.rules.excl||l.rules.noEntry)out.cost+=.08+.1*(l.rules.noEntry?1:0);
+      if(l.rules.avisa)out.cost+=.04;
       if(out.resist+out.cost>.25){if(!l.det.has(a.id))tally(s,'landDeter');l.det.set(a.id,s.frame)}
       // Quem reconhece o dono evita por conta própria (direito.js): custa, mas não conta como recuo por medo.
       if(typeof Direito!=='undefined')out.cost+=Direito.freio(s,a,l);
@@ -418,6 +419,7 @@ const Lands = (() => {
     for(const l of waterBridge(s)&&waterObject(obj)?waterTerritories(s,obj):at(s,obj.x,obj.y)){
       if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
       if(typeof NormasDono!=='undefined'&&NormasDono.passa(s,a,l)){NormasDono.passou(s,a,l);continue}
+      if(typeof RegraDono!=='undefined'){if(RegraDono.tem(s,a,l)){RegraDono.usou(s,a);continue}RegraDono.semAviso(s,a,l,obj)} // licença do dono (regradono.js)
       l.intr=min(6,l.intr+1);tally(s,'landTrespass');
       witnessLoss(s,l,a,info,obj);
       const owner=s.all[l.owner],pago0=l.paid;

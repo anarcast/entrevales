@@ -32,7 +32,7 @@ const Conduct = (() => {
     digwell:'cavar poços',tendwell:'cuidar de poços',digditch:'cavar valas',cleanditch:'limpar valas',trainhorse:'treinar cavalos',fletch:'fabricar flechas',
     capture:'capturar',setpot:'pôr a panela no fogo',stove:'montar fogão',muster:'convocar tropas',march:'marchar',buildsmithy:'erguer forjas',smelt:'fundir minério',
     forge:'forjar',tendsmithy:'cuidar da forja',digore:'extrair minério',buildfire:'acender fogueiras comuns',feedfire:'alimentar fogueiras',relight:'reacender fogueiras',
-    claimland:'tomar terra',landrule:'ditar regra de terra',fenceland:'cercar terra',placebox:'pôr caixas',commonize:'tornar terra comum',foundfund:'fundar fundos',
+    claimland:'tomar terra',landrule:'ditar regra de terra',reverRegra:'rever a regra da terra',pedirPassagem:'pedir para usar a terra',fenceland:'cercar terra',placebox:'pôr caixas',commonize:'tornar terra comum',foundfund:'fundar fundos',
     mendbridge:'consertar pontes',plan:'planejar obras',monument:'erguer monumentos',compensate:'compensar',migrate:'migrar',buildarchive:'erguer casas de tabuletas',
     archive:'cuidar das tabuletas',found:'fundar obras coletivas',rite:'ir aos ritos',plaza:'visitar praças',adorn:'ornamentar obras',roam:'vagar',
     tinker:'mexer em engenhos',plant:'plantar',harvest:'colher plantações',cook:'cozinhar',
