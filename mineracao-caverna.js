@@ -1,4 +1,4 @@
-﻿/* CV-6 (#556): veios finitos, conhecimento local e transformacoes por propriedades. */
+/* CV-6 (#556): veios finitos, conhecimento local e transformacoes por propriedades. */
 const MineracaoCaverna=(()=>{
   'use strict';
   const {min,max,hypot,floor}=Math,FPM=120;
@@ -60,7 +60,7 @@ const MineracaoCaverna=(()=>{
         const novelty=known||CavernaUso.available(a,b.k)>=.6?0:.8*(a.curiosity||.5);
         const risk=m.urso!=null&&s.frame-m.urso<60*FPM?2:0;
         const gain=ctx.gain(b.k,q)+novelty;
-        ctx.consider({kind:'mineCave',site:c,r:b.k,nivel:b.nivel,t},access.chance*gain-ctx.work(t,.25)-ctx.travel(c)-access.cost-risk-.1*b.nivel*(ctx.V.tc||.2));
+        ctx.consider({kind:'mineCave',site:c,r:b.k,nivel:b.nivel,t},access.chance*gain-ctx.work(t,.25)-ctx.travel(c)-access.cost-risk-(typeof Riscos!=='undefined'?Riscos.medo(s,a,c):0)-.1*b.nivel*(ctx.V.tc||.2));
       }
     }
     // Usos dos produtos descobertos: qualquer composto com as propriedades necessarias.
@@ -107,6 +107,7 @@ const MineracaoCaverna=(()=>{
     const accident=.008+.008*t.nivel+.004*min(8,dug[t.nivel]);
     if(!D.soft&&s.rng()<accident){Life.hurt(s,a,3+4*s.rng(),'desabamento');count(s,'grutaMineracaoAcidente')}
     if(t.r==='gu'&&typeof Health!=='undefined'&&s.rng()<.035)Health.expose(s,a,'gripe',.15*q);
+    if(typeof Riscos!=='undefined'){if(t.r==='gu')Riscos.guano(s,a,q);Riscos.desceu(s,a,c,t.nivel,t.t,true)}
     count(s,'grutaMinerou_'+t.r,q);count(s,'grutaMineracao');
     a.detail='Retirou '+E.GOODS[t.r].name+' da caverna.';
     return q;
