@@ -526,10 +526,7 @@ const Social = (() => {
   function goodsOf(k){
     if(k==='food')return Economy.FOOD;
     if(k!=='all')return [k];
-    return Economy.KEYS.filter(id=>{
-      const g=Economy.GOODS[id];
-      return !g.inactive&&!g.tool&&!g.tools&&!g.cart&&!Economy.unit(id);
-    });
+    return Economy.loose();
   }
   const DEFAULT_NAMES=['Clã do Rio','Gente da Colina','Povo do Bosque','Os do Vale','Gente das Pedras','Os do Lago'];
   function fields(s,a){
@@ -733,6 +730,7 @@ const Social = (() => {
     a.given+=qty*.5;
     if(typeof Conselhos!=='undefined')Conselhos.put(s,a,f,r,qty);
     ContasRacao.put(s,a,f,r,qty);
+    if(typeof FundoVivido!=='undefined')FundoVivido.pos(s,a,f,r,qty);
   }
   function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
@@ -1627,9 +1625,8 @@ const Social = (() => {
   }
   // Utilidade de um membro do lado `side` num pacto de grupo: arca com as cláusulas do seu lado
   // e recebe uma fração do que o outro lado entrega (cada membro do outro lado cumpre a sua parte).
-  function memberUtility(s,x,p,side,ta,tb,rep){
+  function memberUtility(s,x,p,side,ta,tb,rep,Vx=s.econ.values(x),Vr=s.econ.values(rep)){
     const mine=side==='a'?ta:tb,theirs=side==='a'?tb:ta;
-    const Vx=s.econ.values(x),Vr=s.econ.values(rep);
     const scale=sideSize(s,p,side==='a'?'b':'a')/max(1,sideSize(s,p,side));
     return pactUtility(s,x,rep,mine,theirs,Vx,Vr,min(3,scale));
   }
@@ -1713,8 +1710,11 @@ const Social = (() => {
     const proto={a:a.id,b:b.id,ga:A?A.id:null,gb:B?B.id:null};
     const Va=CT?s.econ.values(a):null,Vb=CT?s.econ.values(b):null;
     const budget=(x,y,own,other,Vx,Vy)=>({pago:own.reduce((v,c)=>v+clauseValue(s,x,y,c,Vx,Vy)[0],0),vem:other.reduce((v,c)=>v+clauseValue(s,y,x,c,Vy,Vx)[1],0)});
+    // Desempenho (mesmo resultado): entre uma alternativa e outra nada muda no mundo, então os valores dos dois porta-vozes servem para todas.
+    let Wa=null,Wb=null;
     const assess=(ta,tb,kind)=>{
-      let ua=memberUtility(s,a,proto,'a',ta,tb,b),ub=memberUtility(s,b,proto,'b',ta,tb,a),tx=null;
+      Wa??=s.econ.values(a);Wb??=s.econ.values(b);
+      let ua=memberUtility(s,a,proto,'a',ta,tb,b,Wa,Wb),ub=memberUtility(s,b,proto,'b',ta,tb,a,Wb,Wa),tx=null;
       if(CT){tx=CustosTroca.groupCost(s,CT,kind,ta,tb,budget(a,b,ta,tb,Va,Vb),budget(b,a,tb,ta,Vb,Va));ua-=tx.a;ub-=tx.b;}
       return {ua,ub,tx,ok:CT?ua*20>tx.falaA+CT.reportA&&ub*20>tx.falaB+CT.reportB:ua>baseA&&ub>baseB};
     };
@@ -1735,6 +1735,7 @@ const Social = (() => {
       if(s.probePact)s.probePact('g:'+d.kind,!!best,bu,bv);
       if(best)options.push(best);
     }
+    Wa=Wb=null;
     if(!options.length)return null;
     options.sort((x,y)=>y.np-x.np);
     // Uma contraproposta distinta por encontro. Nunca reutilizar o voto anterior.
@@ -1914,7 +1915,7 @@ const Social = (() => {
     }
     if(!best){if(port)SacraCirculacao.rejected(s,port);return false}
     const {r1,q1,pay,q2}=best;
-    if(best.tx&&!CustosTroca.confirm(s,a,b,best.tx,best.ua,best.ub)){if(port)SacraCirculacao.rejected(s,port);return best.tx}
+    if(best.tx&&!CustosTroca.confirm(s,a,b,best.tx,best.ua,best.ub)){if(typeof Tecnicas!=='undefined'){Tecnicas.aperto(s,a,'disputa');Tecnicas.aperto(s,b,'disputa')}if(port)SacraCirculacao.rejected(s,port);return best.tx}
     const got=s.econ.use(a,r1,q1);b.stock[r1]+=got;
     if(mk)Marca.sold(s,a,b,r1,got);
     let text,barterFrames=30,tradeVolume=got;
@@ -2040,6 +2041,7 @@ const Social = (() => {
     if(typeof Moral!=='undefined')Moral.meet(s,a,b);
     if(typeof Custos!=='undefined'){Custos.conta(s,a,b);Custos.conta(s,b,a)}
     if(typeof Relig!=='undefined')Relig.meet(s,a,b);
+    if(typeof Tecnicas!=='undefined')Tecnicas.meet(s,a,b);
     gossip(s,a,b);
     // Cultura circula em cada encontro, e mais entre quem se parece.
     Life.influence(s,a,b);Life.influence(s,b,a);
@@ -2432,7 +2434,7 @@ const Social = (() => {
           s.acc.violations++;Polity.offense(s,a,partner,a);
           grudge(partner,a.id,.5);
           if(!p.misses)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' rompeu a promessa '+(isIndividual(p)?'a '+partner.name:'do acordo entre '+sideName(s,p,'a')+' e '+sideName(s,p,'b'))+'.'});
-          settleClause(p,side,c,a.id,false);
+          settleClause(p,side,c,a.id,false);if(typeof Tecnicas!=='undefined')Tecnicas.aperto(s,repOf(s,p,side==='a'?'b':'a'),'calote');
         }
       }
     }
@@ -2506,7 +2508,7 @@ const Social = (() => {
       }
     }
     if(![...applicable.values()].some(r=>r.kind==='deposit')&&!myClauses(s,a,'deposit').length)
-      offerFood(s,a,myFund,plan,parcels,add);
+      if(typeof FundoVivido!=='undefined'&&FundoVivido.on(s))FundoVivido.oferta(s,a,myFund,plan,parcels,add);else offerFood(s,a,myFund,plan,parcels,add);
     plan.parcels=[...parcels.values()];
     disposition(s,a);
     return plan;
@@ -2546,7 +2548,7 @@ const Social = (() => {
     tally(s,a,ok,pl.rule||null);
     if(pl.pact){
       const p=pl.pact,partner=repOf(s,p,pl.side==='a'?'b':'a');
-      settleClause(p,pl.side,pl.clause,a.id,ok);
+      settleClause(p,pl.side,pl.clause,a.id,ok);if(!ok&&typeof Tecnicas!=='undefined')Tecnicas.aperto(s,partner,'calote');
       if(ok){
         p.last[pl.side]=s.frame;
         if(partner){observe(s,partner,a.id,true,.8);tie(a,partner,isIndividual(p)?.2:.05)}
