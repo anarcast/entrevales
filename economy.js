@@ -728,6 +728,7 @@ const Economy = (() => {
       if(a.medoEscuro)value-=Pavor.late(s,a,o);
       value+=clamp((a.learn[o.kind]||0)*.3,-.2,.2)*c.learning;
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
+      if(s.danoTaxas)value-=Danos.preco(s,a,o); // #527: ato com preço votado pelo grupo
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
       if(typeof Genome!=='undefined')value+=Genome.goalBias(s,a,o);
       value+=Comportamento.goalBias(s,a,o);
