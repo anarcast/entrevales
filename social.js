@@ -748,6 +748,7 @@ const Social = (() => {
     ContasRacao.put(s,a,f,r,qty);
     if(typeof FundoVivido!=='undefined')FundoVivido.pos(s,a,f,r,qty);
     if(typeof Descontos!=='undefined')Descontos.entrou(s,f,r,qty);
+    if(typeof TomaFundo!=='undefined')TomaFundo.entrou(s,a,f,r,qty);
     if(typeof Faixa!=='undefined')Faixa.entrou(s,f,r,qty);
   }
   function take(s,a,f,r,qty,credit=false){
