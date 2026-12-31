@@ -709,6 +709,7 @@ const Works = (() => {
       if(open)return 0;
       const w=make(s,t.design,at.x,at.y,{fund:at.kind==='fund'?at.id:null,starter:a.id,level:t.design==='muro'?(at.wall||0):0,group:a.group,...(at.center?{center:at.center,via:at.via,cgroup:at.cgroup}:{})});
       w.builders.set(a.id,.3);if(typeof ContaLarga!=='undefined')ContaLarga.comecou(s,a,w);
+      if(typeof LugarObra!=='undefined')LugarObra.marca(s,a,w,at);
       if(D.capital){CapitalColetivo.started(s,a,w,t);return 1}
       if(t.design==='praca'||t.design==='casacomercio'){const ps=plazaSite(s,at);if(!ps){w.done=true;w.dead=true;s.works.splice(s.works.indexOf(w),1);s.objects.delete(w.uid);return 0}w.x=ps.x;w.y=ps.y}
       if(at.center){const T=s.tot??={};T.obraSemFundo=(T.obraSemFundo||0)+1;T['obraSemFundo_'+at.via]=(T['obraSemFundo_'+at.via]||0)+1}
