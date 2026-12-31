@@ -13,7 +13,7 @@ console.log('digital', [s.agents.length, s.agents.reduce((v, a) => v + a.x + 3 *
 if (!+liga) { ok(!s.tempoRegime && !s.agents.some(a => a.trVida || a.trMin || a.trObras), 'desligado e mesmo assim anotou'); ok(!T.noFundo(s, s.world.funds[0]), 'desligado e a janela mostra') } else {
   const G = s.tempoRegime.gente, A = G.atos, t = s.tot, soma = Object.values(A).reduce((v, x) => v + x, 0);
   console.log('minutos vividos', G.pm, '· em cada 100:', T.ATOS.map(k => k + ' ' + ((A[k] || 0) / G.pm / 1.2).toFixed(2)).join(' · '));
-  const aberto = s.agents.reduce((v, a) => v + (a.livro && /^(guard|duty|checkGroupTreaty|inspectInfo)$/.test(a.livro.tipo) ? s.frame - a.livro.saiu : 0), 0);
+  const aberto = s.agents.reduce((v, a) => v + (a.livro?.adulto && /^(guard|duty|checkGroupTreaty|inspectInfo)$/.test(a.livro.tipo) ? s.frame - a.livro.saiu : 0), 0);
   console.log('vigia: conta', A.vigiar || 0, 'fora', fora.vigiar, 'em curso', aberto); ok(Math.abs((A.vigiar || 0) + aberto - fora.vigiar) <= 40 + .1 * fora.vigiar, 'vigia: ' + A.vigiar + ' contra ' + fora.vigiar);
   ok(Math.abs((A.medir || 0) - (t.ct4QuadrosConferir || 0)) <= .15 * (t.ct4QuadrosConferir || 0) + 1, 'conferir: ' + A.medir + ' contra ' + t.ct4QuadrosConferir);
   ok(Object.values(A).every(x => x >= 0) && soma < G.pm * 120, 'conta impossível: ' + soma);
@@ -21,6 +21,10 @@ if (!+liga) { ok(!s.tempoRegime && !s.agents.some(a => a.trVida || a.trMin || a.
   // Medo: sem experiência nada muda; obra parada baixa; obra pronta sobe; o que não depende dos outros não muda.
   const a = { trObras: null }; ok(T.confia(s, a, .6, .5) === .6, 'sem experiência mudou'); a.trObras = { ok: 0, ruim: 2, f: s.frame }; ok(T.confia(s, a, .6, .5) < .6 && T.confia(s, a, .6, 0) === .6, 'obra parada não pesou');
   a.trObras = { ok: 2, ruim: 0, f: s.frame }; const c = T.confia(s, a, .6, 1); ok(c > .6 && c <= 1, 'obra pronta não pesou'); a.trObras.f -= 480 * 120; ok(Math.abs(T.confia(s, a, .6, 1) - .6) < .01, 'a lembrança não passa');
+  // Obra de dois que para por doze minutos decepciona os dois, uma vez; se depois fica pronta, devolve a confiança.
+  const [p, q] = s.agents.filter(x => x.adult && !x.dead), w = { uid: 'Wteste', type: 'moinho', builders: new Map([[p.id, 1], [q.id, 1]]), done: false, prog: { h: 1 }, paid: {}, level: 0 }, f0 = s.frame, antes = { p: p.trObras, q: q.trObras };
+  p.trObras = q.trObras = null; s.works.push(w); T.minute(s); s.frame += 6 * 120; T.minute(s); ok(!p.trObras, 'desistiu cedo demais'); s.frame += 6 * 120; T.minute(s); s.frame += 120; T.minute(s); ok(p.trObras?.ruim === 1 && q.trObras?.ruim === 1, 'obra parada não decepcionou uma vez: ' + JSON.stringify(p.trObras));
+  w.done = true; T.minute(s); ok(p.trObras.ok === 1 && p.trObras.ruim < 1, 'obra pronta não devolveu a confiança'); s.works.splice(s.works.indexOf(w), 1); T.minute(s); s.frame = f0; p.trObras = antes.p; q.trObras = antes.q;
   // Voto: a mesma prova, julgada por vidas que melhoraram, pioraram ou só gastaram mais tempo.
   const f = s.world.funds.filter(f => f.built && K.of(s, f)).sort((x, y) => K.of(s, y).mem.size - K.of(s, x).mem.size)[0], C = f && K.of(s, f);
   if (!C || C.mem.size < 3) ok(false, 'sem fundo com três membros para a cena'); else {
