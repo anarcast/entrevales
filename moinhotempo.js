@@ -71,7 +71,7 @@ const MoinhoTempo = (() => {
       if (!mill(w) || hypot(w.x - a.x, w.y - a.y) > 400) continue;
       setup(w); const { v, out } = stake(s, a, w, ctx); if (!(v > 0)) continue;
       const go = ctx.travel(w);
-      if ((w.quebrado || w.madeira < .35) && own(a, 'w') >= WOOD) ctx.consider({ kind: 'repararmoinho', site: w, t: 1.2 }, v * (w.quebrado ? 1 : 1 - w.madeira) - ctx.work(1.2) - go - WOOD * (ctx.V.w || 0) * .6);
+      if ((w.quebrado || w.madeira < .35) && own(a, 'w') >= WOOD) ctx.consider({ kind: 'repararmoinho', site: w, t: 1.2 }, v * (w.quebrado ? 1 : 1 - w.madeira) - ctx.work(1.2) - go - WOOD * (ctx.V.w || 0) * .6 + (typeof NormasDono !== 'undefined' ? NormasDono.zelo(s, a, w) : 0));
       if (w.quebrado) continue;
       if (w.corte < .5 && own(a, 's') >= STONE) ctx.consider({ kind: 'picarmo', site: w, t: .6 }, v * .7 * (1 - w.corte) - ctx.work(.6) - go - STONE * (ctx.V.s || 0) * .6);
       if (!tended(s, w) && runs(s, w) && w.giro > 0 && !Life.isNight(s)) {
@@ -85,7 +85,7 @@ const MoinhoTempo = (() => {
     setup(w);
     if (t.kind === 'repararmoinho') {
       if (own(a, 'w') < WOOD || !w.quebrado && w.madeira >= .35) return 0;
-      s.acc.input.w += s.econ.use(a, 'w', WOOD); if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,max(0,1-w.madeira)); w.madeira = 1; const was = w.quebrado; w.quebrado = null; tally(s, 'moinhoReparo');
+      s.acc.input.w += s.econ.use(a, 'w', WOOD); if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,max(0,1-w.madeira)); w.madeira = 1; const was = w.quebrado; w.quebrado = null; tally(s, 'moinhoReparo'); if (was && typeof NormasDono !== 'undefined') NormasDono.consertou(s, a, w);
       s.emit('build', a.id, a.name + (was ? ' consertou o moinho.' : ' trocou a madeira velha do moinho.'), 1, w.x, w.y); a.detail = 'Consertou o moinho.'; return 1;
     }
     if (t.kind === 'picarmo') {
