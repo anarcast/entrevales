@@ -18,14 +18,14 @@ var Aparelhos = (() => {
   const COISA = { deitar: ['esteira', 'fibra'], apoiar: ['bancada', 'leve'], medir: ['vara de medir', 'massa'], expor: ['balcão', 'leve'], arrumar: ['prateleira', 'leve'], separar: ['divisória', 'leve'], clarear: ['janela', 'leve'], reunir: ['roda de bancos', 'leve'], ventilar: ['chaminé', 'moldavel'],
     conter: ['tina', 'moldavel'], prender: ['gancho', 'leve'], 'segurar fogo': ['lareira', 'massa'], 'conduzir água': ['calha', 'massa'], esmagar: ['pilão', 'massa'] }, FUNCOES = Object.keys(COISA);
   const ATO = { treat: 'tratar', craft: 'fabricar', cook: 'cozinhar' }, FAZ = { tratar: 'tratar doente', fabricar: 'fabricar', cozinhar: 'cozinhar' };
-  const lista = s => s.aparelhos ??= [], chave = o => o.kind + ':' + (o.uid ?? o.id), em = (s, o) => (s.aparelhos || []).filter(x => x.o === o), lugarDe = p => ({ x: p.x ?? p.a?.x, y: p.y ?? p.a?.y });
+  const lista = s => s.aparelhos ??= [], chave = o => o.kind + ':' + (o.uid ?? o.id), em = (s, o) => (s.aparelhos || []).filter(x => x.o === o || x.o.em === o), lugarDe = p => ({ x: p.x ?? p.a?.x, y: p.y ?? p.a?.y });
   const forca = x => x.q * (1 - x.gasto), serveK = (s, k, f) => { const p = Technic.BASE?.[k] || {}, n = Works.NEED[COISA[f][1]]; for (const q in n) if (!((p[q] || 0) >= n[q])) return false; return true };
   // ---------- crença ----------
   function cre(s, a, ato, f) { const M = a.apCre ??= new Map(), k = ato + '|' + f; let v = M.get(k); if (v == null) M.set(k, v = +(.2 + .8 * rnd(s)).toFixed(3)); return v }
   const PASSO = .45 * .15; // o que uma função que ajuda tira do tempo do ato: a mesma conta de lugares.js
   // Fim de um ato num lugar: guarda o passo lento, gasta o que se usou e corrige o palpite sobre o que está montado ali.
   function usou(s, a, t) {
-    const ato = ATO[t.kind]; if (!on(s) || !ato) return; const o = perto(s, t.kind === 'craft' ? a.cave : a); if (!o) return; const f0 = t.lugarF ?? 1, cheio = (t.t || .3) / f0, L = (a.lento ??= {}), k = chave(o) + '|' + ato; const x = L[k] ??= { o, ato, v: 0 }; x.v += cheio; x.t = s.frame;
+    const ato = ATO[t.kind]; if (!on(s) || !ato) return; let o = perto(s, t.kind === 'craft' ? a.cave : a); if (!o) return; if (typeof Predio !== 'undefined') o = Predio.sala(s, o, ato); const f0 = t.lugarF ?? 1, cheio = (t.t || .3) / f0, L = (a.lento ??= {}), k = chave(o) + '|' + ato; const x = L[k] ??= { o, ato, v: 0 }; x.v += cheio; x.t = s.frame;
     const A = em(s, o); if (!A.length) return; const real = Lugares.conta(s, lugarDe(o), ato); for (const y of A) { y.gasto = min(1, y.gasto + .01); const ajuda = real?.funcoes.includes(y.f) ? 1 : 0, b = cre(s, a, ato, y.f), n = +(b + .4 * (ajuda - b)).toFixed(4); if (Math.abs(n - b) > .02) { a.apCre.set(ato + '|' + y.f, n); (a.apProva ??= new Map()).set(ato + '|' + y.f, s.frame) } if (!ajuda) y.inutil = (y.inutil || 0) + 1; else y.util = (y.util || 0) + 1 }
   }
   function perto(s, p) { let b = null, bd = 90; for (const o of Lugares.objects(s)) { if (!['cave', 'work', 'fund', 'smithy', 'hearth', 'well', 'temple', 'tablets'].includes(o.kind) || o.kind === 'work' && !o.done || ['fund', 'smithy'].includes(o.kind) && !o.built) continue; const q = lugarDe(o), d = hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; b = o } } return b }
