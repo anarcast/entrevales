@@ -787,7 +787,7 @@ function describe(o,dica=false){
       ${line('Fundo a que se liga',fund?'fundo '+(fund.id+1):'nenhum')}
       ${line('Língua',esc(Lang.nameOfAgent(sim,o))+(o.langGray?' (fala de transição)':'')+((o.known||[]).filter(k=>k.c>.3).length?' · entende mais '+(o.known||[]).filter(k=>k.c>.3).length:''))}
       ${line('Talento para línguas',pc(Math.min(1,(o.langApt||1)/1.8)))}
-      ${(()=>{const g=sim.groups?.find(g=>g.id===o.group);if(!g?.gov)return '';const held=Object.entries(g.gov).filter(([,x])=>x.holders?.includes(o.id)).map(([d])=>d);return held.length?line('Autoridade reconhecida em',held.join(', ')):''})()}
+      ${(()=>{const g=sim.groups?.find(g=>g.id===o.group);if(!g?.gov)return '';const held=Object.entries(g.gov).filter(([,x])=>x.holders?.includes(o.id)).map(([d])=>d);return (held.length?line('Autoridade reconhecida em',held.join(', ')):'')+(typeof Cargos!=='undefined'?Cargos.texto(sim,g).map(t=>'<p class="subtle">Regra do grupo · '+esc(t)+'.</p>').join(''):'')})()}
       ${o.tech?.size?line('Técnicas que conhece',o.tech.size)+`<p class="subtle">${[...o.tech].slice(0,6).map(id=>esc(Economy.GOODS[sim.tech.byId.get(id)?.out]?.name||id)).join(', ')}</p>`:''}
       ${o.news?.length?`<div class="infoLine"><span>Notícias que guarda</span></div><p class="subtle">${o.news.slice(-3).map(f=>who(f.actor)+' '+({assault:'agrediu',raid:'roubou',fundraid:'saqueou um fundo',breach:'quebrou um compromisso'}[f.kind]||f.kind)+(f.victim!=null?' '+who(f.victim):'')).join('<br>')}</p>`:''}
       ${(o.cutDebt||0)>.5?line('Árvores derrubadas sem replantar',fmt(o.cutDebt,0)):''}
