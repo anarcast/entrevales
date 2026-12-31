@@ -1,4 +1,4 @@
-﻿/* AN-2 (#665): projetis com municao fabricada, tempo de voo e impacto real. */
+/* AN-2 (#665): projetis com municao fabricada, tempo de voo e impacto real. */
 const ArmasDistancia=(()=>{
   'use strict';
   const KINDS=new Set(['municao','recolherCaca','recolherDardo']);
@@ -88,14 +88,35 @@ const ArmasDistancia=(()=>{
       const angle=Math.atan2(n.y-p.y0,n.x-p.x0);n.tx=clamp(n.x+Math.cos(angle)*120,20,s.world.w-20);n.ty=clamp(n.y+Math.sin(angle)*120,40,s.world.h-20);n.fleeing=20;
     }else{n.unknownShot={x:p.x0,y:p.y0,until:s.frame+65};n.danger=Math.min(1,(n.danger||0)+.4)}
   }
+  const leadOn=s=>s.cfg.miraMovimento===1;
+  // A direção vem de duas posições que o próprio atacante pôde observar antes de soltar o projétil.
+  function observe(s,a,t){
+    if(!leadOn(s)||!t?.site||t.shot||!weapon(s,a,t))return;
+    if(!visible(s,a,t.site))return;
+    const n=t.site,last=t.rangedSight;
+    if(last?.frame===s.frame)return;
+    t.rangedSight={x:n.x,y:n.y,frame:s.frame,prior:last&&s.frame-last.frame<=3?{x:last.x,y:last.y,frame:last.frame}:null};
+  }
+  function aim(s,a,t,D){
+    const n=t.site,base={x:n.x,y:n.y},obs=t.rangedSight;
+    let flight=Math.max(2,Math.ceil(dist(a,n)/D.speed));
+    if(!leadOn(s)||!obs?.prior||s.frame-obs.frame>2)return {...base,flight};
+    const gap=obs.frame-obs.prior.frame;
+    const vx=(obs.x-obs.prior.x)/gap,vy=(obs.y-obs.prior.y)/gap;
+    let x=base.x+vx*flight,y=base.y+vy*flight;
+    flight=Math.max(2,Math.ceil(Math.min(D.range,dist(a,{x,y}))/D.speed));
+    x=clamp(base.x+vx*flight,0,s.world.w);y=clamp(base.y+vy*flight,0,s.world.h);
+    const d=dist(a,{x,y});if(d>D.range){x=a.x+(x-a.x)*D.range/d;y=a.y+(y-a.y)*D.range/d}
+    return {x,y,flight};
+  }
   function launch(s,a,t){
     const k=weapon(s,a,t);if(!k||dist(a,t.site)>types[k].range)return false;
-    const n=t.site,D=types[k],d=dist(a,n);
+    const n=t.site,D=types[k],d=dist(a,n),point=aim(s,a,t,D);
     a.municao[k]--;count(s,'municaoDisparada_'+k);count(s,'tiros');
     s.econ.wearTool(s,a,k,.025);
     a.energy=Math.max(0,a.energy-1);
-    const shot={a,n,k,t,x0:a.x,y0:a.y,x1:n.x,y1:n.y,dist:d,fromCave:a.dentro?.caverna||null,fromLevel:a.dentro?.nivel??0,
-      start:s.frame,until:s.frame+Math.max(2,Math.ceil(d/D.speed)),dark:Life.isNight(s),strength:a.strength,skill:a.exp?.[n.kind==='animal'?'h':'violence']||0};
+    const shot={a,n,k,t,x0:a.x,y0:a.y,x1:point.x,y1:point.y,dist:d,fromCave:a.dentro?.caverna||null,fromLevel:a.dentro?.nivel??0,
+      start:s.frame,until:s.frame+point.flight,dark:Life.isNight(s),strength:a.strength,skill:a.exp?.[n.kind==='animal'?'h':'violence']||0};
     (s.rangedShots??=[]).push(shot);t.shot=shot;
     a.weaponUsed=k;a.weaponUsedUntil=shot.until+8;
     if(visible(s,n,a,shot))Combate.noteHit(s,n,a);
@@ -147,6 +168,7 @@ const ArmasDistancia=(()=>{
   }
   function frame(s){
     if(!on(s))return;
+    if(leadOn(s))for(const a of s.agents)if(!a.dead)observe(s,a,a.task);
     const pending=[];
     for(const p of s.rangedShots||[]){if(p.until<=s.frame)impact(s,p);else pending.push(p)}
     s.rangedShots=pending;
@@ -160,6 +182,6 @@ const ArmasDistancia=(()=>{
 
   }
   function death(s,a){if(!on(s)||!a.municao)return;for(const k of Object.keys(types))if(round(a,k)){count(s,'municaoPerdida_'+k,round(a,k));a.municao[k]=0}}
-  return {on,closeOn,meleeRange,noteMelee,death,equipped,weapon,range,launch,frame,perceivedAttack,options,label,finish,KINDS};
+  return {on,closeOn,meleeRange,noteMelee,death,equipped,weapon,range,observe,aim,launch,frame,perceivedAttack,options,label,finish,KINDS};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'ArmasDistancia',ordem:100,mod:ArmasDistancia});

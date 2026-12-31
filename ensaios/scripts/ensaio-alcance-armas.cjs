@@ -29,3 +29,10 @@ a.stock.ls=0;a.x=b.x-15;assert.equal(Fast.inRange(a,t,s),true);
 s.cfg.armasCorpo=0;a.x=b.x-60;assert.equal(Fast.inRange(a,t,s),true);
 s.cfg.armasCorpo=1;s.cfg.armasDistancia=0;assert.equal(Fast.inRange(a,t,s),true);
 console.log('AN-2 fase 2: contato, lança, conclusão fora de alcance e flags OK');
+
+s.cfg.armasDistancia=1;s.cfg.miraMovimento=1;a.x=100;a.y=100;b.x=170;b.y=100;
+t.rangedSight={x:170,y:100,frame:s.frame,prior:{x:166,y:100,frame:s.frame-1}};
+const aim=A.aim(s,a,t,{speed:18,range:130});assert.ok(aim.x>170);assert.equal(aim.y,100);
+s.cfg.miraMovimento=0;const straight=A.aim(s,a,t,{speed:18,range:130});assert.equal(straight.x,170);assert.equal(straight.flight,4);
+s.cfg.miraMovimento=1;t.rangedSight.frame=s.frame-10;assert.equal(A.aim(s,a,t,{speed:18,range:130}).x,170);
+console.log('Mira: antecipação observada, voo e ausência de informação recente OK');

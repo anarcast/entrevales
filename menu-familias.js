@@ -1,4 +1,4 @@
-﻿/* Catalogo das extensoes: as familias agrupam controles reais do motor.
+/* Catalogo das extensoes: as familias agrupam controles reais do motor.
    Desligar executa somente chaves que encerram o mecanismo descrito. */
 const MenuFamilias=(()=>{
   'use strict';
@@ -38,7 +38,7 @@ const MenuFamilias=(()=>{
       'fogueiras=Fogueiras|fogoAncestral=Fogueira ancestral com continuidade|valorFogueira=Valor de fazer fogueira|fogSpark=Faísca por minuto|hearthRepel=Repelir feras com fogo|fireTactics=Uso tático do fogo|fireLevels=Intensidade de incêndio|aceiro=Aceiros|fumaca=Fumaça em abrigos|fireSanctions=Sanções por incêndio|arsonTrial=Julgamento por incêndio|arsonNash=Ameaça de incêndio em negociação|warFireReform=Incêndio em guerra|firePacts=Pactos sobre fogo|wergeldFogo=Reparação por morte no fogo|flechaFogo=Flechas incendiárias|fireSkill=Saber acender fogo|velas=Velas e luz'],
     ['combate','Caça, agressão e defesa','Desliga combate reativo, disparos reais e os golpes rápidos. A violência básica continua sujeita às demais regras.',
       'reactiveCombat armasDistancia fastStrike',
-      'reactiveCombat=Reação imediata ao ataque|animCombate=Animações de combate|armasDistancia=Arcos e dardos reais|armasCorpo=Alcance físico de mão e lança|fastStrike=Golpe rápido|golpeEsforco=Esforço de golpes seguidos|cacaMansa=Reação à presa mansa|fugaFolga=Distância para encerrar fuga|raidOpp=Oportunidade de saque|primeiroGolpe=Primeiro golpe numa agressão|carryRisk=Risco por carga durante fuga'],
+      'reactiveCombat=Reação imediata ao ataque|animCombate=Animações de combate|armasDistancia=Arcos e dardos reais|armasCorpo=Alcance físico de mão e lança|miraMovimento=Mira antecipada pelo movimento observado|fastStrike=Golpe rápido|golpeEsforco=Esforço de golpes seguidos|cacaMansa=Reação à presa mansa|fugaFolga=Distância para encerrar fuga|raidOpp=Oportunidade de saque|primeiroGolpe=Primeiro golpe numa agressão|carryRisk=Risco por carga durante fuga'],
     ['guerra','Guerra, patrulha e diplomacia','Desliga exércitos, campanhas, mobilização e diplomacia organizada.',
       'exercito campanha modoGuerra diplomacia',
       'exercito=Exércitos|animExercito=Animações de exércitos|animMarcas=Marcas de acontecimentos e sons locais|campanha=Campanhas militares|modoGuerra=Mobilização de guerra|diplomacia=Diplomacia|warFear=Medo de guerra|warVote=Voto sobre guerra|patrolVote=Voto de patrulha|truceBloodLock=Trégua e dívida de sangue|bloodLock=Dívida de sangue|ports=Portos de comércio|portChoke=Bloqueio de porto|sancoes=Sanções entre povos|groupLandGuard=Guarda de terras do grupo|vigiaMutua=Vigília mútua|vigiaBens=Vigiar bens|torre=Torres de vigia|protection=Protecao mutua inicial'],
