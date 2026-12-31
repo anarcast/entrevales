@@ -880,7 +880,8 @@ const Economy = (() => {
       if(GOODS[k].needTool&&!toolTier(a,GOODS[k].needTool))continue;
       if(Object.entries(rec).some(([r,n])=>stock(a,r)<n))continue;
       const cost=Object.entries(rec).reduce((v,[r,n])=>v+n*V[r]*.45,0);
-      consider({kind:'craft',site:a.cave,r:k,t:.5},V[k]-cost-work(.5)-.43*travel(a.cave));
+      const fL=typeof Lugares!=='undefined'?Lugares.passo(s,a,'fabricar',a.cave):1,tt=.5*fL;
+      consider({kind:'craft',site:a.cave,r:k,t:tt,...(fL<1?{lugarF:fL}:{})},V[k]-cost-work(tt)-.43*travel(a.cave));
     }
     // Cercas nas plantações e cercados próprios.
     if(stock(a,'w')>=2){
@@ -1464,7 +1465,7 @@ const Economy = (() => {
       const rec=RECIPES[t.r];
       // Uma ferramenta é uma peça inteira. A habilidade decide quanto material se perde no caminho
       // e se a peça sai bem-feita (nasce menos gasta) ou malfeita (nasce com desgaste).
-      const skill=clamp(.55+.5*sk(a,'k')*s.cfg.prodK*min(1,t.t/.4),.3,1.4);
+      const skill=clamp(.55+.5*sk(a,'k')*s.cfg.prodK*min(1,t.t/(t.lugarF||1)/.4),.3,1.4);
       const waste=1.25-.25*min(1,skill);
       if(Object.entries(rec).every(([r,n])=>stock(a,r)>=n*waste)){
         for(const [r,x] of Object.entries(rec)){const u=use(a,r,x*waste);m.input[r]+=u}
@@ -1672,6 +1673,7 @@ const Economy = (() => {
     const key=EXPKEY[t.kind]??(t.kind==='gather'?t.r:t.kind==='raid'?'raid':t.kind==='assault'?'violence':t.kind==='guard'?'guard':null);
     if(key)a.exp[key]=(a.exp[key]||0)+(t.t||.3);
     if(typeof Poupanca!=='undefined')Poupanca.lived(s,a,t);
+    if(typeof Aparelhos!=='undefined')Aparelhos.usou(s,a,t);
     // Aprendizado por reforço: o sucesso ou o fracasso ajusta o apreço pela atividade.
     if(!['sleep','follow','rest','pause'].includes(t.kind)){
       const ok=got>EPS;
