@@ -175,7 +175,7 @@ const Works = (() => {
     const rng=s.rng,inn=s.cfg.innovation??1,W=s.world;
     // Proteção climática da moradia (SPEC §25.1, Issue #173): quem está a <70 px da própria caverna ganha, além da roupa, proteção das casas prontas ali (palhoça .10, taipa .25, sobrado .40 de frio; chuva 60% disso; calor 40%). Composição 1−Π(1−p). cfg.casaClima=0 desliga.
     if(!s._protCasa&&s.protect&&s.cfg.casaClima!==0){s._protCasa=true;const base=s.protect;const B={palhoca:.1,taipa:.25,sobrado:.4};
-      s.protect=(a,c)=>{const P=base(a,c);if(!P||!a.cave||dist(a,a.cave)>70)return P;let keep=1;for(const w of s.works)if(w.done&&(B[w.type]||DESIGNS[w.type]?.mix)&&dist(w,a.cave)<70)keep*=1-(B[w.type]??DESIGNS[w.type].mix.frio);const ph=1-keep;if(ph<=0)return P;
+      s.protect=(a,c)=>{const P=base(a,c);if(!P||!a.cave||dist(a,a.cave)>70)return P;let keep=1;for(const w of s.works)if(w.done&&(B[w.type]||DESIGNS[w.type]?.mix||DESIGNS[w.type]?.frio)&&dist(w,a.cave)<70)keep*=1-(B[w.type]??DESIGNS[w.type].mix?.frio??DESIGNS[w.type].frio);const ph=1-keep;if(ph<=0)return P;
         return {cold:clamp(1-(1-P.cold)*(1-ph),0,.95),heat:clamp(P.heat+.4*ph,-.6,.9),wet:clamp(1-(1-P.wet)*(1-.6*ph),0,.9)}}}
     if(s.frame%(1440*FPM)<FPM)for(const w of s.works)if(DESIGNS[w.type]?.trap&&w.done)w.charges=max(0,(w.charges??4)-.2);
     // Silo elevado (SPEC Sobrevivência S8, Issue #319): a obra pronta marca a caverna (c.silo, lido por mofo.js: exposição ×.1). Quem guarda grão (g, y) acima de 3 em caverna sem silo
@@ -274,6 +274,7 @@ const Works = (() => {
   const crowdOf=(s,c)=>s.cfg.urbanReal!==0&&typeof Urbano!=='undefined'?Urbano.crowd(s,c):s.agents.reduce((v,b)=>v+(!b.dead&&b.cave===c&&dist(b,c)<70?1:0),0)/capOf(s,c);
   function benefit(s,a,type){
     if(DESIGNS[type].mix)return ObraNova.benefit(s,a,type);
+    if(DESIGNS[type].predio)return Predio.benefit(s,a,type);
     const W=s.world,bio=W.biome(a.cave.x,a.cave.y);
     switch(type){
       case 'panela':return .45+.3*(a.curiosity||.6)+.15*min(4,a.cook?.size||0)/4;
@@ -417,7 +418,7 @@ const Works = (() => {
     for(const w of open){
       const D=DESIGNS[w.type];
       // R2-5: um turno pago por um patrono (patrocinio.js) vale a comida esperada, mesmo para quem pouco quer a obra.
-      const B=pub(s,a,w.type,w,ctx)*(typeof Zelo!=='undefined'?Zelo.fe(s,a,w):1)+(typeof ContaLarga!=='undefined'?ContaLarga.extra(s,a,w):0),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid>0))continue;
+      const B=pub(s,a,w.type,w,ctx)*(typeof Zelo!=='undefined'?Zelo.fe(s,a,w):1)+(typeof ContaLarga!=='undefined'?ContaLarga.extra(s,a,w):0),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0,guarda=typeof Mira!=='undefined'?Mira.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid+guarda>0))continue;
       // O que falta, e o que eu posso pôr.
       let give=null,gv=0;
       for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=CavernaUso.available(a,k);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
@@ -433,12 +434,12 @@ const Works = (() => {
         }
         if(needH>.05){
           const task={kind:'contribute',site,work:w,t:min(.8,needH)};
-          ctx.consider(task,(B>0?collectiveProject(s,a,ctx,w.type,w,B,w,task):-ctx.work(task.t)-ctx.travel(site))+paid);
+          ctx.consider(task,(B>0?collectiveProject(s,a,ctx,w.type,w,B,w,task):-ctx.work(task.t)-ctx.travel(site))+paid+guarda);
         }
         continue;
       }
       if(give&&want)ctx.consider({kind:'contribute',site,work:w,give,n:gv,t:.25},v-gv*(ctx.V[give]||.1)*.55-ctx.work(.25)-ctx.travel(site));
-      if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site)+paid);
+      if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site)+paid+guarda);
     }
   }
   // Cais pronto a menos de 220 px de quem parte (casa) ou do destino: a viagem de barco rende .88 da distância.
@@ -692,6 +693,7 @@ const Works = (() => {
     if(t.kind==='construct'){
       if(t.design==='silo'&&CapitalColetivo.on(s)&&a.cave.silo)return 0;
       if(!affordable(a,D.cost)){a.detail='Faltou material.';return 0}
+      const chao=D.predio?Predio.lugar(s,a,t.design):null;if(D.predio&&!chao){a.detail='Não havia chão livre para a obra.';return 0}
       // Margem d'água (Issue #133): obra de casa não se ergue na beira de lago, rio ou mar (W.bank < 14 px); procura chão firme em volta do abrigo e, sem achar, não gasta o material.
       let spot=null;if(!['carroca','escavacao'].includes(t.design)){const off0=(a.id*37%5-2)*7;spot=s.cfg.margemAgua===0?{x:a.cave.x+18+off0,y:a.cave.y+14}:placeDry(s,a.cave,off0);if(!spot){a.detail='Não havia chão firme perto do abrigo para a obra.';s.tot.obraMolhada=(s.tot.obraMolhada||0)+1;return 0}}
       const q=pay(s,a,D.cost,m);a.exp.b=(a.exp.b||0)+D.h;
@@ -699,8 +701,9 @@ const Works = (() => {
       if(t.design==='escavacao')return dig(s,a,t.site);
       const off=(a.id*37%5-2)*7;
       const w=make(s,t.design,spot.x,spot.y,{home:a.cave,owner:a.id,done:true});
+      if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,1);
       if(q<1-1e-9){w.q=q;s.wstats.obraFraca=(s.wstats.obraFraca||0)+1}
-      ObraNova.built(s,a,w);
+      ObraNova.built(s,a,w);if(chao){w.x=chao.x;w.y=chao.y;Predio.built(s,a,w,chao)}
       s.wstats.built++;s.emit('build',a.id,a.name+' construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+' junto ao abrigo.',1,w.x,w.y);
       a.detail='Construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+'.';
       return 1;
@@ -722,12 +725,14 @@ const Works = (() => {
     }
     if(t.kind==='contribute'){
       const w=t.work;if(!w||w.done||w.dead)return 0;
-      let got=0;
+      let got=0;const antesConta=progress(w);
       if(t.give){const x=D.capital?CapitalColetivo.payMaterial(s,a,w,t):s.econ.use(a,t.give,t.n);if(x<=0&&D.capital)return 0;m.input[t.give]+=x;w.paid[t.give]+=x;got=x;a.detail='Levou '+x.toFixed(1).replace('.',',')+' de '+s.econ.GOODS[t.give].name+' para a obra.'}
       else{const skill=s.econ.sk(a,'b');const time=D.capital?min(t.t,max(0,hOf(w)*(w.level+1)-w.prog.h)/max(.1,skill)):t.t;if(D.capital&&(!(time>0)||!CapitalColetivo.payLabor(s,a,w,{...t,t:time,wage:t.wage?t.wage*time/t.t:0,promise:t.promise?t.promise*time/t.t:0})))return 0;w.prog.h+=time*skill;got=time;a.exp.b=(a.exp.b||0)+time;a.detail='Trabalhou na obra.'}
       w.builders.set(a.id,(w.builders.get(a.id)||0)+(t.give?.5:t.t));
       if(!t.give&&w.patron&&typeof Patrocinio!=='undefined')Patrocinio.shift(s,a,w,t);
       if(!t.give&&w.pledges&&typeof Promessa!=='undefined')Promessa.shift(s,a,w,t);
+      if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,max(0,progress(w)-antesConta));
+      if(!t.give&&!t.wage&&!t.promise&&typeof Mira!=='undefined')Mira.turno(s,a,w,t.t);
       if(progress(w)>=.999)complete(s,w);
       return got;
     }
@@ -849,5 +854,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,pub,place,FUNCS,NEED,materialFor,improv,expectQ,progress,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
+  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,make,placeDry,pub,place,FUNCS,NEED,materialFor,improv,expectQ,progress,pay,tem:has,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
 })();

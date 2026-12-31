@@ -27,6 +27,18 @@ N.finish(s, com.dono, { kind: 'landduty', site: l, rule: 'noEntry' }); assert(N.
 // Sem comida, o dono larga o dever e perde aceitação.
 for (const k of s.econ.FOOD) com.dono.stock[k] = 0; com.dono.energy = 20; const antes = D.de(s, b, l); N.minute(s);
 assert(!l.dever.fee); assert(D.de(s, b, l) < antes);
+// Moinho: pagar reconhece; com a promessa, consertar aumenta a aceitação e deixar quebrado a derruba.
+{
+  const { s, dono, b } = cena(false), w = { id: 999, uid: 'W999', kind: 'work', type: 'moinho', x: dono.x, y: dono.y, done: true, prog: { h: 1 }, paid: {}, level: 0, builders: new Map([[dono.id, 1]]), owner: dono.id, moagem: new Map([[b.id, { rate: .2, until: s.frame + 1e6, paid: 1, rounds: 1 }]]) };
+  s.works.push(w); const dir = () => D.de(s, b, w);
+  N.pagou(s, b, w); const pago = dir(); assert(pago > 0, 'pagar reconhece o dono do moinho');
+  N.consertou(s, dono, w); assert(Math.abs(dir() - pago) < 1e-9, 'sem promessa o conserto não muda'); assert.equal(N.zelo(s, dono, w), 0);
+  dono.solidarity = .9; dono.deverAt = 0; let quis = null; N.options(s, dono, { work: () => 0, travel: () => 0, consider: (t, v) => { if (t.site === w) quis = v } }); assert(quis > 0, 'o dono pode querer prometer');
+  assert.equal(N.finish(s, dono, { kind: 'landduty', site: w, rule: 'conserva' }), 1); assert.equal(N.finish(s, b, { kind: 'landduty', site: w, rule: 'conserva' }), 0);
+  w.quebrado = 'fogo'; assert(N.zelo(s, dono, w) > 0 && N.zelo(s, b, w) === 0, 'a promessa pesa só no dono');
+  w.quebrado = null; N.consertou(s, dono, w); const cuidado = dir(); assert(cuidado > pago, 'conserto prometido aumenta a aceitação');
+  w.quebrado = 'cheia'; N.minute(s); assert(w.dever?.conserva, 'há prazo'); s.frame += 6 * 120; N.minute(s); assert(!w.dever && dir() < cuidado, 'promessa quebrada derruba a aceitação');
+}
 // Chave desligada: nada acontece.
 s.cfg.normasDono = 0; assert(!N.passa(s, b, l));
 // Partida curta: roda sem erro.

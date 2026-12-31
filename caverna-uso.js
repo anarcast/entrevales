@@ -12,7 +12,14 @@ const CavernaUso=(()=>{
   function bind(s,a){if(on(s)){a.caveAccess=1;a.caveInterior=typeof Dentro!=='undefined'&&Dentro.on(s)?1:0}}
   const available=(a,k)=>(a.stock[k]||0)+(!enabled(a)||inside(a)?a.cave.stock[k]||0:0);
   const localBag=a=>!enabled(a)||inside(a)?a.cave.stock:null;
-  const capacity=(s,c,legacy)=>on(s)?(c.camp?6:(c.prof||1)>=3?14:6):legacy;
+  const caveCapacity=c=>c.camp?6:(c.prof||1)>=3?14:6;
+  // A rocha continua pequena. Só uma instalação externa construída e ainda íntegra acrescenta espaço ao pouso.
+  function externalCapacity(s,c){
+    const granary=s.tech?.devices?.some(d=>!d.dead&&d.type==='celeiro'&&d.home===c);
+    const silo=s.cfg.silo!==0&&(s.works||[]).some(w=>w.done&&!w.dead&&w.type==='silo'&&w.home===c);
+    return (granary?30:0)+(silo?Economy.SILO_CAP:0);
+  }
+  const capacity=(s,c,legacy)=>on(s)?caveCapacity(c)+externalCapacity(s,c):legacy;
   const cost=(s,c)=>on(s)&&c?Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v*3])):c;
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const seen=(a,c)=>a.cavePresence?.get(c.uid)||0;
@@ -100,6 +107,7 @@ const CavernaUso=(()=>{
       for(const a of s.agents){
         if(a.dead||!inside(a,c))continue;
         const seen=a.cavePresence??=new Map();seen.set(c.uid,min(20,(seen.get(c.uid)||0)+1));
+        if(!c.camp&&a.cave===c&&a.adult&&canClaim(s,a,c)&&a.caveClaimMinute!==s.frame){a.caveClaimMinute=s.frame;Social.claim(s,a,c,.12)}
       }
     }
   }
@@ -203,6 +211,6 @@ const CavernaUso=(()=>{
   function defended(s,a,c,h){if(on(s)&&c?.kind==='cave'&&(inside(a,c)||mouth(a,c))&&seen(a,c)>=2)Social.claim(s,a,c,.12*h)}
   const KINDS=new Set(['cavePickup','prepareCave']);
   const label=(s,a,t)=>[t.kind==='prepareCave'?'Preparando abrigo':'Pegando bens da pilha','build'];
-  return {on,shelterFlow,sleepBenefit,preparationValue,enabled,inside,interior,bind,sleepDenied,upgradeQuote,payUpgrade,available,localBag,capacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
+  return {on,shelterFlow,sleepBenefit,preparationValue,enabled,inside,interior,bind,sleepDenied,upgradeQuote,payUpgrade,available,localBag,capacity,caveCapacity,externalCapacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'CavernaUso',ordem:100,mod:CavernaUso});

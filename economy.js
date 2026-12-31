@@ -98,7 +98,7 @@ const Economy = (() => {
   const hand=a=>{const p=packOf(a);const hz=a.mount&&!a.mount.dead&&a.mount.train>=.25?HAND*(.35+.5*a.mount.train)*((a.stock.cr||0)>.5?1.6:1):0;return HAND*(1+1.1*min(1,(a.stock.cr||0)+(a.cave?.stock.cr||0)))+(p?HAND*.55*GOODS[p].aff.pack:0)+hz};
   // Obstáculos: árvores e jazidas perto de onde se quer construir, plantar ou cercar.
   const CLEAR_R={fund:46,shelter:58,cave:30};
-  const DEFAULTS={armasCorpo:0,seed:'abc',fogoAncestral:1,relatoFundo:1,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
+  const DEFAULTS={miraMovimento:1,armasCorpo:0,seed:'abc',fogoAncestral:1,relatoFundo:1,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
     prodS:1,prodG:1,hunting:1,wild:1,docile:1,fertility:1,utility:1,disutility:1,crowding:1,collective:1,spoilage:.08,
     altruism:1,pressure:1,gossip:1,punishment:1,evolve:true,contribution:0,reciprocity:0,protection:0,rho:.62,terms:[],
     fecundity:1,mortality:1,nightDanger:1,fireSpread:1,drift:1,conformity:1,diversity:1,learning:1,specialization:1,groups:[],
@@ -608,9 +608,11 @@ const Economy = (() => {
     wearUnit(s,a,k,amount);
   }
   function effortCost(a,t,force=0,q=1){return a.appetite*(.23+.23*t+.31*t*t+.68*force/sqrt(q))}
+  // A reserva distante continua sendo patrimônio, mas não pode alimentar a próxima tarefa.
+  function foodHere(a){const local=CavernaUso.localBag(a);return foodOf(a.stock)+(local?foodOf(local):0)}
   function values(s,a){
     // A reserva conta por boca: quem sustenta filhos precisa de mais para se sentir seguro.
-    const c=s.cfg,hunger=1-a.energy/100,fd=(foodOf(a.stock)+foodOf(a.cave.stock))/(a.household||1);
+    const c=s.cfg,hunger=1-a.energy/100,fd=foodHere(a)/(a.household||1);
     const fv=(.16+2.3*exp(-fd/2.8)+2*hunger)*c.utility+11*hunger**6;
     // Fome de proteína: quanto mais baixa a proteína recente, mais carne e peixe valem (o corpo cobra em força, não só em energia).
     const hungerP=a.nut?clamp((.7-a.nut.prot)/.7):0,wantP=1+1.6*hungerP*(s.cfg.proteinNeed??1);
@@ -676,7 +678,7 @@ const Economy = (() => {
     Comportamento.begin(s,a);
     Valor.iniciarEscolha(s,a);
     const V=values(s,a);a.lastV=V;
-    const fd=foodOf(a.stock)+foodOf(a.cave.stock);
+    const fd=foodHere(a);
     const costF=.44+.68*c.utility*(1-a.energy/100);
     const work=(t,force=0,q=1)=>(costF*(effortCost(a,t,force,q)-effortCost(a,0))+a.effort*c.disutility*(.28*t+.15*t*t))*(a.drudgery||1)*(a.burnedUntil>s.frame?1.67:1)*(a.panicUntil>s.frame?1.5:1);
     // Obrigações e proibições de conduta (pactos e normas) entram no valor de cada opção.
@@ -726,6 +728,7 @@ const Economy = (() => {
       if(a.medoEscuro)value-=Pavor.late(s,a,o);
       value+=clamp((a.learn[o.kind]||0)*.3,-.2,.2)*c.learning;
       if(duties.length)value+=Conduct.adjust(s,a,duties,o);
+      if(s.danoTaxas)value-=Danos.preco(s,a,o); // #527: ato com preço votado pelo grupo
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
       if(typeof Genome!=='undefined')value+=Genome.goalBias(s,a,o);
       value+=Comportamento.goalBias(s,a,o);
@@ -1664,7 +1667,7 @@ const Economy = (() => {
       if(a.lodge&&obj&&typeof Urbano!=='undefined')Urbano.lodged(s,a,obj);
       if(a.adult===false&&s.agents.some(b=>b.adult&&dist(b,a)<40))a.protectedNow=true;
     }
-    if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});
+    if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach,goods:a.production});
     s.labAction?.(a,t,got);
     Comportamento.learned(s,a,t,got);
     Valor.avancar(s,a,t,got);
@@ -1942,7 +1945,7 @@ const Economy = (() => {
         if(s.frame-t.outOfRangeAt<115&&dist(a,t.site)<280&&!t.path?.(0)?.stuck)return;
       }else t.outOfRangeAt=null;
     }
-    if(Comportamento.waitJoint(s,a,t))return;
+    if(Comportamento.waitJoint(s,a,t)){if(typeof ContaHoras!=='undefined')ContaHoras.waiting(s,a);return;}
     if(!chargingMove)a.running=false;
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
     if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);

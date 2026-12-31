@@ -98,6 +98,7 @@ const Polity = (() => {
         else mode=share>.62?'consenso':'assembleia';
         g.gov[d]={mode,holders,c,strength};
         if(typeof Faccoes!=='undefined')Faccoes.council(s,g,d,g.gov[d],ranked);
+        if(typeof Cargos!=='undefined')Cargos.aplica(s,g,d,g.gov[d],ranked); // #528: prazo e destituição votados pelo grupo
       }
       // Quem fala pelo grupo nos acordos: quem recebe deferência nesse domínio; sem isso, quem tem mais prestígio.
       const fala=g.gov.fala;

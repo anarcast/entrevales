@@ -714,20 +714,24 @@ const Social = (() => {
   function allow(s,a,f,r,credit=false,known=null){
     if(typeof Descontos!=='undefined'&&f.separado){const v=Descontos.livre(s,a,f,known||f.stock);if(v!==(known||f.stock))known=v}
     const stock=known||f.stock;
-    if(!f.built)return 0;
+    // OR-2 (#718, parcial): guarda qual regra respondeu, para a saída gravar a razão. Só anota; não muda o valor. cfg.razaoSaida=0 desliga.
+    const R=(z,v)=>{if(s.cfg.razaoSaida!==0)(a._porque??={})[f.id+':'+r]=z;return v};
+    if(!f.built)return R('sem_obra',0);
     decay(s,a);
-    for(const g of f.guards)if(g!==a&&blocks(s,g,a,f))return 0;
+    for(const g of f.guards)if(g!==a&&blocks(s,g,a,f))return R('vigia',0);
     if(f.group>=0&&a.group!==f.group&&!a.adopt.has(f.group)){
       const members=s.agents.filter(b=>b.group===f.group);
-      if(hasRule(s,'boycott',members[0]||a)&&members.filter(b=>cheater(b,a.id)).length>members.length*.3)return 0;
+      if(hasRule(s,'boycott',members[0]||a)&&members.filter(b=>cheater(b,a.id)).length>members.length*.3)return R('boicote',0);
     }
-    if(credit)return stock[r]||0;
-    if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r),known);if(p>0)return known?min(p,stock[r]||0):p}
-    if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return c}
-    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return clamp(c,0,stock[r]||0)}
-    if(ratio(a,f,r)+1e-8<f.quota.min)return 0;
-    if(f.quota.cap>=1)return stock[r]||0;
+    if(credit)return R('credito',stock[r]||0);
+    if(f.portaSaiu?.size&&typeof Pertencer!=='undefined'){const d=Pertencer.devido(s,f,a,r,stock);if(d!=null)return R('saida',d)}
+    if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r),known);if(p>0)return R('previdencia',known?min(p,stock[r]||0):p)}
+    if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return R('entrada',c)}
+    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return R('conselho',clamp(c,0,stock[r]||0))}
+    if(ratio(a,f,r)+1e-8<f.quota.min)return R('cota_minima',0);
+    if(f.quota.cap>=1)return R('livre',stock[r]||0);
     const drawn=usedFund(s,a,f,r);
+    R('cota',0);
     return clamp(((stock[r]||0)+drawn)*f.quota.cap-drawn,0,stock[r]||0);
   }
   function put(s,a,f,r,qty){
@@ -749,6 +753,11 @@ const Social = (() => {
     if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty,credit);
     const direito=typeof Previdencia!=='undefined'&&Economy.FOOD.includes(r)&&drawn<=.8+1e-8&&Previdencia.direito(s,a,f);
     if(direito){const t=s.tot??={};t.prevRacao=(t.prevRacao||0)+1}
+    if(s.cfg.razaoSaida!==0){
+      const z=credit?'credito':a.task?.kind==='raid'?'saque':direito?'previdencia':a._porque?.[f.id+':'+r]??'sem_consulta';
+      const t=s.tot??={};t['saida_'+z]=(t['saida_'+z]||0)+1;
+      const L=f.saidas??=[];L.push({frame:s.frame,quem:a.id,r,qty,razao:z});if(L.length>20)L.shift();
+    }
     ContasRacao.take(s,a,f,r,qty,credit);
     if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
     const legal=credit||direito||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
@@ -1183,6 +1192,7 @@ const Social = (() => {
     for(const d of s.tech.devices)if(d.owner===a.id)d.owner=heir?heir.id:-1;
     // Herança da moradia (SPEC §25.1): obras de casa (palhoça, taipa, sobrado, monumento) do morto passam ao herdeiro; a obra continua na caverna, o herdeiro só ganha o título.
     for(const w of s.works||[])if(w.owner===a.id&&w.home&&typeof Works!=='undefined'&&Works.DESIGNS[w.type]?.capBonus){w.owner=heir?heir.id:-1;if(heir)s.tot.casaHerdada=(s.tot.casaHerdada||0)+1}
+    if(typeof Mutirao!=='undefined')Mutirao.herda(s,a,heir);
     if(typeof Polity!=='undefined')Polity.death(s,a,cause,killer,heir);
     if(killer&&!killer.dead){
       for(const b of s.agents){
@@ -2057,6 +2067,7 @@ const Social = (() => {
     if(typeof Faixa!=='undefined')Faixa.meet(s,a,b);
     if(typeof Cabeca!=='undefined')Cabeca.meet(s,a,b);
     if(typeof Objetivos!=='undefined')Objetivos.meet(s,a,b);
+    if(typeof Mira!=='undefined')Mira.meet(s,a,b);
     if(typeof Passos!=='undefined')Passos.meet(s,a,b);
     if(typeof LugarFim!=='undefined')LugarFim.meet(s,a,b);
     if(typeof Aparelhos!=='undefined')Aparelhos.meet(s,a,b);
@@ -2528,6 +2539,7 @@ const Social = (() => {
         if(total(gift)>EPS)add(peer,gift,{voluntary:true},'gift');
       }
     }
+    if(a.entrada&&typeof Pertencer!=='undefined')Pertencer.oferta(s,a,plan,parcels,add); // OR-22: "traga sua parte"
     if(![...applicable.values()].some(r=>r.kind==='deposit')&&!myClauses(s,a,'deposit').length)
       if(typeof FundoVivido!=='undefined'&&FundoVivido.on(s))FundoVivido.oferta(s,a,myFund,plan,parcels,add);else offerFood(s,a,myFund,plan,parcels,add);
     plan.parcels=[...parcels.values()];

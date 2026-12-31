@@ -832,6 +832,7 @@ const Technic = (() => {
       let n=outUnit?min(1,.55+.4*E.sk(a,'k')*kiln):r.y*scale*(.8+.35*E.sk(a,'k'))*kiln;
       n=E.produce(s,a,r.out,n*(typeof Moinho!=='undefined'?Moinho.yieldMul(s,t):1)*(typeof Moagem!=='undefined'&&!t.mill?Moagem.yieldMul(s,a,r):1));r.uses++;
       if(typeof Moagem!=='undefined'&&!t.mill)Moagem.finish(s,a,r,n,t.motive?.factor??1);
+      if(typeof ContaHoras!=='undefined'&&ContaHoras.on(s)){const used=[];if(r.fire){const d=s.tech.devices.find(d=>!d.dead&&d.type==='forno'&&d.home===t.site);if(d)used.push(d)}if(r.op==='defumar'||r.op==='secar'){const d=s.tech.devices.find(d=>!d.dead&&d.type==='moquem'&&d.home===a.cave);if(d)used.push(d)}if(r.op==='secar'&&s.cfg.varal!==0){const d=s.tech.devices.find(d=>!d.dead&&d.type==='varal'&&d.home===a.cave);if(d)used.push(d)}for(const d of used)ContaHoras.capitalUse(s,a,d,'device',d.type)}
       ForcaMotriz.used(s,a,t);
       if(typeof Moinho!=='undefined')Moinho.finish(s,a,t,n);
       if(typeof MoinhoUso!=='undefined')MoinhoUso.done(s,a,t,n);
@@ -900,7 +901,7 @@ const Technic = (() => {
       const d={uid:'D'+(s.tech.devSerial++),id:s.tech.devSerial,kind:'device',type:t.type,x:Math.round(pl.x),y:Math.round(pl.y),owner:a.id,mat:t.mat,
         eff:clamp(.6+.5*(p.F||p.D||.5),.5,1.5),integrity:1,stock:0,born:s.frame,home:pl.home||null,dep:pl.dep||null,cell:pl.cell||null,
         claims:new Map(),guards:new Set(),crew:0};
-      s.tech.devices.push(d);s.register(d);
+      s.tech.devices.push(d);s.register(d);if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'device',d.type,1);
       Social.claim(s,a,d,2);
       if(t.type==='canal'){
         for(const c of s.world.cells)if(c.arable&&dist(c,pl.cell)<80){c.canal=d.uid;c.irrig=(c.irrig||0)+.35*d.eff;c.fert+=.35*d.eff}
@@ -925,7 +926,7 @@ const Technic = (() => {
     if(t.kind==='collect'){
       const d=t.site;if(d.dead)return 0;
       if(!E.contest(s,a,t))return 0;
-      const n=min(d.stock,max(0,E.hand(a)-E.load(a.stock)));d.stock-=n;
+      const n=min(d.stock,max(0,E.hand(a)-E.load(a.stock)));if(n>0&&typeof ContaHoras!=='undefined'){ContaHoras.capitalUse(s,a,d,'device',d.type,n/d.stock);ContaHoras.collected(s,a,t.r,n)}d.stock-=n;
       a.stock[t.r]+=n;
       if(d.owner!==a.id)s.acc.flows.raid+=0;
       a.lastObj=d;
@@ -935,7 +936,7 @@ const Technic = (() => {
     if(t.kind==='repair'){
       const d=t.site;if(d.dead)return 0;
       if(t.mat){const x=E.use(a,t.mat,DEVICES[d.type].amt*.4);m.input[t.mat]+=x}
-      d.integrity=1;a.detail='Consertou '+DEVICES[d.type].name+'.';
+      if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'device',d.type,max(0,1-d.integrity));d.integrity=1;a.detail='Consertou '+DEVICES[d.type].name+'.';
       return 1;
     }
     return 0;
@@ -1003,7 +1004,7 @@ const Technic = (() => {
     for(const d of s.tech.devices){
       if(d.dead)continue;
       const M=DEVICES[d.type];
-      d.integrity-=M.decay*(1.4-.6*min(1,(G[d.mat]?.props?.D)||.5));
+      const antesConta=d.integrity;d.integrity-=M.decay*(1.4-.6*min(1,(G[d.mat]?.props?.D)||.5));if(typeof ContaHoras!=='undefined')ContaHoras.capitalWear(s,d,max(0,antesConta-max(0,d.integrity)));
       if(d.integrity<=0){
         d.dead=true;if(d.stock>0){s.acc.lost[d.type==='armadilha'?'m':'p']+=d.stock;d.stock=0}
         if(d.type==='canal')for(const c of W.cells)if(c.canal===d.uid){c.canal=null;c.fert=max(.12,c.fert-(c.irrig||0));c.base=c.base;c.irrig=0}

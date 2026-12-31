@@ -152,7 +152,7 @@ const CapitalColetivo=(()=>{
     if(hours>.05){
       const t=min(.8,hours/max(.2,s.econ.sk(a,'b'))),task={kind:'contribute',site:w,work:w,t};
       const value=projection(s,a,ctx,w.type,w,w,t);
-      ctx.consider(task,value);
+      ctx.consider(task,value+(typeof Mira!=='undefined'?Mira.bonus(s,a,w,t,ctx):0));
       const p=s.all[w.capital.patron],wage=.3*t;
       if(p&&!p.dead&&a.service?.patron===p.id&&s.econ.foodOf(p.stock)+s.econ.foodOf(p.cave.stock)>1+wage)
         ctx.consider({...task,wage},value+ctx.gain('f',wage));
@@ -192,7 +192,7 @@ const CapitalColetivo=(()=>{
     if(ok){w.capital.installed=true;tally(s,'capitalConcluidas');tally(s,'capitalConcluidas_'+w.type);tally(s,'capitalConstrutores',w.builders.size);}
     return !!ok;
   }
-  return {on,capital,openNear,started,payMaterial,payLabor,complete,options,minute,
+  return {on,benefit,capital,openNear,started,payMaterial,payLabor,complete,options,minute,
     summary:s=>({iniciadas:s.tot?.capitalIniciadas||0,concluidas:s.tot?.capitalConcluidas||0,
       fundo:s.tot?.capitalFundo||0,promessas:s.tot?.capitalPromessas||0,salario:s.tot?.capitalSalario||0,
       construtores:s.tot?.capitalConstrutores||0})};
