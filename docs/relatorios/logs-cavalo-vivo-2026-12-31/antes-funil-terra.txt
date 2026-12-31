@@ -1,0 +1,2 @@
+
+terra {"cvFim":7,"cvAfastou":7,"cvMorto":6,"cvLonge":1} err 1.021405182655144e-13
