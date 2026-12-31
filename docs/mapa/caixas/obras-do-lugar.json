@@ -1,0 +1,11 @@
+{
+  "nome": "Obras que só valem pelo lugar",
+  "texto": "Cisterna, quebra-vento, funil de caça, fosso e curral de maré. A ideia vem do aperto que a pessoa sentiu; a obra é feita em partes, gasta com a chuva e se conserta (obras-lugar.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    939,
+    940
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

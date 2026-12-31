@@ -45,7 +45,8 @@ var Fauna = (() => {
   function matilha(s) { for (const n of s.world.animals) if (!n.dead && n.species === 'lobo' && n.wild && !n.prey && n.cool <= 0) for (const o of s.world.animals) if (o !== n && !o.dead && o.species === 'lobo' && o.prey && !o.prey.dead && hypot(o.x - n.x, o.y - n.y) < 220) { n.prey = o.prey; tally(s, 'matilha'); break } }
   const cerco = (s, n) => { if (!on(s) || n.species !== 'lobo' || !n.prey) return 0; let k = 0; for (const o of s.world.animals) if (o !== n && !o.dead && o.prey === n.prey && hypot(o.x - n.x, o.y - n.y) < 160) k++; return min(4, k) };
   // ---------- Medo ----------
-  function medo(s) { const M = s.fauna.medo; for (const k in M) M[k] *= .985; for (const n of s.world.animals) if (n.dead && n.cause === 'caça' && !n._md) { n._md = true; const viv = s.world.animals.reduce((v, o) => v + (!o.dead && o.wild && o.species === n.species ? 1 : 0), 0); M[n.species] = min(1, (M[n.species] || 0) + .5 / max(1, viv) + .04); tally(s, 'caçados') } let v = 0; for (const k in M) v = max(v, M[k]); s.tot.fa_medoMax = max(s.tot.fa_medoMax || 0, v) }
+  function abatidos(s) { const M = s.fauna.medo; for (const n of s.world.animals) if (n.dead && n.cause === 'caça' && !n._md) { n._md = true; const viv = s.world.animals.reduce((v, o) => v + (!o.dead && o.wild && o.species === n.species ? 1 : 0), 0); M[n.species] = min(1, (M[n.species] || 0) + .5 / max(1, viv) + .04); tally(s, 'caçados') } }
+  function medo(s) { const M = s.fauna.medo; for (const k in M) M[k] *= .985; let v = 0; for (const k in M) v = max(v, M[k]); s.tot.fa_medoMax = max(s.tot.fa_medoMax || 0, v) }
   const foge = (s, n) => { if (!on(s)) return 1; let b = 0; for (const o of s.world.animals) if (o !== n && !o.dead && o.species === n.species && abs(o.x - n.x) < 90 && abs(o.y - n.y) < 90 && ++b > 5) break; return (.75 + 1.1 * (s.fauna.medo[n.species] || 0)) * (1 + .06 * b) };
   // ---------- Rastro ----------
   function rastro(s) {
@@ -78,7 +79,7 @@ var Fauna = (() => {
   }
   const label = (s, a, t) => t.kind === 'miudo' ? ['Caçando bicho miúdo', 'hunt'] : t.kind === 'carnica' ? ['Tirando carne de uma carcaça', 'meat'] : ['Pegando um filhote na toca', 'hunt'];
   function minute(s) { if (!on(s)) return; for (const n of s.world.animals) if (!n.dead && n.wild && n.age === 0 && !n.toca) nasce(s, n); mortos(s); miudo(s); apodrece(s); lares(s); medo(s); const p = {}; for (const n of s.world.animals) if (!n.dead && n.wild) p[SP(n).predator ? 'pred' : 'presa'] = (p[SP(n).predator ? 'pred' : 'presa'] || 0) + 1; s.tot.fa_predadores = p.pred || 0; s.tot.fa_presas = p.presa || 0 }
-  function every10(s) { if (!on(s)) return; if (s.frame % 30 === 0) { mortos(s); matilha(s); tocas(s); rastro(s) } }
+  function every10(s) { if (!on(s)) return; mortos(s); abatidos(s); if (s.frame % 30 === 0) { matilha(s); tocas(s); rastro(s) } }
   function desenha(ctx, s, vista) { if (!on(s) || !s.fauna) return; for (const q of s.fauna.carcacas) if (vista(q.x, q.y)) { const x = round(q.x), y = round(q.y); ctx.fillStyle = q.idade > 2 ? '#6d5a48' : '#8c3b34'; ctx.fillRect(x - 6, y - 3, 12, 5); ctx.fillStyle = '#efe6d2'; for (let k = 0; k < 4; k++) ctx.fillRect(x - 5 + k * 3, y - 6, 1, 5); ctx.fillRect(x + 6, y - 4, 4, 3) } for (const c of s.world.cells) if (c.rastro?.ate > s.frame && c.neve > .4 && vista(c.x, c.y)) { ctx.fillStyle = '#9fb4c6'; for (let k = 0; k < 5; k++) ctx.fillRect(round(c.x - 18 + k * 9), round(c.y - 4 + (k % 2) * 6), 2, 3) } }
   return { on, KINDS, init, minute, every10, options, finish, label, gosta, cerco, foge, filhote, chega, desenha };
 })();

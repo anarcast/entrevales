@@ -1,0 +1,11 @@
+{
+  "nome": "Mar com vento, corrente e rumo",
+  "texto": "A vela anda com o vento, a canoa sente a corrente, e quem perde a costa de vista demora. Primeiro encontro de povos separados, ilha com ninho que rato derruba e espécie que acaba (mar-aberto.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    942,
+    943
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

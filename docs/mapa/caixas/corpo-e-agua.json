@@ -1,0 +1,12 @@
+{
+  "nome": "Sede, água suja e tempo no corpo",
+  "texto": "Beber em casa é automático; longe da água, cada um leva o que cabe na vasilha. A sujeira das casas desce o rio e faz adoecer quem mora embaixo. Vento, roupa molhada, sombra, gordura e corpos juntos mudam o frio e o calor (sede.js, intemperie.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    935,
+    936,
+    937
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}
