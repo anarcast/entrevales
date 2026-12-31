@@ -486,8 +486,8 @@ function make(cfg){
   }
   function build(c,lvl=2){if(road[c]>=lvl||!pass[c])return false;road[c]=lvl;version++;cache.clear();return true}
   // Uma ponte construída pelos moradores: as células sobre a água passam a ser transitáveis.
-  function addBridge(y){
-    const p=bridge(y);
+  function addBridge(p0){
+    const p=bridge(typeof p0==='number'?p0:round(p0.y));
     for(let q=0;q<gr;q++)for(let c=0;c<gc;c++){const x=c*GS+GS/2,yy=q*GS+GS/2;if(onBridge(x,yy,10)){pass[q*gc+c]=1;slow[q*gc+c]=1}}
     p.cross={x:p.x,y:p.y,slow:1};CROSS.push(p.cross);version++;cache.clear();return p;
   }
@@ -498,6 +498,17 @@ function make(cfg){
     for(let q=0;q<gr;q++)for(let c=0;c<gc;c++){const x=c*GS+GS/2,yy=q*GS+GS/2;if(abs(yy-p.y)<40&&x>=p.a-20&&x<=p.b+20)setCell(q*gc+c)}
     version++;cache.clear();
   }
+  // ---------- Perguntas sobre o rio (MV-1, #898) ----------
+  // Os outros módulos perguntam isto em vez de ler a fórmula river(y): assim o rio pode ter curva, afluente e qualquer direção (cfg.mundo=2).
+  const distRio=(x,y)=>abs(x-river(y));                              // passos até o meio do rio
+  const outraMargem=(p,q)=>side(p.x,p.y)!==side(q.x,q.y);            // há rio entre os dois?
+  const aoLongo=(p,q)=>abs(p.y-q.y);                                  // quanto se anda pela margem de um ponto a outro
+  const travessias=()=>bridges.concat(fords);
+  const travessiaPerto=p=>bridges.some(b=>aoLongo(b,p)<230)||fords.some(f=>aoLongo(f,p)<180);
+  const lugarPonte=p=>{const y=min(h-80,max(80,p.y));return {x:river(y),y}}; // onde quem mora em p faria uma ponte
+  // Raios que saem do meio do rio para a margem de quem pergunta: ponto do eixo e direção (nx,ny).
+  const beiras=p=>{const L=[];for(const dy of [0,30,-30,60,-60,90,-90]){const y=p.y+dy;if(y<50||y>h-40)continue;const x=river(y);L.push({x,y,nx:p.x>=x?1:-1,ny:0})}return L};
+  const cabeceira=p=>({x:p.x-(p.b-p.a)/2-8,y:p.y});                   // onde se fica para consertar uma ponte
   // Fundo comum novo, num lugar qualquer escolhido por quem o funda.
   function addFund(x,y){const f=place('fire',funds,round(x),round(y));paths.push({x:f.x,y:f.y,rx:22,clearing:true});return f}
   // Cheia: com muita chuva os vaus ficam fundos demais para atravessar.
@@ -517,7 +528,7 @@ function make(cfg){
   }
   // 'lugares': quanta gente o mapa comporta. Antes se lia o número de cavernas, que deixou de acompanhar a população.
   const api={lugares:escassas?starts.length:caves.length,cellEnv,w,h,K,trees,funds,caves,starts,camps:[],paths,bridges,fords,flood,isFlooded:()=>flooded,water,decor,bank,river,size,onBridge,onFord,walk,poly,pools,seed:cfg.seed,biome,elev,moist,temp,lakes,
-    GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,
+    GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,distRio,outraMargem,aoLongo,travessias,travessiaPerto,lugarPonte,beiras,cabeceira,
     blockAt,nearObstacles:nearOb,resetObstacles:()=>{obIndex=null},
     seaBank,island,islandOf,islands,fresh,near:near_,wet:(x,y)=>near_(x,y,-3),landOf,removeBridge,addFund,anchors,ocean:oceanOn};
   return api;

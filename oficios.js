@@ -260,7 +260,7 @@ const Oficios = (() => {
       if ((p.integrity ?? 1) > .6) continue;
       const d = dist(a, p); if (d > 700) continue;
       const v = (.12 + .9 * clamp(a.crossNeed || 0) + .25 * (a.cul?.[2] ?? .4) + .15 * (a.solidarity ?? .5) + (p.integrity < .25 ? .3 : 0)) * (1 - p.integrity) * 1.4;
-      ctx.consider({ kind: 'mendbridge', site: { x: p.x - (p.b - p.a) / 2 - 8, y: p.y, kind: 'spot', uid: 'br' + p.y }, bridge: p, t: .45 }, v - ctx.work(.45) - ctx.travel(p) - 1.2 * (ctx.V.w ?? .3) * .5);
+      ctx.consider({ kind: 'mendbridge', site: { ...W.cabeceira(p), kind: 'spot', uid: 'br' + p.y }, bridge: p, t: .45 }, v - ctx.work(.45) - ctx.travel(p) - 1.2 * (ctx.V.w ?? .3) * .5);
     }
   }
   function label(s, a, t) {

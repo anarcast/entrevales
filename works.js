@@ -188,7 +188,7 @@ const Works = (() => {
       prep(s,a);if(!a.adult)continue;
       const t=a.task;
       // Necessidades que sugerem ideias.
-      if(t?.site&&W.side(a.cave.x,a.cave.y)!==W.side(t.site.x,t.site.y))a.crossNeed=.85*a.crossNeed+.15;else a.crossNeed*=.93;
+      if(t?.site&&W.outraMargem(a.cave,t.site))a.crossNeed=.85*a.crossNeed+.15;else a.crossNeed*=.93;
       if(s.econ.load(a.stock)>s.econ.hand(a)*.6)a.hauls++;
       const p=.006*inn*(a.curiosity||.6);
       const tier=k=>s.econ.toolTier(a,k);
@@ -207,11 +207,11 @@ const Works = (() => {
       if(a.designs.has('taipa')&&!a.designs.has('sobrado')&&has(a,'s',4)&&rng()<p)conceive(s,a,'sobrado','para morar em pedra');
       if(a.designs.has('panela')&&!a.designs.has('fornalha')&&has(a,'s',2)&&rng()<p)conceive(s,a,'fornalha','para ter um fogo mais forte');
       if(a.designs.has('panela')&&!a.designs.has('decantador')&&has(a,'j',.5)&&rng()<p)conceive(s,a,'decantador','para separar caldos e deixar fermentar');
-      if(!a.designs.has('cais')&&s.cfg.cais!==0&&(CavernaUso.available(a,'cn')+CavernaUso.available(a,'vl'))>=1&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&rng()<p*2)conceive(s,a,'cais','ao ver o barco encalhar na margem');
+      if(!a.designs.has('cais')&&s.cfg.cais!==0&&(CavernaUso.available(a,'cn')+CavernaUso.available(a,'vl'))>=1&&W.distRio(a.cave.x,a.cave.y)<260&&rng()<p*2)conceive(s,a,'cais','ao ver o barco encalhar na margem');
       if(!a.designs.has('moinho')&&[...(a.tech||[])].some(id=>s.tech.byId.get(id)?.op==='moer')){
         // MO-5 (#404): a ideia nasce da dor e do tempo na pedra, mais ver a água levar ou algo girar (moinhouso.js). cfg.moinhoIdeia=0 volta à regra antiga.
         if(typeof MoinhoUso!=='undefined'&&s.cfg.moinhoIdeia!==0&&s.cfg.descoberta!==0)MoinhoUso.ideia(s,a);
-        else if(Math.abs(a.cave.x-W.river(a.cave.y))<180&&rng()<p*2)conceive(s,a,'moinho','para moer grão com a corrente do rio');
+        else if(W.distRio(a.cave.x,a.cave.y)<180&&rng()<p*2)conceive(s,a,'moinho','para moer grão com a corrente do rio');
       }
       if(!a.designs.has('escavacao')&&tier('pick')>0&&(bio==='serra'||bio==='deserto'||bio==='campo')&&rng()<p)conceive(s,a,'escavacao','para procurar pedra e minério');
       // R1-8: a ideia nasce junto a um lugar comum vivo (fundo pronto ou, sem fundo, fogueira, poço ou abrigos juntos).
@@ -390,15 +390,14 @@ const Works = (() => {
       }
       if(typeof Torre!=='undefined')Torre.found(s,a,ctx,pub,proposeFound);
       if(a.designs.has('ponte')&&a.crossNeed>.3){
-        const y=clamp(a.cave.y,80,W.h-80);
-        const near=W.bridges.some(b=>abs(b.y-y)<230)||W.fords.some(f=>abs(f.y-y)<180)||open.some(w=>w.type==='ponte'&&abs(w.y-y)<300);
-        if(!near){const site={x:W.river(y),y,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);proposeFound(s,a,ctx,{kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B)}
+        const lp=W.lugarPonte(a.cave),near=!lp||W.travessiaPerto(lp)||open.some(w=>w.type==='ponte'&&W.aoLongo(w,lp)<300);
+        if(!near){const site={...lp,kind:'spot',uid:'spot'};const B=pub(s,a,'ponte',site);proposeFound(s,a,ctx,{kind:'found',site:W.shore(a,site),at:site,design:'ponte',t:.3},B)}
       }
       // O ganho previsto (pub) e o trabalho já vivido na pedra (Poupanca) medem a mesma poupança: vale o maior, não a soma.
       // R1-8: moinho, templo, praça e casa de comércio nascem no lugar comum (place): o fundo pronto ou, sem fundo, o lugar vivo.
       const pl=a.designs.has('moinho')||a.designs.has('templo')||a.designs.has('praca')||a.designs.has('casacomercio')?place(s,a):null;
-      if(a.designs.has('moinho')&&pl&&Math.abs(pl.x-W.river(pl.y))<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,pl)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,pl)<260)){const at=millSite(s,pl),B=at?max(pub(s,a,'moinho',at,ctx),typeof Poupanca!=='undefined'?Poupanca.bonus(s,a,'moinho',ctx,1/(1+.25*s.agents.filter(b=>!b.dead&&dist(b.cave,pl)<240).length)):0):0;if(at)proposeFound(s,a,ctx,{kind:'found',site:pl,at,design:'moinho',t:.3},B);}
-      if(a.designs.has('cais')&&s.cfg.cais!==0&&Math.abs(a.cave.x-W.river(a.cave.y))<260&&!s.works.some(w=>w.type==='cais'&&dist(w,a.cave)<300)&&!open.some(w=>w.type==='cais'&&dist(w,a.cave)<300)){const m0=millSite(s,{x:a.cave.x,y:a.cave.y,id:null}),at=m0&&{x:m0.x,y:m0.y,kind:'spot',uid:'spot'},B=at?pub(s,a,'cais',at,ctx):0;if(at)proposeFound(s,a,ctx,{kind:'found',site:at,at,design:'cais',t:.3},B)}
+      if(a.designs.has('moinho')&&pl&&W.distRio(pl.x,pl.y)<180&&!s.works.some(w=>w.type==='moinho'&&dist(w,pl)<260)&&!open.some(w=>w.type==='moinho'&&dist(w,pl)<260)){const at=millSite(s,pl),B=at?max(pub(s,a,'moinho',at,ctx),typeof Poupanca!=='undefined'?Poupanca.bonus(s,a,'moinho',ctx,1/(1+.25*s.agents.filter(b=>!b.dead&&dist(b.cave,pl)<240).length)):0):0;if(at)proposeFound(s,a,ctx,{kind:'found',site:pl,at,design:'moinho',t:.3},B);}
+      if(a.designs.has('cais')&&s.cfg.cais!==0&&W.distRio(a.cave.x,a.cave.y)<260&&!s.works.some(w=>w.type==='cais'&&dist(w,a.cave)<300)&&!open.some(w=>w.type==='cais'&&dist(w,a.cave)<300)){const m0=millSite(s,{x:a.cave.x,y:a.cave.y,id:null}),at=m0&&{x:m0.x,y:m0.y,kind:'spot',uid:'spot'},B=at?pub(s,a,'cais',at,ctx):0;if(at)proposeFound(s,a,ctx,{kind:'found',site:at,at,design:'cais',t:.3},B)}
       if(a.designs.has('templo')&&pl&&!s.temples.some(T=>sameP(T,pl))&&!open.some(w=>w.type==='templo'&&sameP(w,pl))){
         const B=pub(s,a,'templo',pl);proposeFound(s,a,ctx,{kind:'found',site:pl,design:'templo',t:.3},B);
       }
@@ -457,8 +456,8 @@ const Works = (() => {
     }
     if(type==='torre')return Torre.worth(s,a,site);
     if(type==='ponte'){
-      const y=site.y,dy=W.bridges.concat(W.fords).reduce((v,c)=>min(v,abs(c.y-y)),1e9);
-      return a.crossNeed*clamp((dy-120)/500)*2.2*(abs(a.cave.y-y)<400?1:.3);
+      const dy=W.travessias().reduce((v,c)=>min(v,W.aoLongo(c,site)),1e9);
+      return a.crossNeed*clamp((dy-120)/500)*2.2*(W.aoLongo(a.cave,site)<400?1:.3);
     }
     if(type==='templo'){
       const f=site.kind==='fund'?site:W.funds[site.fund];
@@ -513,11 +512,9 @@ const Works = (() => {
   // Onde fica o moinho de um fundo: chão seco na margem do rio (14 a 40 px da água), do lado do fundo e perto dele.
   function millSite(s,f){
     const W=s.world;
-    for(const dy of [0,30,-30,60,-60,90,-90]){
-      const y=f.y+dy;if(y<50||y>W.h-40)continue;
-      const rx=W.river(y),side=f.x>=rx?1:-1;
+    for(const m of W.beiras(f)){
       for(let d=10;d<160;d+=6){
-        const x=rx+side*d,b=W.bank(x,y);
+        const x=m.x+m.nx*d,y=m.y+m.ny*d,b=W.bank(x,y);
         if(b<14||x<40||x>W.w-40)continue;
         if(b>40)break;
         const p={x:Math.round(x),y:Math.round(y)};
@@ -780,7 +777,7 @@ const Works = (() => {
       const f=W.funds[w.fund];f.wall=(f.wall||0)+1;
       s.emit('build',null,'Terminaram o muro do fundo '+(f.id+1)+' (nível '+f.wall+'): '+who+'.',1,f.x,f.y);
     }else if(w.type==='ponte'){
-      const br=W.addBridge(Math.round(w.y));br.work=w;br.integrity=1;w.bridge=br;
+      const br=W.addBridge(w);br.work=w;br.integrity=1;w.bridge=br;
       s.emit('build',null,'Uma nova ponte atravessa o rio, obra de '+who+'.',1,w.x,w.y);
     }else if(w.type==='praca'){
       const f=W.funds[w.fund];
