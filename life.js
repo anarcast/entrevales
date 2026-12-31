@@ -160,6 +160,7 @@ const Life = (() => {
     if(exclusive!=null&&exclusive!==preg.father&&s.rng()<.4)s.onCuckold?.(mother,s.all[exclusive],father);
     mother.kids.push(child.id);if(father&&!father.dead)father.kids.push(child.id);
     s.acc.births++;
+    if(s.visualOn)s.visual('ato',{tipo:'nasce',de:mother.id,em:mother.id,x0:mother.x,y0:mother.y,x1:mother.x,y1:mother.y});
     const risk=.025*(mother.energy<40?3:1)*(mother.age>38?2:1)*s.cfg.mortality;
     s.emit('birth',mother.id,mother.name+' deu à luz '+(child.sex==='f'?'uma menina':'um menino')+', '+child.name+'.',1);
     if(s.rng()<risk)die(s,mother,'parto');
@@ -254,6 +255,8 @@ const Life = (() => {
     if(s.graves.length>40)s.graves.shift();
     const txt={fome:'morreu de fome',velhice:'morreu de velhice',lobo:'foi morto por um lobo',conflito:'morreu num conflito',fogo:'morreu num incêndio',parto:'morreu no parto','caça':'morreu numa caçada',barranco:'morreu numa queda',gelo:'morreu na água gelada',deslizamento:'foi pego por um deslizamento',avalanche:'foi pego por uma avalanche'}[cause]||s.causeText?.(cause)||'morreu';
     s.emit('death',null,a.name+' '+txt+(killer?' com '+killer.name:'')+(a.adult?'':' ainda criança')+' ('+floor(a.age)+' anos).',1,a.x,a.y);
+    // Luto na tela (efeitos.js, #672): só os parentes que estavam ali.
+    if(s.visualOn)for(const b of s.agents)if(b!==a&&!b.dead&&Math.hypot(b.x-a.x,b.y-a.y)<90&&kin(a,b))s.visual('ato',{tipo:'luto',de:b.id,em:a.id,x0:b.x,y0:b.y,x1:a.x,y1:a.y});
     s.onDeath?.(a,cause,killer);
   }
   function hurt(s,a,dmg,cause,killer=null,options={}){
