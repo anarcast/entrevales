@@ -79,6 +79,20 @@ const Custos = (() => {
     const r = sabe ? 1 : min(PACIENCIA, max(1, n / P.intel)), mal = (recorda(s, P.a, P.b, kind, 'conversa', 0) + recorda(s, P.b, P.a, kind, 'conversa', 0)) / 2;
     return RODADA * min(PACIENCIA, r * (1 + mal));
   }
+  // Conversa de fato entre duas pessoas (#646): os quadros que o acordo pediu, fechado ou não. Antes eram 20 fixos se fechava e 0 se falhava.
+  // Quem tem mais a fazer desiste antes sem conta à parte: o seu tempo vale mais (quadro), e o trato que não paga a conversa nem começa.
+  // cfg.falaPacto=0 volta aos valores fixos. Medidas em s.tot: quadros por grupo de conversa.
+  function conversa(s, P, kind, tx, ok) {
+    s.falaPar = null; if (!on(s) || s.cfg.falaPacto === 0 || !(tx?.quadros > 0)) return;
+    const n = Math.ceil(tx.quadros), g = P.a.designResults?.has(kind) && P.b.designResults?.has(kind) ? 'praticado' : P.intel < .6 ? 'estranho' : 'novo';
+    s.falaPar = { n, g, ok };
+  }
+  // Só conta quando os dois estão mesmo frente a frente (encontro ou pedido), não quando um pacto antigo apenas imagina uma emenda.
+  function gastou(s) {
+    const f = s.falaPar; s.falaPar = null; if (!f) return 0;
+    const t = s.tot ??= {}; t['falaN_' + f.g] = (t['falaN_' + f.g] || 0) + 1; t['falaQ_' + f.g] = (t['falaQ_' + f.g] || 0) + f.n; if (!f.ok) t.falaPerdida = (t.falaPerdida || 0) + f.n;
+    return f.n;
+  }
   const CHEGA = new Set(['give', 'lend', 'deposit']); // o que o outro faz e eu recebo ou vejo no lugar: chegar já é a prova
   // Custo por minuto, para um lado: `pago` é o que a minha parte me custa por minuto e `vem` o que espero receber.
   function lado(s, P, me, peer, kind, deles, pago, vem) {
@@ -99,5 +113,5 @@ const Custos = (() => {
   }
   function pago(s, tx) { for (const [k, n] of [['falar', tx.negotiate], ['conferir', tx.measure], ['acompanhar', tx.monitor], ['cobrar', tx.enforce]]) tally(s, 'trato_' + k, n); tally(s, 'tratos') }
   function summary(s) { const t = s.tot || {}; return Object.fromEntries(['tratos', 'trato_falar', 'trato_conferir', 'trato_acompanhar', 'trato_cobrar', 'tratoContado'].map(k => [k, t[k] || 0])) }
-  return { on, par, fala, lado, trato, pago, viu, falou, conta, recorda, quadro, summary };
+  return { on, par, fala, conversa, gastou, lado, trato, pago, viu, falou, conta, recorda, quadro, summary };
 })();

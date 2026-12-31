@@ -1582,7 +1582,7 @@ const Social = (() => {
       if(s.rng()<.5){sign={...sign,b:false};confusedBeliever=a}
       else{sign={...sign,a:false};confusedBeliever=b}
     }
-    if(CR)Custos.falou(s,a,b,pick.d.kind,sign.a&&sign.b);
+    if(CR){Custos.conversa(s,CR,pick.d.kind,pick.tx,sign.a&&sign.b);Custos.falou(s,a,b,pick.d.kind,sign.a&&sign.b)}
     if(!(sign.a&&sign.b)){
       // Um lado pode interpretar um assentimento unilateral como acordo mútuo.
       // Só quem assentiu age conforme o pacto que acredita existir.
@@ -1608,7 +1608,9 @@ const Social = (() => {
 
   // Pedido dirigido (sustento.js): a foi até b para tratar só de um assunto; a negociação é a mesma de um encontro.
   function ask(s,a,b,only){
-    const p=propose(s,a,b,null,only);if(!p)return null;
+    s.falaPar=null;const p=propose(s,a,b,null,only),fala=typeof Custos!=='undefined'?Custos.gastou(s):0;
+    if(fala)CustosTroca.hold(s,a,b,fala,fala,'pactos'); // #646: pedir também leva o tempo de se entender
+    if(!p)return null;
     stipulate(s,p,a,b);s.pacts.push(p);startPact(s,p,a,b);return p;
   }
   // ---------- Pactos com grupos ----------
@@ -2132,9 +2134,9 @@ const Social = (() => {
     // O mesmo par pode somar pactos de tipos diferentes (socorro e proteção, por exemplo), até três.
     const had=new Set(s.pacts.filter(p=>isIndividual(p)&&((p.a===a.id&&p.b===b.id)||(p.a===b.id&&p.b===a.id))).map(p=>p.kind));
     if(count(a)>=4||count(b)>=4||had.size>=3)return;
-    const p=propose(s,a,b,had);
-    if(!p)return;
-    hold(20,typeof CustosPainel!=='undefined'?CustosPainel.pactKind(p):'pactos');
+    s.falaPar=null;const p=propose(s,a,b,had),fala=typeof Custos!=='undefined'?Custos.gastou(s):0; // #646: as rodadas de fato usadas
+    if(!p){if(fala)hold(fala);return}
+    hold(fala||20,typeof CustosPainel!=='undefined'?CustosPainel.pactKind(p):'pactos');
     stipulate(s,p,a,b);
     s.pacts.push(p);
     startPact(s,p,a,b);
