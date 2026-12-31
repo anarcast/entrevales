@@ -65,6 +65,10 @@ const CenariosMenu=(()=>{
   {
     "id": "island",
     "name": "Vale pequeno e recursos escassos"
+  },
+  {
+    "id": "cidade",
+    "name": "Cidade cheia"
   }
 ];
   function apply(cfg,id,base){
@@ -92,6 +96,7 @@ const CenariosMenu=(()=>{
         if(id==='trade'){cfg.population=54;cfg.funds=6;cfg.mapSize=2.8;cfg.scarcityF=.32;cfg.scarcityW=.38;cfg.gossip=1.35;cfg.learning=1.3;cfg.trail=105;cfg.terms=[{when:'always',action:'honor',resource:'all',fund:-1,frac:0},{when:'always',action:'report',resource:'all',fund:-1,frac:0},{when:'always',action:'market',resource:'all',fund:-1,frac:0}];cfg.groups=[{name:'Mercadores do Rio',share:.36,culture:[.55,.45,.6,.55,.55,.8],terms:[{action:'honor',resource:'all',frac:0}]},{name:'Artesãos da Mata',share:.34,culture:[.4,.65,.5,.7,.5,.6],terms:[{action:'secret',resource:'all',frac:0}]},{name:'Agricultores',share:.3,culture:[.7,.4,.65,.35,.7,.35],terms:[{action:'give',resource:'food',frac:.1}]}]}
         if(id==='war'){cfg.population=60;cfg.funds=4;cfg.mapSize=2.7;cfg.scarcityF=.62;cfg.pressure=1.4;cfg.war=1.7;cfg.protection=.35;cfg.punishment=1.3;cfg.groups=[{name:'Povo do Norte',share:.42,culture:[.35,.75,.5,.65,.35,.4],terms:[{action:'defend',resource:'all',frac:0},{action:'avenge',resource:'all',frac:0}]},{name:'Povo do Sul',share:.42,culture:[.42,.72,.45,.6,.4,.38],terms:[{action:'defend',resource:'all',frac:0},{action:'wergeld',resource:'all',frac:0}]}];cfg.terms=[{when:'always',action:'peace',resource:'all',fund:-1,frac:0},{when:'always',action:'wergeld',resource:'all',fund:-1,frac:0}]}
         if(id==='island'){cfg.population=34;cfg.funds=3;cfg.mapSize=1.5;cfg.scarcityF=.62;cfg.scarcityW=.68;cfg.scarcityS=.75;cfg.trail=45;cfg.languages=1;cfg.langDrift=.65;cfg.climate=1.25;cfg.ecology=1.2;cfg.groups=[{name:'Comunidade do Vale',share:.72,culture:[.75,.3,.8,.55,.7,.25],terms:[{action:'aid',resource:'all',frac:.2},{action:'endogamy',resource:'all',frac:0},{action:'build',resource:'all',frac:0}]}]}
+        if(id==='cidade'){cfg.population=96;cfg.funds=6;cfg.mapSize=1.5;cfg.scarcityF=.3;cfg.scarcityW=.3;cfg.gossip=1.4} // muita gente em pouco chão; nenhum prédio pronto
         if(id==='clans')cfg.groups=[
           {name:'Povo das Conchas',share:.4,culture:[.9,.2,.85,.6,.5,.2],terms:[{action:'ritual',resource:'all',frac:0},{action:'build',resource:'all',frac:0},{action:'deposit',resource:'food',frac:.15}]},
           {name:'Gente do Fogo',share:.4,culture:[.15,.9,.4,.3,.4,.35],terms:[{action:'burn',resource:'all',frac:0},{action:'peace',resource:'all',frac:0}]}];
