@@ -751,6 +751,7 @@ const Social = (() => {
     const legal=credit||direito||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     if(typeof ReifyRegimes!=='undefined')ReifyRegimes.partilha(s,a,f,r,qty,legal,credit);
     if(legal&&a.task?.kind!=='raid'&&typeof CustosPainel!=='undefined')CustosPainel.flow(s,'partilha',a,f,qty);
+    if(typeof QuadroFundo!=='undefined')QuadroFundo.anota(s,a,f,r,qty,legal);
     if(!f.accessRule)return;
     tally(s,a,legal,f.accessRule);
     if(!legal)witnesses(s,a,f,false,.6);
