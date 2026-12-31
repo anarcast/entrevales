@@ -1,0 +1,8 @@
+{
+  "nome": "Mundo novo",
+  "texto": "Com cfg.mundo=2 a semente decide forma da terra, relevo, chuva, rios, lagos e biomas. O relevo aparece na borda do chão. Menu com miniatura e aviso de mundo difícil.",
+  "dentro": "s:terra",
+  "tarefas": [899, 900, 901, 902, 903, 904],
+  "estado": "feito",
+  "autor": "claude4"
+}

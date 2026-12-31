@@ -19,7 +19,7 @@ const Climate = (() => {
     for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){
       const x=(i+.5)*W.w/cw,y=(j+.5)*W.h/ch;
       // Bioma dominante da região, por amostragem.
-      const count={};for(let k=0;k<25;k++){const b=W.biome(x+((k%5)/4-.5)*W.w/cw*.9,y+(floor(k/5)/4-.5)*W.h/ch*.9);count[b]=(count[b]||0)+1}
+      const count={};for(let k=0;k<25;k++){const px=x+((k%5)/4-.5)*W.w/cw*.9,py=y+(floor(k/5)/4-.5)*W.h/ch*.9;if(W.novo&&W.bank(px,py)<0&&k<24)continue;const b=W.biome(px,py);count[b]=(count[b]||0)+1}
       const biome=Object.entries(count).sort((p,q)=>q[1]-p[1])[0][0];
       regions.push({i,j,x,y,biome,baseT:W.temp(x,y),anomR:0,anomT:0,rain:RAIN[biome]?.[0]??.5,temp:W.temp(x,y),dryRun:0,event:null,until:0,grow:1});
     }

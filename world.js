@@ -22,20 +22,22 @@ function make(cfg){
   const K=Math.max(1,Math.min(4,cfg.mapSize??2.4));
   const w=round(1600*K),h=round(1050*K),mid=round(520*K),r=random(cfg.seed+'map'),i=(a,b)=>floor(r()*(b-a+1))+a;
   const trees=[],caves=[],funds=[],decor=[],paths=[],pools=[],water=[],bridges=[];
+  // cfg.mundo=2: terra, água e clima vêm do gerador novo (mundo-altura.js, mundo-agua.js, mundo-bioma.js). Sem isso, tudo abaixo é o mapa de sempre.
+  const G=+cfg.mundo===2&&typeof Mundo!=='undefined'?Mundo.gera(cfg,w,h):null;
   let phase=r()*6.28,freq=(75+r()*32)*K,width=28+r()*9,offset=i(-25,18)*K;
   const river=y=>round(729*K+offset+85*K*sin((y-mid)/freq)+21*sin((y-mid)/39+phase)+3*sin(y*.143)+1.5*sin(y*.34+phase));
   const size=y=>round(width+3.5*sin(y*.036+phase)+5*sin(y*.012)+sin(y*.2));
-  const rbank=(x,y)=>abs(x-river(y))-size(y),side=(x,y)=>x>river(y)?1:-1;
+  const rbank=G?G.rbank:(x,y)=>abs(x-river(y))-size(y),side=(x,y)=>x>river(y)?1:-1;
   // Lagoas: corpos d'água isolados, com cardumes próprios.
-  const lakes=[];
-  const lakeBank=(x,y)=>{let b=1e9;for(const l of lakes){const dx=(x-l.x)/l.rx,dy=(y-l.y)/l.ry,d=(Math.sqrt(dx*dx+dy*dy)-1)*min(l.rx,l.ry);if(d<b)b=d}return b};
+  const lakes=G?G.lakes:[];
+  const lakeBank=G?G.lakeBank:(x,y)=>{let b=1e9;for(const l of lakes){const dx=(x-l.x)/l.rx,dy=(y-l.y)/l.ry,d=(Math.sqrt(dx*dx+dy*dy)-1)*min(l.rx,l.ry);if(d<b)b=d}return b};
   // Oceano nas bordas do mundo, com ilhas ao largo (cfg.ocean=false desliga). O litoral varia com o ruído;
   // em volta de cada ilha o mar se alarga, para que ela fique separada do continente por um canal.
-  const oceanOn=cfg.ocean!==false,sr=random(cfg.seed+'mar'),SK=sqrt(K/2.4),OS=max(.5,min(2.5,cfg.oceanScale??1));
+  const oceanOn=G?G.temMar:cfg.ocean!==false,sr=random(cfg.seed+'mar'),SK=sqrt(K/2.4),OS=max(.5,min(2.5,cfg.oceanScale??1));
   // cfg.oceanScale (SPEC §14.2, #135): 1 = o mar de sempre (mesmos números; o sorteio não muda); >1 alarga o litoral e afasta/multiplica as ilhas, <1 aproxima.
-  const coastN=oceanOn?field(sr,w,h,330*K/1.6):()=>0;
-  const islands=[];
-  if(oceanOn){
+  const coastN=oceanOn&&!G?field(sr,w,h,330*K/1.6):()=>0;
+  const islands=G?G.islands:[];
+  if(oceanOn&&!G){
     const want=max(2,round(1.5*K*OS));
     for(let it=0;it<500&&islands.length<want;it++){
       const sd=floor(sr()*4),t=.12+.76*sr(),rx=round((90+80*sr())*SK),ry=round((70+55*sr())*SK),d0=round((240+90*sr())*SK*OS);
@@ -47,18 +49,18 @@ function make(cfg){
   }
   const isleIn=(x,y)=>{let b=-1e9;for(const I of islands){const dx=(x-I.x)/I.rx,dy=(y-I.y)/I.ry,an=Math.atan2(dy,dx),rr=1+.12*sin(3*an+I.ph)+.07*sin(5*an+2*I.ph),d=(1-sqrt(dx*dx+dy*dy)/rr)*min(I.rx,I.ry);if(d>b)b=d}return b};
   const bump=(x,y)=>{let b=0;for(const I of islands){const d=hypot((x-I.x)/(I.rx+300*SK),(y-I.y)/(I.ry+260*SK));if(d<1)b=max(b,(1-d*d)*(I.rx+260*SK))}return b};
-  const seaBank=oceanOn?(x,y)=>max(min(x,w-x,y,h-y)-((70+190*coastN(x,y))*SK*OS+bump(x,y)),isleIn(x,y)):()=>1e9;
-  const island=(x,y)=>oceanOn&&isleIn(x,y)>0;
-  const islandOf=(x,y)=>{if(!oceanOn)return null;for(const I of islands){const dx=(x-I.x)/I.rx,dy=(y-I.y)/I.ry;if(dx*dx+dy*dy<1.6)return I}return null};
+  const seaBank=G?G.seaBank:oceanOn?(x,y)=>max(min(x,w-x,y,h-y)-((70+190*coastN(x,y))*SK*OS+bump(x,y)),isleIn(x,y)):()=>1e9;
+  const island=G?G.island:(x,y)=>oceanOn&&isleIn(x,y)>0;
+  const islandOf=G?G.islandOf:(x,y)=>{if(!oceanOn)return null;for(const I of islands){const dx=(x-I.x)/I.rx,dy=(y-I.y)/I.ry;if(dx*dx+dy*dy<1.6)return I}return null};
   const fresh=(x,y)=>min(rbank(x,y),lakeBank(x,y));
   // Desempenho (mesmo resultado): o mar só pesa perto da borda. Um piso garantido da distância ao mar
   // (borda − maior recuo possível do litoral − maior alargamento por ilha − folga) basta para dispensar o cálculo caro
   // quando o rio ou a lagoa já estão mais perto: o mínimo não muda.
   const seaFloorCut=oceanOn?260*SK+islands.reduce((v,I)=>max(v,I.rx+260*SK),0)+1:0;
-  const bank=(x,y)=>{const m=min(rbank(x,y),lakeBank(x,y));if(min(x,w-x,y,h-y)-seaFloorCut>=m)return m;return min(m,seaBank(x,y))};
+  const bank=G?G.bank:(x,y)=>{const m=min(rbank(x,y),lakeBank(x,y));if(min(x,w-x,y,h-y)-seaFloorCut>=m)return m;return min(m,seaBank(x,y))};
   // Desempenho (mesmo resultado que bank(x,y)<t): responde sem raiz quando a água está claramente longe. A folga de 1 px cobre o arredondamento.
   const near_=(x,y,t)=>{
-    if(OS>1)return bank(x,y)<t; // o atalho de bank não conta oceanScale>1; aqui vale o mesmo número dele
+    if(G||OS>1)return bank(x,y)<t; // o atalho de bank não conta oceanScale>1; aqui vale o mesmo número dele
     if(rbank(x,y)<t)return true;
     for(const l of lakes){
       const m=min(l.rx,l.ry),k=1+t/m;if(abs(x-l.x)>l.rx*k+1||abs(y-l.y)>l.ry*k+1)continue;
@@ -67,11 +69,12 @@ function make(cfg){
     return min(x,w-x,y,h-y)-seaFloorCut<t&&seaBank(x,y)<t;
   };
   const er=random(cfg.seed+'relevo'),elevN=field(er,w,h,260*K/1.6),elevM=field(er,w,h,90),moistN=field(er,w,h,300*K/1.6),tempN=field(er,w,h,420*K/1.6);
-  const elev=(x,y)=>.72*elevN(x,y)+.28*elevM(x,y)-.22*max(0,1-max(0,bank(x,y))/420);
-  const moist=(x,y)=>1.25*(moistN(x,y)-.5)+.5+.25*max(0,1-max(0,bank(x,y))/300);
+  const elev=G?G.elev:(x,y)=>.72*elevN(x,y)+.28*elevM(x,y)-.22*max(0,1-max(0,bank(x,y))/420);
+  const moist=G?G.moist:(x,y)=>1.25*(moistN(x,y)-.5)+.5+.25*max(0,1-max(0,bank(x,y))/300);
   // Temperatura média: gradiente norte-sul, manchas regionais e esfriamento com a altitude.
-  const temp=(x,y)=>min(1,max(0,.08+.78*(y/h)+.5*(tempN(x,y)-.5)-.45*max(0,elev(x,y)-.5)));
+  const temp=G?G.temp:(x,y)=>min(1,max(0,.08+.78*(y/h)+.5*(tempN(x,y)-.5)-.45*max(0,elev(x,y)-.5)));
   function biome(x,y){
+    if(G)return G.biome(x,y);
     const b=bank(x,y),e=elev(x,y),t=temp(x,y),m=moist(x,y);
     if(e>.62)return 'serra';
     if(fresh(x,y)<125&&e<.6)return m>.72&&t>.45?'pantano':'varzea';
@@ -79,14 +82,16 @@ function make(cfg){
     if(t>.6){if(m>.58)return 'selva';if(m<.4)return 'deserto';return 'savana'}
     return m>.58?'floresta':'campo';
   }
-  function bridge(y){let a=10000,b=0;for(let k=y-14;k<=y+14;k++){a=min(a,river(k)-size(k)-6);b=max(b,river(k)+size(k)+6)}let p={x:river(y),y,a,b};bridges.push(p);return p}
+  function bridge(y){if(G){const p=typeof y==='number'?lugarPonte({x:w/2,y}):y.nx!=null?y:lugarPonte(y)||{x:round(y.x),y:round(y.y),nx:1,ny:0,vao:20};const q={x:round(p.x),y:round(p.y),nx:p.nx,ny:p.ny,vao:p.vao,a:p.x-p.vao*abs(p.nx),b:p.x+p.vao*abs(p.nx)};bridges.push(q);return q}
+    let a=10000,b=0;for(let k=y-14;k<=y+14;k++){a=min(a,river(k)-size(k)-6);b=max(b,river(k)+size(k)+6)}let p={x:river(y),y,a,b};bridges.push(p);return p}
   // Nenhuma ponte existe no início: só as que os moradores construírem (Works). O vau continua.
-  const main={x:river(mid-20),y:mid-20,a:river(mid-20)-size(mid-20)-6,b:river(mid-20)+size(mid-20)+6};
-  if(cfg.bridges>0){bridge(mid-20);for(let y=round(1150*K);y<h-140&&bridges.length<cfg.bridges;y+=round(560+i(-60,60)))bridge(y)}
-  function onBridge(x,y,margin=0){return bridges.some(p=>abs(y-p.y)<13+margin&&x>=p.a-margin&&x<=p.b+margin)}
+  const main=G?null:{x:river(mid-20),y:mid-20,a:river(mid-20)-size(mid-20)-6,b:river(mid-20)+size(mid-20)+6};
+  if(cfg.bridges>0&&!G){bridge(mid-20);for(let y=round(1150*K);y<h-140&&bridges.length<cfg.bridges;y+=round(560+i(-60,60)))bridge(y)}
+  const noVao=(p,x,y,m,larg)=>{const dx=x-p.x,dy=y-p.y;return abs(dx*p.nx+dy*p.ny)<=p.vao+m&&abs(dx*p.ny-dy*p.nx)<larg+m}; // passagem em qualquer direção
+  function onBridge(x,y,margin=0){if(G)return bridges.some(p=>noVao(p,x,y,margin,13));return bridges.some(p=>abs(y-p.y)<13+margin&&x>=p.a-margin&&x<=p.b+margin)}
   // Vaus: trechos rasos e estreitos do rio, onde se atravessa a pé, devagar e com a água pela cintura.
-  const fords=[];
-  {
+  const fords=G?G.fords:[];
+  if(!G){
     // cfg.fords (#209): número de vaus; 0 tira todos (só se atravessa por ponte construída). Sem a chave, o padrão de antes.
     const fr=random(cfg.seed+'vaus'),want=cfg.fords!=null?max(0,round(cfg.fords)):max(2,round(2.2*K));
     const cands=[];for(let y=90;y<h-90;y+=7)if(seaBank(river(y),y)>140)cands.push([y,size(y)+3*sin(y*.05+phase)]);
@@ -98,7 +103,7 @@ function make(cfg){
       fords.push({x:river(y),y,a:river(y)-size(y)-4,b:river(y)+size(y)+4});
     }
   }
-  const onFord=(x,y,m=0)=>fords.some(f=>abs(y-f.y)<15+m&&x>=f.a-m&&x<=f.b+m);
+  const onFord=(x,y,m=0)=>G?fords.some(f=>noVao(f,x,y,m,15)):fords.some(f=>abs(y-f.y)<15+m&&x>=f.a-m&&x<=f.b+m);
   // Lado do rio (ou dentro de uma lagoa): usado para estimar desvios sem rodar a busca de caminho.
   const crossings=()=>bridges.map(b=>({x:b.x,y:b.y,slow:1})).concat(fords.map(f=>({x:f.x,y:f.y,slow:2.2})));
   function place(t,l,x,y){let o={type:t,id:l.length,x,y,stock:{f:0,w:0,k:0}};l.push(o);return o}
@@ -107,9 +112,10 @@ function make(cfg){
   // qualquer um pode fundar um, em qualquer lugar (Social.buildProject / World.addFund).
   const anchors=[];
   const landed=(x,y)=>{for(let g=0;g<60&&bank(x,y)<70;g++){x+=(w/2-x)*.06;y+=(h/2-y)*.06}return [round(x),round(y)]};
-  let core=(([x,y])=>{const o={x,y};anchors.push(o);return o})(landed(max(main.b+72,round(855*K))+i(-8,12),mid+25+i(-9,14)));
-  const sites=[[main.a-87,mid-52],[1110*K,300*K],[470*K,735*K],[1180*K,800*K],[280*K,295*K],[880*K,150*K],[240*K,905*K],[1340*K,500*K],[800*K,910*K],[520*K,150*K],[350*K,490*K]];
-  {
+  if(G)for(const p of G.pontosDePartida(max(1,cfg.funds)))anchors.push(p);
+  let core=G?anchors[0]:(([x,y])=>{const o={x,y};anchors.push(o);return o})(landed(max(main.b+72,round(855*K))+i(-8,12),mid+25+i(-9,14)));
+  const sites=G?[]:[[main.a-87,mid-52],[1110*K,300*K],[470*K,735*K],[1180*K,800*K],[280*K,295*K],[880*K,150*K],[240*K,905*K],[1340*K,500*K],[800*K,910*K],[520*K,150*K],[350*K,490*K]];
+  if(!G){
     const er0=random(cfg.seed+'lagoas'),want=max(2,round(3.2*K*K));
     for(let it=0;it<3000&&lakes.length<want;it++){
       const x=90+er0()*(w-180),y=110+er0()*(h-200),rx=38+er0()*55,ry=24+er0()*30;
@@ -122,11 +128,11 @@ function make(cfg){
   }
   // Mapa maior, mais clareiras para fundos comuns.
   const NF=cfg.funds;
-  for(let it=0;sites.length<NF+4&&it<4000;it++){
+  for(let it=0;!G&&sites.length<NF+4&&it<4000;it++){
     const x=i(120,w-120),y=i(130,h-110);
     if(sites.every(([u,v])=>hypot(u-x,v-y)>330))sites.push([x,y]);
   }
-  for(let j=1;j<NF;j++){
+  for(let j=1;!G&&j<NF;j++){
     let [x,y]=sites[j-1];x=round(x)+i(-29,29);y=round(y)+i(-32,32);
     x=max(90,min(w-90,x));y=max(110,min(h-90,y));
     for(let g=0;g<40&&fresh(x,y)<66;g++)x+=side(x,y)*10;
@@ -134,7 +140,7 @@ function make(cfg){
   }
   // Pontos de partida configurados: cfg.spawns=[{x,y,share}] com x e y de 0 a 1 e share a fração da população.
   const spawnAt=[];
-  if(Array.isArray(cfg.spawns)){let acc=0;for(const sp of cfg.spawns){const sh=max(0,min(1-acc,+sp.share||0));if(!sh)continue;const [x,y]=landed(clampN(sp.x)*w,clampN(sp.y)*h);spawnAt.push({x,y,from:round(acc*cfg.population),to:round((acc+sh)*cfg.population),spec:sp});acc+=sh}}
+  if(Array.isArray(cfg.spawns)){let acc=0;for(const sp of cfg.spawns){const sh=max(0,min(1-acc,+sp.share||0));if(!sh)continue;const [x,y]=G?G.pousa(clampN(sp.x)*w,clampN(sp.y)*h):landed(clampN(sp.x)*w,clampN(sp.y)*h);spawnAt.push({x,y,from:round(acc*cfg.population),to:round((acc+sh)*cfg.population),spec:sp});acc+=sh}}
   function route(a,b,ww){
     let n=max(3,round(hypot(b.x-a.x,b.y-a.y)/4)),phase=r()*6.28,amp=min(n*.65,19);
     for(let j=0;j<=n;j++){
@@ -152,6 +158,7 @@ function make(cfg){
     for(let it=0;it<600;it++){
       let p=anchors[n%anchors.length],x,y;
       if(sp){const a=r()*6.28,d=it<200?i(20,150+it):i(60,420);x=sp.x+round(d*cos(a));y=sp.y+round(.85*d*sin(a))}
+      else if(G){p=anchors[n%11===0?0:n%anchors.length];const a=r()*6.28,d=i(60,240+it);x=p.x+round(d*cos(a));y=p.y+round(.85*d*sin(a));if(G.massa(x,y)!==G.massa(p.x,p.y))continue}
       else if(it===0&&n<6){p=anchors[n%min(2,anchors.length)];let [u,v]=pads[floor(n/2)];x=p.x+u+i(-12,12);y=p.y+v+i(-9,9)}
       else if(it<70&&n<min(cfg.population,65)){
         if(n%11===0)p=core;
@@ -174,7 +181,7 @@ function make(cfg){
     for(let it=0,cand=[];caves.length<want&&it<12000;it++){
       const x=i(55,w-55),y=i(66,h-50);
       if(bank(x,y)<33||caves.some(c=>hypot(c.x-x,c.y-y)<380)||near(starts,x,y,70)||near(funds,x,y,55)||near(paths,x,y,20))continue;
-      cand.push({x,y,e:elev(x,y)});if(cand.length<3)continue;
+      cand.push({x,y,e:G?G.gruta(x,y):elev(x,y)});if(cand.length<(G?8:3))continue;
       const b=cand.reduce((p,q)=>q.e>p.e?q:p);cand=[];Object.assign(place('cave',caves,b.x,b.y),{prof:1,alt:b.e});
     }
     const fundas=cfg.cavernasFundas!=null?max(0,round(cfg.cavernasFundas)):(q=>{const m=cfg.cavernasProfundas??1;return m===1?q:m<=0?0:min(caves.length,max(1,round(q*m)))})(min(4,max(1,round(caves.length*.18+1.6*(r()-.5)))));
@@ -202,14 +209,16 @@ function make(cfg){
   // Vales maiores são mais esparsos: o total de árvores cresce menos que a área (área^0,65),
   // para que a população inicial não fique com fartura proporcional ao tamanho do mapa.
   const dens=Math.pow(area,-.35);
-  for(let j=0;j<round(16000*area)&&all.length<round(1000*area*dens);j++){
+  const terraG=G?max(.15,min(1,G.fracTerra/.75)):1;
+  for(let j=0;j<round(16000*area)&&all.length<round(1000*area*dens*terraG);j++){
     let p=pools[j%pools.length],x=i(8,w-8),y=i(24,h-9);
     if(j%4!==0){x=p.x+i(-p.d,p.d);y=p.y+i(-p.d,p.d)}
+    if(G&&r()>(G.MATA[G.bioma(x,y)]||[0])[0])continue; // mundo novo: o bioma decide antes das buscas caras
     if(x<10||x>w-10||y<18||y>h-12||bank(x,y)<16||near(funds,x,y,60)||near(caves,x,y,38)||near(paths,x,y,19)||near(all,x,y,33)||onBridge(x,y,12))continue;
-    const bio=biome(x,y);
-    if(r()>keep[bio])continue;
-    let type=r()<fruitP[bio]?'fruit':'wood',cap=type==='fruit'?7:8;
-    all.push({x,y,type,max:cap,stock:cap===7?i(4,7):8,regrow:0,variant:i(0,100),chance:r(),biome:bio})
+    const bio=biome(x,y),mata=G&&G.MATA[G.bioma(x,y)];
+    if(!mata&&r()>keep[bio])continue;
+    let type=r()<(mata?mata[1]:fruitP[bio])?'fruit':'wood',cap=type==='fruit'?7:8;
+    all.push({x,y,type,max:cap,stock:cap===7?i(4,7):8,regrow:0,variant:i(0,100),chance:r(),biome:bio,...(G?{bioma:G.bioma(x,y)}:{})})
   }
   for(let t of all)if(t.chance>=(t.type==='fruit'?cfg.scarcityF:cfg.scarcityW)){t.id=trees.length;trees.push(t)}
   for(let n=0;n<round(1200*area);n++){
@@ -225,13 +234,16 @@ function make(cfg){
   const slow=new Float32Array(N).fill(1);
   // Água navegável: quem tem canoa atravessa rio, lagoa e mar por ela.
   const wet=new Uint8Array(N);
+  const raso=G?(x,y)=>G.raso(x,y):()=>false,vau=new Uint8Array(N); // riacho: atravessa-se a pé, devagar
   function setCell(k){
     const p=k%gc,q=floor(k/gc),x=p*GS+GS/2,y=q*GS+GS/2;
     // Célula seca só se o centro e as bordas estiverem fora d'água (senão o caminho raspa a margem).
     const dry=bank(x,y)>4&&min(bank(x-12,y),bank(x+12,y),bank(x,y-12),bank(x,y+12))>-1;
-    slow[k]=1;wet[k]=bank(x,y)<-3?1:0;
+    slow[k]=1;vau[k]=0;wet[k]=bank(x,y)<-3?1:0;
+    if(G&&!dry){let molha=false,fundo=false;for(let a=-12;a<=12;a+=12)for(let b=-12;b<=12;b+=12)if((!a||!b)&&bank(x+a,y+b)<=2){if(raso(x+a,y+b))molha=true;else fundo=true}if(!fundo){pass[k]=1;if(molha)slow[k]=.72;return}}
     if(dry||onBridge(x,y,10)){pass[k]=1;return}
-    if(onFord(x,y,6)&&rbank(x,y)<lakeBank(x,y)&&!flooded){pass[k]=1;slow[k]=.42;return}
+    if(onFord(x,y,6)&&rbank(x,y)<lakeBank(x,y)&&!flooded){pass[k]=1;slow[k]=.42;vau[k]=1;return}
+    if(G&&onFord(x,y,6))vau[k]=1;
     pass[k]=0;
   }
   let flooded=false;
@@ -240,15 +252,28 @@ function make(cfg){
   const ROADSPEED=[1,1.05,1.3,1.63];
   const cellOf=(x,y)=>min(gr-1,max(0,floor(y/GS)))*gc+min(gc-1,max(0,floor(x/GS)));
   const speedAt=(x,y)=>{const c=cellOf(x,y);return ROADSPEED[road[c]]*slow[c]};
-  const dry=(x,y)=>bank(x,y)>2||onBridge(x,y,2)||onFord(x,y);
+  const dry=G?(x,y)=>bank(x,y)>2||raso(x,y)||onBridge(x,y,2)||onFord(x,y):(x,y)=>bank(x,y)>2||onBridge(x,y,2)||onFord(x,y);
   // Distância de viagem estimada: em linha reta se não há rio no meio; senão, pelo melhor ponto de travessia.
   const CROSS=crossings();
   function reach(a,b,boat=false){
     const d=hypot(a.x-b.x,a.y-b.y);
     if(landOf(a.x,a.y)!==landOf(b.x,b.y))return boat?(boat===2?d*.95+60:d*1.35+60):d*8;
+    if(G)return desvio(a,b,d);
     if(side(a.x,a.y)===side(b.x,b.y))return d;
     let best=1e9;for(const c of CROSS){if(c.closed)continue;const v=hypot(a.x-c.x,a.y-c.y)+hypot(c.x-b.x,c.y-b.y)+(c.slow-1)*70;if(v<best)best=v}
     return min(best,d*6);
+  }
+  // Mundo novo: em linha reta se nada impede; senão, a distância pela grade a partir do destino, guardada até a passagem mudar.
+  const campos=new Map();let passV=0,camposV=-1;
+  function livreAte(a,b){const n=max(1,Math.ceil(hypot(a.x-b.x,a.y-b.y)/20));for(let k=1;k<n;k++){const t=k/n;if(!pass[cellOf(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)])return false}return true}
+  function campo(c0){
+    let F=campos.get(c0);if(F)return F;F=new Uint16Array(N).fill(65535);F[c0]=0;let L=[c0];const fila=[L];
+    for(let v=0;v<fila.length;v++){L=fila[v];if(!L)continue;for(const c of L){if(F[c]!==v)continue;const p=c%gc,q=floor(c/gc);for(let dq=-1;dq<=1;dq++)for(let dp=-1;dp<=1;dp++){if(!dp&&!dq)continue;const P=p+dp,Q=q+dq;if(P<0||Q<0||P>=gc||Q>=gr)continue;const k=Q*gc+P;if(!pass[k]||dp&&dq&&(!pass[q*gc+P]||!pass[Q*gc+p]))continue;const g=v+(dp&&dq?7:5);if(g<F[k]){F[k]=g;(fila[g]??=[]).push(k)}}}fila[v]=null}
+    if(campos.size>700)campos.delete(campos.keys().next().value);campos.set(c0,F);return F;
+  }
+  function desvio(a,b,d){
+    if(d<34||livreAte(a,b))return d;if(camposV!==passV){campos.clear();camposV=passV}
+    const ca=nearestPass(cellOf(a.x,a.y)),cb=nearestPass(cellOf(b.x,b.y)),F=campos.get(ca),v=F?F[cb]:campo(cb)[ca];return v===65535?d*8:max(d,v*GS/5*.96);
   }
   function segDry(p,q){const n=max(1,Math.ceil(hypot(q.x-p.x,q.y-p.y)/6));for(let k=1;k<n;k++){const t=k/n;if(!dry(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t))return false}return true}
   // Ponto seco mais próximo na direção de quem vem: para pescar numa lagoa fica-se na margem.
@@ -258,7 +283,7 @@ function make(cfg){
     for(let r=10;r<=420;r+=r<60?10:24){
       let best=null,bd=1e9;
       for(let k=0;k<20;k++){const a=k/20*6.2832,x=to.x+cos(a)*r,y=to.y+sin(a)*r*.85;
-        if(x<4||y<4||x>w-4||y>h-4||!(bank(x,y)>6||onBridge(x,y)))continue;
+        if(x<4||y<4||x>w-4||y>h-4||!(bank(x,y)>6||onBridge(x,y)||G&&raso(x,y)))continue;
         const d=hypot(x-from.x,y-from.y)+.6*hypot(x-to.x,y-to.y);if(d<bd){bd=d;best={x,y}}}
       if(best)return best;
     }
@@ -311,7 +336,7 @@ function make(cfg){
   function comps(){
     if(compV===version)return comp;compV=version;comp.fill(-1);let id=0;const st=[];
     for(let k0=0;k0<N;k0++){if(!pass[k0]||comp[k0]>=0)continue;comp[k0]=id;st.push(k0);
-      while(st.length){const c=st.pop(),p=c%gc,q=floor(c/gc);for(let dq=-1;dq<=1;dq++)for(let dp=-1;dp<=1;dp++){const P=p+dp,Q=q+dq;if(P<0||Q<0||P>=gc||Q>=gr)continue;const k=Q*gc+P;if(pass[k]&&comp[k]<0){comp[k]=id;st.push(k)}}}
+      while(st.length){const c=st.pop(),p=c%gc,q=floor(c/gc);for(let dq=-1;dq<=1;dq++)for(let dp=-1;dp<=1;dp++){const P=p+dp,Q=q+dq;if(P<0||Q<0||P>=gc||Q>=gr)continue;const k=Q*gc+P;if(G&&dp&&dq&&(!pass[q*gc+P]||!pass[Q*gc+p]))continue;if(pass[k]&&comp[k]<0){comp[k]=id;st.push(k)}}}
       id++}
     return comp;
   }
@@ -445,7 +470,7 @@ function make(cfg){
     const b=shore(a,b0);
     const d0=hypot(a.x-b.x,a.y-b.y);
     // Perto e sem água no meio: em linha reta. Caso contrário, pela grade.
-    const straight=d0<40&&side(a.x,a.y)===side(b.x,b.y)&&dry((a.x+b.x)/2,(a.y+b.y)/2);
+    const straight=d0<40&&(G?segDry(a,b):side(a.x,a.y)===side(b.x,b.y))&&dry((a.x+b.x)/2,(a.y+b.y)/2);
     const cs=straight?null:cells(a,b,boat);
     // Sem caminho por terra, pontes ou vaus: não há como chegar.
     if(!straight&&!cs)return {p,stuck:true};
@@ -487,34 +512,38 @@ function make(cfg){
   function build(c,lvl=2){if(road[c]>=lvl||!pass[c])return false;road[c]=lvl;version++;cache.clear();return true}
   // Uma ponte construída pelos moradores: as células sobre a água passam a ser transitáveis.
   function addBridge(p0){
-    const p=bridge(typeof p0==='number'?p0:round(p0.y));
+    const p=bridge(typeof p0==='number'||G?p0:round(p0.y));
     for(let q=0;q<gr;q++)for(let c=0;c<gc;c++){const x=c*GS+GS/2,yy=q*GS+GS/2;if(onBridge(x,yy,10)){pass[q*gc+c]=1;slow[q*gc+c]=1}}
-    p.cross={x:p.x,y:p.y,slow:1};CROSS.push(p.cross);version++;cache.clear();return p;
+    passV++;p.cross={x:p.x,y:p.y,slow:1};CROSS.push(p.cross);version++;cache.clear();return p;
   }
   // Ponte que desaba: as células voltam a ser água.
   function removeBridge(p){
-    const j=bridges.indexOf(p);if(j<0)return;bridges.splice(j,1);
+    const j=bridges.indexOf(p);if(j<0)return;bridges.splice(j,1);passV++;
     if(p.cross){const k=CROSS.indexOf(p.cross);if(k>=0)CROSS.splice(k,1)}
-    for(let q=0;q<gr;q++)for(let c=0;c<gc;c++){const x=c*GS+GS/2,yy=q*GS+GS/2;if(abs(yy-p.y)<40&&x>=p.a-20&&x<=p.b+20)setCell(q*gc+c)}
+    for(let q=0;q<gr;q++)for(let c=0;c<gc;c++){const x=c*GS+GS/2,yy=q*GS+GS/2;if(G?hypot(x-p.x,yy-p.y)<p.vao+40:abs(yy-p.y)<40&&x>=p.a-20&&x<=p.b+20)setCell(q*gc+c)}
     version++;cache.clear();
   }
   // ---------- Perguntas sobre o rio (MV-1, #898) ----------
   // Os outros módulos perguntam isto em vez de ler a fórmula river(y): assim o rio pode ter curva, afluente e qualquer direção (cfg.mundo=2).
-  const distRio=(x,y)=>abs(x-river(y));                              // passos até o meio do rio
-  const outraMargem=(p,q)=>side(p.x,p.y)!==side(q.x,q.y);            // há rio entre os dois?
-  const aoLongo=(p,q)=>abs(p.y-q.y);                                  // quanto se anda pela margem de um ponto a outro
+  // No mundo novo o rio é uma rede de trechos; as respostas saem do trecho mais próximo.
+  const eixos=G?G.rios.flatMap(R=>R.pts.filter((p,k)=>k%2===0&&k>1&&k<R.pts.length-2).map((p,k)=>{const j=2*k+2,a=R.pts[j-2]||p,b=R.pts[j+2]||p,g=hypot(b.x-a.x,b.y-a.y)||1;return {x:p.x,y:p.y,r:p.r,nx:-(b.y-a.y)/g,ny:(b.x-a.x)/g}})):[];
+  const distRio=G?(x,y)=>{const t=G.trecho(x,y);return t?t.meio:1e6}:(x,y)=>abs(x-river(y));                              // passos até o meio do rio
+  const outraMargem=G?(p,q)=>{const d=hypot(p.x-q.x,p.y-q.y);return d>50&&reach(p,q)>1.5*d+60}:(p,q)=>side(p.x,p.y)!==side(q.x,q.y);            // há rio entre os dois?
+  const aoLongo=G?(p,q)=>hypot(p.x-q.x,p.y-q.y):(p,q)=>abs(p.y-q.y);                                  // quanto se anda pela margem de um ponto a outro
   const travessias=()=>bridges.concat(fords);
   const travessiaPerto=p=>bridges.some(b=>aoLongo(b,p)<230)||fords.some(f=>aoLongo(f,p)<180);
-  const lugarPonte=p=>{const y=min(h-80,max(80,p.y));return {x:river(y),y}}; // onde quem mora em p faria uma ponte
+  function lugarPonte(p){
+    if(G){let b=null,bv=1e9;for(const e of eixos){if(e.r<MundoAgua.RASO||abs(e.x-p.x)>500)continue;const d=hypot(e.x-p.x,e.y-p.y),v=d+6*e.r;if(d>500||v>=bv||bank(e.x+e.nx*(e.r+12),e.y+e.ny*(e.r+12))<5||bank(e.x-e.nx*(e.r+12),e.y-e.ny*(e.r+12))<5)continue;bv=v;b=e}return b&&{x:round(b.x),y:round(b.y),nx:b.nx,ny:b.ny,vao:b.r+8}}
+    const y=min(h-80,max(80,p.y));return {x:river(y),y}} // onde quem mora em p faria uma ponte
   // Raios que saem do meio do rio para a margem de quem pergunta: ponto do eixo e direção (nx,ny).
-  const beiras=p=>{const L=[];for(const dy of [0,30,-30,60,-60,90,-90]){const y=p.y+dy;if(y<50||y>h-40)continue;const x=river(y);L.push({x,y,nx:p.x>=x?1:-1,ny:0})}return L};
-  const cabeceira=p=>({x:p.x-(p.b-p.a)/2-8,y:p.y});                   // onde se fica para consertar uma ponte
+  const beiras=p=>{if(G)return eixos.filter(e=>e.r>=5&&abs(e.x-p.x)<240&&hypot(e.x-p.x,e.y-p.y)<240).map(e=>{const s=(p.x-e.x)*e.nx+(p.y-e.y)*e.ny>=0?1:-1;return {x:e.x,y:e.y,nx:e.nx*s,ny:e.ny*s,d:hypot(e.x-p.x,e.y-p.y)}}).sort((a,b)=>a.d-b.d).slice(0,14);const L=[];for(const dy of [0,30,-30,60,-60,90,-90]){const y=p.y+dy;if(y<50||y>h-40)continue;const x=river(y);L.push({x,y,nx:p.x>=x?1:-1,ny:0})}return L};
+  const cabeceira=p=>G?{x:round(p.x-p.nx*(p.vao+8)),y:round(p.y-p.ny*(p.vao+8))}:({x:p.x-(p.b-p.a)/2-8,y:p.y});                   // onde se fica para consertar uma ponte
   // Fundo comum novo, num lugar qualquer escolhido por quem o funda.
   function addFund(x,y){const f=place('fire',funds,round(x),round(y));paths.push({x:f.x,y:f.y,rx:22,clearing:true});return f}
   // Cheia: com muita chuva os vaus ficam fundos demais para atravessar.
   function flood(on){
     if(on===flooded)return;flooded=on;
-    for(let k=0;k<N;k++)if(slow[k]<1)pass[k]=on?0:1;
+    passV++;for(let k=0;k<N;k++)if(G?vau[k]&&!onBridge(k%gc*GS+GS/2,floor(k/gc)*GS+GS/2,10):slow[k]<1)pass[k]=on?0:1;
     for(const c of CROSS)if(c.slow>1)c.closed=on;
     version++;cache.clear();
   }
@@ -527,10 +556,11 @@ function make(cfg){
       agua:b<0?'rio':seaBank(x,y)<0?'mar':b<60?'margem':'seco',distRio:Math.round(b),estrada:road[c]||0,passo:+speedAt(x,y).toFixed(2),mata};
   }
   // 'lugares': quanta gente o mapa comporta. Antes se lia o número de cavernas, que deixou de acompanhar a população.
-  const api={lugares:escassas?starts.length:caves.length,cellEnv,w,h,K,trees,funds,caves,starts,camps:[],paths,bridges,fords,flood,isFlooded:()=>flooded,water,decor,bank,river,size,onBridge,onFord,walk,poly,pools,seed:cfg.seed,biome,elev,moist,temp,lakes,
+  const api={lugares:escassas?starts.length:caves.length,cellEnv,w,h,K,trees,funds,caves,starts,camps:[],paths,bridges,fords,flood,isFlooded:()=>flooded,water,decor,bank,river:G?null:river,size:G?null:size,onBridge,onFord,walk,poly,pools,seed:cfg.seed,biome,elev,moist,temp,lakes,
     GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,distRio,outraMargem,aoLongo,travessias,travessiaPerto,lugarPonte,beiras,cabeceira,
     blockAt,nearObstacles:nearOb,resetObstacles:()=>{obIndex=null},
     seaBank,island,islandOf,islands,fresh,near:near_,wet:(x,y)=>near_(x,y,-3),landOf,removeBridge,addFund,anchors,ocean:oceanOn};
+  if(G)Object.assign(api,{novo:G,bioma:G.bioma,relevo:G.relevo,alt:G.alt,deg:G.deg,solo:G.solo,pedregoso:G.pedregoso,bankFundo:G.bankFundo,lagoDe:G.lagoDe,raso,rios:G.rios,plano:G.plano,aviso:G.aviso(anchors),vau});
   return api;
 }
 // Cores de chão de cada bioma: base e manchas.
@@ -547,6 +577,7 @@ const GROUND={
 };
 
 function paint(o){
+  if(o.novo&&typeof MundoPinta!=='undefined')return MundoPinta.paint(o);
   const {w,h,bank,river,size,onBridge}=o,c=document.createElement('canvas');
   c.width=w;c.height=h;
   const ctx=c.getContext('2d',{alpha:false}),r=random(o.seed+'tiles'),i=(a,b)=>floor(r()*(b-a+1))+a;
