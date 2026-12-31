@@ -98,7 +98,7 @@ const Economy = (() => {
   const hand=a=>{const p=packOf(a);const hz=a.mount&&!a.mount.dead&&a.mount.train>=.25?HAND*(.35+.5*a.mount.train)*((a.stock.cr||0)>.5?1.6:1):0;return HAND*(1+1.1*min(1,(a.stock.cr||0)+(a.cave?.stock.cr||0)))+(p?HAND*.55*GOODS[p].aff.pack:0)+hz};
   // Obstáculos: árvores e jazidas perto de onde se quer construir, plantar ou cercar.
   const CLEAR_R={fund:46,shelter:58,cave:30};
-  const DEFAULTS={seed:'abc',fogoAncestral:1,relatoFundo:1,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
+  const DEFAULTS={armasCorpo:0,seed:'abc',fogoAncestral:1,relatoFundo:1,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
     prodS:1,prodG:1,hunting:1,wild:1,docile:1,fertility:1,utility:1,disutility:1,crowding:1,collective:1,spoilage:.08,
     altruism:1,pressure:1,gossip:1,punishment:1,evolve:true,contribution:0,reciprocity:0,protection:0,rho:.62,terms:[],
     fecundity:1,mortality:1,nightDanger:1,fireSpread:1,drift:1,conformity:1,diversity:1,learning:1,specialization:1,groups:[],
@@ -1334,6 +1334,7 @@ const Economy = (() => {
     const m=s.acc,W=s.world;
     let got=0,force=0,obj=t.site;
     a.q=t.q||1;a.lastObj=null;
+    if(typeof ArmasDistancia!=='undefined')ArmasDistancia.noteMelee(s,a,t);
     const free=()=>max(0,hand(a)-load(a.stock));
     if(t.shot){force=t.t;got=t.kind==='hunt'?0:Number(t.shot.hit)}
     else if(TECHKINDS.has(t.kind)){got=Technic.finish(s,a,t)}
@@ -1397,11 +1398,11 @@ const Economy = (() => {
     }else if(t.kind==='hunt'){
       const n=obj;
       if(t.prepaid){got=t.prepaid}
-      else if(n.dead||dist(a,n)>60){a.detail='O animal escapou.';(s.tot??={}).esc=(s.tot.esc||0)+1}
+      else if(n.dead||dist(a,n)>(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,a,t,60):60)){a.detail='O animal escapou.';(s.tot??={}).esc=(s.tot.esc||0)+1}
       else{
         m.hunts++;(s.tot??={}).hunts=(s.tot.hunts||0)+1;
         const spear=typeof ArmasDistancia!=='undefined'&&ArmasDistancia.on(s)?toolTier(a,'spear'):huntTier(a,s);
-        const hunters=s.agents.filter(b=>b!==a&&!b.dead&&b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work'&&dist(b,n)<=60);
+        const hunters=s.agents.filter(b=>b!==a&&!b.dead&&b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work'&&dist(b,n)<=(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,b,b.task,60):60)&&(typeof ArmasDistancia==='undefined'||!ArmasDistancia.closeOn(s)||!b.task.shot));
         const q=1+hunters.length;
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
         force=t.t;
@@ -1514,7 +1515,7 @@ const Economy = (() => {
       const spear=tierMult(toolTier(a,'spear'));
       const q=1+crewOf(s,obj,'raid');
       const pw=raidPower(a,t.t,spear)*sqrt(q)*(a.army!=null&&typeof Exercito!=='undefined'?Exercito.power(s,a):1);
-      const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>85);
+      const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,a,t,85):85));
       const chance=escaped?0:success(pw,typeof FlechaFogo!=='undefined'?FlechaFogo.apply(s,a,obj,resistance(s,obj,a)):resistance(s,obj,a));
       const loot=s.rng()<chance?draw(obj.stock,t.r,min(free(),raidPower(a,t.t,spear)*3.15)):0;
       got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;if(typeof CombateVisual!=='undefined')CombateVisual.loot(s,a,obj,t.r,loot);

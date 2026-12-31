@@ -3,6 +3,9 @@ const ArmasDistancia=(()=>{
   'use strict';
   const KINDS=new Set(['municao','recolherCaca','recolherDardo']);
   const on=s=>s.cfg.armasDistancia!==0;
+  const closeOn=s=>on(s)&&s.cfg.armasCorpo===1;
+  // A lança alcança além do corpo; a mão exige contato quase direto.
+  const meleeRange=(s,a,t,base)=>closeOn(s)&&t?.site&&(t.kind==='hunt'||t.kind==='assault'||t.kind==='raid'&&t.site.kind==='agent')?Math.min(base,s.econ.toolTier(a,'spear')>0?30:20):base;
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
   const types={bow:{range:130,speed:18,batch:5,w:.5,s:.15},dart:{range:85,speed:12,batch:2,w:.4,s:0}};
@@ -18,7 +21,12 @@ const ArmasDistancia=(()=>{
     return equipped(s,a);
   }
   function range(s,a,t,base){
-    const k=weapon(s,a,t);return k?Math.max(base,types[k].range):base;
+    const k=weapon(s,a,t);return k?Math.max(meleeRange(s,a,t,base),types[k].range):meleeRange(s,a,t,base);
+  }
+  function noteMelee(s,a,t){
+    if(!closeOn(s)||!t?.site||t.site.dead||t.shot||!['hunt','assault','raid'].includes(t.kind)||t.kind==='raid'&&t.site.kind!=='agent')return;
+    if(dist(a,t.site)>meleeRange(s,a,t,85))return;
+    a.weaponUsed=s.econ.toolTier(a,'spear')>0?'spear':null;a.weaponUsedUntil=s.frame+8;
   }
   function options(s,a,ctx){
     if(!on(s))return;
@@ -152,6 +160,6 @@ const ArmasDistancia=(()=>{
 
   }
   function death(s,a){if(!on(s)||!a.municao)return;for(const k of Object.keys(types))if(round(a,k)){count(s,'municaoPerdida_'+k,round(a,k));a.municao[k]=0}}
-  return {on,death,equipped,weapon,range,launch,frame,perceivedAttack,options,label,finish,KINDS};
+  return {on,closeOn,meleeRange,noteMelee,death,equipped,weapon,range,launch,frame,perceivedAttack,options,label,finish,KINDS};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'ArmasDistancia',ordem:100,mod:ArmasDistancia});

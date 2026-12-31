@@ -225,7 +225,7 @@ const Combate = (() => {
     if (!on(s) || a.dead || !isAttack(t) || t.prepaid) return;
     const state = a.combat?.opponent === t.site ? a.combat : engagement(s, a, t.site, 'attacker', t);
     state.rounds++; state.roundPending = true;
-    if (!t.shot&&t.site.kind === 'agent' && !t.site.dead && dist(a, t.site) <= 85) noteHit(s, t.site, a);
+    if (!t.shot&&t.site.kind === 'agent' && !t.site.dead && dist(a, t.site) <= (typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,a,t,85):85)) noteHit(s, t.site, a);
     count(s, 'combatRounds');
   }
   function busy(s, a) {

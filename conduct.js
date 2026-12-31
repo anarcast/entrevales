@@ -389,7 +389,7 @@ const Conduct = (() => {
   }
   function finish(s,a,t){
     const v=t.site;
-    if(v.dead||dist(a,v)>80){a.detail=v.dead?'O alvo já tinha morrido.':v.name+' escapou.';return 0}
+    if(v.dead||dist(a,v)>(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,a,t,80):80)){a.detail=v.dead?'O alvo já tinha morrido.':v.name+' escapou.';return 0}
     fight(s,a,v,t.why,t.lethal);
     if(t.why!=='defense')Social.raided(s,a,v,v,0);
     if(t.why==='grudge')a.grudge.set(v.id,(a.grudge.get(v.id)||0)*.4);

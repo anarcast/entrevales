@@ -38,7 +38,7 @@ const MenuFamilias=(()=>{
       'fogueiras=Fogueiras|fogoAncestral=Fogueira ancestral com continuidade|valorFogueira=Valor de fazer fogueira|fogSpark=Faísca por minuto|hearthRepel=Repelir feras com fogo|fireTactics=Uso tático do fogo|fireLevels=Intensidade de incêndio|aceiro=Aceiros|fumaca=Fumaça em abrigos|fireSanctions=Sanções por incêndio|arsonTrial=Julgamento por incêndio|arsonNash=Ameaça de incêndio em negociação|warFireReform=Incêndio em guerra|firePacts=Pactos sobre fogo|wergeldFogo=Reparação por morte no fogo|flechaFogo=Flechas incendiárias|fireSkill=Saber acender fogo|velas=Velas e luz'],
     ['combate','Caça, agressão e defesa','Desliga combate reativo, disparos reais e os golpes rápidos. A violência básica continua sujeita às demais regras.',
       'reactiveCombat armasDistancia fastStrike',
-      'reactiveCombat=Reação imediata ao ataque|animCombate=Animações de combate|armasDistancia=Arcos e dardos reais|fastStrike=Golpe rápido|golpeEsforco=Esforço de golpes seguidos|cacaMansa=Reação à presa mansa|fugaFolga=Distância para encerrar fuga|raidOpp=Oportunidade de saque|primeiroGolpe=Primeiro golpe numa agressão|carryRisk=Risco por carga durante fuga'],
+      'reactiveCombat=Reação imediata ao ataque|animCombate=Animações de combate|armasDistancia=Arcos e dardos reais|armasCorpo=Alcance físico de mão e lança|fastStrike=Golpe rápido|golpeEsforco=Esforço de golpes seguidos|cacaMansa=Reação à presa mansa|fugaFolga=Distância para encerrar fuga|raidOpp=Oportunidade de saque|primeiroGolpe=Primeiro golpe numa agressão|carryRisk=Risco por carga durante fuga'],
     ['guerra','Guerra, patrulha e diplomacia','Desliga exércitos, campanhas, mobilização e diplomacia organizada.',
       'exercito campanha modoGuerra diplomacia',
       'exercito=Exércitos|animExercito=Animações de exércitos|animMarcas=Marcas de acontecimentos e sons locais|campanha=Campanhas militares|modoGuerra=Mobilização de guerra|diplomacia=Diplomacia|warFear=Medo de guerra|warVote=Voto sobre guerra|patrolVote=Voto de patrulha|truceBloodLock=Trégua e dívida de sangue|bloodLock=Dívida de sangue|ports=Portos de comércio|portChoke=Bloqueio de porto|sancoes=Sanções entre povos|groupLandGuard=Guarda de terras do grupo|vigiaMutua=Vigília mútua|vigiaBens=Vigiar bens|torre=Torres de vigia|protection=Protecao mutua inicial'],
@@ -99,7 +99,7 @@ const MenuFamilias=(()=>{
     fireLevels:[1,0,3,.1],arsonTrial:[1,0,3,.1],clayIdea:[1,0,3,.1],cozerIdea:[1,0,3,.1],
     vasoIdea:[1,0,3,.1],kilnPull:[1,0,3,.1],kilnIdea:[1,0,3,.1],careWage:[1,0,3,.1],contribution:[0,0,1,.05],reciprocity:[0,0,1,.05],protection:[0,0,1,.05]
   };
-  const zero=new Set(['adicoExcuse','coSleep','planAggregate','knowledgeZero','cavernaPosse','cavernasEscassas','noBoosts']);
+  const zero=new Set(['adicoExcuse','coSleep','planAggregate','knowledgeZero','cavernaPosse','cavernasEscassas','armasCorpo','noBoosts']);
   const bool=new Set(['fenceFund','planAggregate','noBoosts']);
   const internal={profiles:'Perfis de partida',groups:'Grupos de partida',spawns:'Pontos de partida',terms:'Normas de partida',
     fundRules:'Mapa de regras por fundo',fundOff:'Controle experimental de fundos',dbgDebt:'Diagnóstico interno',dbgInstall:'Diagnóstico interno',
