@@ -251,6 +251,7 @@ const Conselhos = (() => {
       if (old === 'plano' && C.planner != null) { C.planner = null; C.entrenched = false }
       if (win === 'plano') { C.planner = ctx.cand?.id ?? null; C.tenure = 0; C.skimmed = 0; St.overloadAtPlano.push(+C.load.toFixed(2)) }
       if (win === 'fichas') for (const a of ms) if (!C.tokens.has(a.id)) C.tokens.set(a.id, 0);
+      if (typeof FundoMostra !== 'undefined') FundoMostra.anota(s, C, { bem: null, regime: win, antes: old, por: present[0].id, votantes: present.length, adotado: true });
       const pl = win === 'plano' && ctx.cand ? ' · planejador: ' + ctx.cand.name : '';
       event(s, present[0], 'Assembleia do fundo ' + f.id + ' (' + present.length + ' de ' + ms.length + ' membros) trocou ' + NOME[old] + ' por ' + NOME[win] + pl + '.');
     }
@@ -284,6 +285,7 @@ const Conselhos = (() => {
       St.trialsAdopted=(St.trialsAdopted||0)+1;
       St.to[x.regime]++;St.switches++;
     }else St.trialsAbandoned=(St.trialsAbandoned||0)+1;
+    if(typeof FundoMostra!=='undefined')FundoMostra.anota(s,C,{bem:x.good,regime:x.regime,antes:x.current,por:x.by,delegado:x.delegated,votantes:x.voters,ganho:gain,adotado:accepted});
     const results=C.trialResults??={};
     const old=results[x.regime]||{n:0,gain:0};
     results[x.regime]={n:old.n+1,gain:(old.gain*old.n+gain)/(old.n+1)};
@@ -327,7 +329,7 @@ const Conselhos = (() => {
     if(!winner)return;
     const key=winner.good+':'+winner.regime;
     (C.goodTrials??={})[key]=(C.goodTrials[key]||0)+1;
-    C.trial={...winner,by:voters[0].id,delegated:!!delegated,until:s.frame+6*FPM,cost:meeting,
+    C.trial={...winner,by:voters[0].id,delegated:!!delegated,voters:voters.length,until:s.frame+6*FPM,cost:meeting,
       baseline:Object.fromEntries(K.map(k=>[k,goodOutcome(f,C,ms,k)]))};
     const St=s.cons.stats;
     St.trials=(St.trials||0)+1;St.assemblies++;St.votes+=voters.length;
