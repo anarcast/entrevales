@@ -13,13 +13,15 @@ function mundo(extra = {}) {
 const anda = (s, min, f) => { for (let i = 0; i < min * 120; i++) { E.advance(s); f?.(); if (s.frame % 120 === 0) err = Math.max(err, Math.abs(s.stats.error || 0)) } };
 const poe = (x, c) => { x.x = x.px = c.x; x.y = x.py = c.y; x.task = null; x.queue.length = 0 };
 const entra = (s, b, c) => { b.cave = c; poe(b, c); b.task = { kind: 'sleep', phase: 'work', site: c, elapsed: 0, dur: 1e4, t: 0 }; Dentro.frame(s); assert.equal(b.dentro?.caverna, c) };
+// Desde a CV-2 (#370) só reivindica quem está na caverna, já esteve e a preparou.
+const posse = (a, c) => { a.boca = c; a.cavePresence = new Map([[c.uid, 5]]); a.cavePrepared = new Map([[c.uid, 2]]) };
 const ctx = o => ({ V: { s: .2, f: 1, g: 1 }, food: 3, work: t => .3 * t, travel: () => .1, access: () => ({ chance: 1, cost: 0, resist: 0 }), consider: (t, v) => { if (v > 0) o.push([t.kind, t.motivo, v]) } });
 const opcoes = (s, a) => { const o = []; a.tampaAt = 0; T.options(s, a, ctx(o)); return o };
 // 1. Motivos: urso perto de casa, bens guardados, inimigo; cada um sai da situação e some sem ela.
 const achados = new Set();
 { const { s, c, a } = mundo(); s.econ.produce(s, a, 's', 3); poe(a, c); assert(!opcoes(s, a).length, 'sem motivo não tampa');
   c.status = 'hibernating'; a.cave.x = c.x + 200; a.cave.y = c.y; for (const [, m] of opcoes(s, a)) achados.add(m); assert(achados.has('urso')); c.status = null }
-{ const { s, c, a } = mundo(); s.econ.produce(s, a, 's', 3); poe(a, c); Social.claim(s, a, c, 6); a.threat = .6; s.econ.produce(s, a, 'g', 3); c.stock.g += s.econ.draw(a.stock, 'g', 3);
+{ const { s, c, a } = mundo(); s.econ.produce(s, a, 's', 3); poe(a, c); posse(a, c); Social.claim(s, a, c, 6); a.boca = null; a.threat = .6; s.econ.produce(s, a, 'g', 3); c.stock.g += s.econ.draw(a.stock, 'g', 3);
   assert.equal(Social.owner(s, c)?.id, a.id); for (const [, m] of opcoes(s, a)) achados.add(m); assert(achados.has('esconder')) }
 { const { s, c, a, b } = mundo(); s.econ.produce(s, a, 's', 3); b.cave = c; poe(a, c); a.solidarity = .3; a.boldness = .8; assert(!opcoes(s, a).length); a.grudge.set(b.id, 5); for (const [, m] of opcoes(s, a)) achados.add(m); assert(achados.has('negar')) }
 // 2. Tampar com gente dentro: fica preso, culpa, cava, sai; tudo volta e o livro fecha.
