@@ -17,12 +17,14 @@ var Efeitos = (() => {
     const golpeados = new Map(), atacantes = new Map(), pares = new Map(), corpos = [], martelos = new Map(), tiros = [];
     // Convívio (AN-9, #672): no máximo um sinal por pessoa; d = {tipo, de, em, x0, y0, x1, y1}.
     const atos = new Map();
-    const DURA = { troca: 1100, dadiva: 1200, tributo: 1200, conversa: 900, confusa: 1100, pacto: 1500, voto: 1600, ensino: 1400, rito: 1500 };
+    const DURA = { troca: 1100, dadiva: 1200, tributo: 1200, conversa: 900, confusa: 1100, pacto: 1500, voto: 1600, ensino: 1400, rito: 1500, credito: 1300, recusa: 1200, rompido: 1500, uniao: 1500, nasce: 1800, luto: 2200 };
     function ato(d, now) {
       if (!teto() || !DURA[d.tipo] || ![d.x0, d.y0, d.x1, d.y1].every(Number.isFinite)) return;
       const antes = atos.get(d.de);
       // Um balão de fala não cobre uma troca em andamento.
       if (antes && now - antes.t0 < DURA[antes.tipo] && (d.tipo === 'conversa' || d.tipo === 'confusa') && antes.tipo !== 'conversa') return;
+      // A troca paga com marca é mostrada como crédito, não duas vezes.
+      if (d.tipo === 'troca') for (const id of [d.de, d.em]) { const c = atos.get(id); if (c?.tipo === 'credito' && (c.em === d.de || c.em === d.em) && now - c.t0 < DURA.credito) return }
       atos.set(d.de, { ...d, t0: now }); if (atos.size > 160) atos.delete(atos.keys().next().value);
     }
     // Cada ato tem forma e movimento próprios: troca vai e volta, dádiva sobe um laço num sentido, tributo desce moeda ao chefe.
@@ -41,6 +43,13 @@ var Efeitos = (() => {
         else if (d.tipo === 'voto') { const x = d.x0 - 3, y = d.y0 - 30 - (d.sim ? 6 * Math.min(1, f * 3) : 0); r(x - 1, y - 1, 8, 10, '#3b2f20'); r(x, y, 6, 4, d.sim ? '#8fd36a' : '#e0604a'); r(x + 2, y + 4, 2, 4, '#e8b48c'); if (d.sim) r(x, y - 3, 1, 3, '#e8b48c'), r(x + 2, y - 4, 1, 4, '#e8b48c'), r(x + 4, y - 3, 1, 3, '#e8b48c') }
         else if (d.tipo === 'ensino') { const p = em(f), q = em(Math.max(0, f - .18)); r(p.x - 2, p.y - 2, 4, 4, '#fff0a0'); r(q.x - 1, q.y - 1, 2, 2, '#ffd35a'); r(d.x0 - 5, d.y0 - 30, 10, 7, '#3b2f20'); r(d.x0 - 4, d.y0 - 29, 3, 5, '#fff8e6'); r(d.x0 + 1, d.y0 - 29, 3, 5, '#fff8e6') }
         else if (d.tipo === 'rito') { const y = d.y0 - 30, b = Math.floor(f * 8) % 2; r(d.x0 - 4, y + 4, 8, 3, '#3b2f20'); r(d.x0 - 3, y - 1 - b, 6, 6 + b, '#ff8a3c'); r(d.x0 - 1, y + 1, 2, 3, '#fff0a0'); r(d.x0 - 8, y - 4 - b * 2, 2, 2, '#fff0a0'); r(d.x0 + 6, y - 6 + b * 2, 2, 2, '#fff0a0') }
+        // Crédito: o bem vem e a marca riscada vai no lugar do outro bem. Recusa: palma à frente. Pacto quebrado: o nó se parte.
+        else if (d.tipo === 'credito') { const p = em(f), q = em(1 - f); r(p.x - 4, p.y - 3, 8, 7, '#3b2f20'); r(p.x - 3, p.y - 2, 6, 5, '#c9a27a'); r(p.x - 2, p.y - 1, 1, 3, '#3b2f20'); r(p.x, p.y - 1, 1, 3, '#3b2f20'); r(p.x + 2, p.y - 1, 1, 3, '#3b2f20'); r(q.x - 3, q.y + 4, 6, 6, '#3b2f20'); r(q.x - 2, q.y + 5, 4, 4, '#8fd3ff') }
+        else if (d.tipo === 'recusa') { const l = d.x1 < d.x0 ? -1 : 1, x = d.x0 + l * 11 - 3, y = d.y0 - 24; r(x - 1, y - 4, 8, 11, '#3b2f20'); for (let i = 0; i < 3; i++) r(x + i * 2, y - 3, 1, 4, '#e8b48c'); r(x, y, 6, 6, '#e8b48c'); r(x + 3 + l * 7, y - 2, 2, 7, '#e0604a') }
+        else if (d.tipo === 'rompido') { const x = d.x0, y = d.y0 - 30, k = 7 * Math.max(0, f - .25); r(x - 9 - k, y - 1, 9, 5, '#3b2f20'); r(x - 8 - k, y, 7, 3, '#d9b36a'); r(x + k, y - 1 + k, 9, 5, '#3b2f20'); r(x + 1 + k, y + k, 7, 3, '#d9b36a'); if (f > .25) { r(x - 1, y - 6, 2, 3, '#e0604a'); r(x - 5, y - 5, 2, 2, '#e0604a'); r(x + 3, y - 5, 2, 2, '#e0604a') } }
+        else if (d.tipo === 'uniao') { const x = (d.x0 + d.x1) / 2, y = (d.y0 + d.y1) / 2 - 28 - 8 * f; for (const [a, b] of [[-7, 2], [3, -2]]) { r(x + a - 1, y + b - 1, 9, 7, '#3b2f20'); r(x + a, y + b, 3, 3, '#ff5f7e'); r(x + a + 4, y + b, 3, 3, '#ff5f7e'); r(x + a + 1, y + b + 2, 5, 2, '#ff5f7e'); r(x + a + 3, y + b + 4, 1, 1, '#ff5f7e') } }
+        else if (d.tipo === 'nasce') { const x = d.x0 - 5, y = d.y0 - 31 - 2 * Math.sin(f * 12); r(x - 1, y - 1, 12, 9, '#3b2f20'); r(x, y, 10, 7, '#fff8e6'); r(x + 1, y + 1, 4, 4, '#e8b48c'); r(x + 6, y + 1, 3, 5, '#8fd3ff'); r(x + 4, y - 6, 2, 3, '#fff0a0') }
+        else if (d.tipo === 'luto') { const x = d.x0 - 3, y = d.y0 - 30 + 3 * Math.min(1, f * 3); r(x - 1, y - 1, 8, 6, '#3b2f20'); r(x, y, 6, 4, '#7d8794'); r(x + 1 + 2 * (Math.floor(f * 6) % 2), y + 6 + (f * 18) % 5, 2, 2, '#8fd3ff') }
         else { const x = d.x0 - 8, y = d.y0 - 34; r(x - 1, y - 1, 18, 11, '#3b2f20'); r(x, y, 16, 9, '#fff8e6'); r(x + 4, y + 10, 3, 3, '#3b2f20');
           if (d.tipo === 'confusa') { r(x + 6, y + 1, 4, 1, '#b3432b'); r(x + 9, y + 2, 1, 2, '#b3432b'); r(x + 7, y + 4, 2, 1, '#b3432b'); r(x + 7, y + 6, 2, 2, '#b3432b') }
           else for (let i = 0; i < 3; i++) r(x + 3 + i * 4, y + 4, 2, 2, '#3b2f20') }

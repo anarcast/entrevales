@@ -1156,6 +1156,7 @@ const Social = (() => {
     if(Life.fertile(s,f)&&Life.fertile(s,m)&&Life.conceive(s,f,m)){
       txt=s.rng()<.35?f.name+' engravidou.':'';
     }
+    if(s.visualOn)s.visual('ato',{tipo:'uniao',de:f.id,em:m.id,x0:f.x,y0:f.y,x1:m.x,y1:m.y});
     s.emit('love',f.id,txt,1,(f.x+m.x)/2,(f.y+m.y)/2);
     return true;
   }
@@ -1980,6 +1981,7 @@ const Social = (() => {
         s.tokens.push(tok);a.tokens.push(tok);if(typeof UnidadeConta!=='undefined')UnidadeConta.issued(s,tok,b,a);}
       s.acc.flows.credit+=got;s.acc.issued++;s.acc.credIssueV=(s.acc.credIssueV||0)+got;s.acc.credIssuedNominal=(s.acc.credIssuedNominal||0)+q2;
       text=b.name+' recebeu '+fmt(got)+' de '+s.econ.GOODS[r1].name+' de '+a.name+' e deixou uma marca valendo '+(tok.unit?UnidadeConta.text(s,tok.unit):fmt(q2)+' em comida')+'.';
+      if(s.visualOn)s.visual('ato',{tipo:'credito',de:b.id,em:a.id,x0:b.x,y0:b.y,x1:a.x,y1:a.y});
       s.emit('credit',b.id,s.rng()<.6?text:'',q2);text='';
     }
     tie(a,b,.25);observe(s,a,b.id,true,.3);observe(s,b,a.id,true,.3);
@@ -2086,6 +2088,7 @@ const Social = (() => {
     if(typeof Heredit!=='undefined'&&Heredit.refuses(s,a,b)){if((s.cfg.boycottMate??1)>0&&a.sex!==b.sex&&a.adult&&b.adult)mating(s,a,b);return}
     if(boycotted(a,b)||boycotted(b,a)){
       record(s,boycotted(a,b)?a:b,'boycott');s.acc.punish++;
+      if(s.visualOn){const x=boycotted(a,b)?a:b,y=x===a?b:a;s.visual('ato',{tipo:'recusa',de:x.id,em:y.id,x0:x.x,y0:x.y,x1:y.x,y1:y.y})}
       if(s.rng()<.3)s.emit('punish',a.id,(boycotted(a,b)?a.name+' recusou negociar com '+b.name:b.name+' recusou negociar com '+a.name)+' por causa da má fama.',0,(a.x+b.x)/2,(a.y+b.y)/2);
       // A má fama fecha a negociação (troca, pacto), não a intimidade: se deitar ou não com quem se tem por trapaceiro é decidido
       // em mateUtility, que já desconta o trapaceiro. Sem isto, a má fama que só cresce corta cada vez mais encontros antes do
@@ -2465,6 +2468,7 @@ const Social = (() => {
           if(!hid&&!p.misunderstood)observe(s,partner,a.id,false,1);
           s.acc.violations++;if(!hid)Polity.offense(s,a,partner,a);
           if(!hid)grudge(partner,a.id,.5);
+          if(!hid&&!p.misses&&s.visualOn)s.visual('ato',{tipo:'rompido',de:a.id,em:partner.id,x0:a.x,y0:a.y,x1:a.x,y1:a.y});
           if(!p.misses)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' rompeu a promessa '+(isIndividual(p)?'a '+partner.name:'do acordo entre '+sideName(s,p,'a')+' e '+sideName(s,p,'b'))+'.'});
           if(!hid){settleClause(p,side,c,a.id,false);if(typeof Tecnicas!=='undefined')Tecnicas.aperto(s,repOf(s,p,side==='a'?'b':'a'),'calote')}
         }
