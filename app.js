@@ -851,13 +851,13 @@ function describe(o,dica=false){
     const trial=CC&&!mostra&&sim.cfg.regimePorBem!==0&&!CC.forced&&CC.trial?
       line('Experimento em andamento',(Economy.GOODS[CC.trial.good]?.name||CC.trial.good)+' · '+Conselhos.NOME[CC.trial.regime]+' · '+Math.max(0,Math.ceil((CC.trial.until-sim.frame)/120))+' min'):'';
     return {head:`<h3>${mark('build')} Fundo comum ${o.id+1}</h3>`,
-    body:`${line('Pessoas ligadas a ele',linked)}${cons}${goodCoord}${trial}<p class="subtle">A ligação vem de depósitos, ajuda na construção, pactos e de conviver com quem o usa.</p>
+    body:`${!dica&&typeof QuadroFundo!=='undefined'?QuadroFundo.painel(sim,o):''}${line('Pessoas ligadas a ele',linked)}${cons}${goodCoord}${trial}<p class="subtle">A ligação vem de depósitos, ajuda na construção, pactos e de conviver com quem o usa.</p>
     ${line('Abrigo coletivo',o.shelter?'nível '+o.shelter+' · '+sleeping+' dormindo agora':'não há')}
     ${o.shelter<Economy.SHELTER_UP.length?`<p class="subtle">Próxima melhoria: madeira ${fmt(o.sprog.w)}/${Economy.SHELTER_UP[o.shelter].w} · pedra ${fmt(o.sprog.s)}/${Economy.SHELTER_UP[o.shelter].s} · trabalho ${fmt(o.sprog.h)}/${Economy.SHELTER_UP[o.shelter].h} h</p>`:''}
     <p class="subtle">À noite, protege mais quanto mais gente dorme ali e quanto mais gente vigia.</p>
     ${line('Conchas oferecidas',fmt(o.offerings||0))}
     ${typeof Descontos!=='undefined'?Descontos.texto(sim,o).map(d=>line('Separa '+Math.round(100*d.parte)+'%: '+d.nome,fmt(d.tem,1)+' guardado · '+d.votos+' votos')).join(''):''}
-    ${typeof Objetivos!=='undefined'?Objetivos.texto(sim,o).map(x=>line(x[0],esc(x[1]))).join(''):''}
+    ${typeof Objetivos!=='undefined'&&!(typeof QuadroFundo!=='undefined'&&QuadroFundo.on(sim)&&!dica)?Objetivos.texto(sim,o).map(x=>line(x[0],esc(x[1]))).join(''):''}
     ${typeof Cabeca!=='undefined'?Cabeca.texto(sim,o).map(x=>line(x[0],x[1])).join(''):''}
     ${typeof Faixa!=='undefined'?Faixa.texto(sim,o,fmt).map(x=>line(x[0],x[1])).join(''):''}
     ${typeof FundoVivido!=='undefined'&&o.meta?line('Reserva combinada',fmt(o.meta.porPessoa,1)+' de comida por pessoa · '+o.meta.sim+' de '+o.meta.votos+' votos'):''}
