@@ -35,7 +35,9 @@ const Cavalaria = (() => {
       if(grain<.4)continue;
       // Vale pelo que o cavalo treinado dá: caminhar menos, carregar mais, puxar carroça.
       const cart=((a.stock.cr||0)+(a.cave.stock.cr||0))>.5?.35:0;
-      const v=1.5+.9*(1-tr)+.35*(a.strategy?.explore??.5)+cart+.25*min(1,(a.tech?.size||0)/5)-.5*(ctx.V.f||.3)-ctx.work(.5)-.4*ctx.travel(h);
+      // O cavalo só vira montaria treinado: o treino leva a parte que falta (1−treino) do mesmo ganho de montar que a domesticação já conta (2,4 + .8·explorar, economy.js). cfg.treinoValor=0 volta ao valor antigo.
+      const monta=s.cfg.treinoValor===0?0:(2.4+.8*(a.strategy?.explore??.5))*(1-tr);
+      const v=1.5+monta+.9*(1-tr)+.35*(a.strategy?.explore??.5)+cart+.25*min(1,(a.tech?.size||0)/5)-.5*(ctx.V.f||.3)-ctx.work(.5)-.4*ctx.travel(h);
       ctx.consider({kind:'trainhorse',site:h,t:.5},v);
     }
   }
