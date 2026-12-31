@@ -161,7 +161,7 @@ const Comportamento=(()=>{
     const legitimacy=entity.legit??(kind==='fund'?Conselhos.of(s,entity)?.cohesion??.5:.5);
     const sacred=[...(s.temples||[]),...(s.works||[])].filter(o=>!o.dead&&dist(o,site)<350&&Conduct.sacraKey(o)&&members.some(a=>Reify.has(s,a,Conduct.sacraKey(o))));
     const sacredIds=new Set([...(entity.side?.goals?.sacraProtection?.ids||(Array.isArray(entity.goals)?entity.goals.find(x=>x.strategic&&x.kind==='sacraProtection')?.ids:null)||[]),...sacred.map(o=>o.uid)]);
-    const G={solvency:{target:1.5*members.length,current:reserve},
+    const G={solvency:{target:(kind==='fund'&&typeof FundoVivido!=='undefined'?FundoVivido.metaPorPessoa(s,entity):1.5)*members.length,current:reserve},
       infrastructure:{target:max(1,members.length/3),current:roads},
       legitimacy:{target:.6,current:legitimacy},sacraProtection:{ids:[...sacredIds],target:sacredIds.size,current:sacred.filter(o=>!o.dead).length}};
     if(kind==='group'){
@@ -201,7 +201,8 @@ const Comportamento=(()=>{
       if(G.legitimacy&&G.legitimacy.current<G.legitimacy.target&&['gift','rite','plaza','repay'].includes(o.kind))v=max(v,.08);
       if(G.sacraProtection&&G.sacraProtection.current<G.sacraProtection.target&&['guard','extinguish','build'].includes(o.kind))v=max(v,.1);
     }
-    return v*(a.vAvg??1);
+    const puxa=typeof FundoVivido!=='undefined'?FundoVivido.puxa(s,a,o):0;
+    return max(v*(a.vAvg??1),puxa);
   }
   function blockSkim(s,f,C,P){
     if(!on(s))return false;
