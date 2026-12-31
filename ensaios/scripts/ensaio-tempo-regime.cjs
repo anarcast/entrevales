@@ -23,8 +23,8 @@ if (!+liga) { ok(!s.tempoRegime && !s.agents.some(a => a.trVida || a.trMin || a.
   a.trObras = { ok: 2, ruim: 0, f: s.frame }; const c = T.confia(s, a, .6, 1); ok(c > .6 && c <= 1, 'obra pronta não pesou'); a.trObras.f -= 480 * 120; ok(Math.abs(T.confia(s, a, .6, 1) - .6) < .01, 'a lembrança não passa');
   // Obra de dois que para por doze minutos decepciona os dois, uma vez; se depois fica pronta, devolve a confiança.
   const [p, q] = s.agents.filter(x => x.adult && !x.dead), w = { uid: 'Wteste', type: 'moinho', builders: new Map([[p.id, 1], [q.id, 1]]), done: false, prog: { h: 1 }, paid: {}, level: 0 }, f0 = s.frame, antes = { p: p.trObras, q: q.trObras };
-  p.trObras = q.trObras = null; s.works.push(w); T.minute(s); s.frame += 6 * 120; T.minute(s); ok(!p.trObras, 'desistiu cedo demais'); s.frame += 6 * 120; T.minute(s); s.frame += 120; T.minute(s); ok(p.trObras?.ruim === 1 && q.trObras?.ruim === 1, 'obra parada não decepcionou uma vez: ' + JSON.stringify(p.trObras));
-  w.done = true; T.minute(s); ok(p.trObras.ok === 1 && p.trObras.ruim < 1, 'obra pronta não devolveu a confiança'); s.works.splice(s.works.indexOf(w), 1); T.minute(s); s.frame = f0; p.trObras = antes.p; q.trObras = antes.q;
+  p.trObras = q.trObras = null; const real = [s.works, s.wat, s.trObras]; s.works = [w]; s.wat = null; s.trObras = null; T.minute(s); s.frame += 6 * 120; T.minute(s); ok(!p.trObras, 'desistiu cedo demais'); s.frame += 6 * 120; T.minute(s); s.frame += 120; T.minute(s); ok(p.trObras?.ruim === 1 && q.trObras?.ruim === 1, 'obra parada não decepcionou uma vez: ' + JSON.stringify(p.trObras));
+  w.done = true; T.minute(s); ok(p.trObras.ok === 1 && p.trObras.ruim < 1, 'obra pronta não devolveu a confiança'); [s.works, s.wat, s.trObras] = real; s.frame = f0; p.trObras = antes.p; q.trObras = antes.q;
   // Voto: a mesma prova, julgada por vidas que melhoraram, pioraram ou só gastaram mais tempo.
   const f = s.world.funds.filter(f => f.built && K.of(s, f)).sort((x, y) => K.of(s, y).mem.size - K.of(s, x).mem.size)[0], C = f && K.of(s, f);
   if (!C || C.mem.size < 3) ok(false, 'sem fundo com três membros para a cena'); else {
