@@ -605,6 +605,7 @@ const Conselhos = (() => {
       if (!f.built) continue;
       const C = C0(s, f), ms = members(s, f);
       C.mem = new Set(ms.map(a => a.id));
+      const votam = typeof Pertencer !== 'undefined' ? Pertencer.votam(s, f, C, ms) : ms; // OR-22: quem ainda não foi aceito usa, mas não vota
       C.hist.push({ ...f.stock }); if (C.hist.length > 12) C.hist.shift();
       // Participações em depósitos e retiradas (base do "afetado" e do carona).
       let dT = 0, wT = 0;
@@ -642,9 +643,9 @@ const Conselhos = (() => {
       const trialMode=experimentsOn(s,C);
       if(trialMode){
         trialEnd(s,f,C,ms);
-        revisa(s,f,C,ms);
-        if((s.tick+f.id)%4===0)trialAssembly(s,f,C,ms);
-      }else if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, ms);
+        revisa(s,f,C,votam);
+        if((s.tick+f.id)%4===0)trialAssembly(s,f,C,votam);
+      }else if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, votam);
       St.regimeMin[C.regime]++;
       // Regimes ativos
       const tokenKeys=regimeKeys(s,f,C,ms,'fichas');
