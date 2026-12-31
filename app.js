@@ -856,6 +856,7 @@ function describe(o,dica=false){
     ${o.shelter<Economy.SHELTER_UP.length?`<p class="subtle">Próxima melhoria: madeira ${fmt(o.sprog.w)}/${Economy.SHELTER_UP[o.shelter].w} · pedra ${fmt(o.sprog.s)}/${Economy.SHELTER_UP[o.shelter].s} · trabalho ${fmt(o.sprog.h)}/${Economy.SHELTER_UP[o.shelter].h} h</p>`:''}
     <p class="subtle">À noite, protege mais quanto mais gente dorme ali e quanto mais gente vigia.</p>
     ${line('Conchas oferecidas',fmt(o.offerings||0))}
+    ${typeof Descontos!=='undefined'?Descontos.texto(sim,o).map(d=>line('Separa '+Math.round(100*d.parte)+'%: '+d.nome,fmt(d.tem,1)+' guardado · '+d.votos+' votos')).join(''):''}
     ${typeof FundoVivido!=='undefined'&&o.meta?line('Reserva combinada',fmt(o.meta.porPessoa,1)+' de comida por pessoa · '+o.meta.sim+' de '+o.meta.votos+' votos'):''}
     ${line('Nível',o.level+' / '+(Economy.FUND_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+Economy.FUND_CAP[o.level])}
     ${sim.rules.filter(r=>r.site===o.id).length?'<div class="infoLine"><span>Normas votadas para este lugar</span></div>'+sim.rules.filter(r=>r.site===o.id).map(r=>'<p class="subtle">• '+esc(r.label)+'</p>').join(''):''}

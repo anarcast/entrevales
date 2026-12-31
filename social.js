@@ -708,6 +708,7 @@ const Social = (() => {
     return list.reduce((v,x)=>v+x.qty,0);
   }
   function allow(s,a,f,r,credit=false,known=null){
+    if(typeof Descontos!=='undefined'&&f.separado){const v=Descontos.livre(s,a,f,known||f.stock);if(v!==(known||f.stock))known=v}
     const stock=known||f.stock;
     if(!f.built)return 0;
     decay(s,a);
@@ -731,10 +732,12 @@ const Social = (() => {
     if(typeof Conselhos!=='undefined')Conselhos.put(s,a,f,r,qty);
     ContasRacao.put(s,a,f,r,qty);
     if(typeof FundoVivido!=='undefined')FundoVivido.pos(s,a,f,r,qty);
+    if(typeof Descontos!=='undefined')Descontos.entrou(s,f,r,qty);
   }
   function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
     decay(s,a);
+    if(typeof Descontos!=='undefined')Descontos.saiu(s,a,f,r);
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
     if(typeof Conselhos!=='undefined')Conselhos.take(s,a,f,r,qty,credit);
