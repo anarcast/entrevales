@@ -2055,6 +2055,7 @@ const Social = (() => {
     if(typeof Cabeca!=='undefined')Cabeca.meet(s,a,b);
     if(typeof Objetivos!=='undefined')Objetivos.meet(s,a,b);
     if(typeof Passos!=='undefined')Passos.meet(s,a,b);
+    if(typeof LugarFim!=='undefined')LugarFim.meet(s,a,b);
     gossip(s,a,b);
     // Cultura circula em cada encontro, e mais entre quem se parece.
     Life.influence(s,a,b);Life.influence(s,b,a);

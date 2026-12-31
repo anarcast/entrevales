@@ -285,6 +285,7 @@ const Health = (() => {
     if(tox>.55)expose(s,b,'veneno',(tox-.55)*1.5);
     b.lastTreat={frame:s.frame,ill:t.ill,sig:t.sig,before:b.ills[t.ill],healer:a.id,watchers:s.agents.filter(c=>c!==a&&c!==b&&dist(c,b)<70).map(c=>c.id)};
     if(t.lugarF<1){const T=s.tot??={};T.lugarTratarAbreviado=(T.lugarTratarAbreviado||0)+1;T.lugarTratarPoupado=(T.lugarTratarPoupado||0)+t.t*(1/t.lugarF-1)}
+    if(b!==a&&typeof LugarFim!=='undefined')LugarFim.fez(s,a,'tratar',b,[b]);
     a.exp.cura=(a.exp.cura||0)+.3;H.treated++;s.acc.treatments=(s.acc.treatments||0)+1;
     (H.uses??={})[t.sig]=(H.uses[t.sig]||0)+1;
     a.detail=(b===a?'Tratou-se':'Tratou '+b.name)+' com '+readable(s,t.ings,t.method)+'.';

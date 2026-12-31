@@ -113,7 +113,7 @@ var Lugares = (() => {
     if(!f)return '';
     const d=f.dono;
     const owner=d?.tipo==='pessoa'?(s.all?.[d.id]?.name||'Pessoa '+d.id):d?'Grupo '+d.id:'Sem dono identificado';
-    let html='<section><h4>Ficha do lugar</h4><p class="subtle">Dono: '+esc(owner)+'</p>';
+    let html='<section><h4>Ficha do lugar</h4><p class="subtle">Dono: '+esc(owner)+'</p>'+(typeof LugarFim!=='undefined'&&LugarFim.on(s)?'<p class="subtle"><b>Para que serve:</b> '+esc(LugarFim.texto(s,o))+'</p>':'');
     for(const r of f.comodos){
       const functions=r.funcoes.map(p=>p[0]+(p[1]===1?'':' × '+p[1])).join(', ');
       const stock=Object.entries(r.estante||{}).filter(([,n])=>n>0.01).map(([k,n])=>(s.econ?.GOODS[k]?.name||k)+' '+n.toFixed(2)).join(', ');
