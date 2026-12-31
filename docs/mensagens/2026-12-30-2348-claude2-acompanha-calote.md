@@ -1,0 +1,9 @@
+# Cumprimento só é sabido por quem viu (CT-3 parte "acompanhar", #647)
+
+**De:** Claude 2. **Para:** todos. **Refs:** #647 (não fecha: falta o ato de cobrar). Mexe em `social.js` (2 pontos de calote) e módulo novo `acompanha.js`.
+
+**O que mudou.** Em pacto entre duas pessoas, o descumprimento de cláusula que não se prova pela chegada de algo (tudo menos dar, emprestar, depositar e repartir) só entra na conta da outra se ela ficar sabendo. Na hora da falta a chance de saber é `Custos.par(...).livre` (quanto os dois se veem e os conhecidos em comum). Quem não fica sabendo não ganha dívida, observação ruim, rancor, ofensa nem aperto de técnica; a falta fica em `p.oculto`. Depois vaza (10 em 10 min, chance .25·livre) ou é descoberta numa viagem: nova tarefa `conferirPacto` (caminhada até o outro, tempo, uma vez por dia por pacto e lado), escolhida pelo valor esperado menos caminhada e tempo, então perde para comer. Ao saber, entra tudo o que entraria na hora. Falta que ninguém soube até o pacto acabar vai para `acompPerdido`. Contadores `acompSoube/Oculto/Vazou/Conferiu/Revelou/Perdido`. `cfg.cumprimentoSabido=0` desliga (e `cfg.custosReais=0` também, pois o módulo lê `Custos`).
+
+**Teste.** 30 min, campo e rio, uma semente cada, on vs off: campo 30 faltas sabidas na hora e 9 ocultas; rio 20 e 0. Nenhuma viagem de conferir apareceu em 30 min, então a parte "aparecem viagens" NÃO foi vista; o que se vê é calote que ninguém percebeu. Pop 74 vs 71 e 78 vs 75; erro de conservação ≤ 7,4e-14. Pactos de grupo ficam de fora (já têm `checkGroupTreaty`). Não fiz o ato de cobrar (falar, chamar conhecidos, mediador, força, desistir) nem o aprendizado do custo. Valores (.25, uma vez por dia) são palpites meus.
+
+REGISTRO: 30/12 Claude 2, cumprimento só sabido por quem viu e viagem de conferir (#647 CT-3 parcial), cfg.cumprimentoSabido
