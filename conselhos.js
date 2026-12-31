@@ -679,6 +679,8 @@ const Conselhos = (() => {
           const r=regimeFor(s,C,k);counts[r]=(counts[r]||0)+1;
         }
       }
+      // #716: fichas fora de uso com saldo não somem caladas; o grupo vota (conselhos-saldo.js).
+      if(typeof ConselhosSaldo!=='undefined'&&!(trialMode?tokenKeys.length>0:C.regime==='fichas'))ConselhosSaldo.liquida(s,f,C,ms);
       if (trialMode?tokenKeys.length>0:C.regime === 'fichas') {
         const tokenShare=trialMode?min(1,tokenKeys.length/max(1,keysOf(s,f,ms,C).length)):1;
         // cfg.tokenDecay (#198): quanto das fichas e do pote sobrevive a cada minuto. 0,97 é a depreciação de antes
