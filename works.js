@@ -418,7 +418,7 @@ const Works = (() => {
     for(const w of open){
       const D=DESIGNS[w.type];
       // R2-5: um turno pago por um patrono (patrocinio.js) vale a comida esperada, mesmo para quem pouco quer a obra.
-      const B=pub(s,a,w.type,w,ctx)*(typeof Zelo!=='undefined'?Zelo.fe(s,a,w):1)+(typeof ContaLarga!=='undefined'?ContaLarga.extra(s,a,w):0),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid>0))continue;
+      const B=pub(s,a,w.type,w,ctx)*(typeof Zelo!=='undefined'?Zelo.fe(s,a,w):1)+(typeof ContaLarga!=='undefined'?ContaLarga.extra(s,a,w):0),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0,guarda=typeof Mira!=='undefined'?Mira.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid+guarda>0))continue;
       // O que falta, e o que eu posso pôr.
       let give=null,gv=0;
       for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=CavernaUso.available(a,k);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
@@ -434,12 +434,12 @@ const Works = (() => {
         }
         if(needH>.05){
           const task={kind:'contribute',site,work:w,t:min(.8,needH)};
-          ctx.consider(task,(B>0?collectiveProject(s,a,ctx,w.type,w,B,w,task):-ctx.work(task.t)-ctx.travel(site))+paid);
+          ctx.consider(task,(B>0?collectiveProject(s,a,ctx,w.type,w,B,w,task):-ctx.work(task.t)-ctx.travel(site))+paid+guarda);
         }
         continue;
       }
       if(give&&want)ctx.consider({kind:'contribute',site,work:w,give,n:gv,t:.25},v-gv*(ctx.V[give]||.1)*.55-ctx.work(.25)-ctx.travel(site));
-      if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site)+paid);
+      if(needH>.05)ctx.consider({kind:'contribute',site,work:w,t:min(.8,needH)},v-ctx.work(min(.8,needH))-ctx.travel(site)+paid+guarda);
     }
   }
   // Cais pronto a menos de 220 px de quem parte (casa) ou do destino: a viagem de barco rende .88 da distância.
@@ -732,6 +732,7 @@ const Works = (() => {
       if(!t.give&&w.patron&&typeof Patrocinio!=='undefined')Patrocinio.shift(s,a,w,t);
       if(!t.give&&w.pledges&&typeof Promessa!=='undefined')Promessa.shift(s,a,w,t);
       if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,max(0,progress(w)-antesConta));
+      if(!t.give&&!t.wage&&!t.promise&&typeof Mira!=='undefined')Mira.turno(s,a,w,t.t);
       if(progress(w)>=.999)complete(s,w);
       return got;
     }
