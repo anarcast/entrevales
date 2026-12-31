@@ -188,8 +188,25 @@ const Conselhos = (() => {
   const politica = s => s.cfg.politicaFundo !== 0 && typeof Objetivos !== 'undefined' && Objetivos.on(s), AGENDA = 4 * FPM;
   const pauta = a => { let k = null, v = .15; for (const t in a.viveu || {}) if (a.viveu[t] > v) { v = a.viveu[t]; k = t } return k };
   // Divergência: a maioria sente outra coisa que o planejador e prefere quem a defende; a troca não precisa de flagrante.
+  // Regra sobre quem cuida: depois de um flagrante, a maioria pode pôr prazo no cargo. Vencido, outro assume (o espelho: alguém tem de assumir).
+  const PRAZO = 10 * FPM;
+  function rodizio(s, f, C, ms, P) {
+    if (!C.prazo) {
+      if (!C.grudged?.size || ms.filter(b => (b.traits?.discipline ?? .5) + (C.grudged.has(b.id) ? -1 : 0) > .4).length * 2 <= ms.length) return P;
+      C.prazo = PRAZO; C.cargoDesde = s.frame; s.cons.stats.termRules = (s.cons.stats.termRules || 0) + 1;
+      event(s, P, 'Fundo ' + f.id + ': depois do desvio, quem planeja passa a ter prazo.');
+      return P;
+    }
+    if (s.frame - (C.cargoDesde ?? 0) < C.prazo) return P;
+    C.cargoDesde = s.frame;
+    const N = candidate(s, C, ms.filter(b => b !== P)); if (!N) return P;
+    C.planner = N.id; C.tenure = 0; C.skimmed = 0; C.entrenched = false; s.cons.stats.termSwaps = (s.cons.stats.termSwaps || 0) + 1;
+    event(s, N, 'Venceu o prazo de ' + P.name + ' no fundo ' + f.id + '; ' + N.name + ' passa a planejar.');
+    return N;
+  }
   function diverge(s, f, C, ms, P) {
-    if (!politica(s) || s.frame < (C.agendaEm ?? 0)) return P;
+    if (!politica(s)) return P;
+    const R = rodizio(s, f, C, ms, P); if (R !== P || s.frame < (C.agendaEm ?? 0)) return R;
     C.agendaEm = s.frame + AGENDA;
     const N = candidate(s, C, ms), nova = N && pauta(N), velha = pauta(P);
     if (!N || N === P || !nova || nova === velha) return P;
