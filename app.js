@@ -857,6 +857,7 @@ function describe(o,dica=false){
     <p class="subtle">À noite, protege mais quanto mais gente dorme ali e quanto mais gente vigia.</p>
     ${line('Conchas oferecidas',fmt(o.offerings||0))}
     ${typeof Descontos!=='undefined'?Descontos.texto(sim,o).map(d=>line('Separa '+Math.round(100*d.parte)+'%: '+d.nome,fmt(d.tem,1)+' guardado · '+d.votos+' votos')).join(''):''}
+    ${typeof Cabeca!=='undefined'?Cabeca.texto(sim,o).map(x=>line(x[0],x[1])).join(''):''}
     ${typeof Faixa!=='undefined'?Faixa.texto(sim,o,fmt).map(x=>line(x[0],x[1])).join(''):''}
     ${typeof FundoVivido!=='undefined'&&o.meta?line('Reserva combinada',fmt(o.meta.porPessoa,1)+' de comida por pessoa · '+o.meta.sim+' de '+o.meta.votos+' votos'):''}
     ${line('Nível',o.level+' / '+(Economy.FUND_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+Economy.FUND_CAP[o.level])}

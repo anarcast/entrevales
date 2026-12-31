@@ -1497,6 +1497,7 @@ const Economy = (() => {
       got=draw(obj.stock,t.r,min(cap,FOOD.includes(t.r)?2.45:1.7,free()));
       a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);if(typeof FundoVivido!=='undefined')FundoVivido.foi(s,a,obj,t.r,got);
       if(got<.05&&typeof Tecnicas!=='undefined'){Tecnicas.aperto(s,a,'viagem');Tecnicas.aperto(s,a,'erro',.5)}
+      if(got<.05&&typeof Cabeca!=='undefined')Cabeca.vazio(s,a,obj,t.r);
       if(got>0)Social.take(s,a,obj,t.r,got);
       if(typeof Relatos!=='undefined')Relatos.finish(s,a,obj,t,got);
       s.emit('take',a.id,'',got);

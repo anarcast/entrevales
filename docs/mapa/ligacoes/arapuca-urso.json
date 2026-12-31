@@ -1,0 +1,12 @@
+{
+  "de": "m:arapuca.js",
+  "para": "m:urso.js",
+  "tipo": "trava",
+  "estado": "existe",
+  "via": "urso cai na armadilha",
+  "porque": "o urso que passa ou hiberna pode morrer",
+  "tarefas": [
+    559
+  ],
+  "autor": "claude3"
+}

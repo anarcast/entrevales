@@ -355,7 +355,9 @@ const Conselhos = (() => {
     const knownKeys=keysOf(s,f,ms,C,P);
     const K = scope?(reportsOn(s)?scope.filter(k=>knownKeys.includes(k)):scope):knownKeys, H = harmony(s, f, C, K,P);
     C.H = H;
-    const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]-(typeof ConsultaFundo!=='undefined'?ConsultaFundo.preference(s,P,C,x)-ConsultaFundo.preference(s,P,C,y):0));
+    let ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]-(typeof ConsultaFundo!=='undefined'?ConsultaFundo.preference(s,P,C,x)-ConsultaFundo.preference(s,P,C,y):0));
+    const pensa=typeof Cabeca!=='undefined'&&Cabeca.on(s),pede=pensa?Cabeca.decide(s,P,f,C,ms,K,scope):null,calado=pensa&&!pede.length;
+    if(pede?.length)ranked=pede;
     if (!ranked.length) return;
     if(reportsOn(s)){
       const actual=ranked.slice().sort((x,y)=>((f.stock[x]||0)+(C.inflow[x]||0))/(3*(C.draw[x]||0)+.5)-((f.stock[y]||0)+(C.inflow[y]||0))/(3*(C.draw[y]||0)+.5));
@@ -373,7 +375,7 @@ const Conselhos = (() => {
     const planK1=writing?planGoods[0]:k1,planK2=writing?(planGoods[1]||planK1):k2;
     if(typeof ConsultaFundo!=='undefined')ConsultaFundo.decision(s,P,C,planK1);
     // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
-    const by = planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[planK1]??y.rate?.[planK1]??0) - (writing?.rows.get(x.id)?.rate[planK1]??x.rate?.[planK1]??0));
+    const by = calado?[]:planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[planK1]??y.rate?.[planK1]??0) - (writing?.rows.get(x.id)?.rate[planK1]??x.rate?.[planK1]??0));
     const third = Math.ceil(planPeople.length / 3);
     const assigned=scope?by.slice(0,max(1,Math.ceil(planPeople.length*scope.length/max(1,keysOf(s,f,ms,C).length)))):by;
     if(writing?.record&&planGoods.length>2){

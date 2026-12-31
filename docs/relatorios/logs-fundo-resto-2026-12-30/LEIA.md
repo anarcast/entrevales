@@ -1,0 +1,1 @@
+Sonda da partilha do resto de um fundo (#763, 1a parte): fundo sintetico com 9 de comida e 4 de madeira, 3 adultos perto (pesos 4, 2 e 1). Chamada direta de FundoGrupo.partilha, depois 3 min de motor. Resultado: antes 13, depois 13, dado 13, sobra 0; comida recebida 5,14 / 2,57 / 1,29; errMax 4,5e-14. NAO exercitei o abandono real de um fundo em partida.

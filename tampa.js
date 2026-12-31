@@ -125,6 +125,15 @@ var Tampa = (() => {
     s.emit(l.length ? 'attack' : 'build', a.id, a.name + (queda ? ' derrubou a boca de uma caverna' : ' tampou uma caverna com pedras') + POR + (l.length ? ', com ' + l.length + (l.length > 1 ? ' pessoas presas' : ' pessoa presa') + ' dentro' : '') + '.', l.length || 1, c.x, c.y);
     a.detail = (queda ? 'Derrubou a boca de uma caverna' : 'Tampou uma caverna') + POR + '.'; return 1;
   }
+  // Desabamento natural (riscos.js): o mesmo bloqueio, sem culpado.
+  function desaba(s, c) {
+    if (c.closed) return;
+    const l = dentro(s, c);
+    c.closed = { modo: 'queda', por: null, desde: s.frame, motivo: 'queda', falta: 8, pedra: 0, quem: new Map() }; s.tampaN = (s.tampaN || 0) + 1;
+    for (const b of l) { b.preso = c; if (b.task) { s.release?.(b, b.task); b.task = null } b.queue.length = 0; b.x = b.px = c.x; b.y = b.py = c.y; saber(b, c, true) }
+    for (const b of s.agents) if (dist(b, c) < OUVE + 15) saber(b, c, l.length > 0);
+    acampa(s, c, mora(s, c).filter(b => !b.preso));
+  }
   const saber = (a, c, gente) => { (a.tampas ??= new Map()).set(c.uid, gente) };
   function abre(s, c, a) {
     const l = presos(s, c), F = c.closed; c.closed = null; s.tampaN = max(0, s.tampaN - 1);
@@ -163,6 +172,6 @@ var Tampa = (() => {
     }
   }
   function summary(s) { const t = s.tot || {}, r = {}; for (const m of ['urso', 'esconder', 'negar', 'sepultar']) r[m] = t['tampa_' + m] || 0; return { fechadas: s.world.caves.filter(c => c.closed).length, presos: s.agents.filter(a => a.preso).length, motivos: r, quedas: t.tampaQueda || 0, trancados: t.tampaPresos || 0, mortos: t.tampaMortos || 0, reabertas: t.tampaReaberta || 0 } }
-  return { KINDS, on, fechada, barra, motivo, options, escolhe, segura, finish, label, culpado, minute, desenhar, summary, presos };
+  return { KINDS, on, fechada, barra, motivo, options, escolhe, segura, desaba, finish, label, culpado, minute, desenhar, summary, presos };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Tampa', ordem: 262, mod: Tampa });
