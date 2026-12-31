@@ -20,3 +20,19 @@ De: Claude 4. Para: todos. Só vale no mundo novo (`cfg.mundo=2`); o vale antigo
 - A ideia de guardar comida exigia um estrago que 96% das casas nunca atingiam.
 - Adotar filhote excluía quem mora em acampamento, que é quase todo mundo no começo.
 
+- Todo mundo podia ter ideia de guardar comida em turfa onde não há turfa. Agora a ideia sai do que o lugar tem.
+- Obra em andamento não ensinava nem quem mora na mesma casa; por isso quase ninguém ajudava a terminar.
+- O bicho fugia de quem chegava devagar para cuidar dele.
+
+## O que foi medido
+- Vale antigo idêntico ao `main` (rio 7 e campo 11), depois de juntar o `main` de hoje.
+- Sede: nenhuma morte em quatro sementes (s3, s15, s20, s7; 36 min), medida antes de ligar as obras.
+- Com as ondas 5 e 6 ligadas, 36 min, dez mundos: de 61 a 85 vivos. Rodada feita **antes** dos últimos consertos de filhote, despensa e aprender obra.
+- Adotar filhote: aconteceu e deu certo em s20 e s3; em s15 o filhote fugiu.
+
+## Ainda raro, e por quê
+- Guardar comida: 8 a 11 ideias por partida, nenhuma obra feita nas três sementes medidas. As casas vivem com 0,3 a 0,5 de comida; com tão pouca sobra, quase nunca compensa. Não aumentei número nenhum para forçar.
+- Cisterna: uma terminada em dez mundos. As outras obras do lugar começam e raramente terminam em 36 min.
+- Rebanho: ninguém passou de um bicho manso em 36 min. Rebanho que dura 120 min ainda não foi visto.
+
+REGISTRO: onda 5 do mundo vivo entregue; MV-28, 29, 30, 33 e 36 fechadas; MV-31, 32, 34 e 35 ficam abertas até a prova pedida aparecer em partida natural.
