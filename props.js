@@ -460,7 +460,7 @@ const Props = (() => {
     });
     ctx.drawImage(c, Math.round(w.x - 28), Math.round(w.y - 28));
   }
-  function bridge(ctx, w) {    const half = 46;
+  function bridge(ctx, w) {    if (w.bridge?.nx != null && typeof MundoPinta !== 'undefined') { MundoPinta.ponte(ctx, w.bridge); return } const half = 46;
     ctx.fillStyle = '#3d2420'; ctx.fillRect(Math.round(w.x - half), Math.round(w.y - 8), half * 2, 16);
     ctx.fillStyle = '#9a6a3c'; for (let x = -half + 1; x < half - 1; x += 4) ctx.fillRect(Math.round(w.x + x), Math.round(w.y - 7), 3, 14);
     ctx.fillStyle = '#5a3527'; ctx.fillRect(Math.round(w.x - half), Math.round(w.y - 9), half * 2, 2); ctx.fillRect(Math.round(w.x - half), Math.round(w.y + 7), half * 2, 2);

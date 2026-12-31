@@ -1,0 +1,10 @@
+/* MV-16 a MV-19: conta da terra, passagens feitas, trilha na ladeira e vala que só desce. Da raiz: node ensaios/scripts/ensaio-passagens.cjs <semente> <minutos> [relevo, padrão 1] */
+'use strict';
+const vm = require('node:vm'), path = require('node:path'), F = require(path.join(process.cwd(), 'deploy', 'engine-source')).engineSource(), { World, Economy: E, TerraMexida } = vm.runInThisContext('(function(){' + F + '\n;return {World,Economy,TerraMexida}})()');
+const [, , seed = 's2', min = '30', relevo = '1'] = process.argv, cfg = { ...E.defaults(), seed, mundo: 2, relevo: +relevo }, W = World.make(cfg); cfg.population = Math.min(cfg.population, W.lugares || cfg.population); const s = E.create(cfg, W, World.random(seed + 'sim'));
+// Prova direta: um lugar fechado por barranco de dois degraus ou mais fica ao alcance de quem carrega peso depois de feita uma passagem de carga.
+const L = W.ladeira; let par = null; for (let c = 0; c < L.dg.length && !par; c++) for (const v of [1, W.gc]) { const b = c + v; if (b < L.dg.length && W.pass[c] && W.pass[b] && (v !== 1 || (c + 1) % W.gc) && Math.abs(L.dg[c] - L.dg[b]) >= 2 && Math.min(L.dg[c], L.dg[b]) > 0) { par = [c, b]; break } }
+if (par) { const P = c => ({ x: c % W.gc * W.GS + W.GS / 2, y: Math.floor(c / W.gc) * W.GS + W.GS / 2 }), [p, q] = par.map(P), antes = L.sobe(p.x, p.y, q.x, q.y); s.terra.passos.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, dh: 2, tipo: 'degraus', passo: .5, carga: true, int: 1, usos: 0, usosMin: 0, antes: 0 }); console.log('barranco: custo', antes.toFixed(0), 'com degraus', L.sobe(p.x, p.y, q.x, q.y).toFixed(0)); s.terra.passos.length = 0 }
+while (s.frame < +min * 120) E.advance(s);
+const T = s.tot; console.log(seed, 'gente', s.agents.length, 'erro da terra', TerraMexida.conta(s), 'passos em ladeira', (T.ladeiraSobe || 0) + (T.ladeiraDesce || 0), 'em trilha', T.ladeiraTrilha || 0, 'em passagem', T.ladeiraPassagem || 0, 'escaladas', T.escaladas || 0, 'quedas', T.quedas || 0, 'vala acima da água', T.valaMorro || 0);
+console.log('  ', JSON.stringify(Object.fromEntries(Object.entries(T).filter(([k]) => k.startsWith('tm_')))));

@@ -1,6 +1,6 @@
 {
   "natureza": { "nome": "Natureza e clima", "texto": "Terreno, estações, bichos, jazidas e o que eles impõem a todos.",
-    "modulos": ["world.js", "mundo-altura.js", "mundo-agua.js", "mundo-bioma.js", "mundo-pinta.js", "menu-mundo.js", "ladeira.js", "mata.js", "visao.js", "estacoes.js", "nature.js", "climate.js", "caribu.js", "urso.js", "ursofome.js", "urso-invasao.js", "flores.js", "geada.js", "pluviometro.js", "marcador.js", "sombra.js", "spots.js"] },
+    "modulos": ["world.js", "mundo-altura.js", "mundo-agua.js", "mundo-bioma.js", "mundo-pinta.js", "menu-mundo.js", "ladeira.js", "mata.js", "visao.js", "estacoes.js", "terra-mexida.js", "encosta.js", "nature.js", "climate.js", "caribu.js", "urso.js", "ursofome.js", "urso-invasao.js", "flores.js", "geada.js", "pluviometro.js", "marcador.js", "sombra.js", "spots.js"] },
   "corpo": { "nome": "Corpo e sobrevivência", "texto": "Fome, sono, medo, doença, ferida e abrigo.",
     "modulos": ["life.js", "health.js", "pcd.js", "velhice.js", "hereditarias.js", "pavor.js", "queimadura.js", "fumaca.js", "fogueiras.js", "caes.js", "guardar.js", "posse.js", "direito.js", "caverna-uso.js", "dentro.js", "gruta.js", "tampa.js", "cavernas-painel.js"] },
   "familia": { "nome": "Família e gerações", "texto": "Quem nasce, quem cria, quem cuida e quem herda.",

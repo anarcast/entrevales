@@ -198,6 +198,9 @@ function render(now,alpha){
     const s=Math.sin(now/520+w.t);
     if(s>.55)ctx.fillRect(Math.round(w.x+3*Math.sin(now/900+w.t)),w.y,s>.85?3:2,1);
   }
+  if(world.repinta?.length&&typeof MundoPinta!=='undefined'){const g=ground.getContext('2d');for(const r of world.repinta.splice(0))MundoPinta.pedaco(g,world,...r)}
+  if(typeof TerraMexida!=='undefined')TerraMexida.desenha(ctx,sim,(x,y)=>inView(x,y,40));
+  if(typeof Encosta!=='undefined')Encosta.desenha(ctx,sim,(x,y)=>inView(x,y,70));
   if(typeof Estacoes!=='undefined')Estacoes.pinta(ctx,sim,(x,y)=>inView(x,y,40));
   const items=[];
   for(const c of world.cells){
