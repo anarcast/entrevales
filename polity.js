@@ -115,6 +115,7 @@ const Polity = (() => {
     else if(mode==='conselho'){const hs=gov.holders.filter(h=>ballots?.has(h));const y=hs.filter(h=>ballots.get(h)).length;ok=hs.length?y*2>hs.length&&yes>=n*.25:yes>=n*.5}
     else if(mode==='consenso')ok=yes>=n*.8;
     else ok=yes>=n*(typeof Regras!=='undefined'&&g?Regras.quorum(s,g):.5);
+    if(typeof Cargos!=='undefined'&&g)ok=Cargos.veta(s,g,domain,yes,n,ok,mode); // #528: o grupo pode ter votado o veto da maioria
     if(typeof Regras!=='undefined'&&g&&n>0)Regras.voted(s,g,ok);
     return {yes,n,ok:n>0&&ok,mode};
   }

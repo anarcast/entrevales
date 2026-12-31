@@ -19,6 +19,14 @@ const RUIM = { g: 0, b: 8 }, BOM = { g: 8, b: 0 }, governa = (s, g) => { const g
 { // Sem mais ninguém que possa, o cargo não fica vazio.
   const { s, g } = cena(BOM); g.members = [0]; for (const a of s.all.slice(1)) a.group = 9; g.cargos = { partilha: { prazo: 1200, fora: {} } }; governa(s, g); s.frame += 1300; assert.equal(governa(s, g), 0, 'cargo não fica vazio');
 }
+{ // Veto: três decisões contra a maioria viram queixa e regra; com ela a decisão não vale; travou três vezes, cai.
+  const { s, g } = cena(BOM); governa(s, g); for (const a of s.all) a.cul[4] = .3; for (let i = 0; i < 4; i++) assert.equal(C.veta(s, g, 'partilha', 2, 6, true, 'chefe'), true); C.minute(s);
+  assert(g.cargos?.partilha?.vetar, 'veto votado'); assert.equal(C.veta(s, g, 'partilha', 4, 6, true, 'chefe'), true, 'com maioria vale'); for (let i = 0; i < 3; i++) assert.equal(C.veta(s, g, 'partilha', 2, 6, true, 'chefe'), false); assert(!g.cargos.partilha.vetar, 'travou três vezes, cai');
+}
+{ // Sorteio: só se pede quando o cargo gira entre os mesmos dois; o sorteado é alguém que pode.
+  const { s, g } = cena(BOM); s.rng = () => .99; for (const a of s.all) a.cul[4] = .2; g.cargos = { partilha: { prazo: 1200, fora: {}, quem: [0, 1, 0] } }; governa(s, g); C.minute(s); assert(g.cargos.partilha.sortear, 'sorteio votado');
+  s.frame += 1200; assert.equal(governa(s, g), 5, 'sorteado assume');
+}
 { const { s, g } = cena(RUIM, { cargosRegra: 0 }); governa(s, g); C.minute(s); assert(!g.cargos && !g.mandatos, 'desligado') }
 console.log('cena: OK');
 const cfg = { ...E.defaults(), seed: semente }, W = World.make(cfg); cfg.population = Math.min(cfg.population, W.lugares || cfg.population);
