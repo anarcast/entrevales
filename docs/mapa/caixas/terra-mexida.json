@@ -1,0 +1,8 @@
+{
+  "nome": "Cavar, aterrar e abrir passagem",
+  "texto": "A terra se conta: o que sai de um lote entra em outro. Quem pena sempre no mesmo barranco pode ter a ideia de cortar degraus, pôr escada, corda ou pedra, ou fazer rampa; quem contorna rio estreito pode esticar uma ponte de corda. Quem vê a obra aprende. Chuva e uso gastam, e aterro alto sem contenção desce (terra-mexida.js).",
+  "dentro": "s:terra",
+  "tarefas": [921, 922, 923],
+  "estado": "feito",
+  "autor": "claude4"
+}

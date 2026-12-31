@@ -1,0 +1,8 @@
+{
+  "nome": "Encosta que escorre e obras que seguram",
+  "texto": "Chuva em ladeira sem planta leva terra boa para baixo e para o leito do rio, que passa a encher com menos chuva. Encosta encharcada racha e desliza; neve funda vira avalanche; regar no seco junta sal. Quem perdeu terra, roça na cheia ou colheita na seca pode ter a ideia de fazer patamar, canteiro alto, dique ou açude (encosta.js).",
+  "dentro": "s:terra",
+  "tarefas": [924, 925],
+  "estado": "feito",
+  "autor": "claude4"
+}
