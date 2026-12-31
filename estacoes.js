@@ -45,7 +45,7 @@ var Estacoes = (() => {
   }
   function pertoDe(R, c) { let b = R.pts[0], bd = 1e9; for (const p of R.pts) { const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2; if (d < bd) { bd = d; b = p } } return b }
   function cheias(s, m) {
-    const E = s.est2, W = s.world, novo = new Map(); for (const r of E.rios) { let q = 0; for (const p of r.alto) { const K = Climate.at(s, p.x, p.y), c = W.cellAt(p.x, p.y); q += (max(0, K.rain - .55) * 1.1 + (K.event === 'tempestade' ? .35 : 0) + min(.5, .5 * (c.degelo || 0))) / r.alto.length } r.nivel = max(0, r.nivel * .78 + q + r.chega - .06); if (r.pai) novo.set(r.pai, (novo.get(r.pai) || 0) + .3 * max(0, r.nivel - .3) * min(1, 1.5 * r.v / r.pai.v)) } for (const r of E.rios) r.chega = min(.6, novo.get(r) || 0);
+    const E = s.est2, W = s.world, novo = new Map(); for (const r of E.rios) { let q = 0; for (const p of r.alto) { const K = Climate.at(s, p.x, p.y), c = W.cellAt(p.x, p.y); q += (max(0, K.rain - (K.normal ?? .5) - .03) * 1.6 + (K.event === 'tempestade' ? .45 : 0) + min(.5, .5 * (c.degelo || 0))) / r.alto.length } /* o leito comporta a chuva normal do lugar; enche com o que passa dela */ r.nivel = min(2.2, max(0, r.nivel * .72 + q + r.chega - .06)); if (r.pai) novo.set(r.pai, (novo.get(r.pai) || 0) + .3 * max(0, r.nivel - .3) * min(1, 1.5 * r.v / r.pai.v)) } for (const r of E.rios) r.chega = min(.6, novo.get(r) || 0);
     for (const r of E.rios) { if (!r.cheio && r.nivel > 1) enche(s, r, m); else if (r.cheio && r.nivel < .6) baixa(s, r) } s.tot.est_nivelMax = max(s.tot.est_nivelMax || 0, ...E.rios.map(r => r.nivel), 0);
   }
   function enche(s, r, m) {

@@ -21,7 +21,7 @@ const Climate = (() => {
       // Bioma dominante da região, por amostragem.
       const count={};for(let k=0;k<25;k++){const px=x+((k%5)/4-.5)*W.w/cw*.9,py=y+(floor(k/5)/4-.5)*W.h/ch*.9;if(W.novo&&W.bank(px,py)<0&&k<24)continue;const b=W.biome(px,py);count[b]=(count[b]||0)+1}
       const biome=Object.entries(count).sort((p,q)=>q[1]-p[1])[0][0];
-      regions.push({i,j,x,y,biome,baseT:W.temp(x,y),anomR:0,anomT:0,rain:RAIN[biome]?.[0]??.5,temp:W.temp(x,y),dryRun:0,event:null,until:0,grow:1});
+      regions.push({i,j,x,y,biome,normal:RAIN[biome]?.[0]??.5,baseT:W.temp(x,y),anomR:0,anomT:0,rain:RAIN[biome]?.[0]??.5,temp:W.temp(x,y),dryRun:0,event:null,until:0,grow:1});
     }
     s.climate={cw,ch,regions,season:0,log:[],flood:false,events:0};
     s.grow=o=>regionAt(s,o.x,o.y).grow;s.world.growAt=s.grow;
@@ -40,7 +40,7 @@ const Climate = (() => {
     const r=regionAt(s,x,y),W=s.world;
     const ph=yearPhase(s)*2*PI,lat=.6+.8*(1-y/W.h);
     const temp=clamp(W.temp(x,y)+.16*lat*sin(ph)+.1*r.anomT+(r.event==='calor'?.15:0)-(r.event==='geada'?.15:0));
-    return {temp,rain:r.rain,event:r.event,biome:r.biome,season:seasonOf(s)};
+    return {temp,rain:r.rain,normal:r.normal,event:r.event,biome:r.biome,season:seasonOf(s)};
   }
   // Crescimento: curva em sino na temperatura e saturação na chuva; o pior fator limita (lei do mínimo).
   function growthOf(temp,rain,event){
