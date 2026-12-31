@@ -766,6 +766,7 @@ function describe(o,dica=false){
       ${line('Status',pc(o.status||0))}${line('Grupo',group?`<span style="color:${groupColor(group.id)}">●</span> ${esc(group.name)} · ${group.members.length} pessoas · liderança ${who(group.leader)}`:'sem grupo')}
       ${adopt.length?line('Segue também as regras de',adopt.map(esc).join(', ')):''}
       ${(t=>t?line('Papel agora',esc(t)):'')(Aparencia.texto(sim,o))}
+      ${typeof Encargo!=='undefined'&&!dica?Encargo.de(sim,o).slice(0,5).map((x,i)=>line(i?'':'O que lhe pedem',esc(x.texto))).join(''):''}
       ${(t=>t?line('Corpo agora',esc(t)):'')(Corpo.texto(sim,o))}
       ${o.roles?.length?line('Posições sociais',o.roles.map(esc).join(' · ')):''}
       ${o.service?line('Vínculo com '+who(o.service.patron),esc(o.service.kind)+' · '+pc(o.service.share)+' da produção'):''}

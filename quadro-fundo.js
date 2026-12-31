@@ -50,7 +50,7 @@ var QuadroFundo = (() => {
     return f.objetivos.map(o => { const D = Objetivos.ASSUNTO[o.assunto], m = Objetivos.media(U, o.assunto), anda = o.inicio > o.alvo ? max(0, min(1, (o.inicio - m) / (o.inicio - o.alvo))) : 1, defende = U.filter(a => o.sabem.has(a.id) && (a.viveu?.[o.assunto] || 0) >= .15).map(a => a.name), nisso = U.filter(a => o.sabem.has(a.id) && a.task && D.atos.has(a.task.kind)).map(a => a.name);
       return { quer: D.nome, agora: o === v, defende, falta: 1 - anda, nisso, prazo: max(0, (o.ate - s.frame) / FPM) } });
   }
-  function pedidos(s, f) { const M = {}; for (const a of s.agents) { const p = a.planOrder; if (!a.dead && p?.fund === f.id && p.until > s.frame) (M[p.good] ??= []).push(a.name) } return Object.entries(M).map(([k, L]) => (s.econ.GOODS[k]?.name || k) + ' a ' + lista(L)) }
+  function pedidos(s, f) { const M = {}; for (const a of s.agents) { const p = a.planOrder; if (!a.dead && p?.fund === f.id && p.until > s.frame) (M[p.good] ??= []).push(a.name + (typeof Encargo !== 'undefined' && Encargo.responde(s) && p.modo ? (e => e && e !== 'aceito' ? ' (' + ({ negociado: 'depois', recusado: 'recusou', esquecido: 'esqueceu' })[e] + ')' : '')(a.encargos?.get(p.fund + '|' + p.good + '|' + p.modo)?.estado) : '')) } return Object.entries(M).map(([k, L]) => (s.econ.GOODS[k]?.name || k) + ' a ' + lista(L)) }
   function ler(s, f) {
     const x = typeof FundoMostra !== 'undefined' && FundoMostra.on(s) ? FundoMostra.ler(s, f) : null, P = pedidos(s, f), F = feito(s, f);
     return { linhas: [['Quem decide', x ? x.linhas[0][1] : 'os membros, por voto'], ['Quem come primeiro', come(s, f)], ['O que se constrói', dizObras(obras(s, f))], ['O que mudou', mudou(s, f)]],

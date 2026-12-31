@@ -47,7 +47,7 @@ const Estratos=(()=>{
   // Uma unidade fica reservada ao produtor; cada dependente sem ferramenta adiciona uma unidade a demanda.
   function reinvestThreshold(s,lack=1){return max(1,(s.cfg.reinvestMin??2)-1)+max(0,lack)}
   function values(s,a,V){
-    const order=a.productionRequest;
+    const order=typeof Encargo!=='undefined'?Encargo.vale(s,a,a.productionRequest):a.productionRequest;
     if(order&&s.cfg.productionPlans!==0){
       const stock=a.stock[order.good]+a.cave.stock[order.good];
       V[order.good]+=.7*order.support/(1+stock);
@@ -295,10 +295,11 @@ const Estratos=(()=>{
     v.rounds++;
   }
   function obligation(s,a,produce,add,plan){
-    const request=a.productionRequest;
+    const request=typeof Encargo!=='undefined'?Encargo.vale(s,a,a.productionRequest):a.productionRequest;
     if(s.cfg.productionPlans!==0&&request&&a.production[request.good]>eps){
       const metric=request.delegated?'patronOutput':'peerOutput';
       s.acc[metric]=(s.acc[metric]||0)+a.production[request.good];
+      if(typeof Encargo!=='undefined')Encargo.fez(s,a,request,a.production[request.good]);
       const f=s.world.funds[request.fund];
       if(!a.service&&f?.built&&request.contributors>=2&&food(s,a)>subsistence(a)){
         const goods=produce(request.good,.12*request.support);
@@ -432,6 +433,7 @@ const Estratos=(()=>{
       for(const [good,n] of votes)if(n>voters.length/2){
         const common=members.length&&!boss;
         a.productionRequest={good,support:n/voters.length,contributors:n,delegated:!!boss,mandate,fund:common?a.fund:null};
+        if(typeof Encargo!=='undefined')Encargo.escreve(s,a,a.productionRequest,{modo:boss?'patrao':mandate?'delegado':'par',quem:boss?boss.id:mandate?voters[0].id:null});
         const k=boss?'patronRequests':mandate?'delegatedRequests':'peerRequests';m[k]=(m[k]||0)+1;
       }
     }
