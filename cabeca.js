@@ -3,7 +3,7 @@
    acabou deixava de ser retirado e parecia não faltar. Agora quem planeja decide, a cada minuto, em cinco passos:
      1 ACREDITO  o estoque que sabe (relatos.js), quem encontrou há pouco e o que lhe disseram; nada do que não viu nem ouviu.
      2 FALTA     falta × importância, bem a bem. Ida à toa ao fundo é pedido não atendido: quem a fez conta a quem planeja, quando se encontram.
-     3 QUERO     o objetivo que a pessoa já tem (ideology.js). Os de médio e longo prazo ficam para a RF-15.
+     3 QUERO     o objetivo que a pessoa já tem (ideology.js). Soma-se o objetivo do fundo que ela atende (objetivos.js).
      4 POSSO     pedir produção, consultar, propor reserva (descontos.js) ou não mexer: o que espera ganhar menos o que custa a todos. Poucos assuntos
                  por vez; o número cai com a sobrecarga. Pensar toma tempo.
      5 DEU CERTO três minutos depois compara a falta de antes com a de agora, e guarda que parte da falta cada medida costuma resolver.
@@ -33,10 +33,10 @@ var Cabeca = (() => {
     for (const [key, t] of P.idaVazia || []) junta(key, P.id, t); for (const [key, M] of P.cabeca?.ouvi || []) for (const [id, t] of M) { if (s.frame - t > LEMBRA) M.delete(id); else junta(key, id, t) } return R;
   }
   // ---------- traços ----------
-  function tracos(s, P) {
+  function tracos(s, P, f = null) {
     const m = P.moralVec, igual = m?.equality ?? P.cul?.[3] ?? .5;
     return { repartir: clamp(((P.cul?.[3] ?? .5) + igual + (P.solidarity ?? .5)) / 3), estranhos: igual, prazo: clamp(3 * (typeof Valor !== 'undefined' ? Valor.horizonte(s, P) : 12) / 12, 1, 9),
-      medo: min(1, P.aperto || 0), gosto: P.lastV || {}, ideia: P.ideologyGoal?.kind || null };
+      medo: min(1, P.aperto || 0), gosto: P.lastV || {}, ideia: P.ideologyGoal?.kind || null, alvo: f && typeof Objetivos !== 'undefined' ? Objetivos.bens(s, P, f) : null };
   }
   // O que sabe: estoque e gente. Os dois vêm só do que viu e ouviu.
   function sabe(s, P, f, C) {
@@ -54,7 +54,7 @@ var Cabeca = (() => {
     return K.map(k => {
       const com = F.includes(k), falta = com ? .5 * clamp(1 - tem(k) / meta(k)) + .5 * faltaC : clamp(1 - tem(k) / meta(k)); let fome = 0, pedido = 0;
       for (const q of quem.values()) { if (com) fome += q.w * q.fome * FOME; else if (k === 'z') fome += q.w * q.mal * FOME; if (N.pediu[k]?.has(q.id)) pedido += q.w * valor(0) }
-      const meu = (T.gosto[k] || 0) + (com ? T.medo * FOME : 0), ideia = IDEIA[T.ideia]?.includes(k) ? T.gosto[k] || 0 : 0;
+      const meu = (T.gosto[k] || 0) + (com ? T.medo * FOME : 0), ideia = IDEIA[T.ideia]?.includes(k) || T.alvo?.includes(k) ? T.gosto[k] || 0 : 0;
       const p = { meu: (1 - T.repartir) * meu, ideia, fome: W ? T.repartir * fome / W : 0, pedido: W ? T.repartir * pedido / W : 0 }, imp = p.meu + p.ideia + p.fome + p.pedido;
       return { k, falta, imp, partes: p, v: falta * imp * (.5 + .5 * (R[k] || 0) / topo) }; // o que quase ninguém sabe trazer rende metade do pedido
     }).sort((x, y) => y.v - x.v);
@@ -72,7 +72,7 @@ var Cabeca = (() => {
   }
   // Devolve os bens a pedir, do mais grave ao menos; lista vazia = desta vez não pede nada.
   function decide(s, P, f, C, ms, K, scope = null) {
-    const N = sabe(s, P, f, C), T = tracos(s, P), L = pesa(s, f, C, ms, chaves(s, f, C, ms, K, scope, N), T, N), D = de(P); if (!L.length) return []; confere(s, P, f, L);
+    const N = sabe(s, P, f, C), T = tracos(s, P, f), L = pesa(s, f, C, ms, chaves(s, f, C, ms, K, scope, N), T, N), D = de(P); if (!L.length) return []; confere(s, P, f, L);
     const custo = .02 * (1 + C.load) ** 2, cabem = clamp(round(2 / max(.5, C.load)), 1, 3), duvida = clamp((isFinite(N.idade) ? N.idade : 8) / 8), pede = [];
     let ato = 'nada'; const nota = (a, x) => { if (!D.feito.some(m => m.fund === f.id && m.ato === a)) D.feito.push({ fund: f.id, ato: a, k: x.k, t: s.frame, falta: x.falta }) };
     for (const x of L.slice(0, cabem)) {
@@ -87,7 +87,7 @@ var Cabeca = (() => {
   }
   // Que traço explica dois planos diferentes? Troca um de cada vez no lugar do outro e vê qual muda o primeiro assunto (ou mais mexe na ordem).
   function diferenca(s, P, Q, f, C, ms, K) {
-    const NP = sabe(s, P, f, C), NQ = sabe(s, Q, f, C), TP = tracos(s, P), TQ = tracos(s, Q), Z = [...new Set([...chaves(s, f, C, ms, K, null, NP), ...chaves(s, f, C, ms, K, null, NQ)])];
+    const NP = sabe(s, P, f, C), NQ = sabe(s, Q, f, C), TP = tracos(s, P, f), TQ = tracos(s, Q, f), Z = [...new Set([...chaves(s, f, C, ms, K, null, NP), ...chaves(s, f, C, ms, K, null, NQ)])];
     const faz = (T, N) => pesa(s, f, C, ms, Z, T, N), a = faz(TP, NP), b = faz(TQ, NQ), pos = L => new Map(L.map((x, i) => [x.k, x.v / max(1e-9, L[0].v)])), pa = pos(a), causas = [];
     for (const t of [...Object.keys(TP), 'noticia']) { const L = t === 'noticia' ? faz(TP, NQ) : faz({ ...TP, [t]: TQ[t] }, NP), p = pos(L); causas.push({ traco: t, muda: L[0].k !== a[0].k, quanto: Z.reduce((v, k) => v + Math.abs((p.get(k) || 0) - (pa.get(k) || 0)), 0) }) }
     causas.sort((x, y) => y.muda - x.muda || y.quanto - x.quanto); return { um: a.slice(0, 3).map(x => x.k), outro: b.slice(0, 3).map(x => x.k), causa: causas[0].quanto > 1e-9 ? causas[0].traco : null, causas };
