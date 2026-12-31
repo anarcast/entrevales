@@ -729,13 +729,16 @@ const Social = (() => {
     if(credit)return R('credito',stock[r]||0);
     if(f.portaSaiu?.size&&typeof Pertencer!=='undefined'){const d=Pertencer.devido(s,f,a,r,stock);if(d!=null)return R('saida',d)}
     if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r),known);if(p>0)return R('previdencia',known?min(p,stock[r]||0):p)}
-    if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return R('entrada',c)}
-    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return R('conselho',clamp(c,0,stock[r]||0))}
-    if(ratio(a,f,r)+1e-8<f.quota.min)return R('cota_minima',0);
+    const papel=typeof PapelFundo!=='undefined'?PapelFundo.direito(s,a,f,r):0,P=v=>{a._papel=f.id+':'+r;return R('papel',min(v,stock[r]||0))}; // quinhão por papel (#727)
+    if(a._papel===f.id+':'+r)a._papel=null;
+    if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return papel>c?P(papel):R('entrada',c)}
+    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return papel>c?P(papel):R('conselho',clamp(c,0,stock[r]||0))}
+    if(ratio(a,f,r)+1e-8<f.quota.min)return papel>0?P(papel):R('cota_minima',0);
     if(f.quota.cap>=1)return R('livre',stock[r]||0);
     const drawn=usedFund(s,a,f,r);
     R('cota',0);
-    return clamp(((stock[r]||0)+drawn)*f.quota.cap-drawn,0,stock[r]||0);
+    const cota=clamp(((stock[r]||0)+drawn)*f.quota.cap-drawn,0,stock[r]||0);
+    return papel>cota?P(papel):cota;
   }
   function put(s,a,f,r,qty){
     decay(s,a);const z=led(a,f).sum;z[r]=(z[r]||0)+qty;
@@ -750,6 +753,8 @@ const Social = (() => {
   function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
     decay(s,a);
+    const papel=a._papel===f.id+':'+r;if(papel)a._papel=null; // quinhão por papel (#727)
+    if(!credit&&f.separado&&typeof PapelFundo!=='undefined')PapelFundo.tirou(s,a,f,r,qty);
     if(typeof Descontos!=='undefined')Descontos.saiu(s,a,f,r);
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
@@ -763,7 +768,7 @@ const Social = (() => {
     }
     ContasRacao.take(s,a,f,r,qty,credit);
     if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
-    const legal=credit||direito||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
+    const legal=credit||direito||papel||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     if(typeof ReifyRegimes!=='undefined')ReifyRegimes.partilha(s,a,f,r,qty,legal,credit);
     if(legal&&a.task?.kind!=='raid'&&typeof CustosPainel!=='undefined')CustosPainel.flow(s,'partilha',a,f,qty);
     if(typeof QuadroFundo!=='undefined')QuadroFundo.anota(s,a,f,r,qty,legal);
