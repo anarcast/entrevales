@@ -724,6 +724,7 @@ const Social = (() => {
       if(hasRule(s,'boycott',members[0]||a)&&members.filter(b=>cheater(b,a.id)).length>members.length*.3)return R('boicote',0);
     }
     if(credit)return R('credito',stock[r]||0);
+    if(f.portaSaiu?.size&&typeof Pertencer!=='undefined'){const d=Pertencer.devido(s,f,a,r,stock);if(d!=null)return R('saida',d)}
     if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r),known);if(p>0)return R('previdencia',known?min(p,stock[r]||0):p)}
     if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return R('entrada',c)}
     if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return R('conselho',clamp(c,0,stock[r]||0))}
@@ -2537,6 +2538,7 @@ const Social = (() => {
         if(total(gift)>EPS)add(peer,gift,{voluntary:true},'gift');
       }
     }
+    if(a.entrada&&typeof Pertencer!=='undefined')Pertencer.oferta(s,a,plan,parcels,add); // OR-22: "traga sua parte"
     if(![...applicable.values()].some(r=>r.kind==='deposit')&&!myClauses(s,a,'deposit').length)
       if(typeof FundoVivido!=='undefined'&&FundoVivido.on(s))FundoVivido.oferta(s,a,myFund,plan,parcels,add);else offerFood(s,a,myFund,plan,parcels,add);
     plan.parcels=[...parcels.values()];
