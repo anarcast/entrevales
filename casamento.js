@@ -19,6 +19,12 @@ const Casamento = (() => {
     }
     return null;
   }
+  // Com posse por reivindicação (caverna-uso.js, #553) a caverna não tem dono: quem herda a reivindicação do morto sobre ela é o cônjuge que mora ali,
+  // se há acordo de casamento. Lido ANTES de os pactos do morto acabarem (social.js, death). null = segue a regra geral (filho, laço).
+  function daCaverna(s, a) {
+    if (s.cfg.casamentoHeranca === 0 || !CavernaUso.on(s)) return null;
+    const v = spouse(s, a); return v && v.cave === a.cave ? v : null;
+  }
   // Escolhe o herdeiro e já aplica o desfecho (terra, abrigo da viúva). Devolve o herdeiro ou null.
   function succeed(s, a) {
     if (s.cfg.casamentoHeranca === 0) return undefined;
@@ -57,6 +63,6 @@ const Casamento = (() => {
     return c;
   }
   const summary = s => { const t = s.tot || {}; return { conjuge: t.herdaConjuge || 0, filho: t.herdaFilho || 0, coabitante: t.herdaCoabit || 0, terra: t.herdaTerra || 0, viuvaSemAbrigo: t.viuvaSemAbrigo || 0 } };
-  return { succeed, spouse, searchCost, summary };
+  return { succeed, daCaverna, spouse, searchCost, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Casamento', ordem: 100, mod: Casamento });

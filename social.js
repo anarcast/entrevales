@@ -1174,6 +1174,7 @@ const Social = (() => {
 
   // ---------- Mortes ----------
   function death(s,a,cause,killer){
+    const viuvo=typeof Casamento!=='undefined'?Casamento.daCaverna(s,a):null; // antes de os pactos acabarem
     const regs=s.arch?.houses.length?s.pacts.filter(p=>p.reg&&(p.a===a.id||p.b===a.id)):null;
     for(let i=s.pacts.length-1;i>=0;i--){
       const p=s.pacts[i];
@@ -1187,7 +1188,8 @@ const Social = (() => {
     for(const uid of a.claims){
       const o=s.objects.get(uid);if(!o?.claims)continue;
       const v=o.claims.get(a.id)||0;o.claims.delete(a.id);
-      if(heir&&v>0){o.claims.set(heir.id,(o.claims.get(heir.id)||0)+v*.8);heir.claims.add(uid)}
+      const quem=o.kind==='cave'&&viuvo||heir;if(quem===viuvo&&viuvo)(s.tot??={}).herdaCaverna=(s.tot.herdaCaverna||0)+1;
+      if(quem&&v>0){o.claims.set(quem.id,(o.claims.get(quem.id)||0)+v*.8);quem.claims.add(uid)}
     }
     Estratos.inherit(s,a,heir);
     if(typeof Direito!=='undefined')Direito.herda(s,a,heir);
