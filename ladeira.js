@@ -12,6 +12,8 @@ var Ladeira = (() => {
   const esforcoDe = (b, G, x, y) => b === 'deserto' ? (G.solo(x, y) === 'arenoso' ? 2.1 : PLANO) : ESFORCO[b] || PLANO;
   function monta(G, GS, gc, gr, road) {
     const N = gc * gr, esforco = new Float32Array(N).fill(PLANO), chao = new Float32Array(N).fill(1), dg = new Int8Array(N), base = new Float32Array(N), custo = new Float32Array(N * 9), D = G.degrauEm;
+    // Camadas que mudam durante a partida (mato, neve, lama): vale o chão mais custoso.
+    const camadas = {}, pesa = (nome, c, e) => { const A = camadas[nome] ??= new Float32Array(N); if (A[c] === e) return false; A[c] = e; let v = base[c]; for (const k in camadas) if (camadas[k][c] > v) v = camadas[k][c]; if (v === esforco[c]) return false; poe(c, v); return true };
     const poe = (c, e) => { esforco[c] = e; chao[c] = sqrt(PLANO / e) };
     for (let c = 0; c < N; c++) { const x = c % gc * GS + GS / 2, y = floor(c / gc) * GS + GS / 2; dg[c] = D(x, y); base[c] = esforcoDe(G.bioma(x, y), G, x, y); poe(c, base[c]) }
     // Soma do que a ladeira cobra num trecho reto, em pontos a cada 16 px.
@@ -24,7 +26,7 @@ var Ladeira = (() => {
     function reta(p, q, vel, pesado) { const L = hypot(q.x - p.x, q.y - p.y), n = max(1, ceil(L / VAO)); let v = 0; for (let k = 0; k < n; k++) { const t = (k + .5) / n; v += L / n / vel(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t) } return v + sobe(p.x, p.y, q.x, q.y) + (pesado && temBarranco(p.x, p.y, q.x, q.y) ? PESO * GS : 0) }
     // Estimativa a olho, para escolher aonde ir: soma os degraus à vista na linha reta, com teto, porque quase sempre se contorna.
     function olho(a, b, d) { const n = max(1, ceil(d / GS)); let v = 0, m = 0, u = -1; for (let k = 0; k <= n; k++) { const t = k / n, c = min(gr - 1, max(0, floor((a.y + (b.y - a.y) * t) / GS))) * gc + min(gc - 1, max(0, floor((a.x + (b.x - a.x) * t) / GS))); if (u >= 0 && dg[c] !== dg[u]) v += dg[c] > dg[u] ? (dg[c] - dg[u]) * EXTRA[4] : (dg[u] - dg[c]) * EXTRA[2]; m += road[c] ? 1 : 1 / chao[c]; u = c } return min(.8 * d, v) + d * (m / (n + 1) - 1) }
-    return { base, esforco, chao, custo, barranco, reta, olho, dg, poe, celula, sobe, degrau: (p, q) => D(q.x, q.y) - D(p.x, p.y) };
+    return { base, pesa, esforco, chao, custo, barranco, reta, olho, dg, poe, celula, sobe, degrau: (p, q) => D(q.x, q.y) - D(p.x, p.y) };
   }
   // Passo de quem anda: olha 8 px para trás e 8 px para a frente no próprio caminho.
   function anda(s, a, t) {

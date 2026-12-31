@@ -117,7 +117,7 @@ const Oficios = (() => {
     // Pontes: desgaste, mais rápido na cheia; desabam ao chegar a zero.
     for (const p of W.bridges.slice()) {
       p.integrity ??= 1;
-      p.integrity -= (.0045 + .0002 * (p.traffic || 0)) * (W.isFlooded?.() ? 3 : 1) * (s.cfg.bridgeWear ?? 1);
+      p.integrity -= (.0045 + .0002 * (p.traffic || 0)) * (W.isFlooded?.() || s.world.novo && s.climate?.flood ? 3 : 1) * (s.cfg.bridgeWear ?? 1);
       p.traffic = (p.traffic || 0) * .9;
       if (p.integrity <= 0) {
         W.removeBridge(p);

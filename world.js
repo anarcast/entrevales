@@ -253,7 +253,8 @@ function make(cfg){
   const cellOf=(x,y)=>min(gr-1,max(0,floor(y/GS)))*gc+min(gc-1,max(0,floor(x/GS)));
   const speedAt=(x,y)=>{const c=cellOf(x,y);return ROADSPEED[road[c]]*slow[c]*(LD&&!road[c]?LD.chao[c]:1)};
   const LD=G&&cfg.ladeira!==0&&typeof Ladeira!=='undefined'?Ladeira.monta(G,GS,gc,gr,road):null; // mundo novo: custo do chão e da ladeira (MV-8)
-  const dry=G?(x,y)=>bank(x,y)>2||raso(x,y)||onBridge(x,y,2)||onFord(x,y):(x,y)=>bank(x,y)>2||onBridge(x,y,2)||onFord(x,y);
+  const abertas=new Uint8Array(N); // mundo novo: água que virou passagem por um tempo (gelo, maré baixa)
+  const dry=G?(x,y)=>bank(x,y)>2||raso(x,y)||onBridge(x,y,2)||onFord(x,y)||abertas[cellOf(x,y)]>0:(x,y)=>bank(x,y)>2||onBridge(x,y,2)||onFord(x,y);
   // Distância de viagem estimada: em linha reta se não há rio no meio; senão, pelo melhor ponto de travessia.
   const CROSS=crossings();
   function reach(a,b,boat=false){
@@ -544,6 +545,8 @@ function make(cfg){
   // Fundo comum novo, num lugar qualquer escolhido por quem o funda.
   function addFund(x,y){const f=place('fire',funds,round(x),round(y));paths.push({x:f.x,y:f.y,rx:22,clearing:true});return f}
   // Cheia: com muita chuva os vaus ficam fundos demais para atravessar.
+  // Abre água como passagem ('gelo', 'mare'), fecha vaus ('fecha') ou devolve ao normal (null) numa lista de células (MV-14 e MV-15).
+  function passagem(lista,modo){for(const k of lista){if(modo==='fecha'){if(!onBridge(k%gc*GS+GS/2,floor(k/gc)*GS+GS/2,10))pass[k]=0;continue}abertas[k]=modo?1:0;if(modo){pass[k]=1;slow[k]=modo==='gelo'?.8:.5}else setCell(k)}passV++;version++;cache.clear()}
   function flood(on){
     if(on===flooded)return;flooded=on;
     passV++;for(let k=0;k<N;k++)if(G?vau[k]&&!onBridge(k%gc*GS+GS/2,floor(k/gc)*GS+GS/2,10):slow[k]<1)pass[k]=on?0:1;
@@ -563,7 +566,7 @@ function make(cfg){
     GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,distRio,outraMargem,aoLongo,travessias,travessiaPerto,lugarPonte,beiras,cabeceira,
     blockAt,nearObstacles:nearOb,resetObstacles:()=>{obIndex=null},
     seaBank,island,islandOf,islands,fresh,near:near_,wet:(x,y)=>near_(x,y,-3),landOf,removeBridge,addFund,anchors,ocean:oceanOn};
-  if(G)Object.assign(api,{novo:G,bioma:G.bioma,relevo:G.relevo,alt:G.alt,deg:G.deg,solo:G.solo,pedregoso:G.pedregoso,bankFundo:G.bankFundo,lagoDe:G.lagoDe,raso,rios:G.rios,plano:G.plano,aviso:G.aviso(anchors),vau,ladeira:LD,refaz:()=>{version++;cache.clear()}});
+  if(G)Object.assign(api,{novo:G,bioma:G.bioma,relevo:G.relevo,alt:G.alt,deg:G.deg,solo:G.solo,pedregoso:G.pedregoso,bankFundo:G.bankFundo,lagoDe:G.lagoDe,raso,rios:G.rios,plano:G.plano,aviso:G.aviso(anchors),vau,ladeira:LD,refaz:()=>{version++;cache.clear()},passagem});
   return api;
 }
 // Cores de chão de cada bioma: base e manchas.

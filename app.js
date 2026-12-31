@@ -198,6 +198,7 @@ function render(now,alpha){
     const s=Math.sin(now/520+w.t);
     if(s>.55)ctx.fillRect(Math.round(w.x+3*Math.sin(now/900+w.t)),w.y,s>.85?3:2,1);
   }
+  if(typeof Estacoes!=='undefined')Estacoes.pinta(ctx,sim,(x,y)=>inView(x,y,40));
   const items=[];
   for(const c of world.cells){
     if(!inView(c.x,c.y))continue;

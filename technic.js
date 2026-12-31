@@ -425,7 +425,7 @@ const Technic = (() => {
   function G0(s,k){return s.econ.GOODS[k]?.props}
   function deposits(s,a,ctx){
     const W=s.world;if(!W.deposits?.length)return;
-    const VE=typeof Visao!=='undefined'&&Visao.on(s);
+    const VE=typeof Visao!=='undefined'&&Visao.on(s),ES=typeof Estacoes!=='undefined'&&Estacoes.on(s);
     const best={};
     // Curiosidade: quem tem folga e nunca teve na mão um material à vista tem motivo para recolher uma amostra.
     // Sem isso, um material sem uso conhecido (argila) nunca é pego e as invenções que dependem dele nunca começam.
@@ -434,7 +434,7 @@ const Technic = (() => {
     const leisure=clamp(a.energy/100-.35,0,1),curious=(a.curiosity||.6)*(s.cfg.innovation||0)*(s.cfg.sampleW??0);
     for(const d of W.deposits){
       if(d.stock<.25)continue;
-      if(VE&&!Visao.sabeJazida(s,a,d))continue;
+      if(VE&&!Visao.sabeJazida(s,a,d)||ES&&Estacoes.coberto(s,d))continue;
       if(Math.abs(a.x-d.x)>900||Math.abs(a.y-d.y)>900)continue; // desempenho: descarta sem raiz (mesmo resultado)
       const dd=dist(a,d);if(dd>900)continue;
       const score=dd+120*(1-d.stock/d.max)+25*d.crew;

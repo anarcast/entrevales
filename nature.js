@@ -236,7 +236,7 @@ const Nature = (() => {
                 // Pasta em volta de onde está (o lote e os vizinhos).
         if (c) for (let dr = -1; dr <= 1 && n.food < .98; dr++) for (let dc = -1; dc <= 1; dc++) {
           const q = W.cells[(c.r + dr) * W.cols + (c.c + dc)]; if (!q || !q.veg || Math.abs(q.c - c.c) > 1) continue;
-          const x = Math.min(q.veg, want - (n.food - (1 - want))); if (x <= 0) break; q.veg -= x; n.food += x;
+          const x = Math.min(q.neve >= 2 ? .35 * q.veg : q.veg, want - (n.food - (1 - want))); if (x <= 0) break; q.veg -= x; n.food += x;
         }
         // Na falta de pasto, o cercado ganha um pouco de forragem de quem cuida.
         if (!n.wild && n.food < .3) n.food += .06;
