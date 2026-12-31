@@ -7,7 +7,7 @@
    um do que há guardado hoje, no máximo duas refeições. Pôs isso no fundo, entrou. ESPELHO: a quem está com fome, ferido ou doente não se cobra.
    SAIR LEVANDO O QUE PÔS (cfg.saidaLeva=0 desliga): os de dentro votam se quem se muda leva o que é seu. Quer a regra quem tem mais guardado do que
    deixaria de receber dos outros. Quem se mudou vem buscar, em comida, o que pôs menos o que já tirou; se não há para todos, recebe em proporção.
-   Falta da #760: quem já está há mais tempo poder recusar sozinho e passar o lugar adiante.
+   Quem está há mais tempo recusar sozinho e o lugar passar adiante: lugarfundo.js.
    Sem s.rng. cfg.pertencer=0 desliga. Medidas: s.tot.dentro_*. */
 var Pertencer = (() => {
   'use strict';
@@ -48,6 +48,7 @@ var Pertencer = (() => {
   // ---------- sair levando o que pôs ----------
   const saldo = (f, a) => Math.max(0, f.contas?.get(a.id)?.balance || 0);
   function votaSaida(s, f, P, dentro) {
+    if (typeof LugarFundo !== 'undefined') LugarFundo.vota(s, f, P, dentro, diz);
     if (s.cfg.saidaLeva === 0 || dentro.length < 4) return;
     const B = dentro.map(a => saldo(f, a)), tot = B.reduce((x, y) => x + y, 0), n = dentro.length;
     // Para cada um: o que levaria se saísse, contra o que perde quando os outros levam o deles, tanto mais quanto conta com os outros.
@@ -89,6 +90,7 @@ var Pertencer = (() => {
   function votam(s, f, C, ms) {
     if (!on(s)) return ms;
     const P = C.porta ??= { regra: 'mora', em: s.frame + REVE, dentro: new Set(), pedidos: new Map() };
+    if (typeof LugarFundo !== 'undefined') LugarFundo.marca(s, f, P, diz); // quem está há mais tempo, e o lugar de quem morreu (lugarfundo.js)
     if (f.stock && s.cfg.saidaLeva !== 0) { saidas(s, f, P, ms); f.portaSaiu = P.saiu }
     if (P.regra === 'mora') {
       for (const a of ms) P.dentro.add(a.id);
@@ -108,7 +110,7 @@ var Pertencer = (() => {
       let p = P.pedidos.get(a.id);
       if (!p) { P.pedidos.set(a.id, p = { desde: s.frame, em: s.frame + FPM, resposta: 'espera' }); tally(s, 'pedido'); continue }
       if (s.frame < p.em) continue;
-      p.em = s.frame + REVE; if (p.resposta === 'recusado' && s.frame - p.desde >= 2 * ESPERA) { p.desde = s.frame; p.resposta = 'espera'; p.falta = 0 } const antes = p.resposta; p.resposta = responde(s, C, dentro, a);
+      p.em = s.frame + REVE; if (p.resposta === 'recusado' && s.frame - p.desde >= 2 * ESPERA) { p.desde = s.frame; p.resposta = 'espera'; p.falta = 0 } const antes = p.resposta; p.resposta = responde(s, C, dentro, a); if (typeof LugarFundo !== 'undefined') p.resposta = LugarFundo.recusa(s, f, P, dentro, a, p.resposta, diz);
       if (p.resposta === 'espera') {
         if (p.falta && pos(f, a) - p.pos >= p.falta - .01) { p.resposta = 'aceito'; tally(s, 'pagou') }
         else if (p.falta && !explica(a)) p.resposta = s.frame - p.desde < 3 * ESPERA ? 'traga' : 'recusado'; // não trouxe no prazo: pode pedir de novo
