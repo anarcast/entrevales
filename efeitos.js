@@ -15,6 +15,34 @@ var Efeitos = (() => {
     let nivel = opt.nivel ?? guardado();
     const P = Array.from({ length: MAX }, () => ({ on: false }));
     const golpeados = new Map(), atacantes = new Map(), pares = new Map(), corpos = [], martelos = new Map(), tiros = [];
+    // Convívio (AN-9, #672): no máximo um sinal por pessoa; d = {tipo, de, em, x0, y0, x1, y1}.
+    const atos = new Map();
+    const DURA = { troca: 1100, dadiva: 1200, tributo: 1200, conversa: 900, confusa: 1100 };
+    function ato(d, now) {
+      if (!teto() || !DURA[d.tipo] || ![d.x0, d.y0, d.x1, d.y1].every(Number.isFinite)) return;
+      const antes = atos.get(d.de);
+      // Um balão de fala não cobre uma troca em andamento.
+      if (antes && now - antes.t0 < DURA[antes.tipo] && (d.tipo === 'conversa' || d.tipo === 'confusa') && antes.tipo !== 'conversa') return;
+      atos.set(d.de, { ...d, t0: now }); if (atos.size > 160) atos.delete(atos.keys().next().value);
+    }
+    // Cada ato tem forma e movimento próprios: troca vai e volta, dádiva sobe um laço num sentido, tributo desce moeda ao chefe.
+    function desenharAtos(ctx, now, dentro) {
+      for (const [id, d] of atos) {
+        const f = (now - d.t0) / DURA[d.tipo];
+        if (f >= 1) { atos.delete(id); continue }
+        if (dentro && !dentro(d.x0, d.y0)) continue;
+        const em = k => ({ x: d.x0 + (d.x1 - d.x0) * k, y: d.y0 + (d.y1 - d.y0) * k - 20 - 9 * Math.sin(Math.PI * k) });
+        const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) };
+        ctx.globalAlpha = f > .8 ? (1 - f) * 5 : 1;
+        if (d.tipo === 'troca') { const p = em(f), q = em(1 - f); r(p.x - 3, p.y - 3, 6, 6, '#3b2f20'); r(p.x - 2, p.y - 2, 4, 4, '#8fd3ff'); r(q.x - 3, q.y + 1, 6, 6, '#3b2f20'); r(q.x - 2, q.y + 2, 4, 4, '#ffb05a') }
+        else if (d.tipo === 'dadiva') { const p = em(f); r(p.x - 4, p.y - 3, 8, 7, '#3b2f20'); r(p.x - 3, p.y - 2, 6, 5, '#ff8fb3'); r(p.x - 1, p.y - 2, 2, 5, '#fff3c4'); r(p.x - 3, p.y - 6, 2, 3, '#fff3c4'); r(p.x + 1, p.y - 6, 2, 3, '#fff3c4') }
+        else if (d.tipo === 'tributo') { const p = em(f); r(p.x - 3, p.y - 4, 6, 8, '#3b2f20'); r(p.x - 2, p.y - 3, 4, 6, '#ffd35a'); r(d.x1 - 5, d.y1 - 30, 10, 2, '#ffd35a'); r(d.x1 - 5, d.y1 - 33, 2, 3, '#ffd35a'); r(d.x1 - 1, d.y1 - 34, 2, 4, '#ffd35a'); r(d.x1 + 3, d.y1 - 33, 2, 3, '#ffd35a') }
+        else { const x = d.x0 - 8, y = d.y0 - 34; r(x - 1, y - 1, 18, 11, '#3b2f20'); r(x, y, 16, 9, '#fff8e6'); r(x + 4, y + 10, 3, 3, '#3b2f20');
+          if (d.tipo === 'confusa') { r(x + 6, y + 1, 4, 1, '#b3432b'); r(x + 9, y + 2, 1, 2, '#b3432b'); r(x + 7, y + 4, 2, 1, '#b3432b'); r(x + 7, y + 6, 2, 2, '#b3432b') }
+          else for (let i = 0; i < 3; i++) r(x + 3 + i * 4, y + 4, 2, 2, '#3b2f20') }
+        ctx.globalAlpha = 1;
+      }
+    }
     const st = { ms: 0, vivas: 0, quadros: 0 };
     const oficios = new Map();
     const teto = () => reduz() ? Math.min(nivel, 1) : nivel;
@@ -92,7 +120,7 @@ var Efeitos = (() => {
     function coletar(s, now) {
       if (!s.vis || !s.vis.length) return;
       if (!teto()) { s.vis.length = 0; return; }
-      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now);else if(v.t==='queda')corpos.push({x:v.d.x,y:v.d.y,tom:v.d.tom,dir:v.d.dir,t0:now})}
+      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now);else if(v.t==='ato')ato(v.d,now);else if(v.t==='queda')corpos.push({x:v.d.x,y:v.d.y,tom:v.d.tom,dir:v.d.dir,t0:now})}
       s.vis.length = 0;
     }
     function desenhar(ctx, now, dentro) {
@@ -120,6 +148,7 @@ var Efeitos = (() => {
         ctx.fillStyle='#a9adb6';ctx.fillRect(2,-1,2,3);ctx.restore();
       }
       for (let i = corpos.length - 1; i >= 0; i--) if (now - corpos[i].t0 > 3200) corpos.splice(i, 1);
+      desenharAtos(ctx, now, dentro);
       st.vivas = vivas; st.ms = (typeof performance !== 'undefined' ? performance.now() : 0) - t0; st.quadros++;
     }
     // Corpo caído por alguns segundos (a pessoa morreu e some da lista antes do enterro).
@@ -134,7 +163,7 @@ var Efeitos = (() => {
       }
       ctx.globalAlpha = 1;
     }
-    return { golpe, tiro, recuo, investida, martelo, oficio, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
+    return { golpe, ato, tiro, recuo, investida, martelo, oficio, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
   }
   const g = nova();
   function alternar() {
