@@ -184,11 +184,45 @@ const Conselhos = (() => {
     return U;
   }
 
+  // RF-23 (#740): quem quer o cargo defende o assunto que mais sente, e cada um pesa o quanto sente o mesmo. cfg.politicaFundo=0: só prestígio e laço.
+  const politica = s => s.cfg.politicaFundo !== 0 && typeof Objetivos !== 'undefined' && Objetivos.on(s), AGENDA = 4 * FPM;
+  const pauta = a => { let k = null, v = .15; for (const t in a.viveu || {}) if (a.viveu[t] > v) { v = a.viveu[t]; k = t } return k };
+  // Divergência: a maioria sente outra coisa que o planejador e prefere quem a defende; a troca não precisa de flagrante.
+  // Regra sobre quem cuida: depois de um flagrante, a maioria pode pôr prazo no cargo. Vencido, outro assume (o espelho: alguém tem de assumir).
+  const PRAZO = 10 * FPM;
+  function rodizio(s, f, C, ms, P) {
+    if (!C.prazo) {
+      if (!C.grudged?.size || ms.filter(b => (b.traits?.discipline ?? .5) + (C.grudged.has(b.id) ? -1 : 0) > .4).length * 2 <= ms.length) return P;
+      C.prazo = PRAZO; C.cargoDesde = s.frame; s.cons.stats.termRules = (s.cons.stats.termRules || 0) + 1;
+      event(s, P, 'Fundo ' + f.id + ': depois do desvio, quem planeja passa a ter prazo.');
+      return P;
+    }
+    if (s.frame - (C.cargoDesde ?? 0) < C.prazo) return P;
+    C.cargoDesde = s.frame;
+    const N = candidate(s, C, ms.filter(b => b !== P)); if (!N) return P;
+    C.planner = N.id; C.tenure = 0; C.skimmed = 0; C.entrenched = false; s.cons.stats.termSwaps = (s.cons.stats.termSwaps || 0) + 1;
+    event(s, N, 'Venceu o prazo de ' + P.name + ' no fundo ' + f.id + '; ' + N.name + ' passa a planejar.');
+    return N;
+  }
+  function diverge(s, f, C, ms, P) {
+    if (!politica(s)) return P;
+    const R = rodizio(s, f, C, ms, P); if (R !== P || s.frame < (C.agendaEm ?? 0)) return R;
+    C.agendaEm = s.frame + AGENDA;
+    const N = candidate(s, C, ms), nova = N && pauta(N), velha = pauta(P);
+    if (!N || N === P || !nova || nova === velha) return P;
+    const querem = ms.filter(b => (b.viveu?.[nova] || 0) > (velha ? b.viveu?.[velha] || 0 : 0) + .1).length;
+    if (querem * 2 <= ms.length) return P;
+    C.planner = N.id; C.tenure = 0; C.skimmed = 0; C.entrenched = false; s.cons.stats.agendaSwaps = (s.cons.stats.agendaSwaps || 0) + 1;
+    event(s, N, N.name + ' passou a planejar o fundo ' + f.id + ' no lugar de ' + P.name + ': ' + querem + ' de ' + ms.length + ' queriam cuidar de ' + Objetivos.ASSUNTO[nova].nome + '.');
+    return N;
+  }
   function candidate(s, C, ms) {
     let best = null, bv = -1;
     for (const a of ms) {
       let v = .4 * (a.civic || 0) + .3 * (a.tenure || 0) + .2 * (a.traits?.discipline ?? .5);
       for (const b of ms) if (b !== a) v += max(0, rel(b, a));
+      const p = politica(s) && pauta(a);
+      if (p) for (const b of ms) v += b.viveu?.[p] || 0;
       if (C.grudged?.has(a.id)) v *= .3;
       if (v > bv) { bv = v; best = a }
     }
@@ -251,6 +285,7 @@ const Conselhos = (() => {
       if (old === 'plano' && C.planner != null) { C.planner = null; C.entrenched = false }
       if (win === 'plano') { C.planner = ctx.cand?.id ?? null; C.tenure = 0; C.skimmed = 0; St.overloadAtPlano.push(+C.load.toFixed(2)) }
       if (win === 'fichas') for (const a of ms) if (!C.tokens.has(a.id)) C.tokens.set(a.id, 0);
+      if (typeof FundoMostra !== 'undefined') FundoMostra.anota(s, C, { bem: null, regime: win, antes: old, por: present[0].id, votantes: present.length, adotado: true });
       const pl = win === 'plano' && ctx.cand ? ' · planejador: ' + ctx.cand.name : '';
       event(s, present[0], 'Assembleia do fundo ' + f.id + ' (' + present.length + ' de ' + ms.length + ' membros) trocou ' + NOME[old] + ' por ' + NOME[win] + pl + '.');
     }
@@ -270,20 +305,46 @@ const Conselhos = (() => {
     return reserves/N+.5*Math.log1p((f.stock[k]||0)/N)
       +.25*Math.log1p((C.inflow[k]||0)/N)+.25*Math.log1p((C.draw[k]||0)/N);
   }
+  // RF-9 (#726): a prova dura até ter havido entradas e saídas que dêem para comparar (teto de 18 min), e a regra adotada tem data para
+  // rever, em que alguém precisa querer mantê-la. cfg.provaDura=0: prova de 6 min e regra sem data, como antes.
+  const provaDura=s=>s.cfg.provaDura!==0,PROVA_MAX=18*FPM,REVER=12*FPM;
+  function revisa(s,f,C,ms){
+    if(!provaDura(s)||!C.revisao)return;
+    for(const [bem,R] of Object.entries(C.revisao)){
+      if(C.goodRegimes?.[bem]!==R.regime){delete C.revisao[bem];continue}
+      if(s.frame<R.em||C.trial?.good===bem)continue;
+      const present=ms.filter(a=>Math.hypot(a.x-f.x,a.y-f.y)<260);
+      if(present.length<2){R.em=s.frame+FPM;continue}
+      const ctx={meanWork:ms.reduce((v,a)=>v+(C.work.get(a.id)||0),0)/ms.length,cand:candidate(s,C,ms)};
+      const ganho=goodOutcome(f,C,ms,bem)-R.base;
+      // Cada um pesa o que a regra lhe serve contra a anterior, o que o bem rendeu desde então e o costume de já ter revisto e mantido.
+      let sim=0;for(const a of present){const U=utility(s,a,C,ms,ctx);if(U[R.regime]-U[R.antes]+.5*clamp(ganho,-1,1)+.03*min(3,R.vezes)>0)sim++}
+      const fica=sim>present.length/2,St=s.cons.stats;
+      if(fica){R.vezes++;R.em=s.frame+REVER;R.base=goodOutcome(f,C,ms,bem);St.reviewsKept=(St.reviewsKept||0)+1}
+      else{if(R.antes===C.regime)delete C.goodRegimes[bem];else C.goodRegimes[bem]=R.antes;delete C.revisao[bem];St.reviewsDropped=(St.reviewsDropped||0)+1;St.switches++;St.to[R.antes]++}
+      if(typeof FundoMostra!=='undefined')FundoMostra.anota(s,C,{bem,regime:fica?R.regime:R.antes,antes:R.regime,por:present[0].id,votantes:present.length,ganho,adotado:true});
+      event(s,present[0],'Revisão no fundo '+f.id+': '+NOME[R.regime]+' para '+s.econ.GOODS[bem].name+(fica?' foi mantido':' caiu')+' ('+sim+' de '+present.length+').');
+    }
+  }
   function trialEnd(s,f,C,ms){
     const x=C.trial;if(!x||s.frame<x.until)return;
+    if(provaDura(s)&&x.desde!=null&&s.frame-x.desde<PROVA_MAX&&min(x.ent,x.sai)<.5*ms.length){x.until=s.frame+2*FPM;s.cons.stats.trialsExtended=(s.cons.stats.trialsExtended||0)+1;return}
     const change=k=>goodOutcome(f,C,ms,k)-x.baseline[k];
     const others=Object.keys(x.baseline).filter(k=>k!==x.good);
     const control=others.reduce((sum,k)=>sum+change(k),0)/max(1,others.length);
-    const gain=change(x.good)-control-x.cost;
+    // RF-25: quem viveu a prova decide por ela; sem dois que a tenham vivido, vale a conta antiga.
+    const lived=typeof TempoRegime!=='undefined'?TempoRegime.julga(s,C,ms,x):null;
+    const gain=lived?lived.ganho:change(x.good)-control-x.cost;
     C.trial=null;
     const St=s.cons.stats;
-    const accepted=ms.length>=2&&gain>0;
+    const accepted=lived?lived.sim>lived.de/2:ms.length>=2&&gain>0;
     if(accepted){
       (C.goodRegimes??={})[x.good]=x.regime;
+      if(provaDura(s))(C.revisao??={})[x.good]={regime:x.regime,antes:x.current,em:s.frame+REVER,vezes:0,base:goodOutcome(f,C,ms,x.good)};
       St.trialsAdopted=(St.trialsAdopted||0)+1;
       St.to[x.regime]++;St.switches++;
     }else St.trialsAbandoned=(St.trialsAbandoned||0)+1;
+    if(typeof FundoMostra!=='undefined')FundoMostra.anota(s,C,{bem:x.good,regime:x.regime,antes:x.current,por:x.by,delegado:x.delegated,votantes:x.voters,ganho:gain,adotado:accepted,vivido:lived});
     const results=C.trialResults??={};
     const old=results[x.regime]||{n:0,gain:0};
     results[x.regime]={n:old.n+1,gain:(old.gain*old.n+gain)/(old.n+1)};
@@ -327,7 +388,7 @@ const Conselhos = (() => {
     if(!winner)return;
     const key=winner.good+':'+winner.regime;
     (C.goodTrials??={})[key]=(C.goodTrials[key]||0)+1;
-    C.trial={...winner,by:voters[0].id,delegated:!!delegated,until:s.frame+6*FPM,cost:meeting,
+    C.trial={...winner,by:voters[0].id,delegated:!!delegated,voters:voters.length,until:s.frame+6*FPM,cost:meeting,...(provaDura(s)?{desde:s.frame,ent:0,sai:0}:{}),
       baseline:Object.fromEntries(K.map(k=>[k,goodOutcome(f,C,ms,k)]))};
     const St=s.cons.stats;
     St.trials=(St.trials||0)+1;St.assemblies++;St.votes+=voters.length;
@@ -337,20 +398,25 @@ const Conselhos = (() => {
   }
   function order(s, a, f, good, support, n, delegated, mandate, C, regime=C.regime) {
     a.planOrder = { good, support, contributors: n, delegated, mandate, fund: f.id, planned: regime, until: s.frame + FPM + 2 };
+    if (typeof Encargo !== 'undefined' && Encargo.on(s)) { const P = regime === 'plano' ? s.all[C.planner] : null; Encargo.escreve(s, a, a.planOrder, { modo: regime === 'plano' ? 'plano' : 'jfi', quem: P?.id ?? null, falta: Encargo.faltaDe(s, f, C, good, P) }) }
+    if (typeof MapaFundo !== 'undefined') { const l = MapaFundo.lugar(s, C, a, good); if (l) a.planOrder.lugar = l } // RF-22: onde buscar, pelo que alguém viu
     s.cons.stats.orders++;
   }
 
   function runPlan(s, f, C, ms, scope=null) {
     const St = s.cons.stats;
     let P = C.planner != null ? s.all[C.planner] : null;
-    if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false }
+    if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false; C.agendaEm = s.frame + AGENDA }
+    else P = diverge(s, f, C, ms, P);
     if (!P) return;
     C.tenure++;
     if(typeof ConsultaFundo!=='undefined')ConsultaFundo.schedule(s,P,f,C);
     const knownKeys=keysOf(s,f,ms,C,P);
     const K = scope?(reportsOn(s)?scope.filter(k=>knownKeys.includes(k)):scope):knownKeys, H = harmony(s, f, C, K,P);
     C.H = H;
-    const ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]-(typeof ConsultaFundo!=='undefined'?ConsultaFundo.preference(s,P,C,x)-ConsultaFundo.preference(s,P,C,y):0));
+    let ranked = K.filter(k => !s.econ.TOOLS?.includes?.(k)).sort((x, y) => H[x] - H[y]-(typeof ConsultaFundo!=='undefined'?ConsultaFundo.preference(s,P,C,x)-ConsultaFundo.preference(s,P,C,y):0));
+    const pensa=typeof Cabeca!=='undefined'&&Cabeca.on(s),pede=pensa?Cabeca.decide(s,P,f,C,ms,K,scope):null,calado=pensa&&!pede.length;
+    if(pede?.length)ranked=pede;
     if (!ranked.length) return;
     if(reportsOn(s)){
       const actual=ranked.slice().sort((x,y)=>((f.stock[x]||0)+(C.inflow[x]||0))/(3*(C.draw[x]||0)+.5)-((f.stock[y]||0)+(C.inflow[y]||0))/(3*(C.draw[y]||0)+.5));
@@ -368,7 +434,7 @@ const Conselhos = (() => {
     const planK1=writing?planGoods[0]:k1,planK2=writing?(planGoods[1]||planK1):k2;
     if(typeof ConsultaFundo!=='undefined')ConsultaFundo.decision(s,P,C,planK1);
     // Escolha de técnica (Cockshott): quem produz com menos trabalho por unidade vai para o bem em falta.
-    const by = planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[planK1]??y.rate?.[planK1]??0) - (writing?.rows.get(x.id)?.rate[planK1]??x.rate?.[planK1]??0));
+    const by = calado?[]:planPeople.slice().sort((x, y) => (writing?.rows.get(y.id)?.rate[planK1]??y.rate?.[planK1]??0) - (writing?.rows.get(x.id)?.rate[planK1]??x.rate?.[planK1]??0));
     const third = Math.ceil(planPeople.length / 3);
     const assigned=scope?by.slice(0,max(1,Math.ceil(planPeople.length*scope.length/max(1,keysOf(s,f,ms,C).length)))):by;
     if(writing?.record&&planGoods.length>2){
@@ -433,6 +499,10 @@ const Conselhos = (() => {
       if(!writing.record?.site&&!writing.priceHouse)fedPrice=null;
       if(!usedKeys.length||!ms.length)return;
     }
+    // TC-11 (rodadas.js): só quem está perto fala; sem ninguém junto não há rodada.
+    const R = typeof Rodadas !== 'undefined' && Rodadas.on(s) ? Rodadas : null;
+    if (R && !writing) { const P = R.presentes(s, f, ms); if (!P) { R.tally(s, 'vazia'); return } ms = P }
+    const voltas = R ? R.paciencia(s, ms) : 6;
     for (const k of usedKeys) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
     // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
     let rsum = 0;
@@ -443,7 +513,8 @@ const Conselhos = (() => {
     }
     const rmean = rsum / ms.length || 1;
     let resid = 1, it = 0, choice = new Map(), S = {}, D = {};
-    for (it = 0; it < 6; it++) {
+    for (it = 0; it < voltas; it++) {
+      if (R) R.gasta(s, ms);
       for (const k of K) { S[k] = .3 * (reportsOn(s)?Relatos.qty(s,observer,f,k):f.stock[k] || 0); D[k] = 0 }
       for (const a of ms) {
         let best = null, bv = 0;
@@ -457,7 +528,7 @@ const Conselhos = (() => {
       let value = 0;
       for (const k of usedKeys) value += C.price[k] * S[k];
       for (const a of ms) {
-        const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length;
+        const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length * (R ? R.parte(s, a, ms, it) : 1);
         let nsum = 0; const need = {};
         for (const k of usedKeys) { need[k] = writing?.rows.get(a.id)?.need[k]??(a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); if(typeof ConsultaFundo!=='undefined')need[k]*=1+ConsultaFundo.preference(s,leader||observer,C,k); nsum += need[k] }
         if (nsum <= eps) continue;
@@ -478,6 +549,7 @@ const Conselhos = (() => {
     // Racionamento proporcional do que ainda sobra de excesso.
     for (const k of usedKeys) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
     St.jfiRounds += it; St.jfiResidual += resid;
+    if (R) { R.tally(s, 'planos'); if (resid >= .08) R.tally(s, 'aberto') }
     C.iter = it; C.resid = resid;
     if(writing)ConselhosEscrita.recordPrices(s,writing,C.price);
     if(typeof ConsultaFundo!=='undefined'&&usedKeys.length)ConsultaFundo.decision(s,leader||observer,C,usedKeys.slice().sort((x,y)=>(D[y]||0)-(D[x]||0))[0]);
@@ -556,6 +628,7 @@ const Conselhos = (() => {
       if (!f.built) continue;
       const C = C0(s, f), ms = members(s, f);
       C.mem = new Set(ms.map(a => a.id));
+      const votam = typeof Pertencer !== 'undefined' ? Pertencer.votam(s, f, C, ms) : ms; // OR-22: quem ainda não foi aceito usa, mas não vota
       C.hist.push({ ...f.stock }); if (C.hist.length > 12) C.hist.shift();
       // Participações em depósitos e retiradas (base do "afetado" e do carona).
       let dT = 0, wT = 0;
@@ -593,8 +666,9 @@ const Conselhos = (() => {
       const trialMode=experimentsOn(s,C);
       if(trialMode){
         trialEnd(s,f,C,ms);
-        if((s.tick+f.id)%4===0)trialAssembly(s,f,C,ms);
-      }else if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, ms);
+        revisa(s,f,C,votam);
+        if((s.tick+f.id)%4===0)trialAssembly(s,f,C,votam);
+      }else if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, votam);
       St.regimeMin[C.regime]++;
       // Regimes ativos
       const tokenKeys=regimeKeys(s,f,C,ms,'fichas');
@@ -605,6 +679,8 @@ const Conselhos = (() => {
           const r=regimeFor(s,C,k);counts[r]=(counts[r]||0)+1;
         }
       }
+      // #716: fichas fora de uso com saldo não somem caladas; o grupo vota (conselhos-saldo.js).
+      if(typeof ConselhosSaldo!=='undefined'&&!(trialMode?tokenKeys.length>0:C.regime==='fichas'))ConselhosSaldo.liquida(s,f,C,ms);
       if (trialMode?tokenKeys.length>0:C.regime === 'fichas') {
         const tokenShare=trialMode?min(1,tokenKeys.length/max(1,keysOf(s,f,ms,C).length)):1;
         // cfg.tokenDecay (#198): quanto das fichas e do pote sobrevive a cada minuto. 0,97 é a depreciação de antes
@@ -708,11 +784,13 @@ const Conselhos = (() => {
     if (off(s) || !s.cons) return;
     const C = of(s, f); if (!C) return;
     C.inflow[r] = (C.inflow[r] || 0) + qty;
+    if (C.trial?.good === r && C.trial.desde != null) C.trial.ent += qty;
   }
   function take(s, a, f, r, qty, credit=false) {
     if (off(s) || !s.cons || qty <= eps) return;
     const C = of(s, f); if (!C) return;
     C.draw[r] = (C.draw[r] || 0) + qty;
+    if (C.trial?.good === r && C.trial.desde != null) C.trial.sai += qty;
     (C.drawQ ??= new Map()).set(a.id, (C.drawQ.get(a.id) || 0) + qty);
     (C.drawAcc ??= new Map()).set(a.id, (C.drawAcc.get(a.id) || 0) + qty * max(.05, lam(s, r)));
     const d = C.drawnMin.get(a.id) || {}; d[r] = (d[r] || 0) + qty; C.drawnMin.set(a.id, d);

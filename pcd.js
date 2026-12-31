@@ -8,7 +8,7 @@ const PCD=(()=>{
     if(cause==='fogo'||cause==='queimadura')return 'fogo';
     if(cause==='lobo'||cause==='caça'||String(cause).startsWith('fera:'))return 'predador';
     if(cause==='conflito'||cause==='agressão')return 'violencia';
-    if(cause==='desabamento')return 'acidente';
+    if(cause==='desabamento'||cause==='barranco')return 'acidente';
     return null;
   };
   const state=s=>s.pcdStats??={pessoas:0,episodios:0,causas:{}};

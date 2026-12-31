@@ -36,7 +36,7 @@ const MoinhoUso = (() => {
   function ideia(s, a) {
     const dor = min(1, (a.cargaMoer || 0) / 1.5) + min(1.5, a.horasMoer || 0);
     const gira = s.works.some(w => w.done && !w.dead && (w.type === 'moinho' || w.type === 'moinhoVento') && hypot(w.x - a.x, w.y - a.y) < 260);
-    const agua = abs(a.cave.x - s.world.river(a.cave.y)) < 180;
+    const agua = s.world.distRio(a.cave.x, a.cave.y) < 180;
     if (dor < .1 || !gira && !agua) return false;
     if (!Descoberta.spark(s, a, 'obra:moinho', gira ? 'viu a roda girar' : 'dor na pedra, perto da água', dor * (gira ? 4 : 1.5))) return false;
     add(s, 'moinhoIdeias', 1);

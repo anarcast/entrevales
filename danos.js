@@ -53,19 +53,24 @@ const Danos=(()=>{
     return clamp((.3+.7*parcela)*(.3*parcela+.22*igual+.17*horizonte+.13*perto+.11*(laco/pares)+.07*pequeno));
   }
   const NOME={raid:'saquear',assault:'agredir',burn:'atear fogo'};
+  // Quando o ato proibido fica liberado: saque a quem passa fome, agressão a quem foi atacado. Fogo não tem exceção.
+  const EXCECAO={raid:{cond:{type:'need'},texto:'salvo quem passa fome'},assault:{cond:{type:'attacked',of:'self'},texto:'salvo quem foi atacado'}};
   function clauseFor(remedio,ato,dentro){
-    if(remedio==='proibir')return {verb:'not',act:ato,tgt:{type:ato==='burn'?'any':dentro?'ingroup':'outsider'},cond:{type:'always'},window:6};
+    if(remedio==='proibir'||remedio==='condicao')return {verb:'not',act:ato,tgt:{type:ato==='burn'?'any':dentro?'ingroup':'outsider'},cond:{type:'always'},window:6};
     return {verb:'do',act:'compensate',tgt:{type:'any'},cond:ato==='burn'?{type:'fire'}:{type:'attacked',of:'group'},window:6};
   }
   // Cada um pesa o que sofreu, o que fez e o laço com quem causou: a vítima quer proibir, mas quem gosta do autor prefere o reparo; quem praticou, reparar ou nada.
   function vote(s,members,ato){
-    const placar={proibir:0,reparar:0,nada:0};
+    const placar={proibir:0,reparar:0,nada:0},exc=EXCECAO[ato];
+    if(exc)placar.condicao=0;
     const l=losses(s,members,ato);
     members.forEach((a,i)=>{
       const sofreu=l[i]>0?1:0, fez=(s.danos||[]).some(d=>d.ato===ato&&d.autor===a.id)?1:0;
       const autores=[...new Set((s.danos||[]).filter(d=>d.ato===ato&&d.autor>=0&&d.autor!==a.id&&d.vitima===a.id).map(d=>d.autor))];
       const laco=autores.length?autores.reduce((v,id)=>v+clamp(a.ties?.get(id)||0),0)/autores.length:0;
       const nota={proibir:.45+.55*sofreu-.7*fez-.5*laco+.35*s.rng(), reparar:.45+.3*sofreu+.1*fez+.35*s.rng(), nada:.75-.55*sofreu+.35*fez+.35*s.rng()};
+      // Proibir com exceção: agrada a quem pode vir a precisar dela (quem pratica, quem tem pouca energia) sem deixar a vítima sem nada.
+      if(exc)nota.condicao=.4+.35*sofreu+.2*fez+.4*clamp((60-a.energy)/40)-.2*laco+.35*s.rng();
       placar[Object.keys(nota).sort((x,y)=>nota[y]-nota[x])[0]]++;
     });
     const [remedio,n]=Object.entries(placar).sort((x,y)=>y[1]-x[1])[0];
@@ -79,11 +84,14 @@ const Danos=(()=>{
     if(!remedio){t.danoRejeitadas=(t.danoRejeitadas||0)+1;return}
     const ids=new Set(members.map(a=>a.id)),meus=(s.danos||[]).filter(d=>d.ato===ato&&ids.has(d.vitima));
     const clause=clauseFor(remedio,ato,meus.filter(d=>ids.has(d.autor)).length*2>=meus.length);
-    const label=(remedio==='proibir'?'Não '+NOME[ato]+(clause.tgt.type==='ingroup'?' gente do grupo':clause.tgt.type==='outsider'?' gente de fora':''):'Reparar o dano quando alguém '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir'));
+    const exc=remedio==='condicao'?EXCECAO[ato]:null;
+    const label=(remedio!=='reparar'?'Não '+NOME[ato]+(clause.tgt.type==='ingroup'?' gente do grupo':clause.tgt.type==='outsider'?' gente de fora':'')+(exc?', '+exc.texto:''):'Reparar o dano quando alguém '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir'));
     const sig='dano-'+remedio+'-'+ato+'-'+clause.tgt.type;
     (s.composedDefs??={})[sig]??={clause,label};
     const r=Social.register(s,'composed',0,true,{scope:g.id,clause,label,danoKey:key,danoAto:ato,visto:s.frame});
     r.opinion=.6;
+    if(exc){const may={verb:'may',act:ato,tgt:clause.tgt,cond:exc.cond};(s.composedDefs??={})[sig+'-exc']??={clause:may,label:'Pode '+NOME[ato]+', '+exc.texto.replace('salvo ','')};
+      const m=Social.register(s,'composed',0,true,{scope:g.id,clause:may,label:'Exceção: '+exc.texto.replace('salvo ','pode '),danoKey:key+':exc',danoAto:ato,visto:s.frame});m.opinion=.6}
     t['danoRegra_'+remedio]=(t['danoRegra_'+remedio]||0)+1;
     s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Regra nascida de um dano · '+Social.groupName(s,g.id)+': '+label});
   }
@@ -96,13 +104,13 @@ const Danos=(()=>{
       return false;
     });
   }
-  function minute(s,m){
+  function minute(s){
     if(!on(s))return;
     expire(s);
     if(!s.danos)return;
     const since=s.frame-JANELA*FPM;
     s.danos=s.danos.filter(d=>d.f>=since);
-    if(m%PASSO||!s.danos.length)return;
+    if(Math.round(s.frame/FPM)%PASSO||!s.danos.length)return; // o 2º argumento do motor é s.acc, não o minuto
     for(const g of s.groups||[]){
       const members=g.members.map(x=>typeof x==='object'?x:s.all[x]).filter(a=>a&&!a.dead&&a.adult);
       const soma={};

@@ -27,7 +27,7 @@ var Gruta = (() => {
     const urso = k.urso != null && s.frame - k.urso < 240 * FPM / 2 ? 2.5 * (1 - .5 * (a.traits?.boldness ?? .5)) : 0; // meio ano-fauna de cautela
     // Saber de uma caverna serve por muito tempo: mesma régua das obras (Valor.projeto), com o rendimento por minuto de uma panela.
     const novo = Valor.on(s) ? Valor.projeto(s, a, { fluxoPorMin: .45 * impulso(a) * (a.grutaFe ?? 1), chanceTerminar: acc.chance }) : acc.chance * 2 * impulso(a) * (a.grutaFe ?? 1);
-    return novo - ctx.work(tempo(n)) - ctx.travel(c) - acc.cost - urso - (n ? .15 * n * (ctx.V.tc || .3) : 0);
+    return novo - ctx.work(tempo(n)) - ctx.travel(c) - acc.cost - urso - (typeof Riscos !== 'undefined' ? Riscos.medo(s, a, c) : 0) - (n ? .15 * n * (ctx.V.tc || .3) : 0);
   }
   function options(s, a, ctx) {
     if (!on(s) || !a.adult || a.pregnant || !a.grutas?.size) return;
@@ -59,6 +59,7 @@ var Gruta = (() => {
     for (const v of c.veios || []) if (v.nivel === n && v.stock > .05) { k.bens.push({ k: v.k, n: v.stock, nivel: n }); achou += (V[v.k] || .3) * min(3, v.stock) }
     // O que se esperava de um nível desconhecido se corrige com o que havia.
     a.grutaFe = clamp((a.grutaFe ?? 1) + .25 * (min(2, achou / 2) - (a.grutaFe ?? 1)), .1, 2);
+    if (typeof Riscos !== 'undefined') Riscos.desceu(s, a, c, n, t.t, false);
     tally(s, 'grutaVista_' + n); a.exp && (a.exp.k = (a.exp.k || 0) + .1);
     s.emit('explore', a.id, a.name + ' explorou ' + NOME[n] + ' de uma caverna' + (k.bens.some(b => b.nivel === n) ? ' e achou algo' : '') + '.', 1, c.x, c.y);
     a.detail = 'Explorou ' + NOME[n] + ' da caverna' + (k.fim ? '; dali não passa.' : '; ainda desce mais.');

@@ -63,7 +63,7 @@ const Props = (() => {
   };
   function animal(ctx, n, frame) {
     // Caribu (S2): corpo do cervo em pelagem cinza.
-    const b = BODY[n.species]||(n.species==='caribu'&&{...BODY.cervo,colors:{...BODY.cervo.colors,b:'#8d8a80',l:'#4f4b45',w:'#e8e6df'}}); if (!b) return;
+    const b = BODY[n.species]||(n.species==='caribu'&&{...BODY.cervo,colors:{...BODY.cervo.colors,b:'#8d8a80',l:'#4f4b45',w:'#e8e6df'}})||(typeof Especies!=='undefined'&&Especies.corpo(n.species,BODY)); if (!b) return;
     const pose = n.walking ? frame % 2 : 0, dir = n.dir < 0 ? -1 : 1;
     const key = 'an-' + n.species + pose + dir;
     const rows = b.rows.concat(b.legs[pose]);
@@ -460,7 +460,7 @@ const Props = (() => {
     });
     ctx.drawImage(c, Math.round(w.x - 28), Math.round(w.y - 28));
   }
-  function bridge(ctx, w) {    const half = 46;
+  function bridge(ctx, w) {    if (w.bridge?.nx != null && typeof MundoPinta !== 'undefined') { MundoPinta.ponte(ctx, w.bridge); return } const half = 46;
     ctx.fillStyle = '#3d2420'; ctx.fillRect(Math.round(w.x - half), Math.round(w.y - 8), half * 2, 16);
     ctx.fillStyle = '#9a6a3c'; for (let x = -half + 1; x < half - 1; x += 4) ctx.fillRect(Math.round(w.x + x), Math.round(w.y - 7), 3, 14);
     ctx.fillStyle = '#5a3527'; ctx.fillRect(Math.round(w.x - half), Math.round(w.y - 9), half * 2, 2); ctx.fillRect(Math.round(w.x - half), Math.round(w.y + 7), half * 2, 2);

@@ -80,7 +80,7 @@ function start(cfg){
   $('pin').hidden=true;
   const core=w.funds[0]||w.anchors?.[0]||w.caves[0]||{x:w.w/2,y:w.h/2};cam.x=core.x;cam.y=core.y;cam.z=Math.max(1.3,Math.min(2.2,innerWidth/1000));
   clampCam();
-  notice('Simulação iniciada · semente '+cfg.seed);
+  notice('Simulação iniciada · semente '+cfg.seed+(w.aviso?.length?' · mundo difícil: '+w.aviso.join(', '):''),w.aviso?.length?7000:undefined);
   updateUI(true);
 }
 
@@ -198,11 +198,18 @@ function render(now,alpha){
     const s=Math.sin(now/520+w.t);
     if(s>.55)ctx.fillRect(Math.round(w.x+3*Math.sin(now/900+w.t)),w.y,s>.85?3:2,1);
   }
+  if(world.repinta?.length&&typeof MundoPinta!=='undefined'){const g=ground.getContext('2d');for(const r of world.repinta.splice(0))MundoPinta.pedaco(g,world,...r)}
+  if(typeof TerraMexida!=='undefined')TerraMexida.desenha(ctx,sim,(x,y)=>inView(x,y,40));
+  if(typeof FogoMata!=='undefined')FogoMata.desenha(ctx,sim,(x,y)=>inView(x,y,40));
+  if(typeof Fauna!=='undefined')Fauna.desenha(ctx,sim,(x,y)=>inView(x,y,40));
+  if(typeof Encosta!=='undefined')Encosta.desenha(ctx,sim,(x,y)=>inView(x,y,70));
+  if(typeof Estacoes!=='undefined')Estacoes.pinta(ctx,sim,(x,y)=>inView(x,y,40));
   const items=[];
   for(const c of world.cells){
     if(!inView(c.x,c.y))continue;
     if(c.crop||c.tilled>0)Props.soil(ctx,c);
     if(c.crop)items.push({kind:'crop',o:c,y:c.y+12});
+    if(c.moita>.12)Mata.desenha(c,b=>items.push({kind:'decor',o:b,y:b.y}));
     if(c.fence>0)items.push({kind:'fence',o:c,y:c.y+18});
     if(overlay)claimFlag(c);
     if(hover===c||pinned===c){ctx.strokeStyle='#ffe07a';ctx.lineWidth=1;ctx.strokeRect(c.x-24,c.y-24,48,48)}
@@ -228,6 +235,7 @@ function render(now,alpha){
     ctx.fillStyle='#d9b98a';for(let i=0;i<Math.min(5,h.tablets);i++)ctx.fillRect(-9+i*4,-4,3,4);
     ctx.restore();
   }
+  if(typeof CasaAdmin!=='undefined')CasaAdmin.desenha(ctx,sim,inView);
   if(sim.pl){
     if(overlay){
       ctx.save();ctx.setLineDash([3,5]);ctx.lineWidth=1.4;
@@ -285,8 +293,8 @@ function render(now,alpha){
       }else if(o.removed){Props.stump(ctx,o)}
       else if(o.burning>0){Art.draw(ctx,o.type==='fruit'?'fruit':'wood',o.x,o.y,o.variant,0,0);Props.flames(ctx,o.x,o.y,now)}
       else if(o.regrow>0){Art.draw(ctx,o.regrow<8*FPM?'sapling':'stump',o.x,o.y,o.variant);if(o.burnt){ctx.fillStyle='#2a2228aa';ctx.fillRect(o.x-6,o.y-3,12,4)}}
-      else if(o.type==='fruit')Art.draw(ctx,'fruit',o.x,o.y,o.variant,0,o.stock/o.max);
-      else Art.draw(ctx,'wood',o.x,o.y,o.variant);
+      else if(o.type==='fruit')Art.draw(ctx,'fruit',o.x+Efeitos.g.tremor(o.uid,now),o.y,o.variant,0,o.stock/o.max);
+      else Art.draw(ctx,'wood',o.x+Efeitos.g.tremor(o.uid,now),o.y,o.variant);
       if(overlay)claimFlag(o,o.y-30);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='deposit'){
@@ -297,7 +305,7 @@ function render(now,alpha){
       if(hover===o||pinned===o)ring(o.x,o.y,12,'#ffe07a');
     }else if(it.kind==='rock'){
       if(o.removed)continue;
-      if(o.stock>.05)Props.ore(ctx,o);else{ctx.fillStyle='#6e687e';ctx.fillRect(o.x-6,o.y-3,12,3)}
+      if(o.stock>.05){Props.ore(ctx,o);Efeitos.g.rachadura(ctx,o)}else{ctx.fillStyle='#6e687e';ctx.fillRect(o.x-6,o.y-3,12,3)}
       if(overlay)claimFlag(o,o.y-22);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='work'){
@@ -314,7 +322,11 @@ function render(now,alpha){
     }else if(it.kind==='crop')Props.crop(ctx,o);
     else if(it.kind==='fence')Props.fence(ctx,o);
     else if(it.kind==='animal'){
+      {const bid='b'+(o.uid??o.id??''),inv=Efeitos.g.investida(bid,now),rec=Efeitos.g.recuo(bid,now),mx=Math.round((inv?inv.dx*2:0)+(rec?rec.dx:0));
+      if(mx){ctx.save();ctx.translate(mx,0)}
       Props.animal(ctx,o,Math.floor(now/160+o.x));
+      if(rec&&rec.claro){ctx.globalAlpha=rec.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(o.x-7),Math.round(o.y-12),14,10);ctx.globalAlpha=1}
+      if(mx)ctx.restore()}
       if(!o.wild&&o.tamer!=null&&overlay)claimFlag(o,o.y-16,o.tamer);
       if(hover===o||pinned===o)ring(o.x,o.y,10,'#ffe07a');
     }else if(it.kind==='cave'){
@@ -375,6 +387,7 @@ function render(now,alpha){
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
+  if(typeof MostraLugar!=='undefined')MostraLugar.desenha(ctx,sim,inView,now);
   MarcasMapa.draw(ctx,sim,cam.z,(x,y)=>inView(x,y,20));
   drawMini(alpha);
 }
@@ -733,7 +746,7 @@ function pactsAbout(o){
   const list=sim.pacts.filter(p=>!p.misunderstood&&p.ta.concat(p.tb).some(c=>c.obj===o.uid));
   return list.length?'<div class="infoLine"><span>Acordos sobre isto</span></div>'+list.slice(0,3).map(p=>`<p class="subtle">• ${esc(p.label)}</p>`).join(''):'';
 }
-function describe(o){
+function describe(o,dica=false){
   if(!o)return '';
   if(o.type==='agent'){
     const pacts=sim.pacts.filter(p=>Social.sideOf(p,o));
@@ -766,6 +779,7 @@ function describe(o){
       ${line('Status',pc(o.status||0))}${line('Grupo',group?`<span style="color:${groupColor(group.id)}">●</span> ${esc(group.name)} · ${group.members.length} pessoas · liderança ${who(group.leader)}`:'sem grupo')}
       ${adopt.length?line('Segue também as regras de',adopt.map(esc).join(', ')):''}
       ${(t=>t?line('Papel agora',esc(t)):'')(Aparencia.texto(sim,o))}
+      ${typeof Encargo!=='undefined'&&!dica?Encargo.de(sim,o).slice(0,5).map((x,i)=>line(i?'':'O que lhe pedem',esc(x.texto))).join(''):''}
       ${(t=>t?line('Corpo agora',esc(t)):'')(Corpo.texto(sim,o))}
       ${o.roles?.length?line('Posições sociais',o.roles.map(esc).join(' · ')):''}
       ${o.service?line('Vínculo com '+who(o.service.patron),esc(o.service.kind)+' · '+pc(o.service.share)+' da produção'):''}
@@ -844,24 +858,32 @@ function describe(o){
     const linked=sim.agents.filter(a=>a.fund===o.id).length;
     const sleeping=sim.agents.filter(a=>a.task?.kind==='sleep'&&a.task.site===o).length;
     const CC=typeof Conselhos!=='undefined'?Conselhos.of(sim,o):null;
-    const cons=CC?line('Regime de coordenação',Conselhos.NOME[CC.regime]+' · '+CC.mem.size+' membros')+line('Coesão · sobrecarga informacional',pc(Math.min(1,CC.cohesion))+' · '+fmt(CC.load,2))+(CC.regime==='plano'&&CC.planner!=null?line('Planejador',who(CC.planner)+(CC.entrenched?' (entrincheirado)':'')):'')+(CC.regime==='jfi'&&CC.iter?line('Iteração participativa',CC.iter+' rodadas · desajuste '+pc(Math.min(1,CC.resid||0))):'')+(CC.fed!=null?line('Federado com','fundo '+(CC.fed+1)+(CC.delegate!=null?' · delegado '+who(CC.delegate):'')):'')+'<p class="subtle">O regime sai do voto dos membros quando há coesão e língua comum. Muita gente para pouca informação favorece delegar.</p>':'';
-    const goodCoord=CC&&sim.cfg.regimePorBem!==0&&!CC.forced?Object.entries(CC.goodRegimes||{}).map(([k,r])=>
+    const mostra=CC&&typeof FundoMostra!=='undefined'&&FundoMostra.on(sim);
+    const cons=mostra?line('Membros',CC.mem.size)+line('Coesão · sobrecarga informacional',pc(Math.min(1,CC.cohesion))+' · '+fmt(CC.load,2))+(CC.fed!=null?line('Federado com','fundo '+(CC.fed+1)+(CC.delegate!=null?' · delegado '+who(CC.delegate):'')):'')+(dica?'':FundoMostra.painel(sim,o)):CC?line('Regime de coordenação',Conselhos.NOME[CC.regime]+' · '+CC.mem.size+' membros')+line('Coesão · sobrecarga informacional',pc(Math.min(1,CC.cohesion))+' · '+fmt(CC.load,2))+(CC.regime==='plano'&&CC.planner!=null?line('Planejador',who(CC.planner)+(CC.entrenched?' (entrincheirado)':'')):'')+(CC.regime==='jfi'&&CC.iter?line('Iteração participativa',CC.iter+' rodadas · desajuste '+pc(Math.min(1,CC.resid||0))):'')+(CC.fed!=null?line('Federado com','fundo '+(CC.fed+1)+(CC.delegate!=null?' · delegado '+who(CC.delegate):'')):'')+'<p class="subtle">O regime sai do voto dos membros quando há coesão e língua comum. Muita gente para pouca informação favorece delegar.</p>':'';
+    const goodCoord=CC&&!mostra&&sim.cfg.regimePorBem!==0&&!CC.forced?Object.entries(CC.goodRegimes||{}).map(([k,r])=>
       line(Economy.GOODS[k]?.name||k,Conselhos.NOME[r])).join(''):'';
-    const trial=CC&&sim.cfg.regimePorBem!==0&&!CC.forced&&CC.trial?
+    const trial=CC&&!mostra&&sim.cfg.regimePorBem!==0&&!CC.forced&&CC.trial?
       line('Experimento em andamento',(Economy.GOODS[CC.trial.good]?.name||CC.trial.good)+' · '+Conselhos.NOME[CC.trial.regime]+' · '+Math.max(0,Math.ceil((CC.trial.until-sim.frame)/120))+' min'):'';
     return {head:`<h3>${mark('build')} Fundo comum ${o.id+1}</h3>`,
-    body:`${line('Pessoas ligadas a ele',linked)}${cons}${goodCoord}${trial}<p class="subtle">A ligação vem de depósitos, ajuda na construção, pactos e de conviver com quem o usa.</p>
+    body:`${!dica&&typeof QuadroFundo!=='undefined'?QuadroFundo.painel(sim,o):''}${line('Pessoas ligadas a ele',linked)}${cons}${goodCoord}${trial}<p class="subtle">A ligação vem de depósitos, ajuda na construção, pactos e de conviver com quem o usa.</p>
     ${line('Abrigo coletivo',o.shelter?'nível '+o.shelter+' · '+sleeping+' dormindo agora':'não há')}
     ${o.shelter<Economy.SHELTER_UP.length?`<p class="subtle">Próxima melhoria: madeira ${fmt(o.sprog.w)}/${Economy.SHELTER_UP[o.shelter].w} · pedra ${fmt(o.sprog.s)}/${Economy.SHELTER_UP[o.shelter].s} · trabalho ${fmt(o.sprog.h)}/${Economy.SHELTER_UP[o.shelter].h} h</p>`:''}
     <p class="subtle">À noite, protege mais quanto mais gente dorme ali e quanto mais gente vigia.</p>
     ${line('Conchas oferecidas',fmt(o.offerings||0))}
+    ${typeof Descontos!=='undefined'?Descontos.texto(sim,o).map(d=>line('Separa '+Math.round(100*d.parte)+'%: '+d.nome,fmt(d.tem,1)+' guardado · '+d.votos+' votos')).join(''):''}
+    ${typeof Objetivos!=='undefined'&&!(typeof QuadroFundo!=='undefined'&&QuadroFundo.on(sim)&&!dica)?Objetivos.texto(sim,o).map(x=>line(x[0],esc(x[1]))).join(''):''}
+    ${typeof Cabeca!=='undefined'?Cabeca.texto(sim,o).map(x=>line(x[0],x[1])).join(''):''}
+    ${typeof Faixa!=='undefined'?Faixa.texto(sim,o,fmt).map(x=>line(x[0],x[1])).join(''):''}
+    ${typeof Zelo!=='undefined'?Zelo.texto(sim,o).map(x=>line(x[0],esc(x[1]))).join(''):''}
+    ${!dica&&typeof Caderno!=='undefined'?Caderno.painel(sim,o):''}
+    ${typeof FundoVivido!=='undefined'&&o.meta?line('Reserva combinada',fmt(o.meta.porPessoa,1)+' de comida por pessoa · '+o.meta.sim+' de '+o.meta.votos+' votos'):''}
     ${line('Nível',o.level+' / '+(Economy.FUND_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+Economy.FUND_CAP[o.level])}
     ${sim.rules.filter(r=>r.site===o.id).length?'<div class="infoLine"><span>Normas votadas para este lugar</span></div>'+sim.rules.filter(r=>r.site===o.id).map(r=>'<p class="subtle">• '+esc(r.label)+'</p>').join(''):''}
     <p class="subtle">${goodsLabel(o.stock)}</p>
     <hr>${line('Saque máximo',pc(o.quota.cap))}${line('Contribuição mínima',pc(o.quota.min))}
     ${line('Grupo que mais o usa',g?`<span style="color:${groupColor(g.id)}">●</span> ${esc(g.name)} · liderança ${who(g.leader)}`:'nenhum')}
     ${top?`<p class="subtle">Principais contribuintes recentes: ${top}</p>`:''}
-    ${line('Vigias agora',o.guards.size)}${pactsAbout(o)}`};
+    ${line('Vigias agora',o.guards.size)}${!dica&&typeof Potes!=='undefined'?Potes.noFundo(sim,o):''}${pactsAbout(o)}`};
   }
   if(o.kind==='plot'){
     const kn=sim.agents.map(a=>a.know?.get(o.id)).filter(Boolean);
@@ -890,7 +912,7 @@ function describe(o){
     const D=Works.DESIGNS[o.type]||{name:o.type};
     const names=[...(o.builders?.keys()||[])].slice(0,5).map(who).join(', ');
     return {head:`<h3>${mark('build')} ${esc(D.name[0].toUpperCase()+D.name.slice(1))}${o.done?'':' (em obra)'}</h3>`,
-      body:(o.done?'':line('Andamento',pc(Works.progress(o))+' · '+Obra.etapa(o.type,Math.min(.999,Works.progress(o)))))+(o.owner!=null?line('Feita por',who(o.owner)):'')+(names?line('Quem trabalhou',names):'')+
+      body:(o.done?'':line('Andamento',pc(Works.progress(o))+' · '+Obra.etapa(o.type,Math.min(.999,Works.progress(o)))))+(o.owner!=null?line('Feita por',who(o.owner)):'')+(names?line('Quem trabalhou',names):'')+(typeof LugarObra!=='undefined'&&o.porque?'<p class="subtle"><b>Por que aqui:</b> '+esc(LugarObra.texto(sim,o))+'</p>':'')+
       (()=>{const d=typeof MoinhoTempo!=='undefined'?MoinhoTempo.describe(sim,o):null;return d?line('Agora',d.estado)+line('Força da água',pc(d.agua))+line('Corte da pedra',pc(d.corte))+line('Madeira',pc(d.madeira))+line('Moleiro no posto',d.moleiro!=null?who(d.moleiro):'ninguém'):''})()+
       `<p class="subtle">${({torre:'Torre de vigia: com lenha no braseiro, à noite vê até 350 passos e avisa de fera ou ataque. Sem lenha não serve.',moinho:'Mói grão com a força do rio: leva menos tempo e rende mais farinha. Quem construiu usa de graça; os outros pagam em farinha.',panela:'Permite cozinhar pratos na água: amolece grãos e raízes, mata micróbios e tira toxinas.',fornalha:'Fogo forte para pratos no forno.',decantador:'Fermenta, decanta caldos e prepara extratos de ervas.',poco:'Água limpa: menos disenteria para quem mora perto.',escavacao:o.found?'Escavação que encontrou '+esc(Economy.GOODS[o.found]?.name||'algo')+'.':'Escavação que não achou nada.',muro:'Muro de pedra em volta do fundo: dificulta saques e afasta feras.',ponte:'Ponte sobre o rio: encurta caminhos.',templo:'Templo em construção.',praca:'Praça: lugar de encontro de quem mora perto do fundo. Quem a frequenta ganha satisfação e laços, e a cultura de quem passa por ela se aproxima da de quem a ergueu. Enfeitá-la com conchas aumenta a satisfação de cada visita.'})[o.type]||''}</p>`+(o.done&&o.type==='praca'?line('Visitas',o.visits||0)+line('Ornamento',(o.orn||0)+' de 3'):'')};
   }
@@ -918,15 +940,15 @@ function describe(o){
   }
   const fruit=o.type==='fruit';
   return {head:`<h3>${mark(fruit?'apple':'wood')} ${fruit?'Árvore frutífera':'Pinheiro'}</h3>`,
-    body:(o.removed?`<p class="subtle">${o.burnt?'Queimada':'Derrubada'}. Árvores não voltam sozinhas: só cresce outra aqui se alguém plantar uma muda ou semente.</p>`:o.regrow>0?`<p class="subtle">Muda plantada${o.planter!=null?' por '+who(o.planter):''}. Fica adulta em ${fmt(o.regrow/FPM,1)} min.</p>`:
+    body:(o.removed?`<p class="subtle">${o.burnt?'Queimada':'Derrubada'}. ${typeof Mata!=='undefined'&&Mata.on(sim)?'Pode brotar outra se a moita voltar e houver árvore viva por perto, ou se alguém plantar.':'Árvores não voltam sozinhas: só cresce outra aqui se alguém plantar uma muda ou semente.'}</p>`:o.regrow>0?`<p class="subtle">${o.brotou&&o.planter==null?'Muda que nasceu sozinha':'Muda plantada'}${o.planter!=null?' por '+who(o.planter):''}. Fica adulta em ${fmt(o.regrow/FPM,1)} min.</p>`:
     `${line(fruit?'Frutas':'Madeira',fmt(o.stock)+' / '+o.max)}${line('Coletando agora',o.crew||0)}
     <p class="subtle">${fruit?'Produz frutas por safra, com variação sazonal.':'A madeira acaba quando a árvore cai. Ela só volta se alguém replantar.'}</p>`)+claimInfo(o)};
 }function showPin(){
   const pin=$('pin');
   if(!pinned){pin.hidden=true;return}
-  const d=describe(pinned);
+  const d=describe(pinned),dentroHtml=typeof MostraLugar!=='undefined'?MostraLugar.painel(sim,pinned,esc):'';
   const close=`<button data-unpin aria-label="Fechar">${icon('close',16)}</button></div>`;
-  pin.innerHTML=(pinned.type==='agent'?d.head+close:`<div class="avatar">${d.head}${close}`)+d.body+Lugares.painel(sim,pinned,esc)+UnidadeConta.painel(sim,pinned,esc)+CustosPainel.property(sim,pinned,esc)+
+  pin.innerHTML=(pinned.type==='agent'?d.head+close:`<div class="avatar">${d.head}${close}`)+(dentroHtml||'')+d.body+(dentroHtml?'':Lugares.painel(sim,pinned,esc))+UnidadeConta.painel(sim,pinned,esc)+CustosPainel.property(sim,pinned,esc)+
     (pinned.type==='agent'?`<button class="follow" data-follow>${following?'Parar de seguir':'Seguir com a câmera'}</button>`:'');
   pin.hidden=false;
 }
@@ -937,7 +959,7 @@ $('pin').onclick=e=>{
 function showTip(sx,sy){
   const tip=$('tooltip');
   if(!hover||hover===pinned){tip.hidden=true;return}
-  const d=describe(hover);
+  const d=describe(hover,true);
   tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`${(t=>t?`<p class="subtle"><b>${esc(t)}</b></p>`:'')([Aparencia.texto(sim,hover),Corpo.texto(sim,hover)].filter(Boolean).join(' · '))}<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
   tip.hidden=false;
   const w=tip.offsetWidth,h=tip.offsetHeight;

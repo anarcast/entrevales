@@ -22,7 +22,10 @@ const Health = (() => {
     gripe:{name:'gripe',drain:3,work:.7,grow:.32,heal:.38,harm:3,immune:24},
     veneno:{name:'envenenamento',drain:9,work:.35,grow:-.1,heal:.5,harm:12,immune:0},
     vermes:{name:'verminose',drain:1.4,work:.88,grow:.06,heal:.05,harm:.5,immune:0},
-    carencia:{name:'carência alimentar',drain:1,work:.82,grow:.05,heal:.12,harm:1.2,immune:0}
+    carencia:{name:'carência alimentar',drain:1,work:.82,grow:.05,heal:.12,harm:1.2,immune:0},
+    // Das cavernas (riscos.js, #557): raiva quase sempre mata; o mal do pulmão custa fôlego e custa a passar.
+    raiva:{name:'raiva',drain:7,work:.3,grow:.4,heal:.02,harm:20,immune:0},
+    pulmao:{name:'mal do pulmão',drain:1.6,work:.75,grow:.06,heal:.05,harm:1,immune:0}
   };
   const KEYS=Object.keys(DIS);
   // Ingredientes que podem servir de remédio e modos de preparo.
@@ -84,6 +87,34 @@ const Health = (() => {
     const age=a.age<5?1.5:a.age>50?1.4:1;
     return (1.35-.8*vig)*age*(1+.06*min(5,a.chill||0));
   }
+  const waterCrowd=(s,home)=>s.agents.filter(b=>abs(b.cave.x-home.x)<180&&abs(b.cave.y-home.y)<180).length;
+  const waterDose=(a,crowd,well=1)=>.004*max(0,crowd-8)*well*(a.climate?.biome==='pantano'?1.8:1);
+  const courseDelta=(D,x,vig,rest,nut,tr)=>D.grow*x*(1-x)*(1.25-vig)-D.heal*(.4+.6*vig)*(.6+.4*rest)*(.7+.6*nut)*(.5+x)*.5-.45*tr;
+  // Custo marginal de uma exposição à água: probabilidade, agravamento e curso partilham as equações clínicas do motor.
+  function waterBurden(s,a,crowd){
+    const k='disenteria',D=DIS[k],had=a.ills?.[k]||0;
+    const vig=clamp(a.energy/80)*clamp((a.hp??100)/100),rest=a.task&&['rest','sleep'].includes(a.task.kind)?1:0;
+    const nut=a.nut?clamp(.4+.6*(a.nut.vit+a.nut.prot)/2):.6,intensity=intensidade(a,k);
+    const course=x=>{
+      let food=0,work=0;
+      for(let i=0;i<12&&x>=.03;i++){
+        x=clamp(x+courseDelta(D,x,vig,rest,nut,0)*.5);if(x<.03)break;
+        food+=D.drain*x*intensity/34;
+        work+=(1-D.work)*min(1,x*intensity);
+      }
+      return {food,work};
+    };
+    const base=course(had);
+    const expected=well=>{
+      let dose=waterDose(a,crowd,well);if(a.immune?.[k]>s.frame)dose*=.08;
+      const p=1-exp(-dose*suscept(a)*(s.cfg.disease??1));
+      const onset=clamp(max(had,.12+.3*min(1,dose))+(had?.06*dose:0),0,1),after=course(onset);
+      return {food:p*(after.food-base.food),work:p*(after.work-base.work)};
+    };
+    const dirty=expected(1),clean=expected(.15);
+    // A exposição ambiental é verificada a cada dois minutos.
+    return {food:max(0,(dirty.food-clean.food)/2),work:max(0,(dirty.work-clean.work)/2)};
+  }
   function expose(s,a,k,dose){
     if(!DIS[k]||a.dead)return false;
     prep(a);
@@ -132,20 +163,20 @@ const Health = (() => {
         a.wound=max(0,a.wound-.12-.1*(a.treat?.infeccao||0));
       }
       // Mosquitos: noites quentes e úmidas perto de água parada.
-      const c=a.climate;
-      if(c&&Life.isNight(s)&&c.temp>.55&&c.rain>.55&&(c.biome==='pantano'||c.biome==='selva'||c.biome==='varzea')){
+      const c=a.climate,mq=typeof Especies!=='undefined'?Especies.febre(s,a):null; // mundo novo: quem decide é o mosquito do lote (MV-26)
+      if(c&&Life.isNight(s)&&(mq!=null?mq>.08:c.temp>.55&&c.rain>.55&&(c.biome==='pantano'||c.biome==='selva'||c.biome==='varzea'))){
         const smoke=s.econ.toolTier(a,'torch')?.5:1,net=a.task?.site?.kind==='fund'&&a.task.site.shelter>1?.7:1;
         const P=s.protect?s.protect(a,c):null;
-        expose(s,a,'febre',.025*(c.rain+c.temp-.8)*smoke*net*(c.biome==='pantano'?1.6:1)*(P?1-.7*P.wet:1));
+        expose(s,a,'febre',(mq!=null?.018*mq:.025*(c.rain+c.temp-.8)*(c.biome==='pantano'?1.6:1))*smoke*net*(P?1-.7*P.wet:1));
       }
       // Frio: quem passa a noite sem abrigo arrisca gripe.
       if(s.cfg.thermalStress!==0){const dose=.025*max(0,(a.chill||0)-1)+.02*(a.thermalStress||0);if(dose>0)expose(s,a,'gripe',dose)}
       else if((a.chill||0)>1)expose(s,a,'gripe',.02*a.chill);
       // Água: perto de onde muita gente vive, a água fica suja; um poço resolve.
       if(s.frame%(FPM*2)===0){
-        const crowd=s.agents.filter(b=>abs(b.cave.x-a.cave.x)<180&&abs(b.cave.y-a.cave.y)<180).length;
+        const crowd=waterCrowd(s,a.cave);
         const well=s.wellNear?.(a.cave,a)?.15:1;
-        if(crowd>8)expose(s,a,'disenteria',.004*(crowd-8)*well*(c?.biome==='pantano'?1.8:1));
+        if(crowd>8)expose(s,a,'disenteria',waterDose(a,crowd,well));
       }
       // Fome crônica sem variedade: carência.
       if(a.nut&&a.nut.vit<.25)expose(s,a,'carencia',.05*(.25-a.nut.vit)*4);
@@ -159,7 +190,7 @@ const Health = (() => {
       for(const k of Object.keys(a.ills)){
         const D=DIS[k],x=a.ills[k];
         const tr=a.treat?.[k]||0;
-        const course=D.grow*x*(1-x)*(1.25-vig)-D.heal*(.4+.6*vig)*(.6+.4*rest)*(.7+.6*nut)*(.5+x)*.5-.45*tr;
+        const course=courseDelta(D,x,vig,rest,nut,tr);
         const before=x;
         let y=clamp(x+course*.5);
         // A expectativa de cada um sobre a doença: média do que viu acontecer sem tratamento.
@@ -259,8 +290,9 @@ const Health = (() => {
       if(!best)continue;
       const cost=best.ings.reduce((v,k)=>v+.3*(ctx.V[k]||.1),0);
       // O que se ganha ao curar: a energia e o risco de morte que a doença custaria.
-      const value=w*(.8+4*sev)*(.45+max(0,bv))*(1+.3*(a.cul?.[3]||0))-cost-ctx.work(METHODS[best.method].t)-ctx.travel(b)*.5;
-      ctx.consider({kind:'treat',site:b,patient:b,ill:d,ings:best.ings,method:best.method,sig:best.sig,t:METHODS[best.method].t,aim:{x:b.x,y:b.y}},value);
+      const fL=typeof Lugares!=='undefined'?Lugares.passo(s,a,'tratar',b):1,tt=METHODS[best.method].t*fL;
+      const value=w*(.8+4*sev)*(.45+max(0,bv))*(1+.3*(a.cul?.[3]||0))-cost-ctx.work(tt)-ctx.travel(b)*.5;
+      ctx.consider({kind:'treat',site:b,patient:b,ill:d,ings:best.ings,method:best.method,sig:best.sig,t:tt,lugarF:fL,aim:{x:b.x,y:b.y}},value);
     }
   }
   const KINDS=new Set(['treat']);
@@ -280,6 +312,8 @@ const Health = (() => {
     if(e<0)b.ills[t.ill]=clamp(b.ills[t.ill]-e*.2);
     if(tox>.55)expose(s,b,'veneno',(tox-.55)*1.5);
     b.lastTreat={frame:s.frame,ill:t.ill,sig:t.sig,before:b.ills[t.ill],healer:a.id,watchers:s.agents.filter(c=>c!==a&&c!==b&&dist(c,b)<70).map(c=>c.id)};
+    if(t.lugarF<1){const T=s.tot??={};T.lugarTratarAbreviado=(T.lugarTratarAbreviado||0)+1;T.lugarTratarPoupado=(T.lugarTratarPoupado||0)+t.t*(1/t.lugarF-1)}
+    if(b!==a&&typeof LugarFim!=='undefined')LugarFim.fez(s,a,'tratar',b,[b]);
     a.exp.cura=(a.exp.cura||0)+.3;H.treated++;s.acc.treatments=(s.acc.treatments||0)+1;
     (H.uses??={})[t.sig]=(H.uses[t.sig]||0)+1;
     a.detail=(b===a?'Tratou-se':'Tratou '+b.name)+' com '+readable(s,t.ings,t.method)+'.';
@@ -307,5 +341,5 @@ const Health = (() => {
     for(const k in best)V[k]=max(V[k]||0,(.15+.8*need*best[k])*exp(-stock(a,k)/2));
   }
   // Fé: quem está muito doente procura o templo; o efeito sobre a doença é só o do descanso e do ânimo.
-  return {init:(s,...r)=>{LEVE=s.cfg.nivelDoente??.025;return init(s,...r)},minute,expose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,get LEVE(){return LEVE},prep};
+  return {init:(s,...r)=>{LEVE=s.cfg.nivelDoente??.025;return init(s,...r)},minute,expose,suscept,waterCrowd,waterDose,waterBurden,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,get LEVE(){return LEVE},prep};
 })();

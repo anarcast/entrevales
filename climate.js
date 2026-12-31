@@ -19,9 +19,9 @@ const Climate = (() => {
     for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){
       const x=(i+.5)*W.w/cw,y=(j+.5)*W.h/ch;
       // Bioma dominante da região, por amostragem.
-      const count={};for(let k=0;k<25;k++){const b=W.biome(x+((k%5)/4-.5)*W.w/cw*.9,y+(floor(k/5)/4-.5)*W.h/ch*.9);count[b]=(count[b]||0)+1}
+      const count={};for(let k=0;k<25;k++){const px=x+((k%5)/4-.5)*W.w/cw*.9,py=y+(floor(k/5)/4-.5)*W.h/ch*.9;if(W.novo&&W.bank(px,py)<0&&k<24)continue;const b=W.biome(px,py);count[b]=(count[b]||0)+1}
       const biome=Object.entries(count).sort((p,q)=>q[1]-p[1])[0][0];
-      regions.push({i,j,x,y,biome,baseT:W.temp(x,y),anomR:0,anomT:0,rain:RAIN[biome]?.[0]??.5,temp:W.temp(x,y),dryRun:0,event:null,until:0,grow:1});
+      regions.push({i,j,x,y,biome,normal:RAIN[biome]?.[0]??.5,baseT:W.temp(x,y),anomR:0,anomT:0,rain:RAIN[biome]?.[0]??.5,temp:W.temp(x,y),dryRun:0,event:null,until:0,grow:1});
     }
     s.climate={cw,ch,regions,season:0,log:[],flood:false,events:0};
     s.grow=o=>regionAt(s,o.x,o.y).grow;s.world.growAt=s.grow;
@@ -40,7 +40,7 @@ const Climate = (() => {
     const r=regionAt(s,x,y),W=s.world;
     const ph=yearPhase(s)*2*PI,lat=.6+.8*(1-y/W.h);
     const temp=clamp(W.temp(x,y)+.16*lat*sin(ph)+.1*r.anomT+(r.event==='calor'?.15:0)-(r.event==='geada'?.15:0));
-    return {temp,rain:r.rain,event:r.event,biome:r.biome,season:seasonOf(s)};
+    return {temp,rain:r.rain,normal:r.normal,event:r.event,biome:r.biome,season:seasonOf(s)};
   }
   // Crescimento: curva em sino na temperatura e saturação na chuva; o pior fator limita (lei do mínimo).
   function growthOf(temp,rain,event){
@@ -91,7 +91,8 @@ const Climate = (() => {
     }
     // Cheia: quando chove muito em boa parte do vale, os vaus ficam intransitáveis.
     const flood=wet>=C.regions.length*.4;
-    if(flood!==C.flood){
+    if(typeof Estacoes!=='undefined'&&Estacoes.porRio(s))C.flood=Estacoes.cheio(s); // mundo novo: cada rio enche por si (estacoes.js)
+    else if(flood!==C.flood){
       C.flood=flood;s.world.flood(flood);
       s.emit('night',null,flood?'O rio encheu: os vaus estão fundos demais para atravessar.':'O rio baixou e os vaus voltaram a dar passagem.',0);
     }
@@ -112,19 +113,19 @@ const Climate = (() => {
     const wet=max(0,c.rain-.55)*max(0,.65-c.temp)*(1-(P?.wet||0))*1.6;
     return cold+wet;
   }
+  const roof=(s,site)=>!UrsoInvasao.on(s)||!site.camp||s.works.some(w=>w.done&&!w.dead&&w.home===site&&Works.DESIGNS[w.type]?.capBonus);
   function minute(s,m){
     update(s);
     let cold=0,hot=0,thermalLoss=0;
     for(const a of s.agents){
       const c=at(s,a.x,a.y);a.climate=c;
-      const roof=site=>!UrsoInvasao.on(s)||!site.camp||s.works.some(w=>w.done&&!w.dead&&w.home===site&&Works.DESIGNS[w.type]?.capBonus);
-      const t=a.task,sheltered=t?.kind==='sleep'&&t.site&&(t.site.kind==='fund'?t.site.shelter>0:t.site.kind==='cave'&&roof(t.site));
+      const t=a.task,sheltered=t?.kind==='sleep'&&t.site&&(t.site.kind==='fund'?t.site.shelter>0:t.site.kind==='cave'&&roof(s,t.site));
       const warm=sheltered||s.econ.toolTier(a,'torch')>0;
       a.pace=c.event==='tempestade'?.75:c.rain>.85?.9:1;
       // Roupa quente e adaptação ao frio (Oficios) reduzem a perda; roupa pesada no calor atrapalha.
       const P=s.protect?s.protect(a,c):null;
       if(s.cfg.thermalStress!==0){
-        const inside=!!a.dentro||!!(a.cave&&roof(a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
+        const inside=!!a.dentro||!!(a.cave&&roof(s,a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
         const sleeping=!!(sheltered&&Math.hypot(a.x-t.site.x,a.y-t.site.y)<35);
         const stress=thermalExposure(c,P,Life.isNight(s),inside||sleeping,s.econ.toolTier(a,'torch')>0);
         a.thermalStress=stress;
@@ -149,5 +150,5 @@ const Climate = (() => {
     const C=s.climate;if(!C)return [];
     return C.regions.map(r=>({x:r.x,y:r.y,w:s.world.w/C.cw,h:s.world.h/C.ch,rain:r.rain,temp:r.temp,event:r.event,biome:r.biome}));
   }
-  return {thermalExposure,init,minute,at,regionAt,seasonOf,yearPhase,overlay,growthOf,SEASONS,EVENTS,RAIN};
+  return {roof,thermalExposure,init,minute,at,regionAt,seasonOf,yearPhase,overlay,growthOf,SEASONS,EVENTS,RAIN};
 })();

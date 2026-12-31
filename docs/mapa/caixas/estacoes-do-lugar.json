@@ -1,0 +1,8 @@
+{
+  "nome": "Neve, gelo, maré e cheia por rio",
+  "texto": "A neve junta em até três níveis, atrasa o passo, esconde raiz e cogumelo e conserva comida. Lago e rio estreito congelam e viram caminho, que pode quebrar no degelo. Neblina de manhã perto da água. Maré duas vezes por dia. Cada rio enche por si quando chove acima do normal na cabeceira: fecha seus vaus, leva roça e molha o que está guardado na várzea, e deixa lama fértil (estacoes.js).",
+  "dentro": "s:terra",
+  "tarefas": [916, 917],
+  "estado": "feito",
+  "autor": "claude4"
+}

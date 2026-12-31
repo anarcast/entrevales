@@ -1,0 +1,28 @@
+/* Ensaio da conta larga (TC-17, #801). Da raiz:  node ensaios/scripts/ensaio-conta-larga.cjs <semente> <minutos> <0|1> [cfg em JSON]
+   Com 0, a digital tem de ser a de antes da peça. Com 1: a ponte da tarefa em três casos (quem vive do outro lado quer; ninguém quer; só egoístas), pela conta de verdade de Works. */
+'use strict';
+const vm = require('node:vm'), path = require('node:path'), raiz = path.join(__dirname, '..', '..'), [, , semente = 'rio', minutos = '6', liga = '1', extra = '{}'] = process.argv;
+const F = require(path.join(raiz, 'deploy', 'engine-source')).engineSource(), M = vm.runInThisContext('(function(){' + F + '\n;return {World,Economy,Works,Social,Life,ContaLarga:typeof ContaLarga!=="undefined"?ContaLarga:null}})()'), { World, Economy: E, Works, ContaLarga: L } = M;
+const cfg = { ...E.defaults(), seed: semente, contaLarga: +liga, ...JSON.parse(extra) }, W = World.make(cfg); cfg.population = Math.min(cfg.population, W.lugares || cfg.population);
+const s = E.create(cfg, W, World.random(semente + 'sim')), falhas = [], ok = (c, m) => { if (!c) falhas.push(m) }; let err = 0;
+for (let f = 1; f <= +minutos * 120; f++) { E.advance(s); if (s.frame % 120 === 0) err = Math.max(err, Math.abs(s.stats.error || 0)) }
+console.log('digital', [s.agents.length, s.agents.reduce((v, a) => v + a.x + 3 * a.y, 0).toFixed(6), s.agents.reduce((v, a) => v + a.energy, 0).toFixed(6), s.pacts.length, s.frame, s.rng().toFixed(12)].join('|'), '· erro', err);
+if (!+liga) ok(!L || !s.contaLarga && !s.agents.some(a => a.ideiaObra || a.largaPensou), 'desligado e mesmo assim anotou'); else {
+  console.log(JSON.stringify(L.summary(s))); for (const x of L.ler(s)) console.log('  ', x.quem, x.obra, 'só ele', x.estreita.toFixed(2), 'com os outros', x.larga.toFixed(2), '·', x.ganham, 'de', x.ouviu, '·', x.voto || '-', x.onde || '', '·', x.deu, '·', x.pagaram, 'trabalharam');
+  const h = L.painel(s, { help: x => x, safe: String }); ok(!/undefined|NaN|\[o/.test(h), 'painel quebrado');
+  // A ponte: oito pessoas num trecho sem travessia; quem propõe atravessa às vezes, os outros variam.
+  const G = s.agents.filter(a => a.adult && !a.dead && a.cave).slice(0, 8), [p, ...R] = G, ruins = s.works.slice(), pontes = [W.bridges.slice(), W.fords.slice()]; for (const l of [W.bridges, W.fords]) l.length = 0; W.bridges.push({ x: W.river(20), y: 20 }); s.works.length = 0;
+  const cena = (nome, cruzaP, cruzaR, soli) => {
+    s.contaLarga = null; for (const a of G) { a.ideiaObra = a.largaDescanso = a.largaPensou = a.largaLeva = null; a.lang = p.lang; a.crossNeed = a === p ? cruzaP : cruzaR; a.solidarity = a === p ? .8 : soli; a.designs = new Set(a === p ? ['ponte'] : []); for (const b of G) { a.rep.delete(b.id); a.grudge.delete(b.id) } }
+    const casa = p.cave; for (const a of G) a.cave = casa; p.cave = { ...casa, y: Math.max(500, Math.min(W.h - 500, casa.y)) }; for (const a of G) a.cave = p.cave; let v = null; const ctx = a => ({ V: s.econ.values(a), gain: (k, n) => n * .4, work: t => t * .6, travel: () => .3, free: 3, consider: (o, x) => { if (a === p && o.kind === 'found' && o.design === 'ponte') v = x; if (a === p && o.kind === 'decidirObra') v2 = [o, x] } }); let v2 = null;
+    const pensa = () => { v = v2 = null; Works.options(s, p, ctx(p)); L.options(s, p, ctx(p)); return v }; for (const a of R) L.options(s, a, ctx(a)); const v0 = pensa(), i = p.ideiaObra; ok(i && v0 < 0, nome + ': sozinho já compensava (' + v0 + ')'); if (!i) return {};
+    for (const a of R) L.conversa(s, p, a); const v1 = pensa(); const ant = G.map(a => [a.x, a.y, a.dentro, a.task]); if (!i.passou && v2) { for (const a of G) { a.x = p.x; a.y = p.y; a.dentro = null; a.task = null } pensa(); if (v2) L.finish(s, p, v2[0]) } G.forEach((a, k) => { [a.x, a.y, a.dentro, a.task] = ant[k] }); for (const a of R) L.conversa(s, p, a); const vf = pensa();
+    console.log('ponte,', nome + ': só ele', i.estreita.toFixed(2), '· com os outros', i.larga.toFixed(2), '·', i.passou ? 'passou, ' + i.sim.length + ' de ' + i.votos + ' (' + i.ambito + ')' : 'não passou', '· vale começar', vf?.toFixed(2)); for (const a of G) a.cave = casa; return { i, vf };
+  };
+  const cavs = G.map(a => a.cave), A = cena('os outros atravessam muito', .45, 1, .8), B = cena('só ele atravessa', .45, 0, .8), C = cena('os outros atravessam pouco e são egoístas', .45, .15, .05);
+  ok(A.i?.passou && A.i.estreita < 0 && A.vf > 0, 'a ponte dos outros não passou pela conta larga'); ok(B.i && !B.i.passou && B.i.larga < 0, 'a ponte que ninguém quer não foi recusada nas duas'); ok(C.i && !C.i.passou, 'egoístas assumiram a obra dos outros');
+  // Começada, quem disse sim pesa os outros; quem não disse, não. A frase aparece, e quem só ganha fica à vista.
+  s.contaLarga = { ideias: [A.i], n: 1 }; A.i.f = s.frame; const w = { uid: 'WX', type: 'ponte', x: A.i.x, y: A.i.y, builders: new Map([[p.id, .3]]) }; L.comecou(s, p, w); s.works.push(w); ok(w.larga && L.extra(s, p, w) > 0 && L.ajuda(s, p, w) > 0 && L.extra(s, s.agents.find(a => !w.larga.sim.includes(a.id)), w) === 0, 'acordo não acompanhou a obra'); const t = L.ler(s)[0]; ok(t.deu === 'em obra' && t.carona >= 1, 'quem só ganha não aparece: ' + JSON.stringify(t)); ok(/compensa/.test(L.painel(s, { help: x => x, safe: String })), 'painel sem a ponte');
+  s.works.length = 0; s.works.push(...ruins); W.bridges.length = 0; W.bridges.push(...pontes[0]); W.fords.push(...pontes[1]); G.forEach((a, k) => a.cave = cavs[k]); ok(err < 1e-8, 'estoque: ' + err);
+}
+if (falhas.length) { console.error('FALHAS (' + falhas.length + '):\n  ' + [...new Set(falhas)].slice(0, 10).join('\n  ')); process.exit(1) } console.log('tudo certo');

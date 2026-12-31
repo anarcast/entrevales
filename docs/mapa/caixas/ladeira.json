@@ -1,0 +1,8 @@
+{
+  "nome": "Ladeira, escalada e queda",
+  "texto": "No mundo novo, subir reduz o passo à metade e descer a 0,7; areia, brejo e neve cansam mais. O caminho contorna o morro quando compensa. Barranco se escala com as mãos e pode derrubar: chuva, carga, escuro e cansaço pioram; prática e corda ajudam. Velho, quem leva muito e quem tem filho de colo desviam (ladeira.js).",
+  "dentro": "s:terra",
+  "tarefas": [910, 911],
+  "estado": "feito",
+  "autor": "claude4"
+}

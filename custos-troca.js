@@ -34,7 +34,9 @@ var CustosTroca=(()=>{
   }
   function pair(s,a,b){
     if(!on(s))return null;
-    const P=Custos.par(s,a,b),shared=typeof UnidadeConta!=='undefined'&&UnidadeConta.common(s,a,b);
+    const P=Custos.par(s,a,b);let shared=typeof UnidadeConta!=='undefined'&&UnidadeConta.common(s,a,b);
+    // Tabela da casa como ponto de partida comum (TC-8): os dois perto da mesma casa que grava preços começam o regateio mais perto. cfg.tabelaTroca=0 desliga.
+    if(!shared&&s.cfg.tabelaTroca!==0&&typeof Registro!=='undefined'&&Registro.casaComTabela){const h=Registro.casaComTabela(s,a);if(h&&h===Registro.casaComTabela(s,b)){shared=true;tally(s,'tabelaTrocaUsos')}}
     const frames=Math.min(72,Math.max(6,Math.ceil(Custos.fala(s,P,'troca',2)+(shared?0:12))));
     return {P,frames,ra:reserve(s,a),rb:reserve(s,b)};
   }
@@ -70,6 +72,8 @@ var CustosTroca=(()=>{
     const da=actualLoss(s,b,plan.cA),db=actualLoss(s,a,plan.cB);
     if(plan.cA.frames){tally(s,'ct4Conferencias');tally(s,'ct4QuadrosConferir',plan.cA.frames);Custos.viu(s,a,b,'troca',da<=plan.cA.recover+EPS)}
     if(plan.cB.frames){tally(s,'ct4Conferencias');tally(s,'ct4QuadrosConferir',plan.cB.frames);Custos.viu(s,b,a,'troca',db<=plan.cB.recover+EPS)}
+    // O exame acontece dentro da conversa da troca: sai do tempo de combinar e vai para o de conferir.
+    if(typeof TempoRegime!=='undefined')for(const [x,n] of [[a,plan.cA.frames],[b,plan.cB.frames]])if(n){TempoRegime.ato(s,x,'medir',n);TempoRegime.ato(s,x,'preco',-n)}
     const ok=ua-da>0&&ub-db>0;
     Custos.falou(s,a,b,'troca',ok);
     if(!ok)tally(s,'ct4TrocasRecusadasConferencia');
@@ -88,9 +92,11 @@ var CustosTroca=(()=>{
     const x=Math.round(fa*k),y=Math.round(fb*k),wa=a.wait||0,wb=b.wait||0;
     a.wait=Math.max(wa,x);b.wait=Math.max(wb,y);
     if(typeof CustosPainel!=='undefined')CustosPainel.time(s,a,b,a.wait-wa,b.wait-wb,kind);
+    if(typeof LivroTempo!=='undefined'){LivroTempo.fala(s,a,a.wait-wa,kind);LivroTempo.fala(s,b,b.wait-wb,kind)}
     tally(s,'busyFrames',x+y);tally(s,'busyEvents');
   }
   function gift(s,a,p,n){
+    if(s.visualOn&&p.flow==='gift'&&p.to.kind==='agent'&&dist(a,p.to)<=65&&n>EPS)s.visual('ato',{tipo:'dadiva',de:a.id,em:p.to.id,x0:a.x,y0:a.y,x1:p.to.x,y1:p.to.y});
     if(!on(s)||p.flow!=='gift'||p.to.kind!=='agent'||dist(a,p.to)>65||!(n>EPS))return;
     const b=p.to,P=Custos.par(s,a,b),f=Math.ceil(Custos.fala(s,P,'dadiva',1));
     hold(s,a,b,f,f,typeof CustosPainel!=='undefined'?CustosPainel.giftKind(p):'ajuda');Custos.falou(s,a,b,'dadiva',true);tally(s,'ct4Dadivas');tally(s,'ct4QuadrosDadiva',2*f);

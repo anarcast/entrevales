@@ -1,0 +1,2 @@
+
+a1 {"cvFim":8,"cvAfastou":8,"cvLonge":5,"cvMorto":3} err 1.0014211682118912e-13

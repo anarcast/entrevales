@@ -172,7 +172,7 @@ const ConselhosEscrita = (() => {
   }
   function talk(s,people,keys){
     const frames=6*people.length*keys.length;if(!frames)return;
-    for(const a of people){const old=a.wait||0;a.wait=Math.max(old,frames);tally(s,'conselhoTempoOralFrames',a.wait-old)}
+    for(const a of people){const old=a.wait||0;a.wait=Math.max(old,frames);tally(s,'conselhoTempoOralFrames',a.wait-old);if(typeof LivroTempo!=='undefined')LivroTempo.fala(s,a,a.wait-old,'reuniao')}
   }
   function context(s,f,C,leader,ms,K,kind){
     if(!leader)return {people:[],keys:[],rows:new Map(),record:null,prices:{}};

@@ -1,9 +1,10 @@
 {
   "nome": "Plano dos lugares",
-  "texto": "Curto prazo abastece, médio equipa e forma gente, longo ergue. Prédio pronto sem quem saiba é o erro mais caro.",
+  "texto": "Curto prazo abastece, médio equipa e forma gente, longo ergue. Prédio pronto sem quem saiba é o erro mais caro. Já se escolhe o lugar da ferraria e da casa de tabuletas pelo que se sabe, com a razão à vista (lugar-obra.js).",
   "dentro": "s:obras",
   "tarefas": [
     783
   ],
-  "autor": "claude4"
+  "autor": "claude4",
+  "estado": "parte"
 }

@@ -15,6 +15,38 @@ var Efeitos = (() => {
     let nivel = opt.nivel ?? guardado();
     const P = Array.from({ length: MAX }, () => ({ on: false }));
     const golpeados = new Map(), atacantes = new Map(), pares = new Map(), corpos = [], martelos = new Map(), tiros = [];
+    // Convívio (AN-9, #672): no máximo um sinal por pessoa; d = {tipo, de, em, x0, y0, x1, y1}.
+    const atos = new Map();
+    const DURA = { troca: 1100, dadiva: 1200, tributo: 1200, conversa: 900, confusa: 1100, pacto: 1500, voto: 1600, ensino: 1400, rito: 1500 };
+    function ato(d, now) {
+      if (!teto() || !DURA[d.tipo] || ![d.x0, d.y0, d.x1, d.y1].every(Number.isFinite)) return;
+      const antes = atos.get(d.de);
+      // Um balão de fala não cobre uma troca em andamento.
+      if (antes && now - antes.t0 < DURA[antes.tipo] && (d.tipo === 'conversa' || d.tipo === 'confusa') && antes.tipo !== 'conversa') return;
+      atos.set(d.de, { ...d, t0: now }); if (atos.size > 160) atos.delete(atos.keys().next().value);
+    }
+    // Cada ato tem forma e movimento próprios: troca vai e volta, dádiva sobe um laço num sentido, tributo desce moeda ao chefe.
+    function desenharAtos(ctx, now, dentro) {
+      for (const [id, d] of atos) {
+        const f = (now - d.t0) / DURA[d.tipo];
+        if (f >= 1) { atos.delete(id); continue }
+        if (dentro && !dentro(d.x0, d.y0)) continue;
+        const em = k => ({ x: d.x0 + (d.x1 - d.x0) * k, y: d.y0 + (d.y1 - d.y0) * k - 20 - 9 * Math.sin(Math.PI * k) });
+        const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) };
+        ctx.globalAlpha = f > .8 ? (1 - f) * 5 : 1;
+        if (d.tipo === 'troca') { const p = em(f), q = em(1 - f); r(p.x - 3, p.y - 3, 6, 6, '#3b2f20'); r(p.x - 2, p.y - 2, 4, 4, '#8fd3ff'); r(q.x - 3, q.y + 1, 6, 6, '#3b2f20'); r(q.x - 2, q.y + 2, 4, 4, '#ffb05a') }
+        else if (d.tipo === 'dadiva') { const p = em(f); r(p.x - 4, p.y - 3, 8, 7, '#3b2f20'); r(p.x - 3, p.y - 2, 6, 5, '#ff8fb3'); r(p.x - 1, p.y - 2, 2, 5, '#fff3c4'); r(p.x - 3, p.y - 6, 2, 3, '#fff3c4'); r(p.x + 1, p.y - 6, 2, 3, '#fff3c4') }
+        else if (d.tipo === 'tributo') { const p = em(f); r(p.x - 3, p.y - 4, 6, 8, '#3b2f20'); r(p.x - 2, p.y - 3, 4, 6, '#ffd35a'); r(d.x1 - 5, d.y1 - 30, 10, 2, '#ffd35a'); r(d.x1 - 5, d.y1 - 33, 2, 3, '#ffd35a'); r(d.x1 - 1, d.y1 - 34, 2, 4, '#ffd35a'); r(d.x1 + 3, d.y1 - 33, 2, 3, '#ffd35a') }
+        else if (d.tipo === 'pacto') { const x = (d.x0 + d.x1) / 2, y = (d.y0 + d.y1) / 2 - 30, k = 5 * Math.max(0, 1 - f * 2.5); r(x - 8 - k, y - 1, 8, 6, '#3b2f20'); r(x - 7 - k, y, 7, 4, '#e8b48c'); r(x + k, y - 1, 8, 6, '#3b2f20'); r(x + k, y, 7, 4, '#c98d63'); if (f > .4) r(x - 1, y - 6, 3, 3, '#ffd35a') }
+        else if (d.tipo === 'voto') { const x = d.x0 - 3, y = d.y0 - 30 - (d.sim ? 6 * Math.min(1, f * 3) : 0); r(x - 1, y - 1, 8, 10, '#3b2f20'); r(x, y, 6, 4, d.sim ? '#8fd36a' : '#e0604a'); r(x + 2, y + 4, 2, 4, '#e8b48c'); if (d.sim) r(x, y - 3, 1, 3, '#e8b48c'), r(x + 2, y - 4, 1, 4, '#e8b48c'), r(x + 4, y - 3, 1, 3, '#e8b48c') }
+        else if (d.tipo === 'ensino') { const p = em(f), q = em(Math.max(0, f - .18)); r(p.x - 2, p.y - 2, 4, 4, '#fff0a0'); r(q.x - 1, q.y - 1, 2, 2, '#ffd35a'); r(d.x0 - 5, d.y0 - 30, 10, 7, '#3b2f20'); r(d.x0 - 4, d.y0 - 29, 3, 5, '#fff8e6'); r(d.x0 + 1, d.y0 - 29, 3, 5, '#fff8e6') }
+        else if (d.tipo === 'rito') { const y = d.y0 - 30, b = Math.floor(f * 8) % 2; r(d.x0 - 4, y + 4, 8, 3, '#3b2f20'); r(d.x0 - 3, y - 1 - b, 6, 6 + b, '#ff8a3c'); r(d.x0 - 1, y + 1, 2, 3, '#fff0a0'); r(d.x0 - 8, y - 4 - b * 2, 2, 2, '#fff0a0'); r(d.x0 + 6, y - 6 + b * 2, 2, 2, '#fff0a0') }
+        else { const x = d.x0 - 8, y = d.y0 - 34; r(x - 1, y - 1, 18, 11, '#3b2f20'); r(x, y, 16, 9, '#fff8e6'); r(x + 4, y + 10, 3, 3, '#3b2f20');
+          if (d.tipo === 'confusa') { r(x + 6, y + 1, 4, 1, '#b3432b'); r(x + 9, y + 2, 1, 2, '#b3432b'); r(x + 7, y + 4, 2, 1, '#b3432b'); r(x + 7, y + 6, 2, 2, '#b3432b') }
+          else for (let i = 0; i < 3; i++) r(x + 3 + i * 4, y + 4, 2, 2, '#3b2f20') }
+        ctx.globalAlpha = 1;
+      }
+    }
     const st = { ms: 0, vivas: 0, quadros: 0 };
     const oficios = new Map();
     const teto = () => reduz() ? Math.min(nivel, 1) : nivel;
@@ -89,10 +121,40 @@ var Efeitos = (() => {
         solta(now,x+dir*(8+i),y-7,vx,vy,smoke?570:340,colors[i%2],smoke?2:1,1);
       }
     }
+    // AN-6 (#669): lascas e tremor a cada coleta numa árvore ou pedra; d = {em, x, y, res}. Lasca na cor do material (madeira ou pedra).
+    const tremores = new Map();
+    function lasca(d, now) {
+      const n = teto(); if (!n || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;
+      const pedra = d.res === 's', cores = pedra ? ['#b9b4c6', '#8a8498', '#e7e3ee'] : ['#b98a52', '#8d6a3c', '#d9b27a'];
+      tremores.set(d.em, { t0: now }); if (tremores.size > 256) tremores.delete(tremores.keys().next().value);
+      for (let i = 0; i < Math.max(1, Math.round(3 * MULT[n])); i++) {
+        const a = Math.PI * (1 + Math.random()), v = 14 + 26 * Math.random();
+        solta(now, d.x + (Math.random() - .5) * 8, d.y - (pedra ? 8 : 14), Math.cos(a) * v, Math.sin(a) * v, 350 + 350 * Math.random(), cores[i % 3], Math.random() < .3 ? 2 : 1, 1);
+      }
+    }
+    // Deslocamento horizontal da árvore que acabou de levar machadada (0 sem movimento reduzido ou sem golpe).
+    function tremor(id, now) {
+      const h = tremores.get(id); if (!h) return 0;
+      const t = (now - h.t0) / 420; if (t < 0) return 0; if (t >= 1) { tremores.delete(id); return 0 }
+      return reduz() ? 0 : Math.round(2 * Math.sin(t * 22) * (1 - t));
+    }
+    // Rachadura da pedra pelo que resta de fato (stock/max): 3 etapas, linhas escuras fixas por jazida (sem sorteio) e pedrinhas no chão quando quase acabou.
+    function rachadura(ctx, o) {
+      if (!teto() || !(o.max > 0)) return;
+      const f = Math.max(0, o.stock / o.max), etapa = f < .2 ? 3 : f < .45 ? 2 : f < .75 ? 1 : 0; if (!etapa) return;
+      const x = Math.round(o.x), y = Math.round(o.y), v = (o.variant || 0) % 3, R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h) };
+      const L = [[-3, -12, 1, 4], [-2, -9, 2, 1], [-1, -8, 1, 3]];
+      for (const [a, b, w, h] of L) R(a + v, b, w, h, '#1d1a26');
+      if (etapa >= 2) for (const [a, b, w, h] of [[3, -13, 1, 3], [4, -10, 2, 1], [5, -9, 1, 4], [-7, -7, 3, 1]]) R(a - v, b, w, h, '#1d1a26');
+      if (etapa >= 3) {
+        for (const [a, b, w, h] of [[-9, -4, 2, 2], [8, -3, 3, 2], [1, -2, 2, 1], [-5, -1, 2, 1]]) R(a, b, w, h, '#8a8498');
+        for (const [a, b, w, h] of [[0, -14, 1, 6], [-6, -11, 4, 1]]) R(a, b, w, h, '#1d1a26');
+      }
+    }
     function coletar(s, now) {
       if (!s.vis || !s.vis.length) return;
       if (!teto()) { s.vis.length = 0; return; }
-      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now);else if(v.t==='queda')corpos.push({x:v.d.x,y:v.d.y,tom:v.d.tom,dir:v.d.dir,t0:now})}
+      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now);else if(v.t==='ato')ato(v.d,now);else if(v.t==='lasca')lasca(v.d,now);else if(v.t==='queda')corpos.push({x:v.d.x,y:v.d.y,tom:v.d.tom,dir:v.d.dir,t0:now})}
       s.vis.length = 0;
     }
     function desenhar(ctx, now, dentro) {
@@ -120,6 +182,7 @@ var Efeitos = (() => {
         ctx.fillStyle='#a9adb6';ctx.fillRect(2,-1,2,3);ctx.restore();
       }
       for (let i = corpos.length - 1; i >= 0; i--) if (now - corpos[i].t0 > 3200) corpos.splice(i, 1);
+      desenharAtos(ctx, now, dentro);
       st.vivas = vivas; st.ms = (typeof performance !== 'undefined' ? performance.now() : 0) - t0; st.quadros++;
     }
     // Corpo caído por alguns segundos (a pessoa morreu e some da lista antes do enterro).
@@ -134,7 +197,7 @@ var Efeitos = (() => {
       }
       ctx.globalAlpha = 1;
     }
-    return { golpe, tiro, recuo, investida, martelo, oficio, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
+    return { lasca, tremor, rachadura, golpe, ato, tiro, recuo, investida, martelo, oficio, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
   }
   const g = nova();
   function alternar() {

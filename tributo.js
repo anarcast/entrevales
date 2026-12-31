@@ -23,6 +23,7 @@ const Tributo = (() => {
     let left=amt,paid=0;
     for(const k of s.econ.FOOD){if(left<=EPS)break;const x=s.econ.give(from,to,k,left);paid+=x;left-=x}
     s.acc.flows.tribute+=paid;
+    if(paid>EPS&&s.visualOn)s.visual('ato',{tipo:'tributo',de:from.id,em:to.id,x0:from.x,y0:from.y,x1:to.x,y1:to.y});
     return paid;
   }
   const seatDist=(A,B)=>hypot(A.seat.x-B.seat.x,A.seat.y-B.seat.y);

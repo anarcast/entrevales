@@ -103,6 +103,34 @@ const CavernaUso=(()=>{
       }
     }
   }
+  // A pedra protege do frio e da chuva pelos mesmos cálculos que retiram
+  // energia no minuto. O valor de alimento poupado entra como fluxo de um
+  // investimento, limitado pelo horizonte e pelo trabalho ainda necessário.
+  function nightlyFoodSaving(s,a,c){
+    if(!s.climate||!a.cave||Climate.roof(s,a.cave)||!Climate.roof(s,c))return 0;
+    const climate=Climate.at(s,a.cave.x,a.cave.y),P=s.protect?.(a,climate);
+    const torch=s.econ.toolTier(a,'torch')>0;
+    const stress=s.cfg.thermalStress!==0?Climate.thermalExposure(climate,P,true,false,torch):
+      torch?0:Math.max(0,.3-climate.temp)*(1-(P?.cold||0));
+    // Noite ocupa 26% do ciclo; repor 34 de energia custa uma unidade
+    // alimentar em Economy. O trabalho e a viagem são cobrados à parte.
+    return 14*stress/34;
+  }
+  function shelterFlow(s,a,c,ctx){return ctx.gain('f',nightlyFoodSaving(s,a,c))*.26;
+  }
+  function sleepBenefit(s,a,c){
+    if(!on(s)||s.cfg.cavePreparationValue===0)return 0;
+    const value=a.lastV?.f??s.econ.values(a).f;
+    return nightlyFoodSaving(s,a,c)*Life.untilMorning(s)/FPM*value;
+  }
+  function preparationValue(s,a,c,ctx,settling,crowd){
+    const preference=(a.cave.camp?1.25:.25)+.25*((c.prof||1)-1)-.25*crowd;
+    const time=settling?.25:.6;
+    const remaining=settling?1:1+Math.max(1,Math.ceil((1.2-prepared(a,c))/.6));
+    const flow=shelterFlow(s,a,c,ctx);
+    const benefit=Valor.on(s)?Valor.projeto(s,a,{fluxoPorMin:flow,turnosFaltam:remaining}):0;
+    return preference*(settling?1:.85)+benefit-ctx.work(time)-ctx.travel(c);
+  }
   function options(s,a,ctx){
     if(!on(s)||!a.adult||a.pregnant)return;
     if(s.frame<(a.caveUseAt||0))return;a.caveUseAt=s.frame+FPM/2;
@@ -110,7 +138,7 @@ const CavernaUso=(()=>{
     for(const c of [...s.world.caves,...s.world.camps]){
       if(c.dead||c.status||c.closed||dist(a,c)>480)continue;
       const acc=Social.access(s,a,c);if(acc.resist>.1)continue;
-      if(free>.1)for(const k of s.econ.KEYS){
+      if(free>.1&&!(s.cfg.cavePreparationValue!==0&&c===a.cave&&inside(a,c)))for(const k of s.econ.KEYS){
         const q=min(c.stock[k]||0,free/(s.econ.unit(k)?.3:1),3);
         const n=s.econ.unit(k)?Math.floor(q):q;
         if(n>.05)ctx.consider({kind:'cavePickup',site:c,r:k,n,t:.15},ctx.gain(k,n)-ctx.work(.15)-ctx.travel(c)-acc.cost);
@@ -118,9 +146,14 @@ const CavernaUso=(()=>{
       if(c.camp||c===a.cave)continue;
       const crowd=s.agents.filter(b=>!b.dead&&b.cave===c&&bedPerson(b)).length,limit=beds(c);
       if(crowd>=limit||!fits(s,a,c))continue;
-      const gain=(a.cave.camp?1.25:.25)+.25*((c.prof||1)-1)-.25*crowd;
-      if(canSettle(s,a,c))ctx.consider({kind:'settle',site:c,t:.25},gain-ctx.work(.25)-ctx.travel(c));
-      else ctx.consider({kind:'prepareCave',site:c,t:.6},gain*.85-ctx.work(.6)-ctx.travel(c));
+      if(s.cfg.cavePreparationValue!==0){
+        const settling=canSettle(s,a,c);
+        ctx.consider({kind:settling?'settle':'prepareCave',site:c,t:settling?.25:.6,caveProject:true},preparationValue(s,a,c,ctx,settling,crowd));
+      }else{
+        const gain=(a.cave.camp?1.25:.25)+.25*((c.prof||1)-1)-.25*crowd;
+        if(canSettle(s,a,c))ctx.consider({kind:'settle',site:c,t:.25},gain-ctx.work(.25)-ctx.travel(c));
+        else ctx.consider({kind:'prepareCave',site:c,t:.6},gain*.85-ctx.work(.6)-ctx.travel(c));
+      }
     }
   }
   function finish(s,a,t){
@@ -170,6 +203,6 @@ const CavernaUso=(()=>{
   function defended(s,a,c,h){if(on(s)&&c?.kind==='cave'&&(inside(a,c)||mouth(a,c))&&seen(a,c)>=2)Social.claim(s,a,c,.12*h)}
   const KINDS=new Set(['cavePickup','prepareCave']);
   const label=(s,a,t)=>[t.kind==='prepareCave'?'Preparando abrigo':'Pegando bens da pilha','build'];
-  return {on,enabled,inside,interior,bind,sleepDenied,upgradeQuote,payUpgrade,available,localBag,capacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
+  return {on,shelterFlow,sleepBenefit,preparationValue,enabled,inside,interior,bind,sleepDenied,upgradeQuote,payUpgrade,available,localBag,capacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'CavernaUso',ordem:100,mod:CavernaUso});

@@ -7,6 +7,7 @@ const CapitalColetivo=(()=>{
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const have=(a,k)=>CavernaUso.available(a,k);
+  const conf=(s,a,c,dep)=>typeof TempoRegime!=='undefined'?TempoRegime.confia(s,a,c,dep):c; // RF-25: medo de depender dos outros
   const capital=type=>!!Works.DESIGNS[type]?.capital;
   const enabled=(s,type)=>type==='ferrariaColetiva'?s.cfg.ferraria!==0:type==='arquivoColetivo'?s.cfg.registro!==0:s.cfg.silo!==0;
   const openNear=(s,type,p,r=160)=>on(s)&&s.works.some(w=>w.type===type&&!w.dead&&!w.done&&dist(w,p)<r);
@@ -52,7 +53,7 @@ const CapitalColetivo=(()=>{
     const progress=w?Works.progress(w):0;
     const flux=benefit(s,a,type,site,ctx.V);
     return Valor.projeto(s,a,{fluxoPorMin:flux,turnosFaltam:max(1,turns/helpers),custoMaterial:missing/helpers,
-      chanceTerminar:clamp(.55+.25*helpers/turns+.2*progress),custoTurno:ctx.work(t)+ctx.travel(site)});
+      chanceTerminar:conf(s,a,clamp(.55+.25*helpers/turns+.2*progress),1-1/helpers),custoTurno:ctx.work(t)+ctx.travel(site)});
   }
   function vote(s,w){
     const C=w.capital,f=C.fund!=null?s.world.funds[C.fund]:null;
@@ -115,7 +116,7 @@ const CapitalColetivo=(()=>{
     if(n<=EPS)return 0;
     if(t.fundPay){
       if(!w.capital.approved||!f?.built||!(a.fund===f.id||a.group>=0&&a.group===f.group))return 0;
-      const x=s.econ.draw(f.stock,k,n);w.capital.fundSpent+=x;tally(s,'capitalFundo',x);return x;
+      const x=s.econ.draw(f.stock,k,n);w.capital.fundSpent+=x;if(typeof Descontos!=='undefined')Descontos.gasta(s,f,'obra',k,x);tally(s,'capitalFundo',x);return x;
     }
     if(t.promise&&!offerPromise(s,w,a,t.promise*n/t.n))return 0;
     const x=s.econ.use(a,k,n);tally(s,'capitalMutiraoMaterial',x);return x;
@@ -131,7 +132,7 @@ const CapitalColetivo=(()=>{
   }
   function contributions(s,a,ctx,w){
     if(!enabled(s,w.type)||!w.capital||dist(a,w)>700)return;
-    const D=Works.DESIGNS[w.type],v=projection(s,a,ctx,w.type,w,w,.25);
+    const D=Works.DESIGNS[w.type],v0=projection(s,a,ctx,w.type,w,w,.25),v=v0>0&&typeof Zelo!=='undefined'?v0*Zelo.fe(s,a,w):v0;
     const fund=w.capital.approved?s.world.funds[w.capital.fund]:null;
     const eligible=fund?.built&&(a.fund===fund.id||a.group>=0&&a.group===fund.group);
     for(const [k,q] of Object.entries(D.cost)){
@@ -166,11 +167,12 @@ const CapitalColetivo=(()=>{
     if(s.works.some(w=>capital(w.type)&&!w.done&&!w.dead&&w.starter===a.id))return;
     if(!Ferraria.near(s,a,420)&&benefit(s,a,'ferrariaColetiva',a.cave,ctx.V)>.15){
       const plan=Ferraria.sitePlan(s,a);
-      if(plan)propose(s,a,ctx,'ferrariaColetiva',{x:plan.x,y:plan.y,uid:'spotCapital',kind:'spot'});
+      const site=plan&&{x:plan.x,y:plan.y,uid:'spotCapital',kind:'spot'};
+      if(site)propose(s,a,ctx,'ferrariaColetiva',typeof LugarObra!=='undefined'?LugarObra.escolhe(s,a,'ferrariaColetiva',site):site); // CO-18
     }
     if(!s.arch?.houses.some(h=>!h.dead&&dist(h,a.cave)<650)&&benefit(s,a,'arquivoColetivo',a.cave,ctx.V)>.08){
       const site={x:a.cave.x+35,y:a.cave.y+20,uid:'spotCapital',kind:'spot'};
-      if(s.world.bank(site.x,site.y)>=30)propose(s,a,ctx,'arquivoColetivo',site);
+      if(s.world.bank(site.x,site.y)>=30)propose(s,a,ctx,'arquivoColetivo',typeof LugarObra!=='undefined'?LugarObra.escolhe(s,a,'arquivoColetivo',site):site);
     }
     if(a.designs?.has('silo')&&!a.cave.silo&&benefit(s,a,'siloColetivo',a.cave,ctx.V)>0)
       propose(s,a,ctx,'siloColetivo',a.cave,a.cave.uid);

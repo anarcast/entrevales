@@ -54,12 +54,14 @@ const Economy = (() => {
   const WEAR=new WeakMap();
   const wearOf=b=>{let w=WEAR.get(b);if(!w){w={};WEAR.set(b,w)}return w};
   // Cada simulação tem seus próprios bens derivados; ao avançar uma, a tabela é ajustada a ela.
-  let bound=null;
+  let bound=null,LOOSE=[];
   function relist(){
     TOOLS.length=0;FOOD.length=0;ROTTING.length=0;DECAYING.length=0;PACKS.length=0;
     for(const k of KEYS){const g=GOODS[k];if(g.inactive)continue;if(g.tool||g.tools)TOOLS.push(k);if(g.aff?.pack)PACKS.push(k);if(g.food)FOOD.push(k);if(g.rot>0)(unit(k)?DECAYING:ROTTING).push(k)}
     // Come-se primeiro o que estraga mais depressa.
     FOOD.sort((x,y)=>(GOODS[y].rot||0)-(GOODS[x].rot||0));
+    // Desempenho (mesmo resultado): bens que não são ferramenta nem unidade; social.js os somava refazendo a lista a cada conta de pacto.
+    LOOSE=KEYS.filter(k=>{const g=GOODS[k];return !g.inactive&&!g.tool&&!g.tools&&!g.cart&&!unit(k)});
   }
   function bind(s){
     if(bound===s)return;bound=s;
@@ -96,7 +98,7 @@ const Economy = (() => {
   const hand=a=>{const p=packOf(a);const hz=a.mount&&!a.mount.dead&&a.mount.train>=.25?HAND*(.35+.5*a.mount.train)*((a.stock.cr||0)>.5?1.6:1):0;return HAND*(1+1.1*min(1,(a.stock.cr||0)+(a.cave?.stock.cr||0)))+(p?HAND*.55*GOODS[p].aff.pack:0)+hz};
   // Obstáculos: árvores e jazidas perto de onde se quer construir, plantar ou cercar.
   const CLEAR_R={fund:46,shelter:58,cave:30};
-  const DEFAULTS={seed:'abc',fogoAncestral:1,relatoFundo:1,provaFundo:0,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
+  const DEFAULTS={armasCorpo:0,seed:'abc',fogoAncestral:1,relatoFundo:1,provaFundo:0,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
     prodS:1,prodG:1,hunting:1,wild:1,docile:1,fertility:1,utility:1,disutility:1,crowding:1,collective:1,spoilage:.08,
     altruism:1,pressure:1,gossip:1,punishment:1,evolve:true,contribution:0,reciprocity:0,protection:0,rho:.62,terms:[],
     fecundity:1,mortality:1,nightDanger:1,fireSpread:1,drift:1,conformity:1,diversity:1,learning:1,specialization:1,groups:[],
@@ -347,16 +349,17 @@ const Economy = (() => {
     if(s.frame%60===0)for(const c of W.caves.concat(W.funds))c.store=Technic.storeOf(s,c);
     // Mochila forrada ou revestida protege a comida que se leva no corpo.
     for(const a of s.agents){const p=PACKS.length?packOf(a):null,dry=p?GOODS[p].aff.dry||0:0;rot(a.stock,1-dry);rot(a.carry,1-dry)}
-    for(const c of W.caves)rot(c.stock,storageKeep(s,c));
-    for(const c of W.camps)rot(c.stock,KEEP[0]*.8);
-    for(const f of W.funds)rot(f.stock,storageKeep(s,f));
+    const fr=typeof Estacoes!=='undefined'&&Estacoes.on(s)?Estacoes.frio:()=>1,gl=typeof BiomasNovos!=='undefined'&&BiomasNovos.on(s)?o=>BiomasNovos.guarda(s,o):()=>1; // neve e frio conservam o que está guardado
+    for(const c of W.caves)rot(c.stock,storageKeep(s,c)*fr(c)*gl(c));
+    for(const c of W.camps)rot(c.stock,KEEP[0]*.8*fr(c)*gl(c));
+    for(const f of W.funds)rot(f.stock,storageKeep(s,f)*fr(f)*gl(f));
     for(const w of s.works||[])if(w.consStock)rot(w.consStock,.8);
     if(typeof Estantes!=='undefined')Estantes.each(s,(bag,o)=>rot(bag,o.kind==='cave'||o.kind==='fund'?storageKeep(s,o):.8));
     animals(s,m);
   }
   const SPEC=n=>Nature.SPECIES[n.species]||{};
   function animals(s,m){
-    const W=s.world,rng=s.rng;
+    const W=s.world,rng=s.rng,VE=typeof Visao!=='undefined'&&Visao.on(s),FA=typeof Fauna!=='undefined'&&Fauna.on(s);
     for(const n of W.animals){
       if(n.dead)continue;
       if(n.hibernating)continue;
@@ -384,6 +387,7 @@ const Economy = (() => {
         }
         for(const a of s.agents){
           const d=dist(a,n);if(d>=bd)continue;
+          if(VE&&!Visao.fera(s,n,a))continue;
           if(night&&(toolTier(a,'torch')&&d<90||s.cfg.fireTactics!==0&&Fogueiras.lightAt(s,a,n)))continue;
           if(s.walled?.(a))continue;
           if(a.dentro&&Dentro.escondida(a,n))continue; // CV-4: quem está na caverna não é presa de fera comum
@@ -408,15 +412,15 @@ const Economy = (() => {
           // Espécie de ilha (tartaruga) só anda onde há ilha: o hábitat 'ilha' não é um nome de bioma.
           const isl=SPEC(n).island;if(isl&&W.island&&!W.island(tx,ty))continue;
           const c=W.cellAt(tx,ty),home=isl?1:SPEC(n).habitat?.includes(W.biome(tx,ty))?1:0;
-          const sc=(c?.veg||0)*(1.2-(n.food??.5))+.6*home+(mate?-G.herd*Math.hypot(tx-mate.x,ty-mate.y)/200:0)+.2*rng();
+          const sc=(c?.veg||0)*(1.2-(n.food??.5))+.6*home+(mate?-G.herd*Math.hypot(tx-mate.x,ty-mate.y)/200:0)+.2*rng()+(FA?Fauna.gosta(s,n,tx,ty):0);
           if(sc>bs){bs=sc;bx=tx;by=ty}
         }
         n.tx=bx;n.ty=by;
       }
       // Fuga: bichos selvagens que não são predadores correm de gente; os mais ousados deixam chegar mais perto.
       if(n.wild&&!SPEC(n).predator&&!SPEC(n).venom&&s.frame%10===n.id%10){
-        const fl=25+110*(1-(n.genes?.bold??.5));
-        for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
+        const fl=(25+110*(1-(n.genes?.bold??.5)))*(FA?Fauna.foge(s,n):1);
+        for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&(!VE||Visao.arisco(s,n,a))&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
       }
       if(typeof Combate!=='undefined')Combate.animal(s,n,bite);
       if(n.dead)continue;
@@ -455,7 +459,7 @@ const Economy = (() => {
         }
         const nx=n.x+ux*st,ny=n.y+uy*st;
         // O caribu atravessa rio a nado (migração, S2).
-        if(n.species!=='caribu'&&W.bank(nx,ny)<8&&!W.onBridge(nx,ny,4)){n.tx=n.x+(rng()-.5)*80;n.ty=n.y+(rng()-.5)*80}
+        if(n.species!=='caribu'&&W.near(nx,ny,8)&&!W.onBridge(nx,ny,4)){n.tx=n.x+(rng()-.5)*80;n.ty=n.y+(rng()-.5)*80}
         else if(!W.blockAt(nx,ny,null,-1)||W.blockAt(n.x,n.y,null,-1)||Math.hypot(nx-n.tx,ny-n.ty)<6){n.x=nx;n.y=ny;n.dir=dx<0?-1:1}
         else{n.tx=n.x+(rng()-.5)*60;n.ty=n.y+(rng()-.5)*60}
         n.running=speed>n.speed*1.3;
@@ -481,7 +485,7 @@ const Economy = (() => {
       for(const [sp,target] of Object.entries(W.targets)){
         if(!target)continue;
         const n=W.animals.filter(x=>x.species===sp&&x.wild&&!x.dead).length;
-        if(n<2&&rng()<.04*(s.cfg.ecology??1))for(let pair=0;pair<2;pair++){
+        if(n<2&&rng()<.04*(s.cfg.ecology??1))if(typeof Fauna!=='undefined'&&Fauna.on(s))Fauna.chega(s,sp);else for(let pair=0;pair<2;pair++){
           for(let k=0;k<6;k++){
             const x=30+rng()*(W.w-60),y=50+rng()*(W.h-80);
             if(W.bank(x,y)>20&&(Nature.SPECIES[sp]?.island?(W.island?.(x,y)):Nature.HABITAT[sp]?.includes(W.biome(x,y)))&&!s.agents.some(a=>abs(a.x-x)<160&&abs(a.y-y)<160)){
@@ -543,6 +547,8 @@ const Economy = (() => {
       for(const b of s.agents)if(b!==prey&&dist(b,prey)<200)b.danger=min(1,(b.danger||0)+.15);
       if(typeof Health!=='undefined')Health.wound(s,prey,dmg);
       Life.hurt(s,prey,dmg,wolf.species==='lobo'?'lobo':'fera:'+wolf.species);
+      // AN-11 (#674): a fera que atacou investe e quem levou recua; só sinal de tela, sem mexer na simulação.
+      if(s.visualOn)s.visual('golpe',{de:'b'+(wolf.uid??wolf.id??''),em:prey.id,x0:wolf.x,y0:wolf.y,x1:prey.x,y1:prey.y,dano:dmg,motivo:'fera',morreu:false,tom:prey.look?.tone??prey.id%9});
     }
   }
 
@@ -562,10 +568,10 @@ const Economy = (() => {
   // Desgaste de um bem unitário em uso: soma ao desgaste da unidade; ao passar de 1, uma unidade inteira quebra.
   function wearUnit(s,a,k,amount){
     const box=a.stock[k]>=1?a.stock:CavernaUso.localBag(a)?.[k]>=1?a.cave.stock:null;if(!box)return 0;
-    const w=wearOf(box);w[k]=(w[k]||0)+amount;let broke=0;
+    const w=wearOf(box);if(a.livro&&typeof ContaHoras!=='undefined'&&ContaHoras.on(s)){const e=a.livro,d=e.desgaste??={};d[k]=(d[k]||0)+min(amount,max(0,box[k]-(w[k]||0)))}w[k]=(w[k]||0)+amount;let broke=0;
     while(w[k]>=1&&box[k]>=1){w[k]-=1;box[k]-=1;s.acc.input[k]+=1;broke++}
     if(broke&&s.rng()<.35)s.emit('tool',a.id,a.name+' quebrou '+(GOODS[k].name.startsWith('tocha')?'a ':'')+word(k)+'.',0);
-    return broke;
+    if(broke&&a.livro&&typeof ContaHoras!=='undefined'&&ContaHoras.on(s)){const d=a.livro.quebras??={};d[k]=(d[k]||0)+broke}return broke;
   }
   function wornOf(b,k){return WEAR.get(b)?.[k]||0}
   // Numa troca (marca.js): o desgaste dos estoques de quem deu que ficaram sem nenhuma peça vai para o estoque de quem recebeu.
@@ -723,6 +729,8 @@ const Economy = (() => {
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
       if(typeof Genome!=='undefined')value+=Genome.goalBias(s,a,o);
       value+=Comportamento.goalBias(s,a,o);
+      if(a.vistos&&typeof MapaFundo!=='undefined')value+=MapaFundo.peso(s,a,o);
+      if(a.postoObra)value+=CasaAdmin.peso(s,a,o);
       if(typeof Relig!=='undefined')value+=Relig.actionBias(s,a,o);
       if(typeof Ideology!=='undefined')value+=Ideology.bias(s,a,o);
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
@@ -752,14 +760,15 @@ const Economy = (() => {
     };
     // Árvores: as melhores de cada tipo segundo distância, estoque e companhia.
     const locations={f:null,w:null},metric={f:Infinity,w:Infinity};
+    const VE=typeof Visao!=='undefined'&&Visao.on(s),VL=VE&&Visao.lugares(s); // mundo novo: só o que a pessoa viu ou ouviu contar
     for(const site of W.trees){
-      if(site.stock<.08||site.regrow>0||site.burning>0||site.removed)continue;
+      if(VL?!Visao.sabe(s,a,site)||(site.type==='fruit'?Visao.espera(s,a,site)<.08:site.stock<.08||site.regrow>0||site.removed):site.stock<.08||site.regrow>0||site.burning>0||site.removed)continue;
       const r=site.type==='fruit'?'f':'w';
       const dx=a.x-site.x,dy=a.y-site.y;
       if(max(abs(dx),abs(dy))>metric[r]+130)continue;
       const n=site.crew,distance=sqrt(dx*dx+dy*dy);
-      const rank=distance+.09*dist(a.cave,site)+41*max(0,1.9-site.stock/(n+1))
-        -min(120,c.collective*42)*(n>0&&site.stock>=2.5*(n+1)?1:0)+(a.usage.get(site.uid)||0)*-6;
+      const est=VL?Visao.espera(s,a,site):site.stock,rank=distance+.09*dist(a.cave,site)+41*max(0,1.9-est/(n+1))
+        -min(120,c.collective*42)*(n>0&&est>=2.5*(n+1)?1:0)+(a.usage.get(site.uid)||0)*-6;
       if(rank<metric[r]){locations[r]=site;metric[r]=rank}
     }
     for(const r of ['f','w']){
@@ -767,7 +776,7 @@ const Economy = (() => {
       const q=1+site.crew,acc=access(site),interest=.91+.18*rng();
       const axe=tierMult(toolTier(a,'axe'));
       for(const t of times){
-        const out=min(free,site.stock/q,harvest(s,a,r,t,axe,q));
+        const out=min(free,(VL?Visao.espera(s,a,site):site.stock)/q,harvest(s,a,r,t,axe,q));
         const v=acc.chance*interest*gain(r,out)*keep(r)-work(t)-travel(site)-acc.cost;
         consider({kind:'gather',site,r,t,acc},v);
       }
@@ -827,6 +836,7 @@ const Economy = (() => {
     for(const n of W.animals){
       if(n.dead)continue;
       const d=dist(a,n);if(d>380)continue;
+      if(VE&&n.wild&&!Visao.sabeBicho(s,a,n))continue;
       if(!n.wild){
         if(n.pen&&free>1){
           // Abater é trocar o que o bicho daria vivo (cria, leite, ovos, tração) pela carne de agora.
@@ -850,7 +860,9 @@ const Economy = (() => {
       const risk=(1-chance)*(SP.risk||0)*max(.1,1-.3*hspear)*V.f*1.2*(SP.venom?1.6:1)*(Comportamento.on(s)? .5+(Comportamento.prefs(a).riskAversion??.5):1);
       // Quem tem cercado poupa o cavalo bravo para domar, a menos que a fome aperte.
       const spare=SP.ride&&V.m<1.8;
-      if(free>1&&!spare)consider({kind:'hunt',site:n,r:'m',t:.6,q},chance*gain('m',min(free,n.meat/q))-work(.6,.4,q)-risk-travel(n)-(hspear?0:.25));
+      // Matar o cavalo bravo custa o que ele valeria vivo (montaria, tração) quando há com que domá-lo: sem isso a caça o abatia antes de alguém chegar (#162). cfg.cavaloVivo=0 volta.
+      const viveria=s.cfg.cavaloVivo!==0&&SP.ride&&SP.tame&&seed>=.6?.9*(V.m+.6*V.f)+.4*(a.strategy?.explore??.5)+2.4:0;
+      if(free>1&&!spare)consider({kind:'hunt',site:n,r:'m',t:.6,q},chance*gain('m',min(free,n.meat/q))-work(.6,.4,q)-risk-travel(n)-(hspear?0:.25)-viveria);
       // Domesticar: vale pela carne futura e pelo que o animal dá vivo (leite, ovos, tração).
       // O cavalo não precisa de cercado: vive solto junto ao abrigo de quem o domou (cria só nasce em cercado).
       const tpen=pen||(SP.ride?a.cave:null)||(typeof Domar!=='undefined'?Domar.stakeOption(s,a):null);
@@ -872,7 +884,8 @@ const Economy = (() => {
       if(GOODS[k].needTool&&!toolTier(a,GOODS[k].needTool))continue;
       if(Object.entries(rec).some(([r,n])=>stock(a,r)<n))continue;
       const cost=Object.entries(rec).reduce((v,[r,n])=>v+n*V[r]*.45,0);
-      consider({kind:'craft',site:a.cave,r:k,t:.5},V[k]-cost-work(.5)-.43*travel(a.cave));
+      const fL=typeof Lugares!=='undefined'?Lugares.passo(s,a,'fabricar',a.cave):1,tt=.5*fL;
+      consider({kind:'craft',site:a.cave,r:k,t:tt,...(fL<1?{lugarF:fL}:{})},V[k]-cost-work(tt)-.43*travel(a.cave));
     }
     // Cercas nas plantações e cercados próprios.
     if(stock(a,'w')>=2){
@@ -926,7 +939,7 @@ const Economy = (() => {
         if(n>.035){
           const task={kind:'fund',site,r,t,n};
           if(report)task.relatoFrame=Relatos.report(a,'fundo:'+site.id)?.frame;
-          consider(task,gain(r,n)-work(t)-travel(site)*.63);
+          consider(task,gain(r,n)-work(t)-travel(site)*.63-(typeof FundoVivido!=='undefined'?FundoVivido.deixa(s,a,site,r,n):0));
         }
         if(known-possible>.12)unauthorized.push([site,r]);
       }
@@ -1156,7 +1169,7 @@ const Economy = (() => {
     const boat=typeof Barco!=='undefined'?Barco.level(s,a)>0:(a.stock.cn||0)+(a.cave?.stock.cn||0)+(s.cfg.barcoVela!==0?(a.stock.vl||0)+(a.cave?.stock.vl||0):0)>=1;
     // À noite sem tocha a pessoa enxerga pouco: tropeça mais e serpenteia (a tocha ajuda só um pouco).
     const dark=Life.isNight(s)?(toolTier(a,'torch')?.35:1):0;
-    return {boat,avoid:true,miss:fresh?0:clamp(.04+.3*(1-att)+.25*dark,0,.6),wobble:.35+.9*wan+1.2*dark,seed:a.id*7.31+(s.frame>>7)*.37,
+    return {boat,pesado:!!s.world.ladeira&&Ladeira.pesado(s,a),avoid:true,miss:fresh?0:clamp(.04+.3*(1-att)+.25*dark,0,.6),wobble:.35+.9*wan+1.2*dark,seed:a.id*7.31+(s.frame>>7)*.37,
       ignore:site&&(site.kind==='tree'||site.kind==='rock')?site:null,rng:s.rng};
   }
   function route(s,a,t,to,fresh=false){
@@ -1241,6 +1254,7 @@ const Economy = (() => {
       if(previous.kind==='deliver'&&t.kind!=='deliver')for(const [r,n] of Object.entries(previous.parcel.goods))a.stock[r]+=draw(a.carry,r,n);
     }
     a.task=t;
+    if(typeof LivroTempo!=='undefined')LivroTempo.sai(s,a,t);
     if(t.site&&t.site.crew!=null)t.site.crew++;
     if(t.kind==='gather')s.natureLabor+=t.t;
     const [action,type]=label(s,a,t);
@@ -1248,6 +1262,7 @@ const Economy = (() => {
     a.taskType=type;a.target=t.site?{uid:t.site.uid,id:t.site.id,type:t.site.kind}:null;a.progress=0;
   }
   function release(s,a,t){
+    if(typeof LivroTempo!=='undefined')LivroTempo.larga(s,a);
     if(t.site&&t.site.crew!=null)t.site.crew=max(0,t.site.crew-1);
     if(t.kind==='gather')s.natureLabor=max(0,s.natureLabor-t.t);
     if(t.kind==='guard')t.site.guards.delete(a);
@@ -1323,6 +1338,7 @@ const Economy = (() => {
     const m=s.acc,W=s.world;
     let got=0,force=0,obj=t.site;
     a.q=t.q||1;a.lastObj=null;
+    if(typeof ArmasDistancia!=='undefined')ArmasDistancia.noteMelee(s,a,t);
     const free=()=>max(0,hand(a)-load(a.stock));
     if(t.shot){force=t.t;got=t.kind==='hunt'?0:Number(t.shot.hit)}
     else if(TECHKINDS.has(t.kind)){got=Technic.finish(s,a,t)}
@@ -1339,6 +1355,7 @@ const Economy = (() => {
         const axe=tierMult(toolTier(a,'axe'));
         got=draw(obj,'stock',min(free(),harvest(s,a,t.r,t.t,axe,a.q)));
         produce(s,a,t.r,got);
+        if(s.visualOn&&got>0&&(obj.kind==='tree'||obj.kind==='rock'))s.visual('lasca',{em:obj.uid,x:obj.x,y:obj.y,res:t.r});
         if(t.r==='w'&&typeof Resina!=='undefined')Resina.collect(s,a,obj,got);
         if(axe)wearTool(s,a,'axe',t.r==='w'?.06:.02);
         if(a.q>1){m.collectors++;if(a.q>2&&s.rng()<.2)s.events.push({tick:s.tick,frame:s.frame,type:obj.type,agent:a.id,text:a.name+' e mais '+(a.q-1)+' coletaram '+word(t.r)+' em grupo.'})}
@@ -1385,11 +1402,11 @@ const Economy = (() => {
     }else if(t.kind==='hunt'){
       const n=obj;
       if(t.prepaid){got=t.prepaid}
-      else if(n.dead||dist(a,n)>60){a.detail='O animal escapou.';(s.tot??={}).esc=(s.tot.esc||0)+1}
+      else if(n.dead||dist(a,n)>(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,a,t,60):60)){a.detail='O animal escapou.';(s.tot??={}).esc=(s.tot.esc||0)+1}
       else{
         m.hunts++;(s.tot??={}).hunts=(s.tot.hunts||0)+1;
         const spear=typeof ArmasDistancia!=='undefined'&&ArmasDistancia.on(s)?toolTier(a,'spear'):huntTier(a,s);
-        const hunters=s.agents.filter(b=>b!==a&&!b.dead&&b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work'&&dist(b,n)<=60);
+        const hunters=s.agents.filter(b=>b!==a&&!b.dead&&b.task&&b.task.site===n&&b.task.kind==='hunt'&&b.task.phase==='work'&&dist(b,n)<=(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,b,b.task,60):60)&&(typeof ArmasDistancia==='undefined'||!ArmasDistancia.closeOn(s)||!b.task.shot));
         const q=1+hunters.length;
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
         force=t.t;
@@ -1453,7 +1470,7 @@ const Economy = (() => {
       const rec=RECIPES[t.r];
       // Uma ferramenta é uma peça inteira. A habilidade decide quanto material se perde no caminho
       // e se a peça sai bem-feita (nasce menos gasta) ou malfeita (nasce com desgaste).
-      const skill=clamp(.55+.5*sk(a,'k')*s.cfg.prodK*min(1,t.t/.4),.3,1.4);
+      const skill=clamp(.55+.5*sk(a,'k')*s.cfg.prodK*min(1,t.t/(t.lugarF||1)/.4),.3,1.4);
       const waste=1.25-.25*min(1,skill);
       if(Object.entries(rec).every(([r,n])=>stock(a,r)>=n*waste)){
         for(const [r,x] of Object.entries(rec)){const u=use(a,r,x*waste);m.input[r]+=u}
@@ -1490,7 +1507,9 @@ const Economy = (() => {
     }else if(t.kind==='fund'){
       const cap=Social.allow(s,a,obj,t.r);
       got=draw(obj.stock,t.r,min(cap,FOOD.includes(t.r)?2.45:1.7,free()));
-      a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);
+      a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);if(typeof FundoVivido!=='undefined')FundoVivido.foi(s,a,obj,t.r,got);
+      if(got<.05&&typeof Tecnicas!=='undefined'){Tecnicas.aperto(s,a,'viagem');Tecnicas.aperto(s,a,'erro',.5)}
+      if(got<.05&&typeof Cabeca!=='undefined')Cabeca.vazio(s,a,obj,t.r);
       if(got>0)Social.take(s,a,obj,t.r,got);
       if(typeof Relatos!=='undefined')Relatos.finish(s,a,obj,t,got);
       s.emit('take',a.id,'',got);
@@ -1500,7 +1519,7 @@ const Economy = (() => {
       const spear=tierMult(toolTier(a,'spear'));
       const q=1+crewOf(s,obj,'raid');
       const pw=raidPower(a,t.t,spear)*sqrt(q)*(a.army!=null&&typeof Exercito!=='undefined'?Exercito.power(s,a):1);
-      const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>85);
+      const escaped=obj.kind==='agent'&&(obj.dead||dist(a,obj)>(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,a,t,85):85));
       const chance=escaped?0:success(pw,typeof FlechaFogo!=='undefined'?FlechaFogo.apply(s,a,obj,resistance(s,obj,a)):resistance(s,obj,a));
       const loot=s.rng()<chance?draw(obj.stock,t.r,min(free(),raidPower(a,t.t,spear)*3.15)):0;
       got=loot;a.stock[t.r]+=loot;m.flows.raid+=loot;if(typeof CombateVisual!=='undefined')CombateVisual.loot(s,a,obj,t.r,loot);
@@ -1659,6 +1678,7 @@ const Economy = (() => {
     const key=EXPKEY[t.kind]??(t.kind==='gather'?t.r:t.kind==='raid'?'raid':t.kind==='assault'?'violence':t.kind==='guard'?'guard':null);
     if(key)a.exp[key]=(a.exp[key]||0)+(t.t||.3);
     if(typeof Poupanca!=='undefined')Poupanca.lived(s,a,t);
+    if(typeof Aparelhos!=='undefined')Aparelhos.usou(s,a,t);
     // Aprendizado por reforço: o sucesso ou o fracasso ajusta o apreço pela atividade.
     if(!['sleep','follow','rest','pause'].includes(t.kind)){
       const ok=got>EPS;
@@ -1677,6 +1697,7 @@ const Economy = (() => {
         const y=src?draw(src,r,x):0;a.carry[r]+=y;n+=y;p.goods[r]=y;
       }
       if(n<EPS)continue;
+      if(a.livro?.destino)a.livro.destino.push({tipo:p.to.kind,id:p.to.id,goods:{...p.goods}});
       const target=p.to.kind==='agent'?p.to.cave:p.to;
       const far=!CavernaUso.on(s)&&dist(a,target)>300;
       a.queue.push(task(s,a,{kind:'deliver',to:p.to,site:null,parcel:p,dur:far?34:14,dest:far?null:spot(s,a,target)}));
@@ -1685,7 +1706,7 @@ const Economy = (() => {
     for(const k of KEYS)if(a.production[k]>EPS)m.flows.own+=max(0,a.production[k]-(plan.shared[k]||0));
     // Medidor (Roemer, PLANO_ACORDADO fase 0): o que cada um produz e come, em comida, como média móvel.
     {let pf=0;for(const k of FOOD)pf+=(a.production[k]||0)*(GOODS[k].food||0);a.outE=(a.outE||0)*.95+.05*pf}
-    for(const M of s.mods)M.turno?.(s,a); // produção deste turno, antes de zerar (#262)
+    for(const M of s.mods)M.turno?.(s,a,t); // produção deste turno, antes de zerar (#262)
     a.production=bag();
     // Alimentação: repõe o esforço e parte da energia perdida. Carne rende mais.
     let need=effortCost(a,(t.t||0)+a.extra,force,a.q)*(a.adult?1:.35+.5*a.dev.body)*(a.pregnant?1.35:1)*(a.lactating>s.frame?((a.alloUntil||0)>s.frame?1.04:1.2):1);
@@ -1740,7 +1761,7 @@ const Economy = (() => {
     }
   }
   function finishAux(s,a,t){
-    const m=s.acc;
+    const m=s.acc;if(typeof Tecnicas!=='undefined')Tecnicas.costume(s,a,t);
     if(t.kind==='deliver'){
       const p=t.parcel,isFund=p.to.kind==='fund';
       if(p.to.dead||(isFund&&!p.to.built)){
@@ -1804,6 +1825,7 @@ const Economy = (() => {
     s.emit('build',null,'O fundo '+(f.id+1)+' foi ampliado com materiais depositados (nível '+f.level+').',1,f.x,f.y);
   }
   function begin(s,a,t){
+    if(typeof LivroTempo!=='undefined')LivroTempo.chega(s,a);
     if(t.kind==='guard'){t.site.guards.add(a);a.guarding=t.site;a.guardAgainst=t.against||null}
     const [action,type]=label(s,a,t);a.action=action;a.taskType=type;
   }
@@ -1836,7 +1858,7 @@ const Economy = (() => {
       const run=a.running?1.75:1;
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
       const tr0=t.travelled;
-      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(typeof PCD!=='undefined'?PCD.walk(a):1)*(typeof Velhice!=='undefined'?Velhice.speed(s,a):1);
+      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(s.world.ladeira?Ladeira.anda(s,a,t):1)*(typeof PCD!=='undefined'?PCD.walk(a):1)*(typeof Velhice!=='undefined'?Velhice.speed(s,a):1);
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
       // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
       // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.
@@ -1941,12 +1963,13 @@ const Economy = (() => {
     if(t.elapsed<t.dur)return;
     if(pursuing&&!t.shot&&!t.prepaid&&!t.site.dead&&typeof ArmasDistancia!=='undefined'&&ArmasDistancia.launch(s,a,t))return;
     release(s,a,t);a.task=null;
-    if(t.main){const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;
+    if(t.main){const antes=a.livro&&typeof ContaHoras!=='undefined'&&ContaHoras.on(s)?{...s.acc.input}:null;const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);if(antes&&a.livro){a.livro.insumos={};a.livro.destino=[];for(const k of KEYS){const n=s.acc.input[k]-antes[k]-(a.livro.quebras?.[k]||0);if(n>0)a.livro.insumos[k]=n}}const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;if(a.livro)a.livro.got=lg1;
       // Contador genérico de desfecho (#209, CONTADORES_CEGOS): fin_<tipo> = conclusões; fin0_<tipo> = conclusões sem ganho (got<=0). Atenção: nem todo 0 é falha
       // (finishMain devolve 'force', então o ganho vem de a.lastGot, gravado no fim dele; ex.: muster longe do ponto de reunião, deveres de posto, tarefas cujo ganho não é um bem). Só contador: nada decide por ele.
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
       if(!a.dead){if(typeof Combate!=='undefined')Combate.after(s,a,t);settle(s,a,t,f)}}
     else {finishAux(s,a,t);s.labAction?.(a,t,null)}
+    if(typeof LivroTempo!=='undefined')LivroTempo.fim(s,a);
     if(typeof Reify!=='undefined')Reify.act(s,a,t);
     a.wait=pursuing?1:3+floor(s.rng()*8);
   }
@@ -1965,11 +1988,11 @@ const Economy = (() => {
     const list=s.agents.slice(),n=list.length,start=n?s.frame%n:0;
     for(let i=0;i<n;i++)tick(s,list[(start+i)%n]);
     // Desempenho (mesmo resultado): a lista de feras soltas é montada uma vez por subpasso, na mesma ordem.
-    const preds=[];for(const w of s.world.animals)if(!w.dead&&w.wild&&Nature.SPECIES[w.species]?.predator)preds.push(w);
+    const VEP=typeof Visao!=='undefined'&&Visao.on(s),preds=[];for(const w of s.world.animals)if(!w.dead&&w.wild&&Nature.SPECIES[w.species]?.predator)preds.push(w);
     for(const a of s.agents){
       m.gross+=a.capacity/FPM;
       a.danger=max(0,(a.danger||0)*.999);
-      if((s.frame+a.id)%4===0)for(const w of preds)if(abs(w.x-a.x)<120&&dist(w,a)<120){a.danger=min(1,(a.danger||0)+.04)}
+      if((s.frame+a.id)%4===0)for(const w of preds)if(abs(w.x-a.x)<120&&dist(w,a)<120&&(!VEP||Visao.nota1(s,a,w))){a.danger=min(1,(a.danger||0)+.04)}
     }
     if(s.frame%FPM===0){
       m.tick=s.tick;
@@ -1997,5 +2020,5 @@ const Economy = (() => {
     return s;
   }
   function step(s){for(let i=0;i<FPM;i++)advance(s);return s}
-  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf,wearTool};
+  return {loose:()=>LOOSE,storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf,wearTool};
 })();

@@ -105,7 +105,7 @@ const Reparacao = (() => {
     let left=x;for(const k of s.econ.FOOD){if(left<=1e-9)break;const q=s.econ.draw(a.stock,k,left);c.stock[k]+=q;left-=q}
     const paid=x-left;if(paid<=1e-9)return false;
     tally(s,'danoEncontro');Polity.payBlood(s,a,c,d,paid);
-    const w=Math.round(30*(s.cfg.busyBargain??1));a.wait=max(a.wait||0,w);c.wait=max(c.wait||0,w);
+    const w=Math.round(30*(s.cfg.busyBargain??1));for(const x of [a,c]){const old=x.wait||0;x.wait=max(old,w);if(typeof LivroTempo!=='undefined')LivroTempo.fala(s,x,x.wait-old,'cobranca')}
     return true;
   }
   // Parentela ausente do alvo: quem tem muitos parentes vivos espera revide de mais gente.

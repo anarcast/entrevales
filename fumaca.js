@@ -27,7 +27,7 @@ const Fumaca = (() => {
       if (a.fumaca > .35 && src) {
         const d = hypot(a.x - src.x, a.y - src.y) || 1;
         a.x += 28 * (a.x - src.x) / d; a.y += 28 * (a.y - src.y) / d;
-        if (a.task && (a.task.kind === 'guard' || a.task.kind === 'sleep' || a.task.kind === 'rest')) a.task = null;
+        if (a.task && (a.task.kind === 'guard' || a.task.kind === 'sleep' || a.task.kind === 'rest')) { if (typeof LivroTempo !== 'undefined') LivroTempo.larga(s, a); a.task = null }
         T.fumacaFuga = (T.fumacaFuga || 0) + 1;
       }
     }

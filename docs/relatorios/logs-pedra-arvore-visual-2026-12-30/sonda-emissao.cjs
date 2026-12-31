@@ -1,0 +1,5 @@
+const { spawnSync } = require('node:child_process');
+const prep = 's=>{s.visualOn=true;s.tot??={};s.tot.visLasca=0;const o=s.visual;s.visual=(t,d)=>{if(t===\'lasca\')s.tot.visLasca++;o(t,d)}}';
+const r = spawnSync(process.execPath, ['C:/Users/Logus/SimuladorIAs/claude2/pedra-arvore-visual/ensaios/scripts/censo-mecanicas.cjs', 'campo', '8', 'C:/Users/Logus/SimuladorIAs/dados/cenarios/pav-on.json', 'pv', '{}', JSON.stringify({preparar:prep})], { cwd: 'C:/Users/Logus/SimuladorIAs/claude2/pedra-arvore-visual', encoding: 'utf8', timeout: 900000 });
+console.log(r.stdout.trim(), (r.stderr||'').split('\n').filter(l=>/Error/.test(l)).join('\n'));
+const j=JSON.parse(require('fs').readFileSync('C:/Users/Logus/SimuladorIAs/dados/cenarios/pav-on.json','utf8'));console.log('visLasca',j.tot.visLasca,'err',j.errMax);

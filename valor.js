@@ -43,6 +43,7 @@ const Valor=(()=>{
     if(o.kind==='fenceland'||o.kind==='placebox'&&!o.reparo){
       return {tipo:'terra',id:o.site?.uid,x:o.site?.x,y:o.site?.y};
     }
+    if(o.caveProject&&(o.kind==='prepareCave'||o.kind==='settle'))return {tipo:'abrigo',id:o.site?.uid,x:o.site?.x,y:o.site?.y};
     if(o.kind==='build'){
       return {tipo:'fundo',id:o.site?.uid,design:o.proj,x:o.site?.x,y:o.site?.y};
     }
@@ -87,7 +88,7 @@ const Valor=(()=>{
   function avancar(s,a,t,got){
     if(!projetosOn(s)||!a.projeto||!same(a.projeto.alvo,alvo(t))||!(got>0))return;
     const p=a.projeto;p.passo++;p.vence=s.frame+4*FPM;
-    if(t.work?.done||t.ditch?.built||t.kind==='build'&&t.proj==='fund'&&t.site.built)a.projeto=null;
+    if(t.work?.done||t.ditch?.built||t.kind==='build'&&t.proj==='fund'&&t.site.built||t.kind==='settle'&&t.caveProject)a.projeto=null;
   }
   function projeto(s,a,{fluxoPorMin,vida=Infinity,turnosFaltam=1,custoMaterial=0,partilha=1,chanceTerminar=1,custoTurno=0}){
     const turnos=Math.max(1,turnosFaltam);

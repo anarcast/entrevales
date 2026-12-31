@@ -58,14 +58,14 @@ const Diplomacia = (() => {
       const src = wA ? B : A, dst = wA ? A : B, x = move(s, s.all[src.ruler], s.all[dst.ruler], .4);
       if (x > 0) { T(s).dipAjuda = (T(s).dipAjuda || 0) + x; src.legit = min(1, src.legit + .005); dst.legit = min(1, dst.legit + .005); }
     }
-    for (const t of s.est?.tributos || []) {
-      const weak = by.get(t.from), strong = by.get(t.to);
-      if (t.done || !weak || !strong || weak.dead || strong.dead || !(t.paid > (t.pagoCiclo || 0)) || s.frame - (t.ciclo ?? t.since) < 60 * 120) continue;
-      t.ciclo = s.frame; t.pagoCiclo = t.paid; t.ciclos = (t.ciclos || 0) + 1; weak.legit = max(0, weak.legit - .01);
-      if (t.ciclos >= 3 && weak.legit < .2) annex(s, weak, strong);
+    for (const tribute of s.est?.tributos || []) {
+      const weak = by.get(tribute.from), strong = by.get(tribute.to);
+      if (tribute.done || !weak || !strong || weak.dead || strong.dead || !(tribute.paid > (tribute.pagoCiclo || 0)) || s.frame - (tribute.ciclo ?? tribute.since) < 60 * 120) continue;
+      tribute.ciclo = s.frame; tribute.pagoCiclo = tribute.paid; tribute.ciclos = (tribute.ciclos || 0) + 1; T(s).dipCiclos = (T(s).dipCiclos || 0) + 1; weak.legit = max(0, weak.legit - .01);
+      if (tribute.ciclos >= 3 && weak.legit < .2) annex(s, weak, strong);
     }
   }
-  const summary = s => { const t = s.tot || {}; return { ajuda: +(t.dipAjuda || 0).toFixed(2), anexacoes: t.dipAnexacao || 0, unioes: t.dipUniao || 0 }; };
+  const summary = s => { const t = s.tot || {}; return { ajuda: +(t.dipAjuda || 0).toFixed(2), ciclosTributo: t.dipCiclos || 0, anexacoes: t.dipAnexacao || 0, unioes: t.dipUniao || 0 }; };
   return { minute, summary, foes };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Diplomacia', ordem: 100, mod: Diplomacia });

@@ -65,7 +65,7 @@ const UrsoInvasao=(()=>{
       }
       if(ps.length){
         const a=ps.slice().sort((a,b)=>(a.hp??100)-(b.hp??100))[0];
-        Combate.noteHit(s,a,n);Life.hurt(s,a,(12+12*s.rng())*(1-.4*min(1,gate))*(1-(s.armorOf?.(a)||0)),'fera:urso');
+        Combate.noteHit(s,a,n);Life.hurt(s,a,(12+12*s.rng())*(1-.4*min(1,gate))*(1-(s.armorOf?.(a)||0)),'fera:urso');if(s.visualOn)s.visual('golpe',{de:'b'+(n.uid??n.id??''),em:a.id,x0:n.x,y0:n.y,x1:a.x,y1:a.y,dano:14,motivo:'fera',morreu:false,tom:a.look?.tone??a.id%9});
         for(const b of ps)if(!b.dead)b.threat=max(b.threat||0,.9);
       }
     }

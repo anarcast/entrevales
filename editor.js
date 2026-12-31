@@ -183,7 +183,7 @@ const Editor = (() => {
     const FRAC=['aid','give','deposit','guard','tribute','rent','care','fundcap','fundmin'];
     // Todas as normas que o motor conhece (Social.RULES), não só as que já tinham rótulo aqui: assim nenhuma norma nova fica de fora.
     // Proibições e obrigações aparecem em grupos separados, e cada proibição mostra a obrigação que faz o contrário (Conduct.MIRROR).
-    const NEGATIVE=new Set(['fundcap','fundmin','respect','nofire','exclusive','endogamy','peace','noassault','nosteal','nooutgroupraid','nooutgroupassault','nofundraid','quota','lowfish','market','boycott','secret','noclaimself','nogclaim','grespect','noflagpull','nocare']);
+    const NEGATIVE=new Set(['fundcap','fundmin','respect','nofire','exclusive','endogamy','peace','noassault','nosteal','nooutgroupraid','nooutgroupassault','nofundraid','quota','lowfish','market','boycott','secret','noclaimself','nogclaim','grespect','noflagpull','nocare','nocavetake','nocavesettle','nocaveseal','nocavemine','nobeartrap']);
     const HIDDEN=new Set(['composed','access','property']);
     const actionLabels=()=>{
       const all={...labels.action};
@@ -269,7 +269,7 @@ const Editor = (() => {
     function page(){
       if(tab===0)return title('Início','Escolha os habitantes, o território e as condições de partida.')+
         card('Cenário de partida','<select id="epreset">'+CenariosMenu.html()+'</select>','Os cenários preparam população, território, recursos, grupos e normas. Você pode ajustar tudo depois.')+
-        fieldGrid('inicio')+
+        fieldGrid('inicio')+(typeof MenuMundo!=='undefined'?MenuMundo.html(cfg):'')+
         title(CatalogoMenu.byKey('seed').name,CatalogoMenu.byKey('seed').help)+'<div class="eseed"><input id="eseed" aria-label="Semente do mundo" required><button class="secondary" data-do="seed">Sortear semente</button></div>';
       if(tab===1)return title('Mundo','Recursos naturais, fauna, clima e litoral.')+fieldGrid('mundo',f=>!f.more)+'<details><summary>Mais opções do mundo</summary>'+fieldGrid('mundo',f=>f.more)+'</details>';
       if(tab===2)return title('Trabalho e saber','Rendimentos das atividades e aprendizado.')+'<h3>Rendimento por trabalho</h3>'+fieldGrid('trabalho',f=>f.family==='rendimento')+'<h3>Saber e organização do trabalho</h3>'+fieldGrid('trabalho',f=>!['rendimento','tecnica'].includes(f.family))+'<details><summary>Técnicas que todos já sabem</summary><p>Além do que cada um saberia por acaso. Com "Começar sem receitas" ligado, só estas.</p>'+fieldGrid('trabalho',f=>f.family==='tecnica')+'</details>';
@@ -318,6 +318,7 @@ const Editor = (() => {
         '<div class="ebar"><small>A nova simulação substitui a atual.</small><button class="gold" data-do="launch">Iniciar simulação</button></div>';
       if(tab===0)el.querySelector('#eseed').value=cfg.seed;
       if(tab===0)el.querySelector('#epreset').value=activePreset;
+      if(tab===0&&typeof MenuMundo!=='undefined')MenuMundo.liga(el,cfg,()=>{syncAdvancedCode();render()});
       if(tab===8)filterAdvanced();
       if(tab===7)el.querySelector('#allocation').textContent=allocationError();
       if(tab===8){el.querySelector('#econfig-code').value=configCode;el.querySelector('#econfig-status').textContent=configMessage}

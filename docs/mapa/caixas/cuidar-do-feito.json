@@ -1,9 +1,10 @@
 {
   "nome": "Cuidar do que foi feito",
-  "texto": "Canal entope, forja apaga, semente mofa. Terminada a obra, alguém precisa ficar com o cuidado, e quem cavou pergunta o que ganha.",
+  "texto": "Quem usa o depósito do fundo, o poço ou a vala combina quem mantém: quem se oferece, a vez de cada um ou quem mais usa. Quem trabalhou numa obra e não ganhou com ela acredita menos na próxima, ou exige parte (zelo.js). Falta a meta de manter (OR-19) e as outras obras.",
   "dentro": "s:obras",
   "tarefas": [
     759
   ],
-  "autor": "claude4"
+  "autor": "claude4",
+  "estado": "parte"
 }

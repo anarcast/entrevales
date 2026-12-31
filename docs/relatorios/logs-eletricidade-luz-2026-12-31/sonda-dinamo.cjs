@@ -1,0 +1,7 @@
+const { spawnSync } = require('node:child_process');
+const [sd, min, tag, cfg] = process.argv.slice(2);
+const prep = "s=>{const seen=new Set();for(const a of s.agents){if(!a.adult||seen.has(a.cave))continue;seen.add(a.cave);const mk=(type,dx,dy)=>s.works.push({id:s.workSerial++,uid:'W'+s.workSerial,kind:'work',type,x:Math.round(a.cave.x+dx),y:Math.round(a.cave.y+dy),done:true,prog:{h:5},paid:{},level:0,hm:1,builders:new Map(),born:s.frame,style:0,orn:0,owner:a.id});mk('moinhoVento',30,10);mk('dinamo',-14,12);a.medoEscuro=Math.max(a.medoEscuro||0,.8)}}";
+const out = 'C:/Users/Logus/SimuladorIAs/dados/cenarios/r49/el-' + sd + '-' + tag + '.json';
+const r = spawnSync(process.execPath, ['C:/Users/Logus/SimuladorIAs/claude2/eletricidade-luz/ensaios/scripts/censo-mecanicas.cjs', sd, min, out, 'el' + tag, cfg, JSON.stringify({ preparar: prep })], { cwd: 'C:/Users/Logus/SimuladorIAs/claude2/eletricidade-luz', encoding: 'utf8', timeout: 1500000 });
+console.log((r.stderr || '').split('\n').filter(l => /Error|at /.test(l)).join('|'));
+const j = JSON.parse(require('fs').readFileSync(out, 'utf8')); const t=j.tot; console.log(sd, tag, JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>/^elet|^surtos|^pavorExp/.test(k)))), 'err', j.errMax);

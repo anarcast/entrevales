@@ -32,6 +32,8 @@ const ForcaMotriz=(()=>{
       const users=s.agents.filter(b=>b!==a&&!b.dead&&(b.task?.motive?.work===w||b.task?.mill?.w===w)).length;
       const load=1+.5*users;
       if(w.type==='moinhoVento')choices.push({kind:'vento',work:w,power:1.2*wind(s,w)/load,site:fixed?site:w});
+      // Vapor (#49): potência estável (não depende de vento nem de água), paga em lenha a cada uso.
+      if(w.type==='caldeira'&&s.cfg.vapor!==0&&CavernaUso.available(a,'w')>=.25*(task.batch||1))choices.push({kind:'vapor',work:w,feed:'w',amount:.25*(task.batch||1),power:1.6/load,site:fixed?site:w});
       if(w.type==='moinho'&&r.op!=='moer'&&MoinhoTempo.runs(s,w))choices.push({kind:'agua',work:w,power:water(s,w)/load,site:fixed?site:w});
     }
     for(const m of choices){
@@ -46,6 +48,7 @@ const ForcaMotriz=(()=>{
     const m=t.motive;if(!m)return true;
     if(!on(s))return false;
     if(m.kind==='animal')return available(s,a,m.animal,t.site)&&CavernaUso.available(a,m.feed)>=m.amount;
+    if(m.kind==='vapor'&&(s.cfg.vapor===0||CavernaUso.available(a,'w')<m.amount))return false;
     return m.work.done&&!m.work.dead&&allowed(a,m.work)&&(m.kind!=='agua'||MoinhoTempo.runs(s,m.work));
   }
   function used(s,a,t){
@@ -54,6 +57,7 @@ const ForcaMotriz=(()=>{
       const n=s.econ.use(a,m.feed,m.amount);s.acc.input[m.feed]+=n;
       m.animal.motiveFatigue=min(1,(m.animal.motiveFatigue||0)+.18*(t.batch||1));
     }
+    if(m.kind==='vapor'){const n=s.econ.use(a,'w',m.amount);s.acc.input.w+=n}
     if(m.kind==='agua'&&s.cfg.moinhoTempo!==0){m.work.corte=max(0,(m.work.corte??1)-.02*(t.batch||1));m.work.giroA=(m.work.giroA||0)+(t.batch||1)}
     const T=s.tot??={};T['forca_'+m.kind]=(T['forca_'+m.kind]||0)+1;
     T.forcaTempoPoupado=(T.forcaTempoPoupado||0)+t.t*(1/m.factor-1);
@@ -101,6 +105,8 @@ const ForcaMotriz=(()=>{
     if(!on(s)||!a.adult)return;
     if(a.designs&&!a.designs.has('moinhoVento')&&worth(s,a)>.2)
       Works.conceive(s,a,'moinhoVento','ao perceber o trabalho repetitivo e o vento');
+    if(s.cfg.vapor!==0&&a.designs&&a.designs.has('fornalha')&&!a.designs.has('caldeira')&&worth(s,a)>.2)
+      Works.conceive(s,a,'caldeira','ao ver o vapor levantar a tampa da panela e o trabalho repetitivo');
     liftOptions(s,a,ctx);
   }
   function finish(s,a,t){
@@ -125,6 +131,6 @@ const ForcaMotriz=(()=>{
     for(const n of s.world.animals)if(n.motiveFatigue)n.motiveFatigue*=.85;
     for(const c of s.world.cells)if(c.liftWater)c.liftWater=c.liftWater<.015?0:c.liftWater*.7;
   }
-  return {on,factor,waterTime,offer,valid,used,millUsed,options,minute,worth,KINDS,finish,label,summary:s=>({animal:s.tot?.forca_animal||0,vento:s.tot?.forca_vento||0,agua:s.tot?.forca_agua||0,tempo:s.tot?.forcaTempoPoupado||0})};
+  return {on,factor,waterTime,offer,valid,used,millUsed,options,minute,worth,KINDS,finish,label,summary:s=>({animal:s.tot?.forca_animal||0,vento:s.tot?.forca_vento||0,vapor:s.tot?.forca_vapor||0,agua:s.tot?.forca_agua||0,tempo:s.tot?.forcaTempoPoupado||0})};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'ForcaMotriz',ordem:100,mod:ForcaMotriz});

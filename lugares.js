@@ -38,7 +38,10 @@ var Lugares = (() => {
         break;
       case 'work': {
         const d=typeof Works!=='undefined'?Works.DESIGNS?.[o.type]:null;
-        add('principal',d?.name||o.type||'Obra',0,d?.parts||[],o.consStock);
+        const S=typeof Predio!=='undefined'?Predio.salas(s,o):null;
+        // Vários cômodos (predio.js): o primeiro fica com a chave de sempre; as partes da construção valem para todos.
+        if(S)S.forEach((r,i)=>add(i?'c'+(i+1):'principal','Cômodo '+(i+1),r.andar,d.parts,i?null:o.consStock));
+        else add('principal',d?.name||o.type||'Obra',0,d?.parts||[],o.consStock);
         break;
       }
       case 'smithy':add('principal','Oficina',0,parts('segurar fogo','forjar','fundir'));break;
@@ -113,7 +116,7 @@ var Lugares = (() => {
     if(!f)return '';
     const d=f.dono;
     const owner=d?.tipo==='pessoa'?(s.all?.[d.id]?.name||'Pessoa '+d.id):d?'Grupo '+d.id:'Sem dono identificado';
-    let html='<section><h4>Ficha do lugar</h4><p class="subtle">Dono: '+esc(owner)+'</p>';
+    let html='<section><h4>Ficha do lugar</h4><p class="subtle">Dono: '+esc(owner)+'</p>'+(typeof LugarFim!=='undefined'&&LugarFim.on(s)?'<p class="subtle"><b>Para que serve:</b> '+esc(LugarFim.texto(s,o))+'</p>':'');
     for(const r of f.comodos){
       const functions=r.funcoes.map(p=>p[0]+(p[1]===1?'':' × '+p[1])).join(', ');
       const stock=Object.entries(r.estante||{}).filter(([,n])=>n>0.01).map(([k,n])=>(s.econ?.GOODS[k]?.name||k)+' '+n.toFixed(2)).join(', ');
@@ -123,5 +126,44 @@ var Lugares = (() => {
     }
     return html+'</section>';
   }
-  return {on,objects,ficha,list,resolve,painel,comodos,dono:ownership};
+  // CO-3 (#768, parte tratar): o lugar encurta o passo pelas partes do SPEC 28.1, nunca por um bônus de nome. Para tratar um doente:
+  //   BUSCAR (.35 do tempo): cai a 40% se há erva numa estante no lugar (a menos de 90 px do doente);
+  //   FAZER (.45): cada função que ajuda no lugar (conduzir água, deitar, segurar fogo, conter, medir, clarear, separar; no máximo 3) tira 15% dessa parte;
+  //   PREPARAR e REFAZER (.2) não mudam. Sem função nem estante por perto o fator é 1 (tempo de hoje); o piso é .59 (um passo nunca some, 28.4).
+  // Lê só os cômodos já fichados (nada de nome de prédio). cfg.lugarPasso=0 desliga. Forjar e anotar ainda não entram.
+  const AJUDA = { tratar: ['conduzir água', 'deitar', 'segurar fogo', 'conter', 'medir', 'clarear', 'separar'],
+    // Fabricar e cozinhar só contam com o que se monta para isso (aparelhos.js, CO-5).
+    fabricar: ['arrumar', 'medir', 'apoiar', 'prender', 'clarear'], cozinhar: ['apoiar', 'esmagar', 'conduzir água', 'segurar fogo', 'conter', 'ventilar'] };
+  const ERVAS = ['z', 'i', 'l', 'q', 'u', 'v', 't', 'n', 'f', 'j', 'fl'];
+  const memo = new WeakMap();
+  function pontos(s) {
+    const c = memo.get(s); if (c && s.frame - c.f < 240) return c.l;
+    const l = [];
+    for (const o of objects(s)) {
+      const x = o.x ?? o.a?.x, y = o.y ?? o.a?.y; if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const rs = comodos(s, o).filter(r => r.ativo); if (!rs.length) continue;
+      const fn = new Set(), bag = {};
+      for (const r of rs) { for (const p of r.funcoes) fn.add(p[0]); if (r.estante) for (const k in r.estante) bag[k] = (bag[k] || 0) + (r.estante[k] || 0) }
+      l.push({ x, y, o, fn, bag });
+    }
+    memo.set(s, { f: s.frame, l }); return l;
+  }
+  // O mesmo fator, aberto em partes, para a tela dizer de onde vem o ganho (mostra-lugar.js).
+  function conta(s, pt, ato = 'tratar') {
+    if (!on(s) || s.cfg.lugarPasso === 0 || !pt) return null;
+    const fn = new Set(), peso = {}, ap = typeof Aparelhos !== 'undefined' && Aparelhos.on(s) && s.aparelhos?.length; let estante = false;
+    if (ato !== 'tratar' && !ap) return null;
+    for (const p of pontos(s)) {
+      if (Math.hypot(p.x - pt.x, p.y - pt.y) > 90) continue;
+      if (ato === 'tratar') for (const f of p.fn) if (AJUDA.tratar.includes(f)) { fn.add(f); peso[f] = 1 }
+      if (ap) { const A = Aparelhos.funcoes(s, typeof Predio !== 'undefined' ? Predio.sala(s, p.o, ato) : p.o); for (const f in A) if (AJUDA[ato].includes(f)) { fn.add(f); peso[f] = Math.max(peso[f] || 0, A[f]) } }
+      if (ato === 'tratar' && ERVAS.some(k => (p.bag[k] || 0) >= .3)) estante = true;
+    }
+    const deEstante = estante ? .35 * .6 : 0, deFuncoes = .45 * .15 * (ap ? Math.min(3, Object.values(peso).reduce((v, x) => v + x, 0)) : Math.min(3, fn.size));
+    return { fator: 1 - deEstante - deFuncoes, estante, deEstante, deFuncoes, funcoes: [...fn] };
+  }
+  function passo(s, a, ato, pt) {
+    return AJUDA[ato] ? conta(s, pt, ato)?.fator ?? 1 : 1;
+  }
+  return {on,objects,ficha,list,resolve,painel,comodos,dono:ownership,passo,conta,AJUDA};
 })();

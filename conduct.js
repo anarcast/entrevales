@@ -23,6 +23,7 @@ const Conduct = (() => {
     build:'construir',pave:'calçar caminhos',fund:'retirar do fundo',feast:'oferecer banquete',ritual:'comparecer às oferendas',
     extinguish:'apagar incêndios',market:'ir ao mercado',fence:'cercar',tame:'domesticar',collect:'recolher armadilhas',install:'instalar armadilhas',formPact:'buscar pactos',
     craft:'fabricar',cook:'cozinhar',repair:'consertar',process:'beneficiar materiais',fertilize:'adubar',compost:'compostar',contribute:'contribuir com obras',
+    cavePickup:'pegar o que está guardado em caverna',settle:'tomar vaga em caverna',mineCave:'minerar em caverna',tampar:'tampar caverna',cavar:'desobstruir caverna',escorar:'escorar galeria',armarUrso:'armar armadilha de urso',
     treat:'tratar doentes',rest:'descansar',redistribute:'redistribuir do fundo',attend:'ir a banquetes',repay:'retribuir banquetes',construct:'construir obras'
   };
   // Universalização (SPEC §18.4): toda tarefa que algum módulo cria (o `kind` da opção) pode ser sujeito de uma cláusula de conduta.
@@ -117,15 +118,28 @@ const Conduct = (() => {
     burndry:{label:'Atear fogo mesmo em tempo de seca',c:{verb:'do',act:'burn',tgt:{type:'any'},cond:{join:'all',items:[{f:'seca',cmp:'>',v:.6}]}}},
     brawl:{label:'Brigar perto do lugar das trocas',c:{verb:'do',act:'assault',tgt:{type:'any'},cond:{type:'always',join:'all',items:[{f:'distancia',arg:'fundo',cmp:'<',v:160}]}}}
   };
+  // Acordos sobre caverna (CV-3, Issue #553; SPEC cavernas 3.4): 'others' é a caverna que outra pessoa reivindica. Nenhuma vale de partida.
+  for(const [p,m,act,tipo,np,mp] of [
+    ['nocavetake','cavetake','cavePickup','others','Não pegar o que outro guardou na caverna','Pegar o que outro guardou na caverna'],
+    ['nocavesettle','cavesettle','settle','others','Não tomar vaga na caverna de outro','Tomar vaga na caverna de outro'],
+    ['nocaveseal','caveseal','tampar','any','Não tampar caverna','Tampar caverna'],
+    ['nocavemine','cavemine','mineCave','others','Não minerar na caverna de outro','Minerar na caverna de outro']]){
+    NORMS[p]={label:np,c:{verb:'not',act,tgt:{type:tipo},cond:{type:'always'}}};NORMS[m]={label:mp,c:{verb:'do',act,tgt:{type:tipo},cond:{type:'always'}}};
+  }
+  NORMS.caveshore={label:'Escorar a galeria que se usa',c:{verb:'do',act:'escorar',tgt:{type:'any'},cond:{type:'always'}}};
+  NORMS.beartrap={label:'Armar armadilha de urso',c:{verb:'do',act:'armarUrso',tgt:{type:'any'},cond:{type:'always'}}};
+  NORMS.nobeartrap={label:'Não armar armadilha de urso',c:{verb:'not',act:'armarUrso',tgt:{type:'any'},cond:{type:'always'}}};
+  NORMS.caveunblock={label:'Desobstruir a caverna que foi tampada',c:{verb:'do',act:'cavar',tgt:{type:'any'},cond:{type:'always'}}};
   // Cada proibição (ou regra de recusa) e a obrigação que faz o contrário. Vale para normas e para pactos (veja designs).
   // Os espelhos que não são cláusulas de conduta (trespass, open, exogamy, pardon, teach) têm efeito próprio em social.js e polity.js.
   const MIRROR={
     noassault:'assaultKin',peace:'assaultKin',nosteal:'raidKin',nooutgroupraid:'raidOutsiders',nooutgroupassault:'fightOutsiders',nofundraid:'fundraid',
     lowfish:'fishlow',quota:'drain',nofire:'setfire',market:'brawl',respect:'trespass',exclusive:'open',endogamy:'exogamy',boycott:'pardon',secret:'teach',
-    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull',noburnkin:'burnkin',noburndry:'burndry',nounattended:'unattended',nostoneless:'stoneless'
+    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull',noburnkin:'burnkin',noburndry:'burndry',nounattended:'unattended',nostoneless:'stoneless',
+    nocavetake:'cavetake',nocavesettle:'cavesettle',nocaveseal:'caveseal',nocavemine:'cavemine',nobeartrap:'beartrap'
   };
-  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl','burnkin','burndry','unattended','stoneless'];
-  for(const k of PRACTICE)if(typeof Social!=='undefined'&&!Social.RULES[k])Social.RULES[k]={label:()=>NORMS[k].label};
+  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl','burnkin','burndry','unattended','stoneless','cavetake','cavesettle','caveseal','cavemine'];
+  for(const k of [...PRACTICE,'nocavetake','nocavesettle','nocaveseal','nocavemine','caveunblock','caveshore','beartrap','nobeartrap'])if(typeof Social!=='undefined'&&!Social.RULES[k])Social.RULES[k]={label:()=>NORMS[k].label};
   // ---------- Notícias ----------
   // ADICO de 7 campos (SPEC §10): Attribute=actorRole, Deontic=verb, aIm=act, Condition=cond, Or else=orElse, mais proof (como a quebra se prova) e excuse
   // (força maior). Cláusula sem esses campos se comporta como antes. cfg.adico=0 desliga; cfg.adicoExcuse=1 (padrão 0) deriva a escusa de fome para
@@ -225,6 +239,7 @@ const Conduct = (() => {
     const k=c.cond?.type||'always';
     switch(k){
       case 'always':return true;
+      case 'need':return hungry(s,a); // permissão a quem passa fome (#527)
       case 'attacked':return attackersOf(s,a,c.cond.of,ctx).size>0;
       case 'war':return typeof Polity!=='undefined'&&!!Polity.warOf(s,a);
       case 'night':return Life.isNight(s);
@@ -251,6 +266,7 @@ const Conduct = (() => {
     const oid=ownerId(s,site),ow=oid!=null?s.all[oid]:null;
     switch(t.type){
       case 'agent':return oid===t.id;
+      case 'others':return !!ow&&ow!==a;
       case 'group':return (ow&&ow.group===t.id)||(site?.kind==='fund'&&site.group===t.id);
       case 'obj':return site&&site.uid===t.uid;
       case 'area':{const o=s.objects.get(t.uid);return o&&site&&dist(o,site)<(t.r||120)}
@@ -297,12 +313,16 @@ const Conduct = (() => {
         out.push({c,ctx:{pact:p,side},stake,partner});
       }
     }
+    const pode=[];
     for(const r of s.rules){
       const n=normOf(r);if(!n||!Social.applies(r,a))continue;
+      if(n.c.verb==='may'){pode.push(r.cond?{...n.c,cond:r.cond}:n.c);continue} // permissão: não é dever, só abre exceção à proibição
       if(typeof Faccoes!=='undefined'&&Faccoes.overruled(s,a,r))continue;
       // Pressão social mais o peso interno da norma (culpa, vergonha), que existe mesmo sem ninguém olhando.
       out.push({c:r.cond?{...n.c,cond:r.cond}:n.c,ctx:{rule:r},stake:(s.cfg.pressure*(.25+.6*(r.opinion??.55))+(typeof Regras!=='undefined'?Regras.guilt(s,a,r):0))*(typeof Regras!=='undefined'?Regras.conditional(s,a):1)});
     }
+    // Exceção (may): enquanto a condição vale, a proibição do mesmo ato não se aplica a quem decide.
+    if(pode.length)return out.filter(it=>!(it.ctx.rule&&it.c.verb==='not'&&pode.some(m=>m.act===it.c.act&&condActive(s,a,m,it.ctx))));
     return out;
   }
   // Ajuste do valor de uma opção pelas obrigações e proibições que valem para quem decide.
@@ -369,7 +389,7 @@ const Conduct = (() => {
   }
   function finish(s,a,t){
     const v=t.site;
-    if(v.dead||dist(a,v)>80){a.detail=v.dead?'O alvo já tinha morrido.':v.name+' escapou.';return 0}
+    if(v.dead||dist(a,v)>(typeof ArmasDistancia!=='undefined'?ArmasDistancia.meleeRange(s,a,t,80):80)){a.detail=v.dead?'O alvo já tinha morrido.':v.name+' escapou.';return 0}
     fight(s,a,v,t.why,t.lethal);
     if(t.why!=='defense')Social.raided(s,a,v,v,0);
     if(t.why==='grudge')a.grudge.set(v.id,(a.grudge.get(v.id)||0)*.4);
