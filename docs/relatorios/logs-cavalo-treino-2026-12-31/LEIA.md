@@ -1,0 +1,1 @@
+80 min, 4 mapas, uma semente cada. ANTES (main com #879): treino considerado 34/3/6/2 vezes, valor maximo 2,06/1,61/0,88/1,75, horTrain 0/0/0/0. DEPOIS (cfg.treinoValor): considerado 21/4/12/2, valor 0,6 a 4,9, horTrain 0/2/1/1, horMount 0 em todos; errMax <= 1,15e-13. Contadores ct_* colocados em memoria por troca de texto.
