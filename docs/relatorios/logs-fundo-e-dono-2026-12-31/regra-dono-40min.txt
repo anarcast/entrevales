@@ -1,0 +1,6 @@
+cena: OK
+regra do dono: OK {"semente":"a1","minutos":40,"vivos":73,"terras":10,"avisa":0,"excl":0,"noEntry":0,"fee":0} erro 9.9e-14
+cena: OK
+regra do dono: OK {"semente":"campo","minutos":40,"vivos":74,"terras":11,"avisa":0,"excl":0,"noEntry":0,"fee":0} erro 7.1e-14
+cena: OK
+regra do dono: OK {"semente":"rio","minutos":40,"vivos":69,"terras":14,"avisa":0,"excl":0,"noEntry":0,"fee":0} erro 8.1e-14
