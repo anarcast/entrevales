@@ -1,0 +1,10 @@
+{
+  "nome": "Obra em cadeia e cuidado comum",
+  "texto": "Diques, patamares e açudes vizinhos se seguram: quando um cai, o do lado perde força. Cuidado puxa cuidado, e descuido puxa descuido (obra-cadeia.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    952
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

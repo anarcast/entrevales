@@ -1,0 +1,10 @@
+{
+  "nome": "Altura, tocaia e escada que se recolhe",
+  "texto": "Quem está acima leva vantagem; sair do mato ou da noite pega o outro desprevenido; escada sobe quando há inimigo perto (luta-lugar.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    954
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

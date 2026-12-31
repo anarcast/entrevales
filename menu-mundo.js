@@ -8,7 +8,7 @@ var MenuMundo = (() => {
   const PRONTOS = {
     deserto: ['Deserto', 'Terra seca longe do mar, pouca chuva', { forma: 'interior', clima: 'arido', relevo: .4, chuvas: .7 }], serra: ['Serra', 'Montanhas altas, vales fechados', { forma: 'continente', clima: 'temperado', relevo: 1, chuvas: 1 }],
     ilha: ['Ilha', 'Uma ilha grande e o mar em volta', { forma: 'ilha', clima: 'tropical', relevo: .4, chuvas: 1 }], dois: ['Dois continentes', 'Dois povos que ainda não se conhecem', { forma: 'dois', clima: 'temperado', relevo: .4, chuvas: 1 }],
-    inverno: ['Inverno longo', 'Frio que não acaba', { forma: 'continente', clima: 'frio', relevo: .4, chuvas: 1, invernoLongo: 1 }], delta: ['Delta', 'Terra baixa, muita água e mangue', { forma: 'costa', clima: 'tropical', relevo: .12, chuvas: 1.35 }]
+    inverno: ['Inverno longo', 'Frio que não acaba', { forma: 'continente', clima: 'frio', relevo: .4, chuvas: 1, invernoLongo: 1 }], delta: ['Delta', 'Terra baixa, muita água e pântano', { forma: 'costa', clima: 'tropical', relevo: .12, chuvas: 1.35 }]
   }, CHAVES = ['forma', 'clima', 'relevo', 'chuvas', 'invernoLongo'];
   const DUREZA = { 0: 'sem desastres', 0.5: 'manso', 1: 'comum', 2: 'duro' };
   const pronto = (cfg, k) => CHAVES.every(c => String(cfg[c] ?? '') === String(PRONTOS[k][2][c] ?? ''));

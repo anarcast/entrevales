@@ -1,0 +1,10 @@
+{
+  "nome": "Reclamar de quem suja a água ou corta a encosta",
+  "texto": "Quem adoece com água suja ou perde com a encosta que desceu pode ligar isso a quem mora em cima. O dano entra no livro de danos, e o grupo escolhe proibir, reparar ou nada. Daí pode vir a fossa (relevo-poder.js, danos.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    951
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}
