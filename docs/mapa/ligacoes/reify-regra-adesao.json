@@ -2,11 +2,11 @@
   "de": "m:reify.js",
   "para": "m:conduct.js",
   "tipo": "reforca",
-  "estado": "futura",
-  "via": "acreditar na regra passa a pesar em cumpri-la; hoje a crença é gravada e ninguém lê",
-  "porque": "Conferido em 28/12: só social.js escreve essa crença.",
+  "estado": "existe",
+  "via": "crença e confiança na regra pesam a pressão de cumpri-la",
+  "porque": "Reify.peso, lido em conduct.js (items); cfg.reifyRuleGate=0 desliga",
   "tarefas": [
     579
   ],
-  "autor": "gemini, claude4"
+  "autor": "gemini, claude4, claude3"
 }

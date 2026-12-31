@@ -516,7 +516,7 @@ const Social = (() => {
         const def=kind==='composed'?s.composedDefs?.[rk]:null;
         if(kind==='composed'&&!def)return;
         const r=register(s,kind,frac,true,{convention:key,prevalence:fraction,res:rk,scope,...(def?{label:def.label,clause:def.clause}:{})});
-        if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0)for(const id of voters)Reify.bumpCRED(s.all[id],'rule:'+kind);
+        if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0)for(const id of voters)Reify.bumpCRED(s.all[id],Reify.chaveRegra(s,{kind,scope}));
         // Uma norma geral absorve as normas iguais de grupos.
         if(scope==null)s.rules=s.rules.filter(x=>x===r||!(x.convention===key&&x.scope!=null));
         s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Nova norma · '+ruleText(s,r)});
@@ -585,7 +585,7 @@ const Social = (() => {
     // (reify.js) nas chaves que o portão consulta, só para quem a regra alcança (todos, ou os membros do grupo de escopo).
     // Depois o valor sobe ou cai com a experiência, como qualquer outro.
     const seedBelief=(kind,scope)=>{
-      const keys=['rule:'+kind];
+      const keys=[typeof Reify!=='undefined'?Reify.chaveRegra(s,{kind,scope}):'rule:'+kind];
       if(['deposit','guard','fundcap','fundmin','access'].includes(kind))for(const f of s.world.funds)keys.push('fund:'+f.id);
       if(kind==='aid')keys.push('pact:aid');
       if(kind==='give')keys.push('pact:share');
@@ -687,6 +687,7 @@ const Social = (() => {
     a.trust=.9*a.trust+.1*(+ok);
     disposition(s,a);
     if(r){
+      if(typeof Reify!=='undefined')Reify.viveu(s,a,r,ok);
       r.due++;r.support=(r.mass*r.support+(+ok))/(r.mass+1);r.mass=min(40,r.mass+1);
       const prior=r.initial?4:1;
       r.opinion=(r.mass*r.support+prior*(r.initial?.65:.55))/(r.mass+prior);

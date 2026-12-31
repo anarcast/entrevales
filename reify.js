@@ -2,7 +2,10 @@
    Cada pessoa guarda, em a.instBelief[chave] = {s, trust, last, old}, o quanto trata uma instituição como coisa real:
    s sobe com a experiência própria (usar um fundo, cumprir um pacto, receber salário, aceitar marcas), espalha-se pelos
    laços (um laço por minuto, em rodízio) e de mãe para filho, cai com calote ou quebra e esmaece sem contato.
-   Nada aqui escolhe regime nem muda decisão: o módulo só mede. Outros módulos podem perguntar
+   Quase nada aqui muda decisão: o módulo mede. A exceção é a crença na regra (#579, cfg.reifyRuleGate; 0 = como antes): conduct.js pesa a PRESSÃO
+   dos outros pelo quanto a pessoa tem a regra por real e confia nela (peso). Vale igual para proibição e obrigação. Não é a culpa: Regras.guilt é a
+   norma já feita hábito, que pesa mesmo sem ninguém olhando; aqui é "isso vale mesmo, por aqui?". A crença é por regra E por grupo que a tem
+   (chaveRegra): a mesma proibição pode ser real num grupo e letra morta em outro. Cumprir firma a crença; quebrar abala um pouco. Outros módulos podem perguntar
    Reify.has(s, escopo, chave, teta) para liberar mecanismos só onde a instituição já existe para as pessoas (§17).
    Com cfg.reify=0, has() devolve sempre verdadeiro (comportamento antigo) e o registro continua para diagnóstico.
    Não usa s.rng: ligar este módulo não altera a trajetória da simulação. */
@@ -50,6 +53,19 @@ const Reify = (() => {
   function shock(a, key, severity=1) {
     const b = a?.instBelief?.[key];
     if (b) { b.trust *= severity===1?.65:Math.pow(.65,severity); ReifyPratica.reduce(S,b,b.s*(severity===1?.85:Math.pow(.85,severity))); b.last = S.tick }
+  }
+  // ---------- crença na regra (#579) ----------
+  const regraOn = s => s.cfg.reifyRuleGate !== 0;
+  const chaveRegra = (s, r) => 'rule:' + r.kind + (regraOn(s) && r.scope != null ? '@' + r.scope : '');
+  // 1 = quem não a tem por real: sente só a pressão dos outros, como antes. Com crença e confiança plenas, essa pressão pesa até 1,7 vez.
+  function peso(s, a, r) {
+    if (!regraOn(s)) return 1;
+    const b = a.instBelief?.[chaveRegra(s, r)] || a.instBelief?.['rule:' + r.kind]; // sem nada próprio daquele grupo, vale a ideia geral
+    return 1 + .7 * (b ? b.s * b.trust : 0);
+  }
+  function viveu(s, a, r, ok) {
+    if (!regraOn(s) || !r?.kind) return; S = s; const k = chaveRegra(s, r);
+    if (ok) bump(a, k, .06); else shock(a, k, .25);
   }
   function init(s) { S = s; s.reify = { cache: new Map(), resumo: {}, chaves: 0, reificadas: 0, turn: 0 } }
   function membersOf(s, gid) { const g = s.groups.find(x => x.id === gid); return g ? g.members.map(id => s.all[id]).filter(a => a && !a.dead) : [] }
@@ -273,5 +289,5 @@ const Reify = (() => {
   function gate(s, scope, key) { return s.cfg.reifyGate === 0 || has(s, scope, key, THETA) }
   // Chaves de uma pessoa ordenadas pela força, para inspeção.
   function of(a) { return Object.entries(a?.instBelief || {}).sort((x, y) => y[1].s - x[1].s).map(([k, b]) => k + ' ' + b.s.toFixed(2)) }
-  return { init, use: s => { S = s }, act, minute, has, gate, level, of, bump, bumpCRED, shock, THETA, THETA_INFORMAL, THETA_COLETIVO, THETA_PLENO };
+  return { chaveRegra, peso, viveu, init, use: s => { S = s }, act, minute, has, gate, level, of, bump, bumpCRED, shock, THETA, THETA_INFORMAL, THETA_COLETIVO, THETA_PLENO };
 })();
