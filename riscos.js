@@ -35,7 +35,8 @@ var Riscos = (() => {
       if (fecha && typeof Tampa !== 'undefined' && Tampa.on(s)) { Tampa.desaba(s, c); tally(s, 'riscoPreso') }
       if (a.dead) return;
     }
-    if (tocha && morcegos(c) && s.rng() < .1) {
+    // Fumaça de um fogo aceso junto à boca espanta os morcegos enquanto durar.
+    if (tocha && morcegos(c) && !(s.fires || []).some(f => dist(f, c) < 60) && s.rng() < .1) {
       tally(s, 'riscoMorcego'); aprende(a, c, .5); Life.hurt(s, a, 3, 'morcego');
       if (!a.dead && typeof Health !== 'undefined') { Health.wound(s, a, 4); if (s.rng() < .05 && Health.expose(s, a, 'raiva', 2)) tally(s, 'riscoRaiva') }
     }
@@ -56,7 +57,7 @@ var Riscos = (() => {
     a.detail = 'Escorou a galeria de uma caverna.'; return 1;
   }
   const label = () => ['Escorando uma galeria', 'build'];
-  // Preso: o ar da entrada acaba (um só aguenta uns 96 minutos). E quem mora junto conta o que viu.
+  // Preso: o ar da entrada acaba (um só aguenta uns 96 minutos). E quem mora junto, ou é chegado, ouve o que se viu.
   function minute(s) {
     if (!on(s)) return;
     const presos = new Map();
@@ -67,7 +68,7 @@ var Riscos = (() => {
     }
     for (const a of s.agents) {
       if (a.dead || !a.medoCaverna) continue;
-      for (const b of s.agents) if (b !== a && !b.dead && b.cave === a.cave && dist(a, b) < 40)
+      for (const b of s.agents) if (b !== a && !b.dead && dist(a, b) < 40 && (b.cave === a.cave || (a.ties.get(b.id) || 0) > .5))
         for (const [k, v] of a.medoCaverna) if (!b.medoCaverna?.has(k)) (b.medoCaverna ??= new Map()).set(k, v * .6);
     }
   }

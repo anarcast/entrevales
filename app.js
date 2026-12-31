@@ -315,7 +315,11 @@ function render(now,alpha){
     }else if(it.kind==='crop')Props.crop(ctx,o);
     else if(it.kind==='fence')Props.fence(ctx,o);
     else if(it.kind==='animal'){
+      {const bid='b'+(o.uid??o.id??''),inv=Efeitos.g.investida(bid,now),rec=Efeitos.g.recuo(bid,now),mx=Math.round((inv?inv.dx*2:0)+(rec?rec.dx:0));
+      if(mx){ctx.save();ctx.translate(mx,0)}
       Props.animal(ctx,o,Math.floor(now/160+o.x));
+      if(rec&&rec.claro){ctx.globalAlpha=rec.claro;ctx.fillStyle='#fff';ctx.fillRect(Math.round(o.x-7),Math.round(o.y-12),14,10);ctx.globalAlpha=1}
+      if(mx)ctx.restore()}
       if(!o.wild&&o.tamer!=null&&overlay)claimFlag(o,o.y-16,o.tamer);
       if(hover===o||pinned===o)ring(o.x,o.y,10,'#ffe07a');
     }else if(it.kind==='cave'){

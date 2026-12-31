@@ -24,6 +24,8 @@ for (let i = 0; i < 4; i++) {
   s.world.animals.length = 0; arma({ x: c.x + 300, y: c.y }, 'aberto'); s.frame += 31 * 120; A.minute(s);
 }
 assert(A.esperado(a, 'caverna') > 2 * A.esperado(a, 'aberto'), 'a escolha passa para a caverna');
+// Ouvir aproxima a expectativa, sem igualar ao que o outro viveu.
+const antes = A.esperado(b, 'caverna'); A.ouve(b, a); assert(A.esperado(b, 'caverna') > antes && A.esperado(b, 'caverna') < A.esperado(a, 'caverna'), 'ouvido pesa menos que o vivido');
 // Quem não foi avisado se fere; a marca e o aviso protegem.
 s.world.animals.length = 0; const chao = { x: c.x + 300, y: c.y + 100 };
 for (const x of s.agents) if (x !== a) { x.x = 0; x.y = 0 }
@@ -31,6 +33,9 @@ arma(chao, 'aberto'); a.x = 0; b.x = chao.x; b.y = chao.y; b.hp = 100; s.rng = (
 assert(b.hp < 100 && s.tot.arapucaFerido === 1, 'desavisado se fere');
 arma(chao, 'aberto', true); a.x = 0; b.hp = 100; s.rng = () => 0; A.minute(s); s.rng = rng;
 assert.equal(b.hp, 100, 'marcada não fere');
+// A armadilha de entrada também pega urso e gasta carga.
+s.world.animals.length = 0; (s.works ??= []).push({ type: 'armadilha', done: true, charges: 4, x: c.x + 4, y: c.y, owner: a.id });
+const bicho2 = bicho(c.x + 6, c.y); s.rng = () => 0; A.minute(s); s.rng = rng; assert(bicho2.dead && s.works.at(-1).charges === 3 && s.tot.arapucaEntrada === 1, 'entrada pega urso');
 // Partida curta: roda sem erro.
 const cfg2 = { ...cfg }, t = E.create(cfg2, World.make(cfg2), World.random('camposim2')); for (let m = 0; m < 12; m++) E.step(t);
 console.log('arapuca: OK', JSON.stringify(A.summary(t)));

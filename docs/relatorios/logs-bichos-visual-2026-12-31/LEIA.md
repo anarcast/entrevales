@@ -1,0 +1,1 @@
+Censo 40 min (campo, rio, terra; uma semente cada) com visualOn: eventos de golpe de fera emitidos 4, 8 e 9; golpes totais 296, 290 e 227; errMax <= 9,8e-14. NAO vi o desenho em tela (arquivo local nao abre para inspecao).

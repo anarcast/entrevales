@@ -545,6 +545,8 @@ const Economy = (() => {
       for(const b of s.agents)if(b!==prey&&dist(b,prey)<200)b.danger=min(1,(b.danger||0)+.15);
       if(typeof Health!=='undefined')Health.wound(s,prey,dmg);
       Life.hurt(s,prey,dmg,wolf.species==='lobo'?'lobo':'fera:'+wolf.species);
+      // AN-11 (#674): a fera que atacou investe e quem levou recua; só sinal de tela, sem mexer na simulação.
+      if(s.visualOn)s.visual('golpe',{de:'b'+(wolf.uid??wolf.id??''),em:prey.id,x0:wolf.x,y0:wolf.y,x1:prey.x,y1:prey.y,dano:dmg,motivo:'fera',morreu:false,tom:prey.look?.tone??prey.id%9});
     }
   }
 
