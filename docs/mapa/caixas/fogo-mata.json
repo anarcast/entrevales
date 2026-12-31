@@ -1,0 +1,10 @@
+{
+  "nome": "Fogo do capim com palha, vento e ladeira",
+  "texto": "Capim seco vira palha. O fogo corre conforme palha, vento e ladeira, e deixa cinza, capim novo e pouca palha. Quem nota que a caça volta ao queimado pode passar a queimar de propósito (fogo-mata.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    932
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

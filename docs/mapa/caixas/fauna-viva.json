@@ -1,0 +1,12 @@
+{
+  "nome": "Bichos com lar, bando, rastro e medo",
+  "texto": "Bicho miúdo por lote segura a fera quando falta presa. O que sobra de um abate vira carcaça, que atrai fera, alimenta quem chega cedo, adoece quem come tarde e aduba o chão. Rebanho anda com a estação e vai à água na seca; lobos caçam juntos. Quem caça muito deixa a espécie arisca. Espécie que some só volta pela borda de terra do mapa (fauna.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    928,
+    929,
+    930
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

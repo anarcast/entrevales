@@ -1,0 +1,10 @@
+{
+  "nome": "Mangue, turfeira, mata seca, mata úmida, estepe, tundra e campo de altitude",
+  "texto": "Cada bioma dá e cobra coisas próprias: o que se cata, quanto a comida dura guardada, quanto cansa, esfria ou esconde (biomas-novos.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    934
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}
