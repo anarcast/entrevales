@@ -302,12 +302,23 @@ const Polity = (() => {
       const wv=s.cfg.warVote!==0;
       if(wv){const act=w.loss.a+w.loss.b+w.raids.a+w.raids.b;if(act!==w.act){w.act=act;w.actT=time(s)}
         w.size??={a:A.members.length,b:B.members.length}}
+      // #605: o saque pesa pelo que rendeu nos últimos 5 min e pelo que ainda há para levar; as perdas contam quem saiu do grupo desde o
+      // primeiro voto. Quem lucra continua podendo querer a guerra. cfg.warFreshLoot=0: soma a guerra toda e conta só mortos, como antes.
+      const fresh=wv&&s.cfg.warFreshLoot!==0;
+      if(fresh){w.roster??={a:[...A.members],b:[...B.members]};if(w.lootLog)w.lootLog=w.lootLog.filter(e=>time(s)-e[0]<=5)}
       if(dur<(wv?10:3))continue;
       const idle=wv?time(s)-(w.actT??w.since):0;
       // Cada lado avalia continuar: perdas, duração e cansaço pesam contra; rancor e saque, a favor.
       const judge=(g,side)=>{
-        const mine=w.loss[side],theirs=w.loss[side==='a'?'b':'a'],loot=w.loot[side];
-        const frac=wv?mine/max(3,w.size?.[side]||g.members.length):0;
+        const mine=w.loss[side],theirs=w.loss[side==='a'?'b':'a'];
+        let loot=w.loot[side],gone=0;
+        if(fresh){
+          loot=0;for(const e of w.lootLog||[])if(e[1]===side)loot+=e[2];
+          let left=0;const lares=new Set();for(const id of (side==='a'?B:A).members){const y=s.all[id];if(y&&!y.dead){left+=s.econ.foodOf(y.stock);if(y.cave&&!lares.has(y.cave)){lares.add(y.cave);left+=s.econ.foodOf(y.cave.stock)}}}
+          loot=min(loot,left);
+          for(const id of w.roster[side]){const y=s.all[id];if(y&&!y.dead&&y.group!==g.id)gone++}
+        }
+        const frac=wv?(mine+gone)/max(3,w.size?.[side]||g.members.length):0;
         let yes=0,n=0;const ballots=new Map();
         for(const id of g.members){const x=s.all[id];if(!x||!x.adult)continue;n++;
           let u;
@@ -390,7 +401,7 @@ const Polity = (() => {
     if(typeof Estado!=='undefined')Estado.note(s,a,victim,'raid',loot);
     const w=warOf(s,a);
     if(w&&(victim.group===w.a||victim.group===w.b)&&victim.group!==a.group){
-      const side=a.group===w.a?'a':'b';w.loot[side]+=loot;w.raids[side]++;
+      const side=a.group===w.a?'a':'b';w.loot[side]+=loot;w.raids[side]++;if(loot>0)(w.lootLog??=[]).push([time(s),side,loot]);
       for(const b of s.agents)if(b!==a&&b.group===a.group&&dist(b,a)<300)addDefer(b,a,'guerra',loot>0?.35:.1);
     }else if(loot>0&&victim.group!==a.group&&a.group>=0)for(const b of s.agents)if(b!==a&&b.group===a.group&&dist(b,a)<200)addDefer(b,a,'guerra',.08);
   }
