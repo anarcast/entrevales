@@ -31,6 +31,7 @@ const Fogueiras = (() => {
     if(s._nightLights?.frame!==s.frame){
       const sources=lit(s).map(h=>({pos:h,r:75,hearth:true}));
       for(const a of s.agents)if(!a.dead&&s.econ.toolTier(a,'torch'))sources.push({pos:a,r:60});else if(!a.dead&&s.cfg.velas!==0&&s.econ.toolTier(a,'candle'))sources.push({pos:a,r:35});
+      if(typeof Eletricidade!=='undefined')for(const w of Eletricidade.luzes(s))sources.push({pos:w,r:Eletricidade.R_LUZ});
       s._nightLights={frame:s.frame,sources};
     }
     const rep=n&&(s.cfg.hearthRepel!==0||UrsoInvasao.on(s)&&n.species==='urso'),bear=rep&&n.species==='urso';

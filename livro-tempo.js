@@ -45,6 +45,7 @@ var LivroTempo = (() => {
     if (e.adulto) for (const k of rende) { // o que nasce junto divide o tempo por igual; a escolha fica dita aqui
       const B = L.bem[k] ??= { n: 0, q: 0, un: 0 }; B.n++; B.q += q / rende.length; B.un += e.bens[k]; T.bens[k] = (T.bens[k] || 0) + q / rende.length;
     }
+    if (typeof ContaHoras !== 'undefined') ContaHoras.linha(s, a, e);
     if (typeof TempoRegime !== 'undefined') TempoRegime.linha(s, a, e);
     if (typeof Caderno !== 'undefined') Caderno.linha(s, a, e, !!Object.keys(T.bens).length);
     L.linhas.push(e); if (L.linhas.length > GUARDA) L.linhas.splice(0, L.linhas.length - GUARDA);

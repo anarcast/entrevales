@@ -25,7 +25,7 @@ var Tecnicas = (() => {
   const sente = (a, d) => d.serve.reduce((v, k) => v + (a.tecAperto?.[k] || 0), 0);
   // ---------- saber ----------
   function aprende(s, a, id, porta, { grau: g = 1, passos = null, versao = {}, de = null, porque = false } = {}) {
-    const d = DEFS.get(id); if (!d) return null; const m = a.tec ??= new Map(), P = passos || d.passos; let f = m.get(id);
+    const d = DEFS.get(id); if (!d || d.ativa?.(s) === false) return null; const m = a.tec ??= new Map(), P = passos || d.passos; let f = m.get(id);
     if (!f) { m.set(id, f = { grau: 0, passos: [], versao: { ...versao }, de, porta, porque: false, usos: 0, uso: s.frame, palpite: .5, antes: null }); const r = row(s, id); r.portas[porta] = (r.portas[porta] || 0) + 1; tally(s, porta) }
     f.passos = d.passos.filter(p => f.passos.includes(p) || P.includes(p)); f.porque ||= porque;
     f.grau = max(f.grau, f.passos.length < d.passos.length ? 1 : g); if (f.grau >= 2) f.uso = s.frame; return f;
@@ -56,7 +56,7 @@ var Tecnicas = (() => {
     }
     // Refletir a dois: juntam o que cada um sabe. Pede tempo livre, aperto e conversa que se entenda.
     if (!livre(s, a) || !livre(s, b) || lang < .5) return;
-    for (const d of DEFS.values()) {
+    for (const d of DEFS.values()) { if (d.ativa?.(s) === false) continue;
       if (!d.vem.length || sente(a, d) < 1 || sente(b, d) < 1 || grau(a, d.id) >= 2 || grau(b, d.id) >= 2 || !base(d, v => max(grau(a, v), grau(b, v)))) continue;
       if (s.rng() >= .04 * (a.curiosity || .5) * (b.curiosity || .5)) continue;
       const k = 60; a.busyUntil = max(a.busyUntil || 0, s.frame + k); b.busyUntil = max(b.busyUntil || 0, s.frame + k); tally(s, 'tempo', 2 * k / FPM);
@@ -117,7 +117,7 @@ var Tecnicas = (() => {
   }
   // O que se faz sempre (guardar e entregar vêm de finishAux; o resto, de turno). Também se perde aos poucos.
   function costume(s, a, t) {
-    if (on(s) && a.adult && t) for (const d of DEFS.values()) if (d.costume.includes(t.kind)) { const h = a.tecCostume ??= {}; h[d.id] = (h[d.id] || 0) + 1 }
+    if (on(s) && a.adult && t) for (const d of DEFS.values()) if (d.ativa?.(s) !== false && d.costume.includes(t.kind)) { const h = a.tecCostume ??= {}; h[d.id] = (h[d.id] || 0) + 1 }
   }
   function sentir(s, a) {
     const m = a.tecAperto; if (m) for (const k in m) { m[k] *= .9; if (m[k] < .02) delete m[k] }
@@ -139,7 +139,7 @@ var Tecnicas = (() => {
         const q = quem[id] ??= [0, 0]; q[0]++; if (f.grau >= 3) q[1]++;
       }
       if (!a.adult || !a.tecAperto || !livre(s, a)) continue;
-      for (const d of DEFS.values()) {
+      for (const d of DEFS.values()) { if (d.ativa?.(s) === false) continue;
         if (grau(a, d.id) >= 2 && ficha(a, d.id).porque) continue; const ap = sente(a, d); if (ap < 1 || !base(d, v => grau(a, v))) continue;
         const hab = a.tecCostume?.[d.id] || 0, porta = hab >= 12 ? 'costume' : 'aperto'; // a chance nasce em aperto 1 e cresce com ele
         if (s.rng() < 1 - exp(-(porta === 'costume' ? .02 : .004 * (ap - 1)) * (a.curiosity || .5))) { a.busyUntil = max(a.busyUntil || 0, s.frame + 60); tally(s, 'tempo', .5); if (typeof Caderno !== 'undefined') Caderno.gasto(s, a, d.id, .5); descobre(s, a, d, porta); break }
