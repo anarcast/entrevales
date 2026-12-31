@@ -127,7 +127,8 @@ const Climate = (() => {
       if(s.cfg.thermalStress!==0){
         const inside=!!a.dentro||!!(a.cave&&roof(s,a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
         const sleeping=!!(sheltered&&Math.hypot(a.x-t.site.x,a.y-t.site.y)<35);
-        const stress=thermalExposure(c,P,Life.isNight(s),inside||sleeping,s.econ.toolTier(a,'torch')>0);
+        let stress=thermalExposure(c,P,Life.isNight(s),inside||sleeping,s.econ.toolTier(a,'torch')>0);
+        if(typeof Intemperie!=='undefined')stress=Intemperie.frio(s,a,c,stress,inside||sleeping); // vento, roupa molhada, corpo junto, gordura (MV-30)
         a.thermalStress=stress;
         a.chill=clamp(.8*(a.chill||0)+5*stress,0,8);
         const loss=min(a.energy,14*stress*(a.adult?1:1.5));
@@ -137,7 +138,7 @@ const Climate = (() => {
         const loss=(.3-c.temp)*14*(a.adult?1:1.5)*(P?1-P.cold:1);a.energy=max(0,a.energy-loss);cold++;
         a.chill=(a.chill||0)+1;
       }else a.chill=max(0,(a.chill||0)-1);
-      if(c.temp>.75&&!Life.isNight(s)&&t&&t.kind!=='rest'&&t.kind!=='sleep'){a.extra+=(c.temp-.75)*.9*(P?1-P.heat:1);hot++}
+      if(c.temp>.75&&!Life.isNight(s)&&t&&t.kind!=='rest'&&t.kind!=='sleep'){a.extra+=(c.temp-.75)*.9*(P?1-P.heat:1)*(typeof Intemperie!=='undefined'?Intemperie.calor(s,a):1);hot++}
     }
     m.cold=cold;m.hot=hot;m.thermalLoss=thermalLoss;
     m.season=SEASONS[s.climate.season];

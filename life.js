@@ -253,7 +253,7 @@ const Life = (() => {
     s.acc.deaths++;s.acc.deathCauses[cause]=(s.acc.deathCauses[cause]||0)+1;
     s.graves.push({x:a.x,y:a.y,frame:s.frame,name:a.name,id:a.id});
     if(s.graves.length>40)s.graves.shift();
-    const txt={fome:'morreu de fome',velhice:'morreu de velhice',lobo:'foi morto por um lobo',conflito:'morreu num conflito',fogo:'morreu num incêndio',parto:'morreu no parto','caça':'morreu numa caçada',barranco:'morreu numa queda',gelo:'morreu na água gelada',deslizamento:'foi pego por um deslizamento',avalanche:'foi pego por uma avalanche'}[cause]||s.causeText?.(cause)||'morreu';
+    const txt={fome:'morreu de fome',velhice:'morreu de velhice',lobo:'foi morto por um lobo',conflito:'morreu num conflito',fogo:'morreu num incêndio',parto:'morreu no parto','caça':'morreu numa caçada',barranco:'morreu numa queda',sede:'morreu de sede',fosso:'morreu num fosso de caça',gelo:'morreu na água gelada',deslizamento:'foi pego por um deslizamento',avalanche:'foi pego por uma avalanche'}[cause]||s.causeText?.(cause)||'morreu';
     s.emit('death',null,a.name+' '+txt+(killer?' com '+killer.name:'')+(a.adult?'':' ainda criança')+' ('+floor(a.age)+' anos).',1,a.x,a.y);
     // Luto na tela (efeitos.js, #672): só os parentes que estavam ali.
     if(s.visualOn)for(const b of s.agents)if(b!==a&&!b.dead&&Math.hypot(b.x-a.x,b.y-a.y)<90&&kin(a,b))s.visual('ato',{tipo:'luto',de:b.id,em:a.id,x0:b.x,y0:b.y,x1:a.x,y1:a.y});

@@ -173,7 +173,7 @@ const Health = (() => {
       if(s.cfg.thermalStress!==0){const dose=.025*max(0,(a.chill||0)-1)+.02*(a.thermalStress||0);if(dose>0)expose(s,a,'gripe',dose)}
       else if((a.chill||0)>1)expose(s,a,'gripe',.02*a.chill);
       // Água: perto de onde muita gente vive, a água fica suja; um poço resolve.
-      if(s.frame%(FPM*2)===0){
+      if(s.frame%(FPM*2)===0&&!(typeof Sede!=='undefined'&&Sede.suja(s))){ // no mundo novo a doença segue a água que se bebeu (sede.js, MV-28)
         const crowd=waterCrowd(s,a.cave);
         const well=s.wellNear?.(a.cave,a)?.15:1;
         if(crowd>8)expose(s,a,'disenteria',waterDose(a,crowd,well));

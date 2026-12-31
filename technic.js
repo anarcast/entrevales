@@ -916,7 +916,7 @@ const Technic = (() => {
       const tr=t.site;if(!tr.removed){a.detail='Alguém já tinha replantado ali.';return 0}
       const k=t.tree==='fruit'?'f':'w',x=E.use(a,k,t.tree==='fruit'?.4:.6);m.input[k]+=x;
       if(x<.2)return 0;
-      tr.removed=false;tr.burnt=false;tr.type=t.tree;tr.max=t.tree==='fruit'?7:8;tr.stock=0;tr.regrow=Math.ceil(16*FPM/(s.cfg.growth||1));tr.planter=a.id;
+      tr.removed=false;tr.burnt=false;tr.type=t.tree;tr.max=t.tree==='fruit'?7:8;tr.stock=0;tr.regrow=Math.ceil(16*FPM/(s.cfg.growth||1));tr.planter=a.id;if(typeof Criacao!=='undefined')Criacao.muda(s,a,tr);
       Social.claim(s,a,tr,1.6);
       m.replanted=(m.replanted||0)+1;
       if(s.rng()<.15)s.emit('plant',a.id,a.name+' plantou '+(t.tree==='fruit'?'uma árvore frutífera':'uma árvore')+'.',1,tr.x,tr.y);
