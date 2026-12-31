@@ -1,0 +1,6 @@
+/* MV-15: quantos rios enchem por minuto, e quanto a várzea ganha. Pouca gente de propósito, para medir só a água. Da raiz: node ensaios/scripts/ensaio-cheias.cjs <semente> <minutos, padrão 72 = dois anos> */
+'use strict';
+const vm = require('node:vm'), path = require('node:path'), F = require(path.join(process.cwd(), 'deploy', 'engine-source')).engineSource(), { World, Economy: E } = vm.runInThisContext('(function(){' + F + '\n;return {World,Economy}})()');
+const [, , seed = 's20', min = '72'] = process.argv, cfg = { ...E.defaults(), seed, mundo: 2, population: 4 }, W = World.make(cfg), s = E.create(cfg, W, World.random(seed + 'sim')), R = s.est2.rios, V = R.flatMap(r => r.lotes), media = () => (V.reduce((v, c) => v + c.fert, 0) / Math.max(1, V.length)).toFixed(3), antes = media(), H = []; let tempo = 0;
+while (s.frame < +min * 120) { E.advance(s); if (s.frame % 120 === 0) { const n = R.filter(r => r.cheio).length; H.push(n); tempo += n } } const n = R.reduce((v, r) => v + r.cheias, 0);
+console.log(seed, 'rios', R.length, 'lotes de várzea', V.length, 'cheias por rio e ano', (n / Math.max(1, R.length) * 36 / +min).toFixed(2), 'minutos por cheia', (tempo / Math.max(1, n)).toFixed(1), 'fertilidade da várzea', antes, '→', media()); console.log('rios cheios a cada minuto:', H.join(' '));
