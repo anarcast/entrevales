@@ -362,7 +362,7 @@ const Works = (() => {
     if(typeof Promessa!=='undefined')helpers+=Promessa.sure(s,a,w,site,type);
     const total=max(1,deliveries+labor+(w?0:1));
     const turns=max(1,total/helpers);
-    const chance=clamp((helpers/total)*2+(w?progress(w):0));
+    const chance0=clamp((helpers/total)*2+(w?progress(w):0)),chance=typeof TempoRegime!=='undefined'?TempoRegime.confia(s,a,chance0,1-1/helpers):chance0;
     const flux=B/(2*(type==='praca'||type==='moinho'?20:5));
     const share=.6+.4*a.solidarity;
     return Valor.projeto(s,a,{fluxoPorMin:flux,turnosFaltam:turns,

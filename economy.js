@@ -1946,7 +1946,7 @@ const Economy = (() => {
     if(t.elapsed<t.dur)return;
     if(pursuing&&!t.shot&&!t.prepaid&&!t.site.dead&&typeof ArmasDistancia!=='undefined'&&ArmasDistancia.launch(s,a,t))return;
     release(s,a,t);a.task=null;
-    if(t.main){const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;
+    if(t.main){const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;if(a.livro)a.livro.got=lg1;
       // Contador genérico de desfecho (#209, CONTADORES_CEGOS): fin_<tipo> = conclusões; fin0_<tipo> = conclusões sem ganho (got<=0). Atenção: nem todo 0 é falha
       // (finishMain devolve 'force', então o ganho vem de a.lastGot, gravado no fim dele; ex.: muster longe do ponto de reunião, deveres de posto, tarefas cujo ganho não é um bem). Só contador: nada decide por ele.
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}

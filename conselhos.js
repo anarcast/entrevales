@@ -276,16 +276,18 @@ const Conselhos = (() => {
     const change=k=>goodOutcome(f,C,ms,k)-x.baseline[k];
     const others=Object.keys(x.baseline).filter(k=>k!==x.good);
     const control=others.reduce((sum,k)=>sum+change(k),0)/max(1,others.length);
-    const gain=change(x.good)-control-x.cost;
+    // RF-25: quem viveu a prova decide por ela; sem dois que a tenham vivido, vale a conta antiga.
+    const lived=typeof TempoRegime!=='undefined'?TempoRegime.julga(s,C,ms,x):null;
+    const gain=lived?lived.ganho:change(x.good)-control-x.cost;
     C.trial=null;
     const St=s.cons.stats;
-    const accepted=ms.length>=2&&gain>0;
+    const accepted=lived?lived.sim>lived.de/2:ms.length>=2&&gain>0;
     if(accepted){
       (C.goodRegimes??={})[x.good]=x.regime;
       St.trialsAdopted=(St.trialsAdopted||0)+1;
       St.to[x.regime]++;St.switches++;
     }else St.trialsAbandoned=(St.trialsAbandoned||0)+1;
-    if(typeof FundoMostra!=='undefined')FundoMostra.anota(s,C,{bem:x.good,regime:x.regime,antes:x.current,por:x.by,delegado:x.delegated,votantes:x.voters,ganho:gain,adotado:accepted});
+    if(typeof FundoMostra!=='undefined')FundoMostra.anota(s,C,{bem:x.good,regime:x.regime,antes:x.current,por:x.by,delegado:x.delegated,votantes:x.voters,ganho:gain,adotado:accepted,vivido:lived});
     const results=C.trialResults??={};
     const old=results[x.regime]||{n:0,gain:0};
     results[x.regime]={n:old.n+1,gain:(old.gain*old.n+gain)/(old.n+1)};
