@@ -341,6 +341,7 @@ const Conselhos = (() => {
   }
   function order(s, a, f, good, support, n, delegated, mandate, C, regime=C.regime) {
     a.planOrder = { good, support, contributors: n, delegated, mandate, fund: f.id, planned: regime, until: s.frame + FPM + 2 };
+    if (typeof MapaFundo !== 'undefined') { const l = MapaFundo.lugar(s, C, a, good); if (l) a.planOrder.lugar = l } // RF-22: onde buscar, pelo que alguém viu
     s.cons.stats.orders++;
   }
 

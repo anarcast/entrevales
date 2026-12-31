@@ -117,6 +117,7 @@ const Social = (() => {
     Conduct.share(s,a,b);
     if(typeof Spots!=='undefined')Spots.tell(s,a,b);
     if(typeof Gruta!=='undefined')Gruta.tell(s,a,b);
+    if(typeof MapaFundo!=='undefined')MapaFundo.conta(s,a,b); // RF-22: o que se viu, contado a quem planeja o fundo
   }
 
   // ---------- Grupos: consulta ----------

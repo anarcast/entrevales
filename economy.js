@@ -725,6 +725,7 @@ const Economy = (() => {
       if(typeof Knowledge!=='undefined')value+=Knowledge.mapBias(s,a,o);
       if(typeof Genome!=='undefined')value+=Genome.goalBias(s,a,o);
       value+=Comportamento.goalBias(s,a,o);
+      if(a.vistos&&typeof MapaFundo!=='undefined')value+=MapaFundo.peso(s,a,o);
       if(typeof Relig!=='undefined')value+=Relig.actionBias(s,a,o);
       if(typeof Ideology!=='undefined')value+=Ideology.bias(s,a,o);
       if(s.pl?.zones.length&&typeof Planning!=='undefined')value+=Planning.adjust(s,a,o);
