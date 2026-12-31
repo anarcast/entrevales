@@ -96,6 +96,7 @@ var CustosTroca=(()=>{
     tally(s,'busyFrames',x+y);tally(s,'busyEvents');
   }
   function gift(s,a,p,n){
+    if(s.visualOn&&p.flow==='gift'&&p.to.kind==='agent'&&dist(a,p.to)<=65&&n>EPS)s.visual('ato',{tipo:'dadiva',de:a.id,em:p.to.id,x0:a.x,y0:a.y,x1:p.to.x,y1:p.to.y});
     if(!on(s)||p.flow!=='gift'||p.to.kind!=='agent'||dist(a,p.to)>65||!(n>EPS))return;
     const b=p.to,P=Custos.par(s,a,b),f=Math.ceil(Custos.fala(s,P,'dadiva',1));
     hold(s,a,b,f,f,typeof CustosPainel!=='undefined'?CustosPainel.giftKind(p):'ajuda');Custos.falou(s,a,b,'dadiva',true);tally(s,'ct4Dadivas');tally(s,'ct4QuadrosDadiva',2*f);
