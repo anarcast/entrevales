@@ -23,7 +23,7 @@ const Conduct = (() => {
     build:'construir',pave:'calçar caminhos',fund:'retirar do fundo',feast:'oferecer banquete',ritual:'comparecer às oferendas',
     extinguish:'apagar incêndios',market:'ir ao mercado',fence:'cercar',tame:'domesticar',collect:'recolher armadilhas',install:'instalar armadilhas',formPact:'buscar pactos',
     craft:'fabricar',cook:'cozinhar',repair:'consertar',process:'beneficiar materiais',fertilize:'adubar',compost:'compostar',contribute:'contribuir com obras',
-    cavePickup:'pegar o que está guardado em caverna',settle:'tomar vaga em caverna',mineCave:'minerar em caverna',tampar:'tampar caverna',cavar:'desobstruir caverna',escorar:'escorar galeria',armarUrso:'armar armadilha de urso',hospedar:'dar pouso',
+    cavePickup:'pegar o que está guardado em caverna',settle:'tomar vaga em caverna',mineCave:'minerar em caverna',tampar:'tampar caverna',cavar:'desobstruir caverna',escorar:'escorar galeria',armarUrso:'armar armadilha de urso',hospedar:'dar pouso',dividirPoco:'dividir o cuidado do poço',queixarFumo:'reclamar da fumaça',
     treat:'tratar doentes',rest:'descansar',redistribute:'redistribuir do fundo',attend:'ir a banquetes',repay:'retribuir banquetes',construct:'construir obras'
   };
   // Universalização (SPEC §18.4): toda tarefa que algum módulo cria (o `kind` da opção) pode ser sujeito de uma cláusula de conduta.

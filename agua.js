@@ -22,7 +22,8 @@ const Agua = (() => {
   // Fronteira (Ostrom): quem o zelador excluiu (w.excl: id -> frame até o qual) não conta com o poço. a é opcional.
   const bridge=s=>s.cfg.waterLandBridge!==0&&s.cfg.lands!==0&&typeof Lands!=='undefined';
   const waterAllowed=(s,a,w)=>!bridge(s)||!a||Lands.waterAllowed(s,a,w);
-  const wellNear=(s,p,a)=>A(s).wells.some(w=>!w.dead&&w.q>.35&&dist(w,p)<220&&!(a&&(w.excl?.get(a.id)||0)>s.frame)&&waterAllowed(s,a,w));
+  const semVez=(s,a,w)=>!!a&&!!w.divide&&PocoDividido.fora(s,a,w); // poço dividido entre dois grupos (#796)
+  const wellNear=(s,p,a)=>A(s).wells.some(w=>!w.dead&&w.q>.35&&dist(w,p)<220&&!semVez(s,a,w)&&!(a&&(w.excl?.get(a.id)||0)>s.frame)&&waterAllowed(s,a,w));
   const have=(a,k)=>CavernaUso.available(a,k);
   const mine=(a,c)=>a.claims.has(c.uid)||c.crop?.planter===a.id;
   function myCells(s,a,R){
@@ -137,6 +138,7 @@ const Agua = (() => {
         const life=max(0,min(H,wellLife(s,min(w.q0,w.q+.3),w.lined,people))-min(H,wellLife(s,w.q,w.lined,people)));
         value=Valor.projeto(s,a,{fluxoPorMin:wellFlow(s,a,w,ctx,w),vida:life,custoTurno:ctx.work(.3)+.4*ctx.travel(w)});
       }
+      if(w.divide)value+=PocoDividido.dever(s,a,w);
       ctx.consider({kind:'tendwell',site:w,t:.3},value);
     }
     // 2. Vala até os lotes de quem planta.
@@ -198,7 +200,7 @@ const Agua = (() => {
       const w=t.site;if(!w||w.dead)return 0;
       w.q=min(w.q0,w.q+.3);w.users.set(a.id,s.frame);tally(s,'watTend');
       // Retorno e informação: quem cuida entra na lista de cuidadores (base do zelador) e volta a ser admitido.
-      (w.tends??=new Map()).set(a.id,s.frame);w.excl?.delete(a.id);w.warn?.delete(a.id);a.detail='Limpou o poço.';if(typeof Zelo!=='undefined')Zelo.fez(s,a,w);return 1;
+      (w.tends??=new Map()).set(a.id,s.frame);w.excl?.delete(a.id);w.warn?.delete(a.id);if(w.divide)PocoDividido.limpou(s,a,w);a.detail='Limpou o poço.';if(typeof Zelo!=='undefined')Zelo.fez(s,a,w);return 1;
     }
     if(t.kind==='digditch'){
       let d=t.ditch;
@@ -254,7 +256,7 @@ const Agua = (() => {
             for(const [id,f] of w.users){
               if(id===g||s.frame-f>=30*FPM||(w.excl?.get(id)>s.frame))continue;
               const last=w.tends.get(id);if(last!=null&&s.frame-last<60*FPM)continue;
-              const ag=s.all[id];if(!ag||ag.dead||(s.all[g].ties.get(id)||0)>=.3)continue;
+              const ag=s.all[id];if(!ag||ag.dead||w.divide&&PocoDividido.protege(s,ag,w)||(s.all[g].ties.get(id)||0)>=.3)continue;
               w.warn??=new Map();w.excl??=new Map();
               if(w.warn.has(id)){w.excl.set(id,s.frame+30*FPM);w.warn.delete(id);tally(s,'watExcl');s.emit('rule',g,s.all[g].name+' vetou o poço a '+ag.name+', que usa sem cuidar.',0,w.x,w.y)}
               else{w.warn.set(id,s.frame);tally(s,'watWarn')}

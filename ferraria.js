@@ -21,6 +21,7 @@ const Ferraria = (() => {
   const sameGroup=(s,a,b)=>a.group>=0&&b&&a.group===b.group;
   // Acesso: 2 = dono ou grupo, 1 = estranho que paga taxa, 0 = fechada para ele.
   function access(s,a,m){
+    if(typeof Incomodo!=='undefined'&&Incomodo.parada(s,m))return 0; // forja apagada a pedido dos vizinhos (#796)
     if(m.owner===a.id||m.builder===a.id||m.contributors?.has(a.id))return 2;
     if(m.fundingFund!=null&&a.fund===m.fundingFund)return 2;
     const o=s.all?.[m.owner];
@@ -51,7 +52,7 @@ const Ferraria = (() => {
       if(dep){const f=min(.5,200/max(1,bd));cx+=(dep.x-cx)*f;cy+=(dep.y-cy)*f}
       const x=round(cx+Math.cos(ang)*r),y=round(cy+Math.sin(ang)*r*.7);
       if(W.bank(x,y)<25||x<30||y<30||x>W.w-30||y>W.h-30)continue;
-      if(smithies(s).some(m=>dist(m,{x,y})<160))continue;
+      if(smithies(s).some(m=>dist(m,{x,y})<160)||typeof Incomodo!=='undefined'&&!Incomodo.longe(s,a,x,y))continue;
       return {x,y,dep};
     }
     return null;
