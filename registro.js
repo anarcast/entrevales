@@ -137,7 +137,9 @@ const Registro = (() => {
     if(ks.length<2||claySt(a)<TAB_CLAY)return false;
     const div=divergence(s,h);
     if(h.mandate&&div<.25)return false;
-    h.mandate={frame:s.frame,p:now};h.mandates=(h.mandates||0)+1;
+    // Linha da tabela (SPEC 52.2, TC-8): valor, medida, origem, data, lugar, amostras, quem escreveu e de quem copiou (null: veio das trocas vistas).
+    const am={};for(const k of ks)am[k]=(s.prices[k]||[]).filter(x=>s.frame-x.frame<30*FPM).length;
+    h.mandate={frame:s.frame,p:now,o:{origem:'trocas vistas no vale',medida:'comida',lugar:h.id,quem:a.id,amostras:am,copiadoDe:(h.mandate&&h.mandate.o?{casa:h.id,data:h.mandate.frame}:null)}};h.mandates=(h.mandates||0)+1;
     if(facil(s)&&typeof Reify!=='undefined')Reify.bump(a,'house:'+h.id,.2);
     s.acc.input.a+=s.econ.use(a,'a',TAB_CLAY);h.tb=(h.tb||0)+1;h.tbWeight=(h.tbWeight||0)+TAB_W;
     if(standalone(s))a.writing_system=true;
@@ -150,6 +152,17 @@ const Registro = (() => {
     let best=null,bd=1e9;
     for(const h of H(s).houses){if(h.dead||!h.mandate||h.mandate.p[k]==null)continue;const d=dist(h,pos);if(d<650&&d<bd){bd=d;best=h}}
     return best?best.mandate.p[k]:null;
+  }
+  // A linha completa de um bem (valor e origem) na casa mais próxima com tabela, ou null.
+  function linha(s,pos,k){
+    let best=null,bd=1e9;
+    for(const h of H(s).houses){if(h.dead||!h.mandate||h.mandate.p[k]==null)continue;const d=dist(h,pos);if(d<650&&d<bd){bd=d;best=h}}
+    if(!best)return null;const o=best.mandate.o||{};
+    return {bem:k,valor:best.mandate.p[k],medida:o.medida||'comida',origem:o.origem||'trocas vistas',data:best.mandate.frame,lugar:best.id,amostras:o.amostras?.[k]??null,quem:o.quem??null,copiadoDe:o.copiadoDe??null};
+  }
+  // A casa com tabela mais próxima de um ponto (dentro de 650 px), ou null.
+  function casaComTabela(s,pos){
+    let best=null,bd=1e9;for(const h of H(s).houses){if(h.dead||!h.mandate)continue;const d=dist(h,pos);if(d<650&&d<bd){bd=d;best=h}}return best;
   }
   // Jubileu endógeno (sem acaso): o custo esperado da revolta e do êxodo, medido nos devedores do entorno, comparado ao que as
   // tabuletas ainda cobram. Mesma forma de regras.js (jubileeWorth: custo de risco > 8% da dívida), com o sinal local das tabuletas.
@@ -424,5 +437,5 @@ const Registro = (() => {
       assumiram:t.regTakeover||0,wergeldParcelado:t.regWergeldPlano||0,wergeldFalhou:t.regWergeldFalta||0,taxas:r(t.regFees||0),faltaRegistrados:r((t.regM1||0)/max(1,t.regN1||0)),faltaOutros:r((t.regM0||0)/max(1,t.regN0||0)),
       amostra:(t.regN1||0)+'/'+(t.regN0||0)};
   }
-  return {clayWant,KINDS,init,options,finish,label,values,minute,summary,mandateRef,hasManual,damageManuals,guaranteeBlood};
+  return {clayWant,KINDS,init,options,finish,label,values,minute,summary,mandateRef,linha,casaComTabela,hasManual,damageManuals,guaranteeBlood};
 })();
