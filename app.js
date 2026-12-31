@@ -228,6 +228,7 @@ function render(now,alpha){
     ctx.fillStyle='#d9b98a';for(let i=0;i<Math.min(5,h.tablets);i++)ctx.fillRect(-9+i*4,-4,3,4);
     ctx.restore();
   }
+  if(typeof CasaAdmin!=='undefined')CasaAdmin.desenha(ctx,sim,inView);
   if(sim.pl){
     if(overlay){
       ctx.save();ctx.setLineDash([3,5]);ctx.lineWidth=1.4;

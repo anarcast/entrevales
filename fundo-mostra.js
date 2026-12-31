@@ -82,7 +82,7 @@ var FundoMostra = (() => {
   function painel(s, f) {
     const x = on(s) ? ler(s, f) : null; if (!x) return '';
     return x.linhas.map(([k, t]) => `<p class="subtle"><b>${seguro(k)}:</b> ${seguro(Maiu(t))}.</p>`).join('') +
-      x.bens.map(b => `<p class="subtle"><b>${seguro(Maiu(b.bem))}</b> · quem pode tirar: ${seguro(b.direito)}. <b>De onde vem a regra:</b> ${b.prova ? 'está em prova; antes valia ' + seguro(b.antes) : seguro(b.desde)}. <i>Parece: ${seguro(b.nome)}.</i></p>`).join('') + x.avisos.map(a => `<p class="subtle">⚠ ${seguro(Maiu(a))}.</p>`).join('') + (typeof TempoRegime !== 'undefined' ? TempoRegime.noFundo(s, f) : '') + (typeof MapaFundo !== 'undefined' ? MapaFundo.noFundo(s, f, seguro) : '');
+      x.bens.map(b => `<p class="subtle"><b>${seguro(Maiu(b.bem))}</b> · quem pode tirar: ${seguro(b.direito)}. <b>De onde vem a regra:</b> ${b.prova ? 'está em prova; antes valia ' + seguro(b.antes) : seguro(b.desde)}. <i>Parece: ${seguro(b.nome)}.</i></p>`).join('') + x.avisos.map(a => `<p class="subtle">⚠ ${seguro(Maiu(a))}.</p>`).join('') + (typeof TempoRegime !== 'undefined' ? TempoRegime.noFundo(s, f) : '') + (typeof MapaFundo !== 'undefined' ? MapaFundo.noFundo(s, f, seguro) : '') + (typeof CasaAdmin !== 'undefined' ? CasaAdmin.noFundo(s, f, seguro) : '');
   }
   return { on, anota, adotados, bensCom, rotulo, ler, painel, bem };
 })();
