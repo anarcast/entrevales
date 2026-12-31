@@ -96,13 +96,13 @@ const Danos=(()=>{
       return false;
     });
   }
-  function minute(s,m){
+  function minute(s){
     if(!on(s))return;
     expire(s);
     if(!s.danos)return;
     const since=s.frame-JANELA*FPM;
     s.danos=s.danos.filter(d=>d.f>=since);
-    if(m%PASSO||!s.danos.length)return;
+    if(Math.round(s.frame/FPM)%PASSO||!s.danos.length)return; // o 2º argumento do motor é s.acc, não o minuto
     for(const g of s.groups||[]){
       const members=g.members.map(x=>typeof x==='object'?x:s.all[x]).filter(a=>a&&!a.dead&&a.adult);
       const soma={};
