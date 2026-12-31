@@ -62,11 +62,21 @@ var Arapuca = (() => {
     for (const a of viu) anota(a, p.lugar, true, a === dono ? 1 : .5);
     s.emit('predator', p.dono, 'Um urso caiu numa armadilha ' + (p.c ? 'dentro de uma caverna.' : 'no mato.'), 2, p.x, p.y);
   }
+  // A armadilha de entrada de works.js (só defendia) é o mesmo objeto: urso que passa pela boca cai nela como numa da caverna e gasta uma carga.
+  function entradas(s, mudou) {
+    for (const w of s.works || []) {
+      if (w.type !== 'armadilha' || !w.done || w.dead || !(w.charges ?? 4)) continue;
+      const n = ursos(s).find(n => dist(n, w) < PERTO); if (!n) continue;
+      const c = s.world.caves.find(c => !c.dead && dist(c, w) < 45) || null;
+      if (s.rng() < (c && mudou.has(n) ? P.hiberna : P.caverna)) { w.charges = max(0, (w.charges ?? 4) - 1); tally(s, 'arapucaEntrada'); mata(s, { x: w.x, y: w.y, c, lugar: 'caverna', dono: typeof w.owner === 'number' ? w.owner : -1 }, n) }
+    }
+  }
   function minute(s) {
     if (!on(s)) return;
     // Quem sai ou entra na hibernação passa pela boca: guarda-se o estado anterior de cada urso.
     const mudou = new Set();
     for (const n of ursos(s)) { const h = !!n.hibernating; if (n.arapucaH !== undefined && n.arapucaH !== h) mudou.add(n); n.arapucaH = h }
+    entradas(s, mudou);
     const l = lista(s); if (!l.length) return;
     for (let i = l.length - 1; i >= 0; i--) {
       const p = l[i], dono = s.all[p.dono];
