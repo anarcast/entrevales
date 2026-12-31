@@ -526,10 +526,7 @@ const Social = (() => {
   function goodsOf(k){
     if(k==='food')return Economy.FOOD;
     if(k!=='all')return [k];
-    return Economy.KEYS.filter(id=>{
-      const g=Economy.GOODS[id];
-      return !g.inactive&&!g.tool&&!g.tools&&!g.cart&&!Economy.unit(id);
-    });
+    return Economy.loose();
   }
   const DEFAULT_NAMES=['Clã do Rio','Gente da Colina','Povo do Bosque','Os do Vale','Gente das Pedras','Os do Lago'];
   function fields(s,a){
@@ -1627,9 +1624,8 @@ const Social = (() => {
   }
   // Utilidade de um membro do lado `side` num pacto de grupo: arca com as cláusulas do seu lado
   // e recebe uma fração do que o outro lado entrega (cada membro do outro lado cumpre a sua parte).
-  function memberUtility(s,x,p,side,ta,tb,rep){
+  function memberUtility(s,x,p,side,ta,tb,rep,Vx=s.econ.values(x),Vr=s.econ.values(rep)){
     const mine=side==='a'?ta:tb,theirs=side==='a'?tb:ta;
-    const Vx=s.econ.values(x),Vr=s.econ.values(rep);
     const scale=sideSize(s,p,side==='a'?'b':'a')/max(1,sideSize(s,p,side));
     return pactUtility(s,x,rep,mine,theirs,Vx,Vr,min(3,scale));
   }
@@ -1713,8 +1709,11 @@ const Social = (() => {
     const proto={a:a.id,b:b.id,ga:A?A.id:null,gb:B?B.id:null};
     const Va=CT?s.econ.values(a):null,Vb=CT?s.econ.values(b):null;
     const budget=(x,y,own,other,Vx,Vy)=>({pago:own.reduce((v,c)=>v+clauseValue(s,x,y,c,Vx,Vy)[0],0),vem:other.reduce((v,c)=>v+clauseValue(s,y,x,c,Vy,Vx)[1],0)});
+    // Desempenho (mesmo resultado): entre uma alternativa e outra nada muda no mundo, então os valores dos dois porta-vozes servem para todas.
+    let Wa=null,Wb=null;
     const assess=(ta,tb,kind)=>{
-      let ua=memberUtility(s,a,proto,'a',ta,tb,b),ub=memberUtility(s,b,proto,'b',ta,tb,a),tx=null;
+      Wa??=s.econ.values(a);Wb??=s.econ.values(b);
+      let ua=memberUtility(s,a,proto,'a',ta,tb,b,Wa,Wb),ub=memberUtility(s,b,proto,'b',ta,tb,a,Wb,Wa),tx=null;
       if(CT){tx=CustosTroca.groupCost(s,CT,kind,ta,tb,budget(a,b,ta,tb,Va,Vb),budget(b,a,tb,ta,Vb,Va));ua-=tx.a;ub-=tx.b;}
       return {ua,ub,tx,ok:CT?ua*20>tx.falaA+CT.reportA&&ub*20>tx.falaB+CT.reportB:ua>baseA&&ub>baseB};
     };
@@ -1735,6 +1734,7 @@ const Social = (() => {
       if(s.probePact)s.probePact('g:'+d.kind,!!best,bu,bv);
       if(best)options.push(best);
     }
+    Wa=Wb=null;
     if(!options.length)return null;
     options.sort((x,y)=>y.np-x.np);
     // Uma contraproposta distinta por encontro. Nunca reutilizar o voto anterior.

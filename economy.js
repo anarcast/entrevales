@@ -54,12 +54,14 @@ const Economy = (() => {
   const WEAR=new WeakMap();
   const wearOf=b=>{let w=WEAR.get(b);if(!w){w={};WEAR.set(b,w)}return w};
   // Cada simulação tem seus próprios bens derivados; ao avançar uma, a tabela é ajustada a ela.
-  let bound=null;
+  let bound=null,LOOSE=[];
   function relist(){
     TOOLS.length=0;FOOD.length=0;ROTTING.length=0;DECAYING.length=0;PACKS.length=0;
     for(const k of KEYS){const g=GOODS[k];if(g.inactive)continue;if(g.tool||g.tools)TOOLS.push(k);if(g.aff?.pack)PACKS.push(k);if(g.food)FOOD.push(k);if(g.rot>0)(unit(k)?DECAYING:ROTTING).push(k)}
     // Come-se primeiro o que estraga mais depressa.
     FOOD.sort((x,y)=>(GOODS[y].rot||0)-(GOODS[x].rot||0));
+    // Desempenho (mesmo resultado): bens que não são ferramenta nem unidade; social.js os somava refazendo a lista a cada conta de pacto.
+    LOOSE=KEYS.filter(k=>{const g=GOODS[k];return !g.inactive&&!g.tool&&!g.tools&&!g.cart&&!unit(k)});
   }
   function bind(s){
     if(bound===s)return;bound=s;
@@ -455,7 +457,7 @@ const Economy = (() => {
         }
         const nx=n.x+ux*st,ny=n.y+uy*st;
         // O caribu atravessa rio a nado (migração, S2).
-        if(n.species!=='caribu'&&W.bank(nx,ny)<8&&!W.onBridge(nx,ny,4)){n.tx=n.x+(rng()-.5)*80;n.ty=n.y+(rng()-.5)*80}
+        if(n.species!=='caribu'&&W.near(nx,ny,8)&&!W.onBridge(nx,ny,4)){n.tx=n.x+(rng()-.5)*80;n.ty=n.y+(rng()-.5)*80}
         else if(!W.blockAt(nx,ny,null,-1)||W.blockAt(n.x,n.y,null,-1)||Math.hypot(nx-n.tx,ny-n.ty)<6){n.x=nx;n.y=ny;n.dir=dx<0?-1:1}
         else{n.tx=n.x+(rng()-.5)*60;n.ty=n.y+(rng()-.5)*60}
         n.running=speed>n.speed*1.3;
@@ -1997,5 +1999,5 @@ const Economy = (() => {
     return s;
   }
   function step(s){for(let i=0;i<FPM;i++)advance(s);return s}
-  return {storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf,wearTool};
+  return {loose:()=>LOOSE,storageKeep,create,advance,step,totals,TECHKINDS,bind,hand,MODS,defaults:()=>JSON.parse(JSON.stringify(DEFAULTS)),GOODS,KEYS,TOOLS,FOOD,BASEGOODS,CAVE_CAP,SILO_CAP,FUND_CAP,FUND_BUILD,SHELTER_UP,believed,sk,toolTier,tierOf,unit,whole,wornOf,wearTool};
 })();
