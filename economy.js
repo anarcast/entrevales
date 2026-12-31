@@ -420,7 +420,7 @@ const Economy = (() => {
       // Fuga: bichos selvagens que não são predadores correm de gente; os mais ousados deixam chegar mais perto.
       if(n.wild&&!SPEC(n).predator&&!SPEC(n).venom&&s.frame%10===n.id%10){
         const fl=(25+110*(1-(n.genes?.bold??.5)))*(FA?Fauna.foge(s,n):1);
-        for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&(!VE||Visao.arisco(s,n,a))&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
+        for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&(!VE||Visao.arisco(s,n,a))&&!((a.task?.kind==='tame'||a.task?.kind==='conviver'||a.task?.kind==='adotar')&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
       }
       if(typeof Combate!=='undefined')Combate.animal(s,n,bite);
       if(n.dead)continue;
