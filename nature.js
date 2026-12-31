@@ -82,9 +82,9 @@ const Nature = (() => {
     const cells = [], BIO_FERT = { varzea: .42, floresta: .08, campo: 0, serra: -.38, pantano: .2, taiga: -.25, selva: .15, savana: -.12, deserto: -.7 };
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const x = c * CELL + CELL / 2, y = r * CELL + CELL / 2;
-      const wet = world.bank(x, y) < 26 || world.onBridge(x, y, 14) || y > world.h - 20 || x < 12 || x > world.w - 12;
+      const wet = (world.novo ? world.bankFundo(x, y) < 26 || world.bank(x, y) < 5 : world.bank(x, y) < 26) || world.onBridge(x, y, 14) || y > world.h - 20 || x < 12 || x > world.w - 12;
       const river = Math.max(0, 1 - Math.max(0, world.bank(x, y)) / 260), b = bio(x, y);
-      let fert = .2 + 1.15 * n1(c, r) + .4 * n2(c, r) + .3 * river + BIO_FERT[b];
+      let fert = (world.novo ? world.novo.FERT[world.solo(x, y)] : 0) + .2 + 1.15 * n1(c, r) + .4 * n2(c, r) + .3 * river + BIO_FERT[b];
       // O parâmetro escala o rendimento médio; a variação relativa entre lotes continua a mesma.
       fert = Math.max(.08, Math.min(3, fert * (cfg.fertility ?? 1)));
       cells.push({ id: cells.length, uid: 'p' + cells.length, kind: 'plot', c, r, x, y, fert: wet ? 0 : fert, base: wet ? 0 : fert, biome: b, arable: !wet,
@@ -101,17 +101,17 @@ const Nature = (() => {
     for (let it = 0; it < 3000 && quarries.length < Math.round(9 * area); it++) {
       const x = 80 + rng() * (world.w - 160), y = 90 + rng() * (world.h - 170);
       const b=bio(x,y);
-      if ((b==='serra'||b==='deserto')&&rng()< (b==='serra'?1:.65)) quarries.push({ x, y });
+      if (world.novo ? world.pedregoso(x, y) : (b==='serra'||b==='deserto')&&rng()< (b==='serra'?1:.65)) quarries.push({ x, y });
     }
     if (!quarries.length) for(let it=0;it<12000&&!quarries.length;it++){
       const x=80+rng()*(world.w-160),y=90+rng()*(world.h-170),b=bio(x,y);
-      if(b==='serra'||b==='deserto')quarries.push({x,y});
+      if(world.novo?world.bankFundo(x,y)>40:b==='serra'||b==='deserto')quarries.push({x,y});
     }
     for (let it = 0; it < 24000 && quarries.length && rocks.length < target; it++) {
       const q = quarries[it % quarries.length];
       const x = Math.round(q.x + (rng() - .5) * 260), y = Math.round(q.y + (rng() - .5) * 200);
       if (x < 20 || x > world.w - 20 || y < 40 || y > world.h - 20) continue;
-      if (!['serra','deserto'].includes(bio(x,y)) || world.bank(x, y) < 30 || world.onBridge(x, y, 16) || near(world.caves, x, y, 42) || near(world.funds, x, y, 55) ||
+      if (!(world.novo || ['serra','deserto'].includes(bio(x,y))) || world.bank(x, y) < 30 || world.onBridge(x, y, 16) || near(world.caves, x, y, 42) || near(world.funds, x, y, 55) ||
           near(world.trees, x, y, 20) || near(world.paths, x, y, 16) || near(rocks, x, y, 34)) continue;
       const max = 6 + Math.floor(rng() * 7);
       rocks.push({ id: rocks.length, uid: 'r' + rocks.length, kind: 'rock', x, y, stock: max, max, variant: Math.floor(rng() * 12),
@@ -176,14 +176,14 @@ const Nature = (() => {
     }
     // Toda lagoa tem ao menos um cardume; cada cardume sabe a que corpo d'água pertence.
     for (const l of world.lakes || []) {
-      if (!deposits.some(d => d.res === 'p' && Math.hypot((d.x - l.x) / l.rx, (d.y - l.y) / l.ry) < 1.05)) {
+      if (l.sal) continue; if (!deposits.some(d => d.res === 'p' && (world.novo ? world.lagoDe(d.x, d.y) === l : false) || d.res === 'p' && Math.hypot((d.x - l.x) / l.rx, (d.y - l.y) / l.ry) < 1.05)) {
         const max = 9 + 3 * rng();
-        deposits.push({ id: deposits.length, uid: 'd' + deposits.length, kind: 'deposit', res: 'p', x: Math.round(l.x + l.rx * .55), y: Math.round(l.y),
+        deposits.push({ id: deposits.length, uid: 'd' + deposits.length, kind: 'deposit', res: 'p', x: Math.round(l.x + (world.novo ? 0 : l.rx * .55)), y: Math.round(l.y),
           stock: max * .85, max, regen: DEPOSITS.p.regen, living: true, variant: 1, biome: 'lagoa', claims: new Map(), guards: new Set(), crew: 0 });
       }
     }
     for (const d of deposits) if (d.res === 'p') {
-      const l = (world.lakes || []).find(l => Math.hypot((d.x - l.x) / l.rx, (d.y - l.y) / l.ry) < 1.1);
+      const l = world.novo ? world.lagoDe(d.x, d.y) : (world.lakes || []).find(l => Math.hypot((d.x - l.x) / l.rx, (d.y - l.y) / l.ry) < 1.1);
       d.water = l ? 'lagoa ' + (l.id + 1) : 'rio'; d.allee = DEPOSITS.p.allee; d.biome = l ? 'lagoa' : 'rio';
     }
     world.shores = shores; world.deposits = deposits;

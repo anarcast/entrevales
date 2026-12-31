@@ -64,7 +64,7 @@ function snapshot() {
     frame: simulation.frame,
     width: world.w,
     height: world.h,
-    river: Array.from({ length: 90 }, (_, index) => {
+    river: !world.river ? [] : Array.from({ length: 90 }, (_, index) => {
       const y = Math.round(index * world.h / 89);
       return { y, x: rounded(world.river(y), 0), width: rounded(world.size(y), 0) };
     }),

@@ -56,7 +56,7 @@ var MundoAgua = (() => {
     for (let q = 0; q < fila.length; q++) { let [i, fim, t, pai] = fila[q]; const pts = [], id = R.length; if (t >= 0) pts.push(t); for (let k = i; k != null;) { pts.push(k); const S = sobe[k]; let b = null; for (const u of S || []) if (b == null || vaz[u] > vaz[b]) b = u; for (const u of S || []) if (u !== b) fila.push([u, 'rio', k, id]); k = b } if (pts.length < (fim === 'rio' ? 5 : 4)) continue;
       let L = pts.map(k => { const x = k % W, y = floor(k / W), m = 5 + 2 * meia(vaz[k]) * .5; return { x: x * CS + 8 + (rio[k] ? m * n(x / 3.1, y / 3.1) : 0), y: y * CS + 8 + (rio[k] ? m * n(x / 3.1 + 60, y / 3.1) : 0), v: vaz[k], r: meia(vaz[k]), h: max(0, e[k]) } }); if (t >= 0 && !rio[t]) L[0].r = L[1].r, L[0].v = L[1].v;
       for (let p = 0; p < 3; p++) L = L.map((b, k) => { const a = L[k - 1], c = L[k + 1]; return !a || !c ? b : { ...b, x: (a.x + 2 * b.x + c.x) / 4, y: (a.y + 2 * b.y + c.y) / 4 } }); const X = []; L.forEach((b, k) => { X.push(b); const c = L[k + 1]; if (c) X.push({ x: (b.x + c.x) / 2, y: (b.y + c.y) / 2, v: (b.v + c.v) / 2, r: (b.r + c.r) / 2, h: (b.h + c.h) / 2 }) });
-      X.reverse(); let d = 0; X.forEach((b, k) => { if (k) d += hypot(b.x - X[k - 1].x, b.y - X[k - 1].y); b.d = d }); R.push({ id, pts: X, fim, pai, len: d, vazao: X.at(-1).v, seco: false }) }
+      X.reverse(); let d = 0; X.forEach((b, k) => { if (k) d += hypot(b.x - X[k - 1].x, b.y - X[k - 1].y); b.d = d; if (k < 8) b.r *= .4 + .075 * k }); R.push({ id, pts: X, fim, pai, len: d, vazao: X.at(-1).v, seco: false }) }
     Object.assign(G, { vaz, lago, rio, lagos, qual, rios: R, RIO });
   }
 
