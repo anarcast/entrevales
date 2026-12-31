@@ -66,7 +66,9 @@ var FundoMostra = (() => {
   // Tudo o que a janela diz: [[título, frase], …] e, por bem, {bem, direito, desde, nome, prova}.
   function ler(s, f) {
     const C = Conselhos.of(s, f); if (!C) return null;
-    const R = Potes.regimes(s, C), regra = Potes.doFundo(s, f).find(x => x.id === 'fundo').regra, dentro = regra.sai.op === 'dentro' ? regra.sai.a[0] : regra.sai;
+    const R = Potes.regimes(s, C); // uma prova de volta à regra geral também aparece
+    if (C.trial && s.cfg.regimePorBem !== 0 && !C.forced) R[C.trial.good] = C.trial.regime;
+    const regra = Potes.doFundo(s, f).find(x => x.id === 'fundo').regra, dentro = regra.sai.op === 'dentro' ? regra.sai.a[0] : regra.sai;
     const doBem = k => { if (dentro.op !== 'bens') return dentro; const i = dentro.k.indexOf(k); return dentro.a[i < 0 ? dentro.k.indexOf('resto') : i] };
     const bens = Object.keys(R).sort((a, b) => (a === 'resto') - (b === 'resto')).map(k => {
       const prova = C.trial?.good === k && s.cfg.regimePorBem !== 0 && !C.forced;

@@ -65,6 +65,7 @@ if (+liga) {
     s.cfg.fundoMostra = 0; ok(F.painel(s, f) === '' && !marca('plano') && M.Monitor.funds(s).find(x => x.id === f.id).regimes.join() === 'livre', 'a chave não volta ao que era'); s.cfg.fundoMostra = 1;
     C.goodRegimes.f = 'livre'; F.anota(s, C, { bem: 'f', regime: 'livre', antes: 'fichas', por: a.id, votantes: 3, adotado: true }); diz('voltou', /voltou a ela: 3 pessoas/);
     s.cfg.relatoFundo = 0; diz('relatos desligados', /relatos estão desligados/); s.cfg.relatoFundo = 1;
+    C.goodRegimes = { f: 'fichas' }; C.trial = { good: 'f', regime: 'livre', current: 'fichas', by: a.id, until: s.frame + 300 }; diz('prova de volta', /Frutas[^\n]*em prova; antes valia fichas/); C.trial = null;
     C.forced = true; C.regime = 'plano'; diz('fixado', /Não será revista/);
   }
 }
