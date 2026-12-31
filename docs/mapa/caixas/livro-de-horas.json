@@ -1,9 +1,10 @@
 {
   "nome": "Livro de horas",
-  "texto": "Tempo verdadeiro de cada tarefa: ir, fazer, refazer, falhar, voltar. As pessoas só usam o que alguém anotou.",
+  "texto": "Tempo verdadeiro de cada tarefa: ir, fazer, refazer, falhar, voltar. As pessoas só usam o que alguém anotou. O tempo já é medido em livro-tempo.js (#786), só para a análise; ninguém no jogo o anota nem o usa ainda.",
   "dentro": "s:tecnica",
   "tarefas": [
     786
   ],
-  "autor": "claude4"
+  "autor": "claude4",
+  "estado": "parte"
 }
