@@ -11,9 +11,9 @@ var Ladeira = (() => {
   const ESFORCO = { selva: 1.5, pantano: 1.8, mangue: 1.8, turfeira: 1.8, praia: 2.1, neve: 1.6 };
   const esforcoDe = (b, G, x, y) => b === 'deserto' ? (G.solo(x, y) === 'arenoso' ? 2.1 : PLANO) : ESFORCO[b] || PLANO;
   function monta(G, GS, gc, gr, road) {
-    const N = gc * gr, esforco = new Float32Array(N).fill(PLANO), chao = new Float32Array(N).fill(1), dg = new Int8Array(N), custo = new Float32Array(N * 9), D = G.degrauEm;
+    const N = gc * gr, esforco = new Float32Array(N).fill(PLANO), chao = new Float32Array(N).fill(1), dg = new Int8Array(N), base = new Float32Array(N), custo = new Float32Array(N * 9), D = G.degrauEm;
     const poe = (c, e) => { esforco[c] = e; chao[c] = sqrt(PLANO / e) };
-    for (let c = 0; c < N; c++) { const x = c % gc * GS + GS / 2, y = floor(c / gc) * GS + GS / 2; dg[c] = D(x, y); poe(c, esforcoDe(G.bioma(x, y), G, x, y)) }
+    for (let c = 0; c < N; c++) { const x = c % gc * GS + GS / 2, y = floor(c / gc) * GS + GS / 2; dg[c] = D(x, y); base[c] = esforcoDe(G.bioma(x, y), G, x, y); poe(c, base[c]) }
     // Soma do que a ladeira cobra num trecho reto, em pontos a cada 16 px.
     function sobe(x0, y0, x1, y1) { const n = max(1, ceil(hypot(x1 - x0, y1 - y0) / VAO - .2)); let a = D(x0, y0), v = 0; for (let k = 1; k <= n; k++) { const b = D(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n); if (b !== a) v += extra(b - a); a = b } return v }
     const barranco = new Uint8Array(N * 9), PESO = 60; // quem não escala evita barranco como quem evita uma volta de 60 casas
@@ -24,7 +24,7 @@ var Ladeira = (() => {
     function reta(p, q, vel, pesado) { const L = hypot(q.x - p.x, q.y - p.y), n = max(1, ceil(L / VAO)); let v = 0; for (let k = 0; k < n; k++) { const t = (k + .5) / n; v += L / n / vel(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t) } return v + sobe(p.x, p.y, q.x, q.y) + (pesado && temBarranco(p.x, p.y, q.x, q.y) ? PESO * GS : 0) }
     // Estimativa a olho, para escolher aonde ir: soma os degraus à vista na linha reta, com teto, porque quase sempre se contorna.
     function olho(a, b, d) { const n = max(1, ceil(d / GS)); let v = 0, m = 0, u = -1; for (let k = 0; k <= n; k++) { const t = k / n, c = min(gr - 1, max(0, floor((a.y + (b.y - a.y) * t) / GS))) * gc + min(gc - 1, max(0, floor((a.x + (b.x - a.x) * t) / GS))); if (u >= 0 && dg[c] !== dg[u]) v += dg[c] > dg[u] ? (dg[c] - dg[u]) * EXTRA[4] : (dg[u] - dg[c]) * EXTRA[2]; m += road[c] ? 1 : 1 / chao[c]; u = c } return min(.8 * d, v) + d * (m / (n + 1) - 1) }
-    return { esforco, chao, custo, barranco, reta, olho, dg, poe, celula, sobe, degrau: (p, q) => D(q.x, q.y) - D(p.x, p.y) };
+    return { base, esforco, chao, custo, barranco, reta, olho, dg, poe, celula, sobe, degrau: (p, q) => D(q.x, q.y) - D(p.x, p.y) };
   }
   // Passo de quem anda: olha 8 px para trás e 8 px para a frente no próprio caminho.
   function anda(s, a, t) {
@@ -32,7 +32,7 @@ var Ladeira = (() => {
     // Cansaço do chão: correr (1,75 vez mais depressa) cobra .0042 a mais; andar no chão comum fica perto de .0024, e o chão ruim multiplica isso.
     if (!s.world.road[c] && L.esforco[c] > PLANO) { const e = .0024 * (L.esforco[c] / PLANO - 1); a.extra += e; T.chaoEsforco = (T.chaoEsforco || 0) + e }
     if (abs(dh) > 1 && s.cfg.escalar !== 0) { a.stamina = max(0, a.stamina - .35); if (abs(a.degrau || 0) < 2 && cai(s, a, t, dh)) { a.degrau = dh; return 0 } }
-    a.degrau = dh; if (dh) T[dh > 0 ? 'ladeiraSobe' : 'ladeiraDesce'] = (T[dh > 0 ? 'ladeiraSobe' : 'ladeiraDesce'] || 0) + 1; T.andou = (T.andou || 0) + 1; return passo(dh);
+    a.degrau = dh; if (dh) T[dh > 0 ? 'ladeiraSobe' : 'ladeiraDesce'] = (T[dh > 0 ? 'ladeiraSobe' : 'ladeiraDesce'] || 0) + 1; T.andou = (T.andou || 0) + 1; return passo(dh) * (typeof Mata !== 'undefined' ? Mata.anda(s, a) : 1);
   }
   // Escalar e cair (MV-9, #911; §13). cfg.escalar=0 desliga a queda e a cautela.
   const prat = a => 1 + 3 * (1 - Math.exp(-(a.exp.escalar || 0) / 25)); // só pratica quem escala; ninguém nasce sabendo

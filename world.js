@@ -563,7 +563,7 @@ function make(cfg){
     GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,distRio,outraMargem,aoLongo,travessias,travessiaPerto,lugarPonte,beiras,cabeceira,
     blockAt,nearObstacles:nearOb,resetObstacles:()=>{obIndex=null},
     seaBank,island,islandOf,islands,fresh,near:near_,wet:(x,y)=>near_(x,y,-3),landOf,removeBridge,addFund,anchors,ocean:oceanOn};
-  if(G)Object.assign(api,{novo:G,bioma:G.bioma,relevo:G.relevo,alt:G.alt,deg:G.deg,solo:G.solo,pedregoso:G.pedregoso,bankFundo:G.bankFundo,lagoDe:G.lagoDe,raso,rios:G.rios,plano:G.plano,aviso:G.aviso(anchors),vau,ladeira:LD});
+  if(G)Object.assign(api,{novo:G,bioma:G.bioma,relevo:G.relevo,alt:G.alt,deg:G.deg,solo:G.solo,pedregoso:G.pedregoso,bankFundo:G.bankFundo,lagoDe:G.lagoDe,raso,rios:G.rios,plano:G.plano,aviso:G.aviso(anchors),vau,ladeira:LD,refaz:()=>{version++;cache.clear()}});
   return api;
 }
 // Cores de chão de cada bioma: base e manchas.
