@@ -1,0 +1,7 @@
+const { spawnSync } = require('node:child_process');
+const [sd, min, tag, cfg] = process.argv.slice(2);
+const prep = "s=>{const r=Motor.Technic.recipe(s,'moer',['g','s'],null,true);const seen=new Set();for(const a of s.agents){if(!a.adult||seen.has(a.cave))continue;seen.add(a.cave);const mk=(type,dx,dy)=>s.works.push({id:s.workSerial++,uid:'W'+s.workSerial,kind:'work',type,x:Math.round(a.cave.x+dx),y:Math.round(a.cave.y+dy),done:true,prog:{h:5},paid:{},level:0,hm:1,builders:new Map(),born:s.frame,style:0,orn:0,owner:a.id});mk('moinhoVento',30,10);mk('engenho',-14,12);a.cave.stock.g=(a.cave.stock.g||0)+10;s.acc.produced.g+=10;a.cave.stock.s=(a.cave.stock.s||0)+3;s.acc.produced.s+=3;if(r)Motor.Technic.learn(s,a,r,null,true)}}";
+const out = 'C:/Users/Logus/SimuladorIAs/dados/cenarios/r49/au-' + sd + '-' + tag + '.json';
+const r = spawnSync(process.execPath, ['C:/Users/Logus/SimuladorIAs/claude2/automacao-engenho/ensaios/scripts/censo-mecanicas.cjs', sd, min, out, 'au' + tag, cfg, JSON.stringify({ preparar: prep })], { cwd: 'C:/Users/Logus/SimuladorIAs/claude2/automacao-engenho', encoding: 'utf8', timeout: 1500000 });
+console.log((r.stderr || '').split('\n').filter(l => /Error|at /.test(l)).join('|'));
+const j = JSON.parse(require('fs').readFileSync(out, 'utf8')); const t=j.tot; console.log(sd, tag, JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k])=>/^auto|^moagem|^moerFeito|^moerHoras/.test(k)))), 'err', j.errMax);
