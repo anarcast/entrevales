@@ -27,6 +27,8 @@ const Analysis = (() => {
 #analysis .an-head{gap:7px}
 #analysis .an-bar{margin-bottom:12px;gap:7px}
 #analysis .an-tabs{background:#1b1b24;border-radius:10px;padding:4px;gap:3px}
+#analysis [hidden]{display:none!important}
+#analysis .an-det summary{cursor:pointer}
 #analysis .an-tabs button{background:none;color:var(--muted);border:0;padding:6px 12px}
 #analysis .an-tabs button:hover{color:var(--gold);background:#2c2c34}
 #analysis .an-tabs button[aria-pressed=true]{background:var(--gold);color:#2c241a}
@@ -35,7 +37,7 @@ const Analysis = (() => {
 #analysis .an-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #analysis .an-block{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:12px;position:relative}
 #analysis .an-columns .an-block{margin-bottom:0}
-#analysis .an-content{display:flow-root}
+#analysis .an-content{display:flow-root;overflow-x:auto}
 #analysis .an-title{color:#fff7df;font-size:16px}
 #analysis select.an-title{padding:3px 9px}
 #analysis .an-head label{display:flex;gap:7px;align-items:center;cursor:pointer;font-size:13px}
@@ -828,7 +830,7 @@ const Analysis = (() => {
     return '<h3>Topologia de redes</h3>'
       +'<h4>Alianças entre grupos</h4><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">'+svg+'<div>'+table(['Grupo','Pactos com outros','Pactos internos'],gs.map((g,i)=>[g.name,W[i].reduce((p,x)=>p+x,0),own[i]]))+'</div></div>'
       +'<h4>Clearing de dívidas (registro)</h4>'+table(['Redes','Unidades compensadas','Redes com 3 ou mais'],[[T.regNets||0,f(T.regNetUnits,1),T.regNetMulti||0]])
-      +'<h4>Dialetos</h4>'+(cen.length?table(['Idioma','Pessoas'],cen.map(c=>[c.id,c.n]))+`<p>Distância média entre idiomas: ${f(dn?dsum/dn:0,3)}</p>`:'<p>Sem idiomas formados.</p>')
+      +'<h4>Dialetos</h4>'+(cen.length?table(['Idioma','Pessoas'],cen.map(c=>[safe(s.lang?.list?.find(L=>L.id===c.id)?.name||'Ainda sem língua definida'),c.n]))+`<p>Distância média entre idiomas: ${f(dn?dsum/dn:0,3)}</p>`:'<p>Sem idiomas formados.</p>')
       +'<h4>Cosseno normativo entre grupos</h4>'+(kinds.length?table(['',...gs.map(g=>g.name)],gs.map((g,i)=>[g.name,...C[i].map(x=>x==null?'—':f(x))])):'<p>Nenhum grupo tem normas vivas ainda.</p>')
       +'<h4>Pressão de secessão (derivada)</h4><p>(1 − cosseno médio) × exploração de Roemer × (1 − peso dos pactos com outros grupos). Só ordena os grupos; não há limiar.</p>'
       +table(['Grupo','Cosseno médio','Exploração','Pactos fora','Pactos dentro','Pressão'],sec.map(x=>[x.g.name,f(x.cm),f(x.e),x.out,x.own,f(x.p,3)]))+posse;
@@ -925,20 +927,33 @@ const Analysis = (() => {
   }
 
   function open(s,previous=null){
+    // Dez temas (abas.js, #563); os quadros de sempre ficam em "Ver detalhes". Sem o módulo, ou com o panorama desligado, volta à barra antiga.
+    const NOMES=['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação','Entes reificados','Fenômenos recentes','Matriz ADICO','Topologia de redes','Saber técnico','Contas por idade','O que aconteceu','Comparar'],temas=typeof Abas!=='undefined'&&Abas.on(s);
+    const abas=`<div class="an-tabs">${NOMES.map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>`;
     const box=openModal('Análise',`<style>${style}</style><div id="analysis">
       <div class="an-bar">
-        <div class="an-tabs">${['Economia','Distribuição','Pactos e regras','Regimes','Vida e cultura','Técnica e ecologia','Governança e conflito','Línguas','Natureza e obras','Regras do material de apoio','Estados e regimes','Monitor do Estado e fundos','Circulação','Entes reificados','Fenômenos recentes','Matriz ADICO','Topologia de redes','Saber técnico','Contas por idade','O que aconteceu','Comparar'].map((name,i)=>`<button type="button" data-tab="${i}">${name}</button>`).join('')}</div>
+        ${temas?`<div class="an-tabs" style="justify-content:flex-start">${Abas.LISTA.map((a,i)=>`<button type="button" data-tema="${i}">${a.nome}</button>`).join('')}</div>`:abas}
         <span class="an-period">${clock(s.frame??s.tick*120)}</span>
         <button type="button" class="an-csv" title="Baixar indicadores por minuto${previous?' das duas simulações':''}" data-csv>
         <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M8 1v9M4.5 6.5 8 10l3.5-3.5M2 10v4h12v-4"/></svg> CSV</button>
       </div>
-      <div class="an-content"></div></div>`,900);
+      ${temas?`<div class="an-leitura"></div><details class="an-det"><summary class="an-block">Ver detalhes</summary>${abas}<div class="an-content" style="margin-top:12px"></div></details>`:'<div class="an-content"></div>'}</div>`,900);
     const body=box.querySelector('#analysis'),area=body.querySelector('.an-content');
     const cur=history(s),prev=history(previous),indices=[0,5];
-    let tab=0,windowSize=0,compare=!!prev.length;
+    const leitura=body.querySelector('.an-leitura'),det=body.querySelector('.an-det');
+    let tema=0,medida='',tab=temas?Abas.detalhes(0,NOMES.length)[0]:0,windowSize=0,compare=!!prev.length;
     function comparison(){
       return prev.length?`<label><input type="checkbox" data-compare ${compare?'checked':''}> Comparar com a anterior</label>`:'';
     }
+    function renderTema(){
+      const a=Abas.LISTA[tema],D=Abas.detalhes(tema,NOMES.length);
+      body.querySelectorAll('[data-tema]').forEach((b,i)=>b.setAttribute('aria-pressed',String(tema===i)));
+      body.querySelectorAll('[data-tab]').forEach(b=>b.hidden=D.length<2||!D.includes(+b.dataset.tab));
+      det.querySelector('summary').hidden=!!a.direto;det.querySelector('.an-tabs').hidden=D.length<2;
+      leitura.innerHTML=Abas.painel(s,tema,medida,{help,n,safe});Abas.desenha(leitura,s,plot);
+      if(det.open)render();
+    }
+    function irPara(i){tema=i;medida='';tab=Abas.detalhes(i,NOMES.length)[0];area.innerHTML='';det.open=!!Abas.LISTA[i].direto;renderTema()}
     function render(){
       body.querySelectorAll('[data-tab]').forEach((b,i)=>b.setAttribute('aria-pressed',String(tab===i)));
       if(tab===2){
@@ -991,6 +1006,12 @@ const Analysis = (() => {
     }
     body.querySelector('[data-csv]').onclick=()=>download(s,previous);
     body.querySelectorAll('[data-tab]').forEach((b,i)=>b.onclick=()=>{tab=i;render()});
+    if(temas){
+      body.querySelectorAll('[data-tema]').forEach((b,i)=>b.onclick=()=>irPara(i));
+      det.ontoggle=()=>{if(det.open)render()};
+      leitura.onclick=e=>{const b=e.target.closest?.('[data-ir]');if(b){irPara(+b.dataset.ir);body.querySelector('[data-tema="'+b.dataset.ir+'"]')?.focus()}};
+      leitura.onchange=e=>{if(e.target.dataset?.ab==='medida'){medida=e.target.value;renderTema();leitura.querySelector('[data-ab]')?.focus({preventScroll:true})}};
+    }
     area.onchange=e=>{
       const d=e.target.dataset;
       if('mk' in d){mf[d.mk]=d.mk==='metric'?+e.target.value:e.target.value;render();area.querySelector('[data-mk="'+d.mk+'"]')?.focus({preventScroll:true});return}
@@ -1017,14 +1038,15 @@ const Analysis = (() => {
       render();
       area.querySelector('[data-'+attr+']')?.focus({preventScroll:true});
     };
-    render();
+    if(temas)renderTema();else render();
     let width=body.clientWidth;
     const resize=new ResizeObserver(()=>{
       if(!body.isConnected){resize.disconnect();return}
       if(width!==body.clientWidth){
         width=body.clientWidth;
-        const root=body.querySelector('.an-plot');
-        if(root){
+        if(temas)Abas.desenha(leitura,s,plot);
+        const root=area.querySelector('.an-plot');
+        if(root&&tab<2){
           const [, ,series,limit]=indicators[indices[tab]];
           plot(root,series,cur,compare?prev:[],limit);
         }

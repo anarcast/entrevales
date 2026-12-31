@@ -1,0 +1,14 @@
+'use strict';
+// E2 (#563): as dez abas da Análise. Da raiz: node ensaios/scripts/ensaio-abas.cjs [semente] [minutos]
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert'), path = require('node:path'), [, , semente = 'rio', minutos = '12'] = process.argv, raiz = process.cwd();
+const { World, Economy: E, Panorama: P } = vm.runInThisContext('(function(){' + require(path.join(raiz, 'deploy', 'engine-source')).engineSource() + '\n;return {World,Economy,Panorama}})()');
+globalThis.Panorama = P; const A = vm.runInThisContext('(function(){' + fs.readFileSync(path.join(raiz, 'abas.js'), 'utf8') + '\n;return Abas})()');
+const NOMES = vm.runInThisContext(fs.readFileSync(path.join(raiz, 'analysis.js'), 'utf8').match(/const NOMES=(\[.*?\]),temas/)[1]), x = { help: t => '<p>' + t + '</p>', n: (v, d = 0) => Number(v).toFixed(d).replace('.', ','), safe: String };
+const alcance = new Set(A.LISTA.flatMap((a, i) => A.detalhes(i, NOMES.length))); assert.equal(alcance.size, NOMES.length, 'todo quadro antigo continua ao alcance'); assert(A.detalhes(0, NOMES.length + 1).includes(NOMES.length), 'quadro novo sem tema cai no Panorama');
+for (const a of A.LISTA) for (const k of a.med) assert(P.MEDIDAS.some(m => m[0] === k), 'medida ' + k); for (const t of new Set(P.FAMILIAS.map(f => f.tema))) assert(A.LISTA.some(a => a.temas?.includes(t)), 'tema ' + t);
+const m = P.MEDIDAS.find(m => m[0] === 'pop'); assert.equal(A.rumo([60, 60, 60, 60], m).dir, 0); assert.equal(A.rumo([60, 50, 40], m).dir, -1); assert.equal(A.rumo([10, 20, 40], m).dir, 1);
+const h = (n, f) => Array.from({ length: n }, (_, i) => ({ population: 60, births: 0, deaths: 0, energy: 70, food: 90, ...f(i) })); assert.deepEqual(A.alertas(h(12, i => ({ births: 1 }))), []); assert.equal(A.alertas(h(20, i => ({ population: 60 - i, energy: 20, food: 5 }))).length, 4); assert.equal(A.capitulos(h(40, () => ({})), []).length, 4); assert.equal(A.capitulos(h(200, () => ({})), []).length, 8);
+const cfg = { ...E.defaults(), seed: semente }, W = World.make(cfg); cfg.population = Math.min(cfg.population, W.lugares || cfg.population); const s = E.create(cfg, W, World.random(semente + 'sim'));
+const confere = () => A.LISTA.forEach((a, i) => { const t = A.painel(s, i, '', x); assert(!/NaN|undefined|Infinity|null/.test(t), a.nome); if (!a.direto) assert(t.includes(a.pergunta)) });
+confere(); for (let i = 1; i <= +minutos * 120; i++) { E.advance(s); if (i === 240) confere() } const d = () => JSON.stringify([s.agents.map(a => [a.x, a.y, a.energy]), s.pacts.length, s.frame]), antes = d(); confere(); assert.equal(d(), antes, 'só leitura');
+console.log(A.painel(s, 0, '', x).replace(/<option.*?<\/option>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 1500)); console.log('abas: OK', JSON.stringify({ semente, minutos: +minutos, quadros: NOMES.length }));
