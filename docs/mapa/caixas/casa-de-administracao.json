@@ -1,10 +1,11 @@
 {
   "nome": "Casa de administração",
-  "texto": "Recebe notícias, conta gente e bens, planeja, reparte encargos e ouve queixas. Começa como um canto e vira casa quando o trabalho não cabe. Pode virar centro de poder.",
+  "texto": "Recebe notícias, conta gente e bens, planeja, reparte encargos e ouve queixas. Começa como um canto e vira casa quando o trabalho não cabe. Pode virar centro de poder. Hoje: canto, cômodo e casa junto ao fundo, com notícias, mural, queixas e quem confere (casa-admin.js); falta repartir encargos.",
   "dentro": "s:poder",
   "tarefas": [
     778,
     737
   ],
-  "autor": "claude4"
+  "autor": "claude4",
+  "estado": "parte"
 }

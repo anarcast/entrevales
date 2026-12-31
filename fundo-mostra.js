@@ -83,7 +83,8 @@ var FundoMostra = (() => {
     const x = on(s) ? ler(s, f) : null; if (!x) return '';
     const Q = typeof QuadroFundo !== 'undefined' && QuadroFundo.on(s); // o quadro já disse quem decide, e o nome do regime fica só na análise
     return x.linhas.filter(l => !Q || l[0] !== 'Quem decide').map(([k, t]) => `<p class="subtle"><b>${seguro(k)}:</b> ${seguro(Maiu(t))}.</p>`).join('') +
-      x.bens.map(b => `<p class="subtle"><b>${seguro(Maiu(b.bem))}</b> · quem pode tirar: ${seguro(b.direito)}. <b>De onde vem a regra:</b> ${b.prova ? 'está em prova; antes valia ' + seguro(b.antes) : seguro(b.desde)}.${Q ? '' : ` <i>Parece: ${seguro(b.nome)}.</i>`}</p>`).join('') + x.avisos.map(a => `<p class="subtle">⚠ ${seguro(Maiu(a))}.</p>`).join('') + (typeof TempoRegime !== 'undefined' ? TempoRegime.noFundo(s, f) : '') + (typeof MapaFundo !== 'undefined' ? MapaFundo.noFundo(s, f, seguro) : '');
+      x.bens.map(b => `<p class="subtle"><b>${seguro(Maiu(b.bem))}</b> · quem pode tirar: ${seguro(b.direito)}. <b>De onde vem a regra:</b> ${b.prova ? 'está em prova; antes valia ' + seguro(b.antes) : seguro(b.desde)}.${Q ? '' : ` <i>Parece: ${seguro(b.nome)}.</i>`}</p>`).join('') + x.avisos.map(a => `<p class="subtle">⚠ ${seguro(Maiu(a))}.</p>`).join('') + (typeof TempoRegime !== 'undefined' ? TempoRegime.noFundo(s, f) : '') + (typeof MapaFundo !== 'undefined' ? MapaFundo.noFundo(s, f, seguro) : '') +
+      (typeof CasaAdmin !== 'undefined' ? CasaAdmin.noFundo(s, f, seguro) : '');
   }
   return { on, anota, adotados, bensCom, rotulo, ler, painel, bem };
 })();
