@@ -1931,6 +1931,7 @@ const Social = (() => {
     let text,barterFrames=30,tradeVolume=got;
     if(pay.kind==='good'){
       const back=s.econ.use(b,pay.r,q2);a.stock[pay.r]+=back;tradeVolume+=back;
+      if(typeof ContaHoras!=='undefined')ContaHoras.troca(s,a,b,r1,got,pay.r,back);
       if(typeof UnidadeConta!=='undefined')barterFrames=UnidadeConta.trade(s,a,b,r1,got,pay.r,back);
       if(best.fixed)SacraCirculacao.traded(s,port,a,b,got+back);
       if(mk)Marca.sold(s,b,a,pay.r,back);
