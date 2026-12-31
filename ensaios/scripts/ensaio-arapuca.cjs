@@ -33,6 +33,9 @@ arma(chao, 'aberto'); a.x = 0; b.x = chao.x; b.y = chao.y; b.hp = 100; s.rng = (
 assert(b.hp < 100 && s.tot.arapucaFerido === 1, 'desavisado se fere');
 arma(chao, 'aberto', true); a.x = 0; b.hp = 100; s.rng = () => 0; A.minute(s); s.rng = rng;
 assert.equal(b.hp, 100, 'marcada não fere');
+// A armadilha de entrada também pega urso e gasta carga.
+s.world.animals.length = 0; (s.works ??= []).push({ type: 'armadilha', done: true, charges: 4, x: c.x + 4, y: c.y, owner: a.id });
+const bicho2 = bicho(c.x + 6, c.y); s.rng = () => 0; A.minute(s); s.rng = rng; assert(bicho2.dead && s.works.at(-1).charges === 3 && s.tot.arapucaEntrada === 1, 'entrada pega urso');
 // Partida curta: roda sem erro.
 const cfg2 = { ...cfg }, t = E.create(cfg2, World.make(cfg2), World.random('camposim2')); for (let m = 0; m < 12; m++) E.step(t);
 console.log('arapuca: OK', JSON.stringify(A.summary(t)));
