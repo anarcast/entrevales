@@ -112,19 +112,19 @@ const Climate = (() => {
     const wet=max(0,c.rain-.55)*max(0,.65-c.temp)*(1-(P?.wet||0))*1.6;
     return cold+wet;
   }
+  const roof=(s,site)=>!UrsoInvasao.on(s)||!site.camp||s.works.some(w=>w.done&&!w.dead&&w.home===site&&Works.DESIGNS[w.type]?.capBonus);
   function minute(s,m){
     update(s);
     let cold=0,hot=0,thermalLoss=0;
     for(const a of s.agents){
       const c=at(s,a.x,a.y);a.climate=c;
-      const roof=site=>!UrsoInvasao.on(s)||!site.camp||s.works.some(w=>w.done&&!w.dead&&w.home===site&&Works.DESIGNS[w.type]?.capBonus);
-      const t=a.task,sheltered=t?.kind==='sleep'&&t.site&&(t.site.kind==='fund'?t.site.shelter>0:t.site.kind==='cave'&&roof(t.site));
+      const t=a.task,sheltered=t?.kind==='sleep'&&t.site&&(t.site.kind==='fund'?t.site.shelter>0:t.site.kind==='cave'&&roof(s,t.site));
       const warm=sheltered||s.econ.toolTier(a,'torch')>0;
       a.pace=c.event==='tempestade'?.75:c.rain>.85?.9:1;
       // Roupa quente e adaptação ao frio (Oficios) reduzem a perda; roupa pesada no calor atrapalha.
       const P=s.protect?s.protect(a,c):null;
       if(s.cfg.thermalStress!==0){
-        const inside=!!a.dentro||!!(a.cave&&roof(a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
+        const inside=!!a.dentro||!!(a.cave&&roof(s,a.cave)&&t?.phase!=='walk'&&Math.hypot(a.x-a.cave.x,a.y-a.cave.y)<22);
         const sleeping=!!(sheltered&&Math.hypot(a.x-t.site.x,a.y-t.site.y)<35);
         const stress=thermalExposure(c,P,Life.isNight(s),inside||sleeping,s.econ.toolTier(a,'torch')>0);
         a.thermalStress=stress;
@@ -149,5 +149,5 @@ const Climate = (() => {
     const C=s.climate;if(!C)return [];
     return C.regions.map(r=>({x:r.x,y:r.y,w:s.world.w/C.cw,h:s.world.h/C.ch,rain:r.rain,temp:r.temp,event:r.event,biome:r.biome}));
   }
-  return {thermalExposure,init,minute,at,regionAt,seasonOf,yearPhase,overlay,growthOf,SEASONS,EVENTS,RAIN};
+  return {roof,thermalExposure,init,minute,at,regionAt,seasonOf,yearPhase,overlay,growthOf,SEASONS,EVENTS,RAIN};
 })();
