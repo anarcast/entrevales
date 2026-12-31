@@ -98,7 +98,7 @@ const Economy = (() => {
   const hand=a=>{const p=packOf(a);const hz=a.mount&&!a.mount.dead&&a.mount.train>=.25?HAND*(.35+.5*a.mount.train)*((a.stock.cr||0)>.5?1.6:1):0;return HAND*(1+1.1*min(1,(a.stock.cr||0)+(a.cave?.stock.cr||0)))+(p?HAND*.55*GOODS[p].aff.pack:0)+hz};
   // Obstáculos: árvores e jazidas perto de onde se quer construir, plantar ou cercar.
   const CLEAR_R={fund:46,shelter:58,cave:30};
-  const DEFAULTS={miraMovimento:1,armasCorpo:0,seed:'abc',fogoAncestral:1,relatoFundo:1,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
+  const DEFAULTS={miraMovimento:1,armasCorpo:0,seed:'abc',fogoAncestral:1,relatoFundo:1,provaFundo:0,planLag:0,population:48,funds:6,scarcityF:.25,scarcityW:.3,scarcityS:.35,growth:1,prodF:1,prodW:1,prodK:1,
     prodS:1,prodG:1,hunting:1,wild:1,docile:1,fertility:1,utility:1,disutility:1,crowding:1,collective:1,spoilage:.08,
     altruism:1,pressure:1,gossip:1,punishment:1,evolve:true,contribution:0,reciprocity:0,protection:0,rho:.62,terms:[],
     fecundity:1,mortality:1,nightDanger:1,fireSpread:1,drift:1,conformity:1,diversity:1,learning:1,specialization:1,groups:[],
