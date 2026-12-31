@@ -6,7 +6,7 @@
      FOSSO            buraco coberto no caminho do bicho: pega sozinho. Também derruba gente que não sabe dele.
      CURRAL DE MARÉ   cerca na praia que prende peixe quando a maré baixa.
    As outras da primeira leva já existem: patamar, canteiro, dique e açude (encosta.js), escada, corda, rampa e ponte (terra-mexida.js), cerca de pesca (technic.js), porão (despensa.js) e mirante (torre.js, que do alto enxerga mais longe).
-   A IDEIA vem do aperto que a pessoa sentiu: sede em casa, frio de vento, caça que escapou, praia pobre. Quem vê uma obra pronta aprende.
+   A IDEIA vem do aperto que a pessoa sentiu: sede em casa, frio de vento, caça que escapou, praia pobre. Quem vê uma obra aprende: depressa se é da própria casa, devagar se ainda está pela metade.
    Medidas em s.tot.ol_*. */
 var ObrasLugar = (() => {
   'use strict';
@@ -34,7 +34,7 @@ var ObrasLugar = (() => {
     // Aperto vira ideia; obra vista vira saber.
     for (const a of s.agents) {
       if (!a.adult || !a.cave) continue; const E = a.apertoLugar ??= {}; for (const k in E) E[k] *= .97; const f = typeof Sede !== 'undefined' && Sede.on(s) ? Sede.fonte(s, a) : 1; if (!f) E.cisterna = (E.cisterna || 0) + .5; if ((a.thermalStress || 0) > .05 && typeof Intemperie !== 'undefined' && Intemperie.vento(s, a.cave.x, a.cave.y) > .45) E.sebe = (E.sebe || 0) + .4; if (a.caçaPerdida) { E.funil = (E.funil || 0) + .6 * a.caçaPerdida; E.fosso = (E.fosso || 0) + .5 * a.caçaPerdida; a.caçaPerdida = 0 } if (a.task?.kind === 'marisco') E.mare = (E.mare || 0) + .5;
-      const sabe = a.sabeLugar ??= new Set(); for (const k in E) if (!sabe.has(k) && E[k] > 1.5 && s.rng() < .012 * min(4, E[k]) * (.4 + (a.strategy?.invent ?? .5))) { sabe.add(k); tally(s, 'ideias') } for (const o of L) if (o.pronta && !sabe.has(o.tipo) && dist(a, o) < 150 && s.rng() < .08) { sabe.add(o.tipo); tally(s, 'aprendeu') } if (sabe.size) for (const o of L) if (o.casa === a.cave) o.sabem.add(a.id);
+      const sabe = a.sabeLugar ??= new Set(); for (const k in E) if (!sabe.has(k) && E[k] > 1.5 && s.rng() < .012 * min(4, E[k]) * (.4 + (a.strategy?.invent ?? .5))) { sabe.add(k); tally(s, 'ideias') } for (const o of L) if (!sabe.has(o.tipo) && dist(a, o) < 150 && s.rng() < (o.casa === a.cave ? .3 : o.pronta ? .08 : .04)) { sabe.add(o.tipo); tally(s, 'aprendeu') } if (sabe.size) for (const o of L) if (o.casa === a.cave) o.sabem.add(a.id);
     }
   }
   const tem = (a, k) => (a.stock[k] || 0) + (a.cave?.stock?.[k] || 0), livre = (s, a) => max(0, s.econ.hand(a) - s.econ.load(a.stock));
