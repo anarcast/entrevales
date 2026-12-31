@@ -22,7 +22,10 @@ const Health = (() => {
     gripe:{name:'gripe',drain:3,work:.7,grow:.32,heal:.38,harm:3,immune:24},
     veneno:{name:'envenenamento',drain:9,work:.35,grow:-.1,heal:.5,harm:12,immune:0},
     vermes:{name:'verminose',drain:1.4,work:.88,grow:.06,heal:.05,harm:.5,immune:0},
-    carencia:{name:'carência alimentar',drain:1,work:.82,grow:.05,heal:.12,harm:1.2,immune:0}
+    carencia:{name:'carência alimentar',drain:1,work:.82,grow:.05,heal:.12,harm:1.2,immune:0},
+    // Das cavernas (riscos.js, #557): raiva quase sempre mata; o mal do pulmão custa fôlego e custa a passar.
+    raiva:{name:'raiva',drain:7,work:.3,grow:.4,heal:.02,harm:20,immune:0},
+    pulmao:{name:'mal do pulmão',drain:1.6,work:.75,grow:.06,heal:.05,harm:1,immune:0}
   };
   const KEYS=Object.keys(DIS);
   // Ingredientes que podem servir de remédio e modos de preparo.
