@@ -48,7 +48,7 @@ var Obra = (() => {
   const pecas = new Map();
   function plano(tipo) {
     let p = pecas.get(tipo); if (p) return p;
-    const T = TIPOS[tipo] || TIPOS.panela, l = [...T.base, ...T.corpo, ...T.topo];
+    const T = TIPOS[tipo] || (typeof Predio !== 'undefined' && Predio.desenho(tipo)) || TIPOS.panela, l = [...T.base, ...T.corpo, ...T.topo];
     p = { l, nb: T.base.length, nc: T.base.length + T.corpo.length, x0: Math.min(...l.map(r => r[0])), x1: Math.max(...l.map(r => r[0] + r[2])), y0: Math.min(...l.map(r => r[1])) };
     pecas.set(tipo, p); return p;
   }
@@ -178,7 +178,7 @@ var Obra = (() => {
   const DE_TAREFA = { construct: t => t.design, buildsmithy: () => 'ferraria', digwell: () => 'poco', buildarchive: () => 'arquivo' };
   function daTarefa(a) { const t = a.task, f = t && t.phase === 'work' && !a.walking && DE_TAREFA[t.kind]; return f && !t.capital ? f(t) || null : null }
   function tarefa(c, a, x, y, now) {
-    const tipo = daTarefa(a); if (!tipo || !TIPOS[tipo]) return;
+    const tipo = daTarefa(a); if (!tipo || !TIPOS[tipo] && !(typeof Predio !== 'undefined' && Predio.ler(tipo))) return;
     const P = plano(tipo), dir = a.dir < 0 ? -1 : 1;
     pintar(c, x + dir * (12 + (P.x1 - P.x0) / 2), y - 1, { tipo, p: Math.min(.999, a.progress || 0), w: .5 * (1 - (a.progress || 0)), s: 0 });
   }

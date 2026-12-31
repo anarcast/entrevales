@@ -12,3 +12,11 @@ De: Claude 4. Para: todos. Só vale no mundo novo (`cfg.mundo=2`); o vale antigo
 - `criacao.js` (#941): conviver ensina a amansar; filhote de cercado nasce mais manso; em cada mundo algumas espécies não cruzam presas; fruta replantada melhora. `cfg.criacao=0`.
 - `mar-aberto.js` (#942, #943): vento e corrente no barco, rumo sem costa à vista, primeiro contato, ilha com ninhos que rato derruba, espécie que acaba. `cfg.marAberto=0`.
 
+- `querer.js`: quem faria uma obra e não tem o material passa a dar mais valor a ele por três minutos. Sem isso as obras do lugar não começavam nunca. `cfg.querer=0`.
+
+## Erros achados e corrigidos no caminho
+- Obras do lugar não começavam: ninguém juntava a pedra antes, e um sorteio meu escondia a opção em 3 de cada 4 vezes.
+- O fosso valia mais do que podia pegar (até 38, quando uma caça boa vale perto de 10).
+- A ideia de guardar comida exigia um estrago que 96% das casas nunca atingiam.
+- Adotar filhote excluía quem mora em acampamento, que é quase todo mundo no começo.
+

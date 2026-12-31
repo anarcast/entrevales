@@ -15,6 +15,10 @@ assert.equal(C.finish(s,a,{kind:'prepareCave',site:c,t:.6}),1);
 S.claim(s,a,c,3);assert.equal(c.claims.size,0);assert.equal(S.owner(s,c),null);assert.equal(C.canSettle(s,a,c),false);
 assert.equal(C.capacity(s,{prof:1},330),6);assert.equal(C.capacity(s,{prof:3},330),14);
 assert.equal(C.cost(s,{w:2,s:1}).w,6);
+const volume=C.caveCapacity(c);c.store={cap:24};assert.equal(C.capacity(s,c,330),volume);
+const silo={type:'silo',done:true,home:c};s.works.push(silo);assert.equal(C.capacity(s,c,330),volume+E.SILO_CAP);
+silo.dead=true;assert.equal(C.capacity(s,c,330),volume);s.works.pop();
+const granary={type:'celeiro',home:c};s.tech.devices.push(granary);assert.equal(C.capacity(s,c,330),volume+30);granary.dead=true;assert.equal(C.capacity(s,c,330),volume);s.tech.devices.pop();delete c.store;
 a.x=c.x+200;a.y=c.y;a.dentro=null;
 for(const x of s.agents)if(x!==b&&Math.hypot(x.x-c.x,x.y-c.y)<=65){x.x=c.x+200;x.dentro=null}
 b.x=c.x;b.y=c.y;b.dentro={caverna:c,nivel:0,desde:s.frame};b.stock=s.econ.bag();
@@ -28,7 +32,12 @@ C.minute(s);assert.equal(C.finish(s,b,{kind:'prepareCave',site:c,t:.6}),1);
 s.frame+=120;C.minute(s);assert.equal(C.finish(s,b,{kind:'prepareCave',site:c,t:.6}),1);
 const prev=b.cave;
 assert.ok(C.settle(s,b,c));assert.equal(b.cave,c);assert.notEqual(prev,c);assert.equal(S.owner(s,c),null);
+// A moradia preparada acumula reivindicação só durante presença posterior, sem título instantâneo.
+s.frame+=120;C.minute(s);assert.ok(c.claims.get(b.id)>0);assert.equal(S.owner(s,c),null);
 S.claim(s,b,c,3);assert.equal(S.owner(s,c).id,b.id);
+// O mesmo alimento tem valor imediato diferente se está fora do alcance físico.
+a.energy=45;a.stock=s.econ.bag();a.cave.stock.f=5;a.x=a.cave.x+200;a.y=a.cave.y;a.dentro=null;
+const distante=s.econ.values(a).f;a.x=a.cave.x;a.y=a.cave.y;const local=s.econ.values(a).f;assert.ok(distante>local);
 console.log('Cena CV-2: visita sem título, retirada livre, preparo e título distintos, capacidade e custo OK');
 a.x=a.cave.x;a.y=a.cave.y;a.dentro=null;a.stock=s.econ.bag();a.cave.stock.f=1;a.pregnant=null;
 const ctx={gain:(k,n)=>n,work:()=>0,travel:()=>0,consider:(t,v)=>choices.push({t,v})};

@@ -38,7 +38,10 @@ var Lugares = (() => {
         break;
       case 'work': {
         const d=typeof Works!=='undefined'?Works.DESIGNS?.[o.type]:null;
-        add('principal',d?.name||o.type||'Obra',0,d?.parts||[],o.consStock);
+        const S=typeof Predio!=='undefined'?Predio.salas(s,o):null;
+        // Vários cômodos (predio.js): o primeiro fica com a chave de sempre; as partes da construção valem para todos.
+        if(S)S.forEach((r,i)=>add(i?'c'+(i+1):'principal','Cômodo '+(i+1),r.andar,d.parts,i?null:o.consStock));
+        else add('principal',d?.name||o.type||'Obra',0,d?.parts||[],o.consStock);
         break;
       }
       case 'smithy':add('principal','Oficina',0,parts('segurar fogo','forjar','fundir'));break;
@@ -153,7 +156,7 @@ var Lugares = (() => {
     for (const p of pontos(s)) {
       if (Math.hypot(p.x - pt.x, p.y - pt.y) > 90) continue;
       if (ato === 'tratar') for (const f of p.fn) if (AJUDA.tratar.includes(f)) { fn.add(f); peso[f] = 1 }
-      if (ap) { const A = Aparelhos.funcoes(s, p.o); for (const f in A) if (AJUDA[ato].includes(f)) { fn.add(f); peso[f] = Math.max(peso[f] || 0, A[f]) } }
+      if (ap) { const A = Aparelhos.funcoes(s, typeof Predio !== 'undefined' ? Predio.sala(s, p.o, ato) : p.o); for (const f in A) if (AJUDA[ato].includes(f)) { fn.add(f); peso[f] = Math.max(peso[f] || 0, A[f]) } }
       if (ato === 'tratar' && ERVAS.some(k => (p.bag[k] || 0) >= .3)) estante = true;
     }
     const deEstante = estante ? .35 * .6 : 0, deFuncoes = .45 * .15 * (ap ? Math.min(3, Object.values(peso).reduce((v, x) => v + x, 0)) : Math.min(3, fn.size));

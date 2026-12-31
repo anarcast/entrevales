@@ -4,7 +4,9 @@
    fiscalização barata, laço médio, grupo pequeno). A cada 3 min soma em s.tot.danoGrupos / danoPropensao o maior dano de cada grupo.
    PROPOSTA (M2): a cada 3 min, para cada grupo, o maior dano gera uma proposta com a chance dada pela propensão (M1). Os adultos votam entre PROIBIR o ato,
    OBRIGAR O REPARO ou não fazer nada; vence quem tiver mais da metade. A regra é do grupo (composta, lida por conduct.js) e cai depois de 20 min sem esse dano.
-   Faltam os remédios cobrar pelo uso e permitir sob condição (verbo may). cfg.livroDanos=0 desliga tudo; cfg.danoRegra=0 só a proposta. */
+   COBRAR: quando o dano vem mais de gente do próprio grupo, o voto também pode pôr um preço no ato, em vez de proibir. O preço é a perda média já vivida.
+   Quem faz fica devendo à vítima no livro das dívidas (paga em mãos, como a reparação) e já conta o preço antes de agir. cfg.danoCobrar=0 tira este remédio.
+   cfg.livroDanos=0 desliga tudo; cfg.danoRegra=0 só a proposta. */
 const Danos=(()=>{
   'use strict';
   const {min,max,hypot}=Math;
@@ -24,9 +26,34 @@ const Danos=(()=>{
   function after(s,a,t,got){
     if(!ACTS.has(t.kind))return;
     const v=victimOf(t);
-    if(v&&v!==a)note(s,t.kind,v,max(got||0,t.kind==='raid'?0:1),a);
+    if(v&&v!==a){note(s,t.kind,v,max(got||0,t.kind==='raid'?0:1),a);if(t.kind!=='raid'||got>0)cobra(s,a,t.kind,v)}
     // Árvore queimada não tem dono: perde quem mora perto.
     if(!v&&t.kind==='burn'&&t.site)for(const b of s.agents)if(b!==a&&b.adult&&b.cave&&hypot(b.cave.x-t.site.x,b.cave.y-t.site.y)<220)note(s,'burn',b,1,a);
+    if(!v&&t.kind==='burn'&&t.site&&taxa(s,a,'burn')){
+      const perto=s.agents.filter(b=>b!==a&&b.adult&&!b.dead&&b.group===a.group&&b.cave&&hypot(b.cave.x-t.site.x,b.cave.y-t.site.y)<220).sort((x,y)=>hypot(x.cave.x-t.site.x,x.cave.y-t.site.y)-hypot(y.cave.x-t.site.x,y.cave.y-t.site.y))[0];
+      if(perto)cobra(s,a,'burn',perto);
+    }
+  }
+  // ---------- Cobrar pelo ato ----------
+  const taxa=(s,a,ato)=>s.danoTaxas&&a.group>=0?s.danoTaxas[a.group+':'+ato]:null;
+  // O preço vale entre os do grupo que o votou. Um dano, uma dívida: se a vítima já pediu reparação por ele, o preço só garante o mínimo.
+  function cobra(s,a,ato,v){
+    const r=taxa(s,a,ato);if(!r||a.dead||v.dead||v.group!==a.group||!s.pol?.blood)return;
+    const t=s.tot??={},b=s.pol.blood.find(b=>b.dano&&!b.done&&b.killer===a.id&&b.victim===v.id&&b.until-s.frame>11*FPM);
+    t.danoCobrado=(t.danoCobrado||0)+1;
+    if(b){b.due=max(b.due,r.taxa);return}
+    s.pol.blood.push({id:++s.pol.serial,killer:a.id,victim:v.id,kin:[v.id],due:r.taxa,paid:0,until:s.frame+12*FPM,group:v.group,kgroup:a.group,dano:'preco'});
+  }
+  // O que o preço pesa em quem pensa em fazer: o que vai pagar em comida, na medida em que costuma cumprir.
+  function preco(s,a,o){
+    if(!ACTS.has(o.kind))return 0;
+    const r=taxa(s,a,o.kind);if(!r)return 0;
+    const v=victimOf(o);if(v?v.group!==a.group||v===a:o.kind!=='burn')return 0;
+    return r.taxa*(a.lastV?.f??.6)*(1-.5*(a.social?.betray||0));
+  }
+  function indexa(s){
+    s.danoTaxas=null;
+    for(const r of s.rules)if(r.taxa>0)(s.danoTaxas??={})[r.scope+':'+r.danoAto]=r;
   }
   // Perda de cada membro com este ato, na janela.
   function losses(s,members,ato){
@@ -62,9 +89,10 @@ const Danos=(()=>{
     return {verb:'do',act:'compensate',tgt:{type:'any'},cond:ato==='burn'?{type:'fire'}:{type:'attacked',of:'group'},window:6};
   }
   // Cada um pesa o que sofreu, o que fez e o laço com quem causou: a vítima quer proibir, mas quem gosta do autor prefere o reparo; quem praticou, reparar ou nada.
-  function vote(s,members,ato){
+  function vote(s,members,ato,dentro){
     const placar={proibir:0,reparar:0,nada:0},exc=EXCECAO[ato];
     if(exc)placar.condicao=0;
+    const cobrar=dentro&&s.cfg.danoCobrar!==0;if(cobrar)placar.cobrar=0; // só se cobra de quem está sob a regra
     const l=losses(s,members,ato);
     members.forEach((a,i)=>{
       const sofreu=l[i]>0?1:0, fez=(s.danos||[]).some(d=>d.ato===ato&&d.autor===a.id)?1:0;
@@ -73,6 +101,8 @@ const Danos=(()=>{
       const nota={proibir:.45+.55*sofreu-.7*fez-.5*laco+.35*s.rng(), reparar:.45+.3*sofreu+.1*fez+.35*s.rng(), nada:.75-.55*sofreu+.35*fez+.35*s.rng()};
       // Proibir com exceção: agrada a quem pode vir a precisar dela (quem pratica, quem tem pouca energia) sem deixar a vítima sem nada.
       if(exc)nota.condicao=.4+.35*sofreu+.2*fez+.4*clamp((60-a.energy)/40)-.2*laco+.35*s.rng();
+      // Cobrar: a vítima recebe, e quem praticou ou gosta de quem praticou não fica proibido.
+      if(cobrar)nota.cobrar=.45+.3*sofreu+.2*fez+.1*laco+.35*s.rng();
       placar[Object.keys(nota).sort((x,y)=>nota[y]-nota[x])[0]]++;
     });
     const [remedio,n]=Object.entries(placar).sort((x,y)=>y[1]-x[1])[0];
@@ -82,16 +112,20 @@ const Danos=(()=>{
     const key=g.id+':'+ato,t=s.tot??={};
     if(s.rules.some(r=>r.danoKey===key))return;
     t.danoPropostas=(t.danoPropostas||0)+1;
-    const remedio=vote(s,members,ato);
+    const ids=new Set(members.map(a=>a.id)),meus=(s.danos||[]).filter(d=>d.ato===ato&&ids.has(d.vitima)),dentro=meus.filter(d=>ids.has(d.autor)).length*2>=meus.length;
+    const remedio=vote(s,members,ato,dentro);
     if(!remedio){t.danoRejeitadas=(t.danoRejeitadas||0)+1;return}
-    const ids=new Set(members.map(a=>a.id)),meus=(s.danos||[]).filter(d=>d.ato===ato&&ids.has(d.vitima));
-    const clause=clauseFor(remedio,ato,meus.filter(d=>ids.has(d.autor)).length*2>=meus.length);
+    const clause=clauseFor(remedio,ato,dentro),taxa=remedio==='cobrar'?max(.3,min(3,meus.reduce((v,d)=>v+d.valor,0)/meus.length)):0;
     const exc=remedio==='condicao'?EXCECAO[ato]:null;
+<<<<<<< HEAD
     const label=TEXTO[ato]?TEXTO[ato][remedio]:(remedio!=='reparar'?'Não '+NOME[ato]+(clause.tgt.type==='ingroup'?' gente do grupo':clause.tgt.type==='outsider'?' gente de fora':'')+(exc?', '+exc.texto:''):'Reparar o dano quando alguém '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir'));
+=======
+    const label=taxa?'Quem '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir')+' gente do grupo paga '+taxa.toFixed(1).replace('.',',')+' de comida à vítima':(remedio!=='reparar'?'Não '+NOME[ato]+(clause.tgt.type==='ingroup'?' gente do grupo':clause.tgt.type==='outsider'?' gente de fora':'')+(exc?', '+exc.texto:''):'Reparar o dano quando alguém '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir'));
+>>>>>>> ia/claude4/corpo
     const sig='dano-'+remedio+'-'+ato+'-'+clause.tgt.type;
     (s.composedDefs??={})[sig]??={clause,label};
     const r=Social.register(s,'composed',0,true,{scope:g.id,clause,label,danoKey:key,danoAto:ato,visto:s.frame});
-    r.opinion=.6;
+    r.opinion=.6;if(taxa){r.taxa=taxa;indexa(s)}
     if(exc){const may={verb:'may',act:ato,tgt:clause.tgt,cond:exc.cond};(s.composedDefs??={})[sig+'-exc']??={clause:may,label:'Pode '+NOME[ato]+', '+exc.texto.replace('salvo ','')};
       const m=Social.register(s,'composed',0,true,{scope:g.id,clause:may,label:'Exceção: '+exc.texto.replace('salvo ','pode '),danoKey:key+':exc',danoAto:ato,visto:s.frame});m.opinion=.6}
     t['danoRegra_'+remedio]=(t['danoRegra_'+remedio]||0)+1;
@@ -108,7 +142,7 @@ const Danos=(()=>{
   }
   function minute(s){
     if(!on(s))return;
-    expire(s);
+    expire(s);indexa(s);
     if(!s.danos)return;
     const since=s.frame-JANELA*FPM;
     s.danos=s.danos.filter(d=>d.f>=since);
@@ -124,6 +158,6 @@ const Danos=(()=>{
       if(s.cfg.danoRegra!==0&&members.length>1&&s.rng()<p)propose(s,g,members,maior[0]);
     }
   }
-  return {note,after,propensao,minute};
+  return {note,after,propensao,preco,minute};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Danos',ordem:271,mod:Danos});

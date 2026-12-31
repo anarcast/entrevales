@@ -24,7 +24,7 @@ var LugarFim = (() => {
   // ---------- contar o uso ----------
   // Alguém fez um ato num ponto, com ou para outras pessoas. Devolve o lugar.
   function fez(s, a, ato, p, com = []) {
-    if (!on(s)) return null; const o = perto(s, p); if (!o) return null; const k = chave(o); let L = livro(s).get(k); if (!L) livro(s).set(k, L = { k, o, usos: {}, fim: null, segundo: null, nomes: {} });
+    if (!on(s)) return null; let o = perto(s, p); if (!o) return null; if (typeof Predio !== 'undefined') o = Predio.sala(s, o, ato); const k = chave(o); let L = livro(s).get(k); if (!L) livro(s).set(k, L = { k, o, usos: {}, fim: null, segundo: null, nomes: {} });
     const U = L.usos[ato] ??= new Map(); for (const b of [a, ...com]) if (b && !b.dead) U.set(b.id, { t: s.frame, faz: b === a || !!U.get(b.id)?.faz && s.frame - U.get(b.id).t < JANELA }); if (ato === 'tratar') { L.curou = { t: s.frame, por: a.id }; for (const b of com) { b.curadoEm = { t: s.frame, k }; const x = b.lugares?.get(k + '|tratar'); if (x && b.task?.kind !== 'procuracura') { x.foi++; x.deu++ } else if (!x) (L.tratados ??= new Map()).set(b.id, (L.tratados.get(b.id) || 0) + 1) } }
     return L;
   }
@@ -97,8 +97,8 @@ var LugarFim = (() => {
   const label = (s, a, t) => ['Procurando cura em ' + (a.lugares?.get(t.lugar + '|tratar')?.nome || 'um lugar'), 'rest'];
   // ---------- mostrar ----------
   const ORIGEM = { uso: 'pegou pelo uso', dono: 'quem disse foi o dono', acordo: 'foi combinado', ordem: 'foi ordem' };
-  function ler(s, o) { if (!on(s)) return null; const L = livro(s).get(chave(o)); if (!L?.fim) return null; const sabem = s.agents.filter(a => !a.dead && a.lugares?.has(L.k + '|' + L.fim.ato)); return { fim: L.fim, segundo: L.segundo, usam: gente(s, L, L.fim.ato).length, sabem: sabem.length, nomes: [...new Set(sabem.map(a => a.lugares.get(L.k + '|' + L.fim.ato).nome))] } }
-  function texto(s, o) { const x = ler(s, o); if (!x) return on(s) ? 'Ninguém disse para que serve.' : ''; const q = x.fim.por != null ? s.all[x.fim.por]?.name : null; return 'Serve para ' + ATO[x.fim.ato].diz + ' (' + ORIGEM[x.fim.origem] + (q ? ', ' + q : '') + ')' + (x.segundo ? '; também se tolera ' + ATO[x.segundo.ato].diz : '') + '. ' + (x.sabem === 1 ? '1 pessoa sabe' : x.sabem + ' pessoas sabem') + (x.nomes.length ? '; chamam de ' + x.nomes.slice(0, 4).map(n => '"' + n + '"').join(', ') : '') + '.' }
+  function ler(s, o) { if (!on(s)) return null; const S = typeof Predio !== 'undefined' ? Predio.salas(s, o) : null; if (S) return S.map(r => ler(s, r)).find(x => x) || null; const L = livro(s).get(chave(o)); if (!L?.fim) return null; const sabem = s.agents.filter(a => !a.dead && a.lugares?.has(L.k + '|' + L.fim.ato)); return { fim: L.fim, segundo: L.segundo, usam: gente(s, L, L.fim.ato).length, sabem: sabem.length, nomes: [...new Set(sabem.map(a => a.lugares.get(L.k + '|' + L.fim.ato).nome))] } }
+  function texto(s, o) { const S = typeof Predio !== 'undefined' ? Predio.salas(s, o) : null; if (S && S.some(r => ler(s, r))) return S.map((r, i) => ler(s, r) ? Predio.nomeSala(o, i) + ': ' + texto(s, r) : '').filter(Boolean).join(' '); const x = ler(s, o); if (!x) return on(s) ? 'Ninguém disse para que serve.' : ''; const q = x.fim.por != null ? s.all[x.fim.por]?.name : null; return 'Serve para ' + ATO[x.fim.ato].diz + ' (' + ORIGEM[x.fim.origem] + (q ? ', ' + q : '') + ')' + (x.segundo ? '; também se tolera ' + ATO[x.segundo.ato].diz : '') + '. ' + (x.sabem === 1 ? '1 pessoa sabe' : x.sabem + ' pessoas sabem') + (x.nomes.length ? '; chamam de ' + x.nomes.slice(0, 4).map(n => '"' + n + '"').join(', ') : '') + '.' }
   function summary(s) { const o = {}; for (const k in s.tot || {}) if (k.startsWith('fim_')) o[k.slice(4)] = +s.tot[k].toFixed(2); o.agora = [...livro(s).values()].filter(L => L.fim).length; return o }
   return { on, KINDS, ATO, fez, revisa, minute, every10, meet, options, finish, label, chance, sabe, ler, texto, chave, quer, summary };
 })();

@@ -3,11 +3,11 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{spa
 const {engineSource}=require('../../deploy/engine-source');
 const seeds=['rio','campo','terra','a1','a2','a3','a4','a5'];
 const minutes=12;
-function single(seed,enabled,file,phase2=false){
+function single(seed,enabled,file,mode='fase1'){
   const scope={console,Math,Map,Set,Date,Uint8Array,Float32Array,Float64Array,Int32Array,ArrayBuffer,Blob,URL,TextEncoder,TextDecoder};
   vm.createContext(scope);vm.runInContext(engineSource()+'\n;globalThis.e={World,Economy};',scope);
   const {World,Economy:E}=scope.e;
-  const cfg={...E.defaults(),seed,population:24,mapSize:1,funds:4,armasDistancia:phase2?1:enabled,armasCorpo:phase2?enabled:0};
+  const cfg={...E.defaults(),seed,population:24,mapSize:1,funds:4,armasDistancia:mode==='fase1'?enabled:1,armasCorpo:mode==='fase2'?enabled:mode==='mira'?1:0,miraMovimento:mode.startsWith('mira')?enabled:0};
   const s=E.create(cfg,World.make(cfg),World.random(seed+'sim'));E.bind(s);
   const initial={bow:0,dart:0};
   // Mesma dotação física e de munição nos dois braços, via contabilidade real.
@@ -31,21 +31,21 @@ function single(seed,enabled,file,phase2=false){
     const made=tot['municaoFabricada_'+k]||0,lost=tot['municaoPerdida_'+k]||0;
     ammo[k]={initial:initial[k],made,lost,remaining,flying,piles,residual:initial[k]+made-lost-remaining-flying-piles};
   }
-  const result={seed,enabled,phase2,minutes:s.tick,meat,hunts,kills,deaths,series,errMax,ammo,shots:tot.tiros||0,hits:tot.tirosAcertos||0,distance:Object.fromEntries(Object.entries(tot).filter(([k])=>/^tiros(?:Acertos)?Dist_/.test(k)))};
+  const result={seed,enabled,mode,minutes:s.tick,meat,hunts,kills,deaths,series,errMax,ammo,shots:tot.tiros||0,hits:tot.tirosAcertos||0,distance:Object.fromEntries(Object.entries(tot).filter(([k])=>/^tiros(?:Acertos)?Dist_/.test(k)))};
   fs.writeFileSync(file,JSON.stringify(result,null,2));
   console.log(seed,enabled?'distancia':'base',s.tick+'min','carne='+meat.toFixed(2),'tiros='+result.shots,'err='+errMax.toExponential(2),'ammo='+ammo.bow.residual+'/'+ammo.dart.residual);
 }
-async function main(dir,phase2){
+async function main(dir,mode){
   fs.mkdirSync(dir,{recursive:true});
   for(const seed of seeds)await Promise.all([0,1].map(enabled=>{
     const file=path.join(dir,seed+'-'+enabled+'.json');
     if(fs.existsSync(file))return Promise.resolve();
     return new Promise((resolve,reject)=>{
-      const child=spawn(process.execPath,[__filename,'single',seed,String(enabled),file,phase2?'fase2':'fase1'],{stdio:'inherit'});
+      const child=spawn(process.execPath,[__filename,'single',seed,String(enabled),file,mode],{stdio:'inherit'});
       child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(Error(seed+' '+enabled+' código '+code)));
     });
   }));
 }
-if(process.argv[2]==='single')single(process.argv[3],Number(process.argv[4]),process.argv[5],process.argv[6]==='fase2');
-else if(process.argv[2])main(process.argv[2],process.argv[3]==='fase2').catch(e=>{console.error(e);process.exitCode=1});
+if(process.argv[2]==='single')single(process.argv[3],Number(process.argv[4]),process.argv[5],process.argv[6]||'fase1');
+else if(process.argv[2])main(process.argv[2],process.argv[3]||'fase1').catch(e=>{console.error(e);process.exitCode=1});
 else throw Error('Uso: node ensaios/scripts/bateria-armas-distancia.cjs <pasta>');
