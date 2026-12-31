@@ -39,7 +39,7 @@ var MapaFundo = (() => {
       const d = dist(a, o); if (d > VE || o.stock < .08 || o.regrow > 0 || o.removed) continue; const e = R[r] ??= { n: 0, x: o.x, y: o.y, m: 0 }; e.n += o.stock; if (o.stock > e.m) { e.m = o.stock; e.x = o.x; e.y = o.y }
     }
     const H = {}; for (const r in R) { const q = nivel(R[r].n); if (q) H[r] = { q, x: Math.round(R[r].x), y: Math.round(R[r].y) } }
-    if (Math.abs(a.x - W.river(a.y)) < VE) H.agua = { q: 2, x: Math.round(a.x), y: Math.round(a.y) };
+    if (W.distRio(a.x, a.y) < VE) H.agua = { q: 2, x: Math.round(a.x), y: Math.round(a.y) };
     const c = W.cellAt(a.x, a.y); if (c?.arable && c.fert > .55) H.solo = { q: c.fert > .8 ? 2 : 1, x: c.x, y: c.y };
     const velho = a.vistos?.get(b0), r = { b: b0, f: s.frame, autor: a.id, via: a.id, h: 0, R: H, quem: quem || s.agents.filter(p => p !== a && !p.dead && p.adult && p.fund === a.fund && dist(p, a) < VE).slice(0, 4).map(p => p.id) };
     if (velho && velho.via !== a.id && idade(s, velho) <= 10) confere(s, a, velho, H);

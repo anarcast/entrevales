@@ -284,7 +284,7 @@ const Nature = (() => {
         let imm = d.allee ? 0 : .0015 * growth;
         if (d.allee && d.water === 'rio') {
           let nb = 0;
-          for (const e of world.deposits) if (e !== d && e.res === 'p' && e.water === 'rio' && Math.abs(e.y - d.y) < 520 && e.stock > e.max * .3) nb++;
+          for (const e of world.deposits) if (e !== d && e.res === 'p' && e.water === 'rio' && (world.aoLongo ? world.aoLongo(e, d) : Math.abs(e.y - d.y)) < 520 && e.stock > e.max * .3) nb++;
           imm = .0012 * growth * Math.min(3, nb);
         }
         d.stock = Math.max(0, Math.min(d.max, d.stock + d.max * (g + imm) * dtMin));
