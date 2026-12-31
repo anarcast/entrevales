@@ -23,6 +23,7 @@ const Conduct = (() => {
     build:'construir',pave:'calçar caminhos',fund:'retirar do fundo',feast:'oferecer banquete',ritual:'comparecer às oferendas',
     extinguish:'apagar incêndios',market:'ir ao mercado',fence:'cercar',tame:'domesticar',collect:'recolher armadilhas',install:'instalar armadilhas',formPact:'buscar pactos',
     craft:'fabricar',cook:'cozinhar',repair:'consertar',process:'beneficiar materiais',fertilize:'adubar',compost:'compostar',contribute:'contribuir com obras',
+    cavePickup:'pegar o que está guardado em caverna',settle:'tomar vaga em caverna',mineCave:'minerar em caverna',tampar:'tampar caverna',cavar:'desobstruir caverna',
     treat:'tratar doentes',rest:'descansar',redistribute:'redistribuir do fundo',attend:'ir a banquetes',repay:'retribuir banquetes',construct:'construir obras'
   };
   // Universalização (SPEC §18.4): toda tarefa que algum módulo cria (o `kind` da opção) pode ser sujeito de uma cláusula de conduta.
@@ -117,15 +118,25 @@ const Conduct = (() => {
     burndry:{label:'Atear fogo mesmo em tempo de seca',c:{verb:'do',act:'burn',tgt:{type:'any'},cond:{join:'all',items:[{f:'seca',cmp:'>',v:.6}]}}},
     brawl:{label:'Brigar perto do lugar das trocas',c:{verb:'do',act:'assault',tgt:{type:'any'},cond:{type:'always',join:'all',items:[{f:'distancia',arg:'fundo',cmp:'<',v:160}]}}}
   };
+  // Acordos sobre caverna (CV-3, Issue #553; SPEC cavernas 3.4): 'others' é a caverna que outra pessoa reivindica. Nenhuma vale de partida.
+  for(const [p,m,act,tipo,np,mp] of [
+    ['nocavetake','cavetake','cavePickup','others','Não pegar o que outro guardou na caverna','Pegar o que outro guardou na caverna'],
+    ['nocavesettle','cavesettle','settle','others','Não tomar vaga na caverna de outro','Tomar vaga na caverna de outro'],
+    ['nocaveseal','caveseal','tampar','any','Não tampar caverna','Tampar caverna'],
+    ['nocavemine','cavemine','mineCave','others','Não minerar na caverna de outro','Minerar na caverna de outro']]){
+    NORMS[p]={label:np,c:{verb:'not',act,tgt:{type:tipo},cond:{type:'always'}}};NORMS[m]={label:mp,c:{verb:'do',act,tgt:{type:tipo},cond:{type:'always'}}};
+  }
+  NORMS.caveunblock={label:'Desobstruir a caverna que foi tampada',c:{verb:'do',act:'cavar',tgt:{type:'any'},cond:{type:'always'}}};
   // Cada proibição (ou regra de recusa) e a obrigação que faz o contrário. Vale para normas e para pactos (veja designs).
   // Os espelhos que não são cláusulas de conduta (trespass, open, exogamy, pardon, teach) têm efeito próprio em social.js e polity.js.
   const MIRROR={
     noassault:'assaultKin',peace:'assaultKin',nosteal:'raidKin',nooutgroupraid:'raidOutsiders',nooutgroupassault:'fightOutsiders',nofundraid:'fundraid',
     lowfish:'fishlow',quota:'drain',nofire:'setfire',market:'brawl',respect:'trespass',exclusive:'open',endogamy:'exogamy',boycott:'pardon',secret:'teach',
-    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull',noburnkin:'burnkin',noburndry:'burndry',nounattended:'unattended',nostoneless:'stoneless'
+    noclaimself:'claimself',nogclaim:'gclaim',grespect:'guse',noflagpull:'flagpull',noburnkin:'burnkin',noburndry:'burndry',nounattended:'unattended',nostoneless:'stoneless',
+    nocavetake:'cavetake',nocavesettle:'cavesettle',nocaveseal:'caveseal',nocavemine:'cavemine'
   };
-  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl','burnkin','burndry','unattended','stoneless'];
-  for(const k of PRACTICE)if(typeof Social!=='undefined'&&!Social.RULES[k])Social.RULES[k]={label:()=>NORMS[k].label};
+  const PRACTICE=['assaultKin','raidKin','fundraid','fishlow','drain','setfire','brawl','burnkin','burndry','unattended','stoneless','cavetake','cavesettle','caveseal','cavemine'];
+  for(const k of [...PRACTICE,'nocavetake','nocavesettle','nocaveseal','nocavemine','caveunblock'])if(typeof Social!=='undefined'&&!Social.RULES[k])Social.RULES[k]={label:()=>NORMS[k].label};
   // ---------- Notícias ----------
   // ADICO de 7 campos (SPEC §10): Attribute=actorRole, Deontic=verb, aIm=act, Condition=cond, Or else=orElse, mais proof (como a quebra se prova) e excuse
   // (força maior). Cláusula sem esses campos se comporta como antes. cfg.adico=0 desliga; cfg.adicoExcuse=1 (padrão 0) deriva a escusa de fome para
@@ -252,6 +263,7 @@ const Conduct = (() => {
     const oid=ownerId(s,site),ow=oid!=null?s.all[oid]:null;
     switch(t.type){
       case 'agent':return oid===t.id;
+      case 'others':return !!ow&&ow!==a;
       case 'group':return (ow&&ow.group===t.id)||(site?.kind==='fund'&&site.group===t.id);
       case 'obj':return site&&site.uid===t.uid;
       case 'area':{const o=s.objects.get(t.uid);return o&&site&&dist(o,site)<(t.r||120)}
