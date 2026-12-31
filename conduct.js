@@ -320,8 +320,8 @@ const Conduct = (() => {
       const n=normOf(r);if(!n||!Social.applies(r,a))continue;
       if(n.c.verb==='may'){pode.push(r.cond?{...n.c,cond:r.cond}:n.c);continue} // permissão: não é dever, só abre exceção à proibição
       if(typeof Faccoes!=='undefined'&&Faccoes.overruled(s,a,r))continue;
-      // Pressão social mais o peso interno da norma (culpa, vergonha), que existe mesmo sem ninguém olhando.
-      out.push({c:r.cond?{...n.c,cond:r.cond}:n.c,ctx:{rule:r},stake:(s.cfg.pressure*(.25+.6*(r.opinion??.55))+(typeof Regras!=='undefined'?Regras.guilt(s,a,r):0))*(typeof Regras!=='undefined'?Regras.conditional(s,a):1)});
+      // Pressão social, na medida em que a pessoa tem a regra por real (#579), mais o peso interno da norma (culpa, vergonha), que existe mesmo sem ninguém olhando.
+      out.push({c:r.cond?{...n.c,cond:r.cond}:n.c,ctx:{rule:r},stake:(s.cfg.pressure*(.25+.6*(r.opinion??.55))*(typeof Reify!=='undefined'?Reify.peso(s,a,r):1)+(typeof Regras!=='undefined'?Regras.guilt(s,a,r):0))*(typeof Regras!=='undefined'?Regras.conditional(s,a):1)});
     }
     // Exceção (may): enquanto a condição vale, a proibição do mesmo ato não se aplica a quem decide.
     if(pode.length)return out.filter(it=>!(it.ctx.rule&&it.c.verb==='not'&&pode.some(m=>m.act===it.c.act&&condActive(s,a,m,it.ctx))));

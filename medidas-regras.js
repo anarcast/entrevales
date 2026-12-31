@@ -12,7 +12,7 @@ var MedidasRegras = (() => {
   const estado = new WeakMap();
   const dado = s => { let d = estado.get(s); if (!d) estado.set(s, d = { historia: new Map(), regras: new Map(), espera: new Map(), nasceu: new Map() }); return d };
   const membros = (s, g) => s.agents.filter(a => !a.dead && a.adult && a.group === g);
-  const aprova = (a, r) => (a.instBelief?.['rule:' + r.kind]?.s || 0) >= .5;
+  const aprova = (a, r, s) => (a.instBelief?.[typeof Reify !== 'undefined' ? Reify.chaveRegra(s, r) : 'rule:' + r.kind]?.s || 0) >= .5;
   function gini(v) {
     const x = [...v].sort((a, b) => a - b), n = x.length, t = x.reduce((a, b) => a + b, 0);
     return n && t > 0 ? x.reduce((soma, y, i) => soma + (2 * i - n + 1) * y, 0) / (n * t) : 0;
@@ -38,11 +38,11 @@ var MedidasRegras = (() => {
       let espera = 0;
       for (const a of m) {
         const perto = m.filter(b => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < PERTO), k = a.id + ':' + r.kind;
-        const antes = d.espera.get(k) ?? 0, visto = perto.length ? perto.filter(b => aprova(b, r)).length / perto.length : antes;
+        const antes = d.espera.get(k) ?? 0, visto = perto.length ? perto.filter(b => aprova(b, r, s)).length / perto.length : antes;
         const e = .8 * antes + .2 * visto; d.espera.set(k, e); espera += e;
         if (d.nasceu.get(a.id) > R.desde) R.jovens.add(a.id);
       }
-      R.apoio = m.filter(a => aprova(a, r)).length / m.length; R.espera = espera / m.length;
+      R.apoio = m.filter(a => aprova(a, r, s)).length / m.length; R.espera = espera / m.length;
       if (agora - R.desde >= 5 && R.apoio < .35 && R.espera > .5) R.semApoio++;
     }
   }
