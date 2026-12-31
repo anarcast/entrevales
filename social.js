@@ -2441,11 +2441,12 @@ const Social = (() => {
           if(job.guard)plan.guards.push({obj:job.guard,frac:job.frac,pledge:pl,against:job.against});
           else add(job.to,job.goods,pl,job.flow,job.src||'stock');
         }else{
-          tally(s,a,false,null);if(!p.misunderstood)observe(s,partner,a.id,false,1);
-          s.acc.violations++;Polity.offense(s,a,partner,a);
-          grudge(partner,a.id,.5);
+          tally(s,a,false,null);const hid=typeof Acompanha!=='undefined'&&Acompanha.oculta(s,p,side,c,a,partner);
+          if(!hid&&!p.misunderstood)observe(s,partner,a.id,false,1);
+          s.acc.violations++;if(!hid)Polity.offense(s,a,partner,a);
+          if(!hid)grudge(partner,a.id,.5);
           if(!p.misses)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' rompeu a promessa '+(isIndividual(p)?'a '+partner.name:'do acordo entre '+sideName(s,p,'a')+' e '+sideName(s,p,'b'))+'.'});
-          settleClause(p,side,c,a.id,false);if(typeof Tecnicas!=='undefined')Tecnicas.aperto(s,repOf(s,p,side==='a'?'b':'a'),'calote');
+          if(!hid){settleClause(p,side,c,a.id,false);if(typeof Tecnicas!=='undefined')Tecnicas.aperto(s,repOf(s,p,side==='a'?'b':'a'),'calote')}
         }
       }
     }
@@ -2559,7 +2560,8 @@ const Social = (() => {
     tally(s,a,ok,pl.rule||null);
     if(pl.pact){
       const p=pl.pact,partner=repOf(s,p,pl.side==='a'?'b':'a');
-      settleClause(p,pl.side,pl.clause,a.id,ok);if(!ok&&typeof Tecnicas!=='undefined')Tecnicas.aperto(s,partner,'calote');
+      const hid=!ok&&typeof Acompanha!=='undefined'&&Acompanha.oculta(s,p,pl.side,pl.clause,a,partner);
+      if(!hid){settleClause(p,pl.side,pl.clause,a.id,ok);if(!ok&&typeof Tecnicas!=='undefined')Tecnicas.aperto(s,partner,'calote')}
       if(ok){
         p.last[pl.side]=s.frame;
         if(partner){observe(s,partner,a.id,true,.8);tie(a,partner,isIndividual(p)?.2:.05)}
@@ -2567,7 +2569,7 @@ const Social = (() => {
         const key=c.verb==='give'?(c.to!=null||p.kind==='tribute'||p.kind==='vassal'?'tribute':'give:'+c.res):c.verb==='share'?'rent':c.verb==='deposit'?'deposit:'+c.res:
           c.verb==='protect'?(s.objects.get(c.obj)?.kind==='fund'?'guard':null):c.verb==='aid'?'aid':c.verb==='report'?'report':c.verb==='care'?'care':null;
         if(key)record(s,a,key,c.frac);
-      }else if(partner&&!p.misunderstood)observe(s,partner,a.id,false,1);
+      }else if(partner&&!p.misunderstood&&!hid)observe(s,partner,a.id,false,1);
     }else if(ok&&pl.key)record(s,a,pl.key,pl.frac);
   }
   function delivered(s,a,p,n){
