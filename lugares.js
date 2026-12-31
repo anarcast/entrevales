@@ -123,5 +123,35 @@ var Lugares = (() => {
     }
     return html+'</section>';
   }
-  return {on,objects,ficha,list,resolve,painel,comodos,dono:ownership};
+  // CO-3 (#768, parte tratar): o lugar encurta o passo pelas partes do SPEC 28.1, nunca por um bônus de nome. Para tratar um doente:
+  //   BUSCAR (.35 do tempo): cai a 40% se há erva numa estante no lugar (a menos de 90 px do doente);
+  //   FAZER (.45): cada função que ajuda no lugar (conduzir água, deitar, segurar fogo, conter, medir, clarear, separar; no máximo 3) tira 15% dessa parte;
+  //   PREPARAR e REFAZER (.2) não mudam. Sem função nem estante por perto o fator é 1 (tempo de hoje); o piso é .59 (um passo nunca some, 28.4).
+  // Lê só os cômodos já fichados (nada de nome de prédio). cfg.lugarPasso=0 desliga. Forjar e anotar ainda não entram.
+  const AJUDA = { tratar: ['conduzir água', 'deitar', 'segurar fogo', 'conter', 'medir', 'clarear', 'separar'] };
+  const ERVAS = ['z', 'i', 'l', 'q', 'u', 'v', 't', 'n', 'f', 'j', 'fl'];
+  const memo = new WeakMap();
+  function pontos(s) {
+    const c = memo.get(s); if (c && s.frame - c.f < 240) return c.l;
+    const l = [];
+    for (const o of objects(s)) {
+      const x = o.x ?? o.a?.x, y = o.y ?? o.a?.y; if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const rs = comodos(s, o).filter(r => r.ativo); if (!rs.length) continue;
+      const fn = new Set(), bag = {};
+      for (const r of rs) { for (const p of r.funcoes) fn.add(p[0]); if (r.estante) for (const k in r.estante) bag[k] = (bag[k] || 0) + (r.estante[k] || 0) }
+      l.push({ x, y, fn, bag });
+    }
+    memo.set(s, { f: s.frame, l }); return l;
+  }
+  function passo(s, a, ato, pt) {
+    if (!on(s) || s.cfg.lugarPasso === 0 || ato !== 'tratar' || !pt) return 1;
+    const fn = new Set(); let estante = false;
+    for (const p of pontos(s)) {
+      if (Math.hypot(p.x - pt.x, p.y - pt.y) > 90) continue;
+      for (const f of p.fn) if (AJUDA.tratar.includes(f)) fn.add(f);
+      if (ERVAS.some(k => (p.bag[k] || 0) >= .3)) estante = true;
+    }
+    return 1 - (estante ? .35 * .6 : 0) - .45 * .15 * Math.min(3, fn.size);
+  }
+  return {on,objects,ficha,list,resolve,painel,comodos,dono:ownership,passo};
 })();

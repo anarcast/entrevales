@@ -262,8 +262,9 @@ const Health = (() => {
       if(!best)continue;
       const cost=best.ings.reduce((v,k)=>v+.3*(ctx.V[k]||.1),0);
       // O que se ganha ao curar: a energia e o risco de morte que a doença custaria.
-      const value=w*(.8+4*sev)*(.45+max(0,bv))*(1+.3*(a.cul?.[3]||0))-cost-ctx.work(METHODS[best.method].t)-ctx.travel(b)*.5;
-      ctx.consider({kind:'treat',site:b,patient:b,ill:d,ings:best.ings,method:best.method,sig:best.sig,t:METHODS[best.method].t,aim:{x:b.x,y:b.y}},value);
+      const fL=typeof Lugares!=='undefined'?Lugares.passo(s,a,'tratar',b):1,tt=METHODS[best.method].t*fL;
+      const value=w*(.8+4*sev)*(.45+max(0,bv))*(1+.3*(a.cul?.[3]||0))-cost-ctx.work(tt)-ctx.travel(b)*.5;
+      ctx.consider({kind:'treat',site:b,patient:b,ill:d,ings:best.ings,method:best.method,sig:best.sig,t:tt,lugarF:fL,aim:{x:b.x,y:b.y}},value);
     }
   }
   const KINDS=new Set(['treat']);
@@ -283,6 +284,7 @@ const Health = (() => {
     if(e<0)b.ills[t.ill]=clamp(b.ills[t.ill]-e*.2);
     if(tox>.55)expose(s,b,'veneno',(tox-.55)*1.5);
     b.lastTreat={frame:s.frame,ill:t.ill,sig:t.sig,before:b.ills[t.ill],healer:a.id,watchers:s.agents.filter(c=>c!==a&&c!==b&&dist(c,b)<70).map(c=>c.id)};
+    if(t.lugarF<1){const T=s.tot??={};T.lugarTratarAbreviado=(T.lugarTratarAbreviado||0)+1;T.lugarTratarPoupado=(T.lugarTratarPoupado||0)+t.t*(1/t.lugarF-1)}
     a.exp.cura=(a.exp.cura||0)+.3;H.treated++;s.acc.treatments=(s.acc.treatments||0)+1;
     (H.uses??={})[t.sig]=(H.uses[t.sig]||0)+1;
     a.detail=(b===a?'Tratou-se':'Tratou '+b.name)+' com '+readable(s,t.ings,t.method)+'.';
