@@ -35,6 +35,7 @@ const MoinhoTempo = (() => {
   function used(s, w, a, out, n) {
     if (!on(s)) return;
     setup(w); w.corte = max(0, w.corte - .02 * n); w.giroA += n;
+    if(typeof ContaHoras!=='undefined')ContaHoras.capitalUse(s,a,w,'obra',w.type);
     const c = cut(s, w, a); if (c) tally(s, 'moinhoMoleiroGanho', s.econ.give(a, s.all[w.moleiro], out, n * c));
   }
   function breakDown(s, w, why) { w.quebrado = why; tally(s, 'moinhoQuebra'); tally(s, 'moinhoQuebra_' + why); s.emit('destroy', null, why === 'cheia' ? 'A cheia quebrou a roda do moinho.' : 'A madeira do moinho apodreceu e a roda parou.', 1, w.x, w.y); }
@@ -46,7 +47,8 @@ const MoinhoTempo = (() => {
       if (!runs(s, w)) tally(s, 'moinhoParado'); else w.giro = .9 * w.giro + .1 * w.giroA;
       w.giroA = 0;
       if (w.quebrado) continue;
-      w.madeira = max(0, w.madeira - .002 * (1 + (s.climate ? Climate.regionAt(s, w.x, w.y).rain : .5)));
+      const antesConta=w.madeira; w.madeira = max(0, w.madeira - .002 * (1 + (s.climate ? Climate.regionAt(s, w.x, w.y).rain : .5)));
+      if(typeof ContaHoras!=='undefined')ContaHoras.capitalWear(s,w,antesConta-w.madeira);
       if (w.madeira < .1) breakDown(s, w, 'podre');
       else if (s.climate?.flood && s.rng() < .05 * (tended(s, w) ? .35 : 1) * (1.4 - w.madeira)) breakDown(s, w, 'cheia');
     }
@@ -83,7 +85,7 @@ const MoinhoTempo = (() => {
     setup(w);
     if (t.kind === 'repararmoinho') {
       if (own(a, 'w') < WOOD || !w.quebrado && w.madeira >= .35) return 0;
-      s.acc.input.w += s.econ.use(a, 'w', WOOD); w.madeira = 1; const was = w.quebrado; w.quebrado = null; tally(s, 'moinhoReparo');
+      s.acc.input.w += s.econ.use(a, 'w', WOOD); if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,max(0,1-w.madeira)); w.madeira = 1; const was = w.quebrado; w.quebrado = null; tally(s, 'moinhoReparo');
       s.emit('build', a.id, a.name + (was ? ' consertou o moinho.' : ' trocou a madeira velha do moinho.'), 1, w.x, w.y); a.detail = 'Consertou o moinho.'; return 1;
     }
     if (t.kind === 'picarmo') {

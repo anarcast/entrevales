@@ -24,7 +24,7 @@ var LivroTempo = (() => {
     ['cuidar', 'Cuidar de gente e cozinhar', /^(care|treat|feedsick|sheltersick|cuidar|amparar|aid|cook|pedirSustento)$/],
     ['guerra', 'Brigar, tomar e fugir', /^(raid|muster|march|hit|surto|capture|assault|fundloot|roubarEstante|expelsick|killpcd|recolherDardo|municao)$|^combat|^shot/],
     ['vigiar', 'Vigiar e fiscalizar', /^(guard|duty|checkGroupTreaty|inspectInfo|sanctionRaid)$/],
-    ['anotar', 'Escrever, ler e aprender', /^(write|read|cart|study|recite|archive|bookRation|mintRation|makePactNote|transferCouncilToken|apprentice|mapagruta)/],
+    ['anotar', 'Escrever, ler e aprender', /^(write|read|cart|study|recite|archive|bookRation|mintRation|makePactNote|transferCouncilToken|apprentice|mapagruta|anotarHoras|publicarHoras|lerHoras|conferirHoras)/],
     ['reunir', 'Reunir, combinar e pedir', /^(feast|attend|ritual|rite|consultFund|mapCouncil|plan|market|askInfo|requestInfo|replyInfo|reportGroupTreaty|jointSupport|prometer|repay|redistribute|compensate|patrocinar|gift|sedaGift|burnoffer|contribute)$/],
     ['obra', 'Construir e consertar', /^(build|construct|found|foundfund|upgrade|fence|fenceland|repair|install|clear|adorn|monument|plaza|pave|pavevia|setpot|stove|mendbridge|dig|tendwell|tendsmithy|cleanditch|relight|feedfire|repararmoinho|picarmo|extinguish|aceiro|tampar|derrubar|cavar|prepareCave)/]
   ];

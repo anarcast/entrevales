@@ -701,6 +701,7 @@ const Works = (() => {
       if(t.design==='escavacao')return dig(s,a,t.site);
       const off=(a.id*37%5-2)*7;
       const w=make(s,t.design,spot.x,spot.y,{home:a.cave,owner:a.id,done:true});
+      if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,1);
       if(q<1-1e-9){w.q=q;s.wstats.obraFraca=(s.wstats.obraFraca||0)+1}
       ObraNova.built(s,a,w);if(chao){w.x=chao.x;w.y=chao.y;Predio.built(s,a,w,chao)}
       s.wstats.built++;s.emit('build',a.id,a.name+' construiu '+(t.design==='poco'?'um poço':'uma '+D.name)+' junto ao abrigo.',1,w.x,w.y);
@@ -724,12 +725,13 @@ const Works = (() => {
     }
     if(t.kind==='contribute'){
       const w=t.work;if(!w||w.done||w.dead)return 0;
-      let got=0;
+      let got=0;const antesConta=progress(w);
       if(t.give){const x=D.capital?CapitalColetivo.payMaterial(s,a,w,t):s.econ.use(a,t.give,t.n);if(x<=0&&D.capital)return 0;m.input[t.give]+=x;w.paid[t.give]+=x;got=x;a.detail='Levou '+x.toFixed(1).replace('.',',')+' de '+s.econ.GOODS[t.give].name+' para a obra.'}
       else{const skill=s.econ.sk(a,'b');const time=D.capital?min(t.t,max(0,hOf(w)*(w.level+1)-w.prog.h)/max(.1,skill)):t.t;if(D.capital&&(!(time>0)||!CapitalColetivo.payLabor(s,a,w,{...t,t:time,wage:t.wage?t.wage*time/t.t:0,promise:t.promise?t.promise*time/t.t:0})))return 0;w.prog.h+=time*skill;got=time;a.exp.b=(a.exp.b||0)+time;a.detail='Trabalhou na obra.'}
       w.builders.set(a.id,(w.builders.get(a.id)||0)+(t.give?.5:t.t));
       if(!t.give&&w.patron&&typeof Patrocinio!=='undefined')Patrocinio.shift(s,a,w,t);
       if(!t.give&&w.pledges&&typeof Promessa!=='undefined')Promessa.shift(s,a,w,t);
+      if(typeof ContaHoras!=='undefined')ContaHoras.capitalBuild(s,a,'obra',w.type,max(0,progress(w)-antesConta));
       if(progress(w)>=.999)complete(s,w);
       return got;
     }

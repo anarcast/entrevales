@@ -1942,7 +1942,7 @@ const Economy = (() => {
         if(s.frame-t.outOfRangeAt<115&&dist(a,t.site)<280&&!t.path?.(0)?.stuck)return;
       }else t.outOfRangeAt=null;
     }
-    if(Comportamento.waitJoint(s,a,t))return;
+    if(Comportamento.waitJoint(s,a,t)){if(typeof ContaHoras!=='undefined')ContaHoras.waiting(s,a);return;}
     if(!chargingMove)a.running=false;
     // Fôlego parado: trabalho pesado cansa; pausa e sono recuperam.
     if(typeof AtaqueRapido!=='undefined')AtaqueRapido.prepare(s,t);
