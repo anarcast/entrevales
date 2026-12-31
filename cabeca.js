@@ -36,7 +36,7 @@ var Cabeca = (() => {
   function tracos(s, P, f = null) {
     const m = P.moralVec, igual = m?.equality ?? P.cul?.[3] ?? .5;
     return { repartir: clamp(((P.cul?.[3] ?? .5) + igual + (P.solidarity ?? .5)) / 3), estranhos: igual, prazo: clamp(3 * (typeof Valor !== 'undefined' ? Valor.horizonte(s, P) : 12) / 12, 1, 9),
-      medo: min(1, P.aperto || 0), gosto: P.lastV || {}, ideia: P.ideologyGoal?.kind || null, alvo: f && typeof Objetivos !== 'undefined' ? Objetivos.bens(s, P, f) : null };
+      medo: min(1, P.aperto || 0), gosto: P.lastV || {}, ideia: P.ideologyGoal?.kind || null, alvo: f && typeof Objetivos !== 'undefined' ? Objetivos.bens(s, P, f) : null, passo: f && typeof Passos !== 'undefined' && Passos.on(s) ? k => Passos.falta(s, P, f, k) : null };
   }
   // O que sabe: estoque e gente. Os dois vêm só do que viu e ouviu.
   function sabe(s, P, f, C) {
@@ -52,15 +52,16 @@ var Cabeca = (() => {
     let W = 0; for (const q of quem.values()) W += q.w;
     const R = {}; for (const a of ms) for (const k of K) R[k] = (R[k] || 0) + (a.rate?.[k] || 0); const topo = max(1e-6, ...Object.values(R));
     return K.map(k => {
-      const com = F.includes(k), falta = com ? .5 * clamp(1 - tem(k) / meta(k)) + .5 * faltaC : clamp(1 - tem(k) / meta(k)); let fome = 0, pedido = 0;
+      const com = F.includes(k), falta = max(com ? .5 * clamp(1 - tem(k) / meta(k)) + .5 * faltaC : clamp(1 - tem(k) / meta(k)), T.passo?.(k) || 0); let fome = 0, pedido = 0;
       for (const q of quem.values()) { if (com) fome += q.w * q.fome * FOME; else if (k === 'z') fome += q.w * q.mal * FOME; if (N.pediu[k]?.has(q.id)) pedido += q.w * valor(0) }
       const meu = (T.gosto[k] || 0) + (com ? T.medo * FOME : 0), ideia = IDEIA[T.ideia]?.includes(k) || T.alvo?.includes(k) ? T.gosto[k] || 0 : 0;
       const p = { meu: (1 - T.repartir) * meu, ideia, fome: W ? T.repartir * fome / W : 0, pedido: W ? T.repartir * pedido / W : 0 }, imp = p.meu + p.ideia + p.fome + p.pedido;
       return { k, falta, imp, partes: p, v: falta * imp * (.5 + .5 * (R[k] || 0) / topo) }; // o que quase ninguém sabe trazer rende metade do pedido
     }).sort((x, y) => y.v - x.v);
   }
-  function chaves(s, f, C, ms, K, scope, N) {
+  function chaves(s, f, C, ms, K, scope, N, T = null) {
     const S = new Set(K); for (const k in N.pediu) if (!scope || scope.includes(k)) S.add(k); if (!scope) for (const k of s.econ.FOOD) if (ms.some(a => a.rate?.[k] > .02)) S.add(k);
+    if (!scope && T?.passo) for (const k of T.alvo || []) if (T.passo(k) > 0) S.add(k); // o bem do passo da vez entra na conta mesmo que o fundo nunca o tenha guardado
     return [...S].filter(k => s.econ.GOODS[k] && !s.econ.GOODS[k].inactive && !s.econ.TOOLS?.includes?.(k));
   }
   // ---------- 4 e 5 ----------
@@ -72,7 +73,7 @@ var Cabeca = (() => {
   }
   // Devolve os bens a pedir, do mais grave ao menos; lista vazia = desta vez não pede nada.
   function decide(s, P, f, C, ms, K, scope = null) {
-    const N = sabe(s, P, f, C), T = tracos(s, P, f), L = pesa(s, f, C, ms, chaves(s, f, C, ms, K, scope, N), T, N), D = de(P); if (!L.length) return []; confere(s, P, f, L);
+    const N = sabe(s, P, f, C), T = tracos(s, P, f), L = pesa(s, f, C, ms, chaves(s, f, C, ms, K, scope, N, T), T, N), D = de(P); if (!L.length) return []; confere(s, P, f, L);
     const custo = .02 * (1 + C.load) ** 2, cabem = clamp(round(2 / max(.5, C.load)), 1, 3), duvida = clamp((isFinite(N.idade) ? N.idade : 8) / 8), pede = [];
     let ato = 'nada'; const nota = (a, x) => { if (!D.feito.some(m => m.fund === f.id && m.ato === a)) D.feito.push({ fund: f.id, ato: a, k: x.k, t: s.frame, falta: x.falta }) };
     for (const x of L.slice(0, cabem)) {

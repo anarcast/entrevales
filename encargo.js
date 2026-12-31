@@ -1,7 +1,7 @@
 /* encargo.js — Encargo: um formato só para pedir trabalho (OR-16, #754; SPEC_ONTOLOGIA_REGIMES_REDISTRIBUICAO.md §6.5 e §6.9).
    Ordem do plano, proposta aceita na assembleia, pedido dos pares, do encarregado e do patrão eram objetos soltos com campos próprios. Agora todos são um
    ENCARGO: uma cláusula de conduct.js (c = {verb, act, tgt, cond, window}) com as quatro partes novas:
-     falta  quanto falta do bem, pelo que quem pediu sabe · para  a que objetivo serve · depois  de qual passo (vazio até a OR-18) · vive  de quê se vive enquanto isso.
+     falta  quanto falta do bem, pelo que quem pediu sabe · para  a que objetivo serve · depois  de qual passo (passos.js) · vive  de quê se vive enquanto isso.
    a.planOrder e a.productionRequest SÃO encargos: mantêm os campos que o motor lê (good, support, fund, until…) e ganham as partes novas. Regras e pactos que
    mandam fazer algo aparecem na mesma lista (de), lidos de Conduct, sem mudar como pesam.
    ACEITAR É DECISÃO (cfg.encargoResposta): a pessoa compara o que o pedido vale para ela (o bem, a confiança em quem pede, o objetivo que sente) com o que ela
@@ -21,10 +21,11 @@ var Encargo = (() => {
   // Escreve o pedido como encargo, no próprio objeto que o motor já lia.
   function escreve(s, a, o, { modo, quem = null, falta = null }) {
     if (!on(s) || !o) return o; const f = o.fund != null ? s.world.funds[o.fund] : null;
-    o.c = { verb: 'do', act: ATO(s, o.good), tgt: f ? { type: 'fund', id: f.id } : { type: 'any' }, cond: 'always', window: 1 }; o.modo = modo; o.quem = quem; o.falta = falta; o.para = paraQue(s, f, o.good); o.depois = null; o.vive = 'da própria casa';
+    o.c = { verb: 'do', act: ATO(s, o.good), tgt: f ? { type: 'fund', id: f.id } : { type: 'any' }, cond: 'always', window: 1 }; o.modo = modo; o.quem = quem; o.falta = falta; o.para = paraQue(s, f, o.good); o.depois = o.para.depois || null; if (o.para.falta > 0) o.falta = o.para.falta; o.vive = 'da própria casa';
     return o;
   }
   function paraQue(s, f, k) {
+    const passo = typeof Passos !== 'undefined' ? Passos.encargo(s, f, k) : null; if (passo) return passo;
     if (f && typeof Objetivos !== 'undefined' && Objetivos.on(s)) for (const x of f.objetivos || []) { const D = Objetivos.ASSUNTO[x.assunto], B = D.bens || (x.assunto === 'comida' ? s.econ.FOOD : []); if (B.includes(k)) return { objetivo: x.assunto, texto: D.nome } }
     return { objetivo: null, texto: s.econ.FOOD.includes(k) ? 'ter o que comer' : (s.econ.TOOLS || []).includes(k) ? 'ter com que trabalhar' : k === 'z' ? 'tratar os doentes' : f ? 'o que falta no fundo' : 'o que falta por aqui' };
   }
@@ -61,7 +62,7 @@ var Encargo = (() => {
   // ---------- dizer ----------
   const nomeBem = (s, k) => (s.econ.GOODS[k]?.name || k), num = x => (round(x * 10) / 10).toString().replace('.', ',');
   const DIZ = { aceito: 'aceitou', negociado: 'faz, mas depois de garantir a comida de casa', recusado: 'recusou', esquecido: 'esqueceu' };
-  function frase(s, a, o) { const e = responde(s) ? a.encargos?.get(chave(o))?.estado : 'aceito', q = o.quem != null ? s.all[o.quem]?.name : null; return (q || MODO[o.modo] || 'alguém') + (!q && o.modo === 'par' ? ' pediram ' : ' pediu ') + nomeBem(s, o.good) + (o.fund != null ? ' para o fundo ' + (o.fund + 1) : '') + (o.falta > 0 ? ' (faltam uns ' + num(o.falta) + ')' : '') + ', para ' + o.para.texto + (e ? ' · ' + DIZ[e] : '') }
+  function frase(s, a, o) { const e = responde(s) ? a.encargos?.get(chave(o))?.estado : 'aceito', q = o.quem != null ? s.all[o.quem]?.name : null; return (q || MODO[o.modo] || 'alguém') + (!q && o.modo === 'par' ? ' pediram ' : ' pediu ') + nomeBem(s, o.good) + (o.fund != null ? ' para o fundo ' + (o.fund + 1) : '') + (o.falta > 0 ? ' (faltam uns ' + num(o.falta) + ')' : '') + ', para ' + o.para.texto + (o.depois ? ', depois de ' + o.depois : '') + (e ? ' · ' + DIZ[e] : '') }
   // Tudo o que se espera que a pessoa faça, no mesmo formato: o pedido de trabalho e o que regras e pactos mandam fazer.
   function de(s, a) {
     if (!on(s)) return []; const L = [], o = a.productionRequest; if (o?.modo) L.push({ c: o.c, falta: o.falta, para: o.para, depois: o.depois, vive: o.vive, modo: o.modo, texto: frase(s, a, o) });
