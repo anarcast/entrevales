@@ -116,7 +116,7 @@ const CapitalColetivo=(()=>{
     if(n<=EPS)return 0;
     if(t.fundPay){
       if(!w.capital.approved||!f?.built||!(a.fund===f.id||a.group>=0&&a.group===f.group))return 0;
-      const x=s.econ.draw(f.stock,k,n);w.capital.fundSpent+=x;tally(s,'capitalFundo',x);return x;
+      const x=s.econ.draw(f.stock,k,n);w.capital.fundSpent+=x;if(typeof Descontos!=='undefined')Descontos.gasta(s,f,'obra',k,x);tally(s,'capitalFundo',x);return x;
     }
     if(t.promise&&!offerPromise(s,w,a,t.promise*n/t.n))return 0;
     const x=s.econ.use(a,k,n);tally(s,'capitalMutiraoMaterial',x);return x;

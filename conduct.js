@@ -225,6 +225,7 @@ const Conduct = (() => {
     const k=c.cond?.type||'always';
     switch(k){
       case 'always':return true;
+      case 'need':return hungry(s,a); // permissão a quem passa fome (#527)
       case 'attacked':return attackersOf(s,a,c.cond.of,ctx).size>0;
       case 'war':return typeof Polity!=='undefined'&&!!Polity.warOf(s,a);
       case 'night':return Life.isNight(s);
@@ -297,12 +298,16 @@ const Conduct = (() => {
         out.push({c,ctx:{pact:p,side},stake,partner});
       }
     }
+    const pode=[];
     for(const r of s.rules){
       const n=normOf(r);if(!n||!Social.applies(r,a))continue;
+      if(n.c.verb==='may'){pode.push(r.cond?{...n.c,cond:r.cond}:n.c);continue} // permissão: não é dever, só abre exceção à proibição
       if(typeof Faccoes!=='undefined'&&Faccoes.overruled(s,a,r))continue;
       // Pressão social mais o peso interno da norma (culpa, vergonha), que existe mesmo sem ninguém olhando.
       out.push({c:r.cond?{...n.c,cond:r.cond}:n.c,ctx:{rule:r},stake:(s.cfg.pressure*(.25+.6*(r.opinion??.55))+(typeof Regras!=='undefined'?Regras.guilt(s,a,r):0))*(typeof Regras!=='undefined'?Regras.conditional(s,a):1)});
     }
+    // Exceção (may): enquanto a condição vale, a proibição do mesmo ato não se aplica a quem decide.
+    if(pode.length)return out.filter(it=>!(it.ctx.rule&&it.c.verb==='not'&&pode.some(m=>m.act===it.c.act&&condActive(s,a,m,it.ctx))));
     return out;
   }
   // Ajuste do valor de uma opção pelas obrigações e proibições que valem para quem decide.

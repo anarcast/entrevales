@@ -1,0 +1,1 @@
+Sonda do vapor (#49): campo, 15 min, uma caldeira pronta ao lado de cada abrigo adulto, 8 de grão, 3 de pedra, 6 de lenha e receita de moer ensinada. Contadores: forca_vapor=6, moerHoras_vapor=1,38, moerFeito_vapor=11,2, forcaTempoPoupado=2,2; errMax 1,7e-13. Uma semente, 15 min, tudo montado de propósito: prova que o ramo funciona, não que as pessoas o escolham sozinhas.
