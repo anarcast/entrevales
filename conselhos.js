@@ -482,6 +482,10 @@ const Conselhos = (() => {
       if(!writing.record?.site&&!writing.priceHouse)fedPrice=null;
       if(!usedKeys.length||!ms.length)return;
     }
+    // TC-11 (rodadas.js): só quem está perto fala; sem ninguém junto não há rodada.
+    const R = typeof Rodadas !== 'undefined' && Rodadas.on(s) ? Rodadas : null;
+    if (R && !writing) { const P = R.presentes(s, f, ms); if (!P) { R.tally(s, 'vazia'); return } ms = P }
+    const voltas = R ? R.paciencia(s, ms) : 6;
     for (const k of usedKeys) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
     // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
     let rsum = 0;
@@ -492,7 +496,8 @@ const Conselhos = (() => {
     }
     const rmean = rsum / ms.length || 1;
     let resid = 1, it = 0, choice = new Map(), S = {}, D = {};
-    for (it = 0; it < 6; it++) {
+    for (it = 0; it < voltas; it++) {
+      if (R) R.gasta(s, ms);
       for (const k of K) { S[k] = .3 * (reportsOn(s)?Relatos.qty(s,observer,f,k):f.stock[k] || 0); D[k] = 0 }
       for (const a of ms) {
         let best = null, bv = 0;
@@ -506,7 +511,7 @@ const Conselhos = (() => {
       let value = 0;
       for (const k of usedKeys) value += C.price[k] * S[k];
       for (const a of ms) {
-        const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length;
+        const inc = value * (C.rating.get(a.id) || 0) / rmean / ms.length * (R ? R.parte(s, a, ms, it) : 1);
         let nsum = 0; const need = {};
         for (const k of usedKeys) { need[k] = writing?.rows.get(a.id)?.need[k]??(a.lastV?.[k] || 0) / (1 + (a.stock[k] || 0) + (a.cave.stock[k] || 0)); if(typeof ConsultaFundo!=='undefined')need[k]*=1+ConsultaFundo.preference(s,leader||observer,C,k); nsum += need[k] }
         if (nsum <= eps) continue;
@@ -527,6 +532,7 @@ const Conselhos = (() => {
     // Racionamento proporcional do que ainda sobra de excesso.
     for (const k of usedKeys) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
     St.jfiRounds += it; St.jfiResidual += resid;
+    if (R) { R.tally(s, 'planos'); if (resid >= .08) R.tally(s, 'aberto') }
     C.iter = it; C.resid = resid;
     if(writing)ConselhosEscrita.recordPrices(s,writing,C.price);
     if(typeof ConsultaFundo!=='undefined'&&usedKeys.length)ConsultaFundo.decision(s,leader||observer,C,usedKeys.slice().sort((x,y)=>(D[y]||0)-(D[x]||0))[0]);
