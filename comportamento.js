@@ -202,7 +202,8 @@ const Comportamento=(()=>{
       if(G.sacraProtection&&G.sacraProtection.current<G.sacraProtection.target&&['guard','extinguish','build'].includes(o.kind))v=max(v,.1);
     }
     const puxa=typeof FundoVivido!=='undefined'?FundoVivido.puxa(s,a,o):0;
-    return max(v*(a.vAvg??1),puxa);
+    const alvo=typeof Objetivos!=='undefined'?Objetivos.puxa(s,a,o):0;
+    return max(v*(a.vAvg??1),puxa,alvo);
   }
   function blockSkim(s,f,C,P){
     if(!on(s))return false;

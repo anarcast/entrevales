@@ -1,0 +1,28 @@
+'use strict';
+// RF-15 (#732): objetivos do fundo, em cenas montadas. Uso: node ensaios/scripts/ensaio-objetivos.cjs [semente] [minutos de partida, 0 = só cenas]
+const vm = require('node:vm'), assert = require('node:assert'), { engineSource } = require('../../deploy/engine-source');
+const g = { console, Math, Map, Set, Date, Uint8Array, Float32Array, Float64Array, Int32Array, ArrayBuffer, Blob, URL, TextEncoder, TextDecoder, structuredClone };
+vm.createContext(g); vm.runInContext(engineSource() + '\n;globalThis.e={World,Economy,Objetivos,Social,Oficios,Valor,Lang,Cabeca};', g);
+const { World, Economy: E, Objetivos: X, Social, Lang } = g.e, seed = process.argv[2] || 'serra', MIN = +(process.argv[3] ?? 14), FPM = 120;
+function cena() {
+  const cfg = { ...E.defaults(), seed, population: 24 }, W = World.make(cfg), s = E.create(cfg, W, World.random(seed + 'sim')); s.frame = 30 * FPM;
+  const L = s.agents.filter(a => a.adult && !a.pregnant).slice(0, 6), f = W.addFund(L[0].cave.x + 60, L[0].cave.y + 20); g.e.Oficios.initFund(s, f); f.built = true; f.level = 2; Social.founded?.(s, f);
+  for (const b of s.agents) { b.fund = null; b.group = -1 } for (const b of L) { b.fund = f.id; b.x = f.x; b.y = f.y; b.dentro = null; b.solidarity = .6; b.viveu = {}; farta(b); for (const c of L) if (c !== b) b.ties.set(c.id, .6) } return { s, f, L };
+}
+const farta = b => { b.energy = 95; b.danger = b.threat = 0; b.cave.stock.g = 9 * (b.household || 1); b.objVez = null }, fome = b => { b.energy = 35; for (const k of E.FOOD) b.stock[k] = b.cave.stock[k] = 0; b.objVez = null };
+const todos = (L, v) => { for (const a of L) a.viveu = { ...v } };
+// 1. Nasce do que se viveu: faltas diferentes, objetivos diferentes; sem falta, nenhum.
+{ const sai = {}; for (const [nome, v] of Object.entries({ nada: {}, fome: { comida: .6 }, saque: { defesa: .5 }, contas: { escrita: .9 }, peso: { obras: .9 } })) { const { s, f, L } = cena(); todos(L, v); X.reuniao(s, f, L); sai[nome] = (f.objetivos || []).map(o => o.assunto).join('+') || 'nenhum' } console.log(JSON.stringify(sai)); assert.equal(sai.nada, 'nenhum'); assert.equal(new Set(Object.values(sai)).size, 5) }
+// 2. A assembleia pode trocar ou recusar.
+{ const { s, f, L } = cena(); todos(L, { defesa: .4 }); L[0].viveu = { escrita: 1 }; for (const a of L.slice(1)) { a.solidarity = 0 } s.cons.F[f.id] = { regime: 'plano', planner: L[0].id, load: 0, mem: new Set() }; X.reuniao(s, f, L); assert.equal(f.objetivos[0].assunto, 'defesa'); assert(f.objetivos[0].trocou && f.objetivos[0].por === L[0].id) }
+{ const { s, f, L } = cena(); todos(L, {}); L[0].viveu = { escrita: 1 }; for (const a of L.slice(1)) a.solidarity = 0; X.reuniao(s, f, L); assert.equal(f.objetivos.length, 0); assert.equal(s.tot.obj_recusou, 1) }
+// 3. Longo prazo perde a vez quando há fome e volta depois.
+{ const { s, f, L } = cena(), a = L[1]; for (const b of L) { b.valorResidencia = { uid: b.cave.uid, desde: -1e6 } } todos(L, { escrita: .8 }); X.reuniao(s, f, L); todos(L, { escrita: .8, comida: .5 }); X.reuniao(s, f, L); assert.deepEqual([...f.objetivos.map(o => o.assunto)].sort(), ['comida', 'escrita']); const vez = () => { a.objVez = null; s.frame++; const d = X.dela(s, a); return d.o?.assunto + ' ' + d.v.toFixed(3) }, R = [];
+  a.viveu = { escrita: .8 }; for (const o of f.objetivos) o.forca = 0; farta(a); R.push(vez()); const longe = a.objVez.v; a.viveu.comida = .5; fome(a); R.push(vez()); f.objetivos = f.objetivos.filter(o => o.assunto === 'escrita'); const soLongo = vez(); f.objetivos.push({ assunto: 'comida', prazo: 'curto', por: L[0].id, forca: 0, sabem: new Set(L.map(b => b.id)) }); a.viveu.comida = 0; farta(a); R.push(vez()); console.log('farto → fome → farto:', R.join(' → '), '· só o longo, com fome:', soLongo); assert(R[0].startsWith('escrita') && R[1].startsWith('comida') && R[2].startsWith('escrita')); assert(+soLongo.split(' ')[1] < .5 * longe, 'mesmo sozinho pesa menos') }
+// 4. Cumprido, largado e vencido.
+{ const { s, f, L } = cena(); const novo = () => { f.objetivos = null; f.objNao = null; todos(L, { defesa: .6 }); X.reuniao(s, f, L); return f.objetivos[0] }; novo(); s.frame += 3 * FPM; todos(L, { defesa: .2 }); X.revisa(s, f, L); assert.equal(s.tot.obj_cumpriu, 1); const o = novo(); o.alvo = 0; todos(L, { defesa: .05 }); X.revisa(s, f, L); assert.equal(s.tot.obj_largou, 1); assert.equal(f.objetivos.length, 0); novo(); s.frame += 60 * FPM; X.revisa(s, f, L); assert.equal(s.tot.obj_venceu, 1) }
+// 5. Só age quem soube; o recado passa de boca em boca; só vale para os atos que servem.
+{ const { s, f, L } = cena(), [a, b] = L; const i = Lang.intel; Lang.intel = () => 1; b.x += 900; todos(L, { defesa: .6 }); X.reuniao(s, f, L); assert.equal(X.puxa(s, b, { kind: 'guard' }), 0); assert(X.puxa(s, a, { kind: 'guard' }) > 0); assert.equal(X.puxa(s, a, { kind: 'plant' }), 0); X.meet(s, a, b); b.objVez = null; assert(X.puxa(s, b, { kind: 'guard' }) > 0); assert(X.bens(s, a, f).includes('w')); assert(X.texto(s, f)[0][0].includes('agora')); console.log('janela:', X.texto(s, f)[0].join(': ')); Lang.intel = i }
+// 6. Partida comum. Só relata os assuntos que apareceram; exige o livro de estoque fechado.
+if (MIN) { const cfg = { ...E.defaults(), seed, population: 60 }, W = World.make(cfg), s = E.create(cfg, W, World.random(seed + 'sim')); let err = 0; const V = {}; for (let i = 1; i <= MIN * FPM; i++) { E.advance(s); if (i % FPM === 0) err = Math.max(err, Math.abs(s.stats.error || 0)) } for (const a of s.agents) for (const k in a.viveu || {}) V[k] = +((V[k] || 0) + a.viveu[k]).toFixed(2); console.log(seed, MIN + ' min', JSON.stringify(X.summary(s)), 'vivido', JSON.stringify(V), 'erro', err.toExponential(1)); assert(err < 1e-8) }
+console.log('ok', seed);
