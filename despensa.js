@@ -31,7 +31,7 @@ var Despensa = (() => {
     }
     for (const k of NOMES) s.tot['gd_' + k] = n[k] || 0;
     // Ideia ao acaso de quem vê estragar; ou cópia de quem mora perto e viu dar certo.
-    for (const a of s.agents) { if (!a.adult || !a.cave || a.ideiaGuarda || a.cave.despensa || !(a.cave.estrago > 3)) continue; const J = a.jeitos ??= {}; if (s.rng() < .012 * min(3, a.cave.estrago / 5) * (.4 + (a.strategy?.invent ?? .5))) { const L = NOMES.filter(k => !(J[k] < .1)); if (L.length) { a.ideiaGuarda = L[floor(s.rng() * L.length)]; tally(s, 'ideias') } } else if (s.rng() < .06) for (const b of s.agents) if (b.jeitos && b !== a && hypot(b.x - a.x, b.y - a.y) < 160) { let k = null; for (const q in b.jeitos) if (b.jeitos[q] > .15 && !(J[q] < .1) && (!k || b.jeitos[q] > b.jeitos[k])) k = q; if (k) { a.ideiaGuarda = k; J[k] = .8 * b.jeitos[k]; tally(s, 'copiou'); break } } }
+    for (const a of s.agents) { if (!a.adult || !a.cave || a.ideiaGuarda || a.cave.despensa || !(a.cave.estrago > .3)) continue; const J = a.jeitos ??= {}; if (s.rng() < .012 * min(3, a.cave.estrago / 5) * (.4 + (a.strategy?.invent ?? .5))) { const L = NOMES.filter(k => !(J[k] < .1)); if (L.length) { a.ideiaGuarda = L[floor(s.rng() * L.length)]; tally(s, 'ideias') } } else if (s.rng() < .06) for (const b of s.agents) if (b.jeitos && b !== a && hypot(b.x - a.x, b.y - a.y) < 160) { let k = null; for (const q in b.jeitos) if (b.jeitos[q] > .15 && !(J[q] < .1) && (!k || b.jeitos[q] > b.jeitos[k])) k = q; if (k) { a.ideiaGuarda = k; J[k] = .8 * b.jeitos[k]; tally(s, 'copiou'); break } } }
   }
   const tem = (a, k) => (a.stock[k] || 0) + (a.cave?.stock?.[k] || 0);
   function options(s, a, x) {
