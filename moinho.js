@@ -113,7 +113,7 @@ const Moinho=(()=>{
     let paid=0;
     for(const x of list)if(x.a!==a)paid+=s.econ.give(a,x.a,t.recipe.out,n*fee*x.peso/total);
     if(paid<=0)return;
-    st.taxas+=paid;
+    st.taxas+=paid;if(typeof NormasDono!=='undefined')NormasDono.pagou(s,a,w);
     // Roubo no peso: o dono desonesto tira um pouco a mais; quem percebe marca a reputação dele (a fofoca espalha).
     const thief=representative(list);
     if(fair(s)&&thief&&thief!==a&&s.rng()<.3*(thief.strategy?.fraud||0)){
