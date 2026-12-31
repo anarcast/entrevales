@@ -2065,6 +2065,7 @@ const Social = (() => {
     if(typeof Faixa!=='undefined')Faixa.meet(s,a,b);
     if(typeof Cabeca!=='undefined')Cabeca.meet(s,a,b);
     if(typeof Objetivos!=='undefined')Objetivos.meet(s,a,b);
+    if(typeof Mira!=='undefined')Mira.meet(s,a,b);
     if(typeof Passos!=='undefined')Passos.meet(s,a,b);
     if(typeof LugarFim!=='undefined')LugarFim.meet(s,a,b);
     if(typeof Aparelhos!=='undefined')Aparelhos.meet(s,a,b);

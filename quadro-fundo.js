@@ -53,7 +53,7 @@ var QuadroFundo = (() => {
   function pedidos(s, f) { const M = {}; for (const a of s.agents) { const p = a.planOrder; if (!a.dead && p?.fund === f.id && p.until > s.frame) (M[p.good] ??= []).push(a.name + (typeof Encargo !== 'undefined' && Encargo.responde(s) && p.modo ? (e => e && e !== 'aceito' ? ' (' + ({ negociado: 'depois', recusado: 'recusou', esquecido: 'esqueceu' })[e] + ')' : '')(a.encargos?.get(p.fund + '|' + p.good + '|' + p.modo)?.estado) : '')) } return Object.entries(M).map(([k, L]) => (s.econ.GOODS[k]?.name || k) + ' a ' + lista(L)) }
   function ler(s, f) {
     const x = typeof FundoMostra !== 'undefined' && FundoMostra.on(s) ? FundoMostra.ler(s, f) : null, P = pedidos(s, f), F = feito(s, f);
-    return { linhas: [['Quem decide', x ? x.linhas[0][1] : 'os membros, por voto'], ['Quem come primeiro', come(s, f)], ['O que se constrói', dizObras(obras(s, f))], ['O que mudou', mudou(s, f)]],
+    return { linhas: [['Quem decide', x ? x.linhas[0][1] : 'os membros, por voto'], ['Quem come primeiro', come(s, f)], ['O que se constrói', dizObras(obras(s, f))], ...(typeof Mira !== 'undefined' && Mira.texto(s, f) ? [['Tempo guardado', Mira.texto(s, f)]] : []), ['O que mudou', mudou(s, f)]],
       dito: x ? x.bens.map(b => (x.bens.length > 1 ? b.bem.toLowerCase() + ': ' : '') + b.direito).join('; ') : null, feito: F, objetivos: objetivos(s, f), pedidos: P };
   }
   const seguro = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), Maiu = t => t ? t[0].toUpperCase() + t.slice(1) : t;
