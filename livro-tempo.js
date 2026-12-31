@@ -50,6 +50,7 @@ var LivroTempo = (() => {
     L.linhas.push(e); if (L.linhas.length > GUARDA) L.linhas.splice(0, L.linhas.length - GUARDA);
   }
   function sai(s, a, t) {
+    if (typeof Zelo !== 'undefined') Zelo.usou(s, a, t);
     if (!on(s)) return; if (a.livro) fecha(s, a);
     a.livro = { a: a.id, tipo: t.kind, alvo: alvo(t), saiu: s.frame, chegou: t.phase === 'work' ? s.frame : null, acabou: null, fala: 0, falaIr: 0, bens: null, adulto: !!a.adult };
   }

@@ -58,15 +58,16 @@ const FundoGrupo = (() => {
     const f = a.fund != null ? s.world.funds[a.fund] : null, sep = typeof Descontos !== 'undefined' && f?.built && Descontos.on(s) && Descontos.tem(f, 'conserto', 'w') >= 1; if (!f?.built || a.stock.w + a.cave.stock.w < 1 && !sep) return;
     const l = landOf(s, f); if (!wears(s, l) || (f.madeira ?? 1) > .6 || kept(s, f) || dist(a, l) > 520) return;
     const n = max(1, f.nearN || 1), kin = min(1, max(0, a.solidarity * (s.cfg.collective ?? 1)));
-    const flow = .1 * (f.uso || 0) * 12 + .5 * s.econ.foodOf(f.stock), share = (1 + kin * (n - 1)) / n;
+    const flow = .1 * (f.uso || 0) * 12 + .5 * s.econ.foodOf(f.stock), share0 = (1 + kin * (n - 1)) / n, share = typeof Zelo !== 'undefined' ? Zelo.peso(s, a, f, share0) : share0;
     const gain=ctx.gain('f',flow)*min(1,(1-f.madeira)/.8),material=sep?0:ctx.V.w||.3,turno=ctx.work(.3)+.5*ctx.travel(l);
     const value=project(s)?Valor.projeto(s,a,{fluxoPorMin:gain/12,partilha:share,custoMaterial:material,custoTurno:turno}):ctx.gain('f',flow)*share*min(1,(1-f.madeira)/.8)-ctx.work(.3)-.5*ctx.travel(l)-material;
+    if (typeof Zelo !== 'undefined') Zelo.pesou(s, a, f, l, t => project(s) ? Valor.projeto(s, a, { fluxoPorMin: gain / 12, partilha: share, custoMaterial: material, custoTurno: ctx.work(t) }) : gain * share - ctx.work(t) - material);
     ctx.consider({ kind: 'placebox', site: l, reparo: 1, t: .3 },value);
   }
   function repair(s, a, l) {
     const f = s.world.funds[l.fund]; if (!f?.built) return 0; const pago = typeof Descontos !== 'undefined' ? Descontos.madeira(s, f, 1) : 0; if (!pago && a.stock.w + a.cave.stock.w < 1) return 0;
     s.acc.input.w += pago || s.econ.use(a, 'w', 1); f.madeira = min(1, (f.madeira ?? 1) + .5); f.builders.set(a.id, (f.builders.get(a.id) || 0) + .3);
-    tally(s, 'fundoConserto'); Social.contributed?.(s, a, f, .5); a.detail = 'Consertou o depósito do fundo ' + (f.id + 1) + '.'; return 1;
+    tally(s, 'fundoConserto'); if (typeof Zelo !== 'undefined') Zelo.fez(s, a, f); Social.contributed?.(s, a, f, .5); a.detail = 'Consertou o depósito do fundo ' + (f.id + 1) + '.'; return 1;
   }
   // Lugar do depósito: o centro dos abrigos do grupo; se ali não dá, ao lado do abrigo mais central. Vale por um minuto.
   function place(s, g) {
@@ -147,6 +148,7 @@ const FundoGrupo = (() => {
       }
       const sobra = s.cfg.fundoResto === 0 ? 0 : partilha(s, f);
       for (const k in f.stock) if (f.stock[k] > 0) { s.acc.lost[k] = (s.acc.lost[k] || 0) + f.stock[k]; f.stock[k] = 0 }
+      if (typeof Zelo !== 'undefined') Zelo.caiu(s, f);
       f.built = false; f.level = 0; f.ocioso = 0; f.madeira = 1; f.uso = 0; f.progress = { w: 0, s: 0, h: 0 }; f.builders.clear(); f.landUid = null; l.fund = null; l.dead = true;
       for (const b of s.agents) if (b.fund === f.id) b.fund = null;
       tally(s, 'fundoAbandonado'); s.emit('build', null, 'O fundo comum ' + (f.id + 1) + ' foi abandonado: ninguém cuidou do depósito.', 1, f.x, f.y);

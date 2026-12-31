@@ -866,6 +866,7 @@ function describe(o,dica=false){
     ${typeof Objetivos!=='undefined'&&!(typeof QuadroFundo!=='undefined'&&QuadroFundo.on(sim)&&!dica)?Objetivos.texto(sim,o).map(x=>line(x[0],esc(x[1]))).join(''):''}
     ${typeof Cabeca!=='undefined'?Cabeca.texto(sim,o).map(x=>line(x[0],x[1])).join(''):''}
     ${typeof Faixa!=='undefined'?Faixa.texto(sim,o,fmt).map(x=>line(x[0],x[1])).join(''):''}
+    ${typeof Zelo!=='undefined'?Zelo.texto(sim,o).map(x=>line(x[0],esc(x[1]))).join(''):''}
     ${!dica&&typeof Caderno!=='undefined'?Caderno.painel(sim,o):''}
     ${typeof FundoVivido!=='undefined'&&o.meta?line('Reserva combinada',fmt(o.meta.porPessoa,1)+' de comida por pessoa · '+o.meta.sim+' de '+o.meta.votos+' votos'):''}
     ${line('Nível',o.level+' / '+(Economy.FUND_CAP.length-1))}${line('Ocupação',fmt(qty(o.stock),1)+' / '+Economy.FUND_CAP[o.level])}

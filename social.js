@@ -118,6 +118,7 @@ const Social = (() => {
     if(typeof Spots!=='undefined')Spots.tell(s,a,b);
     if(typeof Gruta!=='undefined')Gruta.tell(s,a,b);
     if(typeof ContaLarga!=='undefined')ContaLarga.conversa(s,a,b);
+    if(typeof Zelo!=='undefined')Zelo.conversa(s,a,b);
     if(typeof MapaFundo!=='undefined')MapaFundo.conta(s,a,b); // RF-22: o que se viu, contado a quem planeja o fundo
   }
 
