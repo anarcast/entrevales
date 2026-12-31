@@ -213,9 +213,10 @@ function make(cfg){
   for(let j=0;j<round(16000*area)&&all.length<round(1000*area*dens*terraG);j++){
     let p=pools[j%pools.length],x=i(8,w-8),y=i(24,h-9);
     if(j%4!==0){x=p.x+i(-p.d,p.d);y=p.y+i(-p.d,p.d)}
+    if(G&&r()>(G.MATA[G.bioma(x,y)]||[0])[0])continue; // mundo novo: o bioma decide antes das buscas caras
     if(x<10||x>w-10||y<18||y>h-12||bank(x,y)<16||near(funds,x,y,60)||near(caves,x,y,38)||near(paths,x,y,19)||near(all,x,y,33)||onBridge(x,y,12))continue;
     const bio=biome(x,y),mata=G&&G.MATA[G.bioma(x,y)];
-    if(r()>(mata?mata[0]:keep[bio]))continue;
+    if(!mata&&r()>keep[bio])continue;
     let type=r()<(mata?mata[1]:fruitP[bio])?'fruit':'wood',cap=type==='fruit'?7:8;
     all.push({x,y,type,max:cap,stock:cap===7?i(4,7):8,regrow:0,variant:i(0,100),chance:r(),biome:bio,...(G?{bioma:G.bioma(x,y)}:{})})
   }

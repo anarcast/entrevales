@@ -73,7 +73,7 @@ var MundoAgua = (() => {
   function perguntas(G, w, h) {
     const { W, H, N, e, CS } = G, mar = le(distancia(e, W, H, CS), W, H, CS), vl = new Float32Array(N).fill(-1);
     for (const L of G.lagos) for (const i of L.pts) vl[i] = max(.002, G.F.f[i] - e[i]); for (const L of G.lagos) for (const i of L.pts) { const x = i % W, y = floor(i / W); for (const [a, b] of VIZ) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X; if (!G.lago[k]) vl[k] = max(vl[k], min(-.002, L.nivel - e[k])) } }
-    const lk = le(distancia(vl, W, H, CS), W, H, CS), semMar = !e.some(v => v <= 0), seaBank = semMar ? () => 1e6 : mar, lakeBank = G.lagos.length ? (x, y) => -lk(x, y) : () => 1e6;
+    const lk = le(distancia(vl, W, H, CS), W, H, CS), semMar = !e.some(v => v <= 0), seaBank = semMar ? () => 1e6 : mar, nl = MundoAltura.ruido(World.random(G.seed + 'contorno')), lakeBank = G.lagos.length ? (x, y) => { const v = -lk(x, y); return v > 40 || v < -40 ? v : v + (9 * nl(x / 46, y / 46) + 3 * nl(x / 15, y / 15)) * (1 - abs(v) / 40) } : () => 1e6; // contorno irregular
     // Rios: cada quadradinho de 8 px sabe o trecho mais próximo; a distância sai exata dali.
     const A = [], fw = Math.ceil(w / FINO), fh = Math.ceil(h / FINO), FN = fw * fh, perto = new Int32Array(FN).fill(-1), dq = new Float32Array(FN).fill(1e9);
     for (const R of G.rios) for (let k = 1; k < R.pts.length; k++) A.push({ a: R.pts[k - 1], b: R.pts[k], R, k });

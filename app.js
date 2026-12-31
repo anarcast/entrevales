@@ -80,7 +80,7 @@ function start(cfg){
   $('pin').hidden=true;
   const core=w.funds[0]||w.anchors?.[0]||w.caves[0]||{x:w.w/2,y:w.h/2};cam.x=core.x;cam.y=core.y;cam.z=Math.max(1.3,Math.min(2.2,innerWidth/1000));
   clampCam();
-  notice('Simulação iniciada · semente '+cfg.seed);
+  notice('Simulação iniciada · semente '+cfg.seed+(w.aviso?.length?' · mundo difícil: '+w.aviso.join(', '):''),w.aviso?.length?7000:undefined);
   updateUI(true);
 }
 
