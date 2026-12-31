@@ -137,11 +137,11 @@ const Health = (() => {
         a.wound=max(0,a.wound-.12-.1*(a.treat?.infeccao||0));
       }
       // Mosquitos: noites quentes e úmidas perto de água parada.
-      const c=a.climate;
-      if(c&&Life.isNight(s)&&c.temp>.55&&c.rain>.55&&(c.biome==='pantano'||c.biome==='selva'||c.biome==='varzea')){
+      const c=a.climate,mq=typeof Especies!=='undefined'?Especies.febre(s,a):null; // mundo novo: quem decide é o mosquito do lote (MV-26)
+      if(c&&Life.isNight(s)&&(mq!=null?mq>.08:c.temp>.55&&c.rain>.55&&(c.biome==='pantano'||c.biome==='selva'||c.biome==='varzea'))){
         const smoke=s.econ.toolTier(a,'torch')?.5:1,net=a.task?.site?.kind==='fund'&&a.task.site.shelter>1?.7:1;
         const P=s.protect?s.protect(a,c):null;
-        expose(s,a,'febre',.025*(c.rain+c.temp-.8)*smoke*net*(c.biome==='pantano'?1.6:1)*(P?1-.7*P.wet:1));
+        expose(s,a,'febre',(mq!=null?.018*mq:.025*(c.rain+c.temp-.8)*(c.biome==='pantano'?1.6:1))*smoke*net*(P?1-.7*P.wet:1));
       }
       // Frio: quem passa a noite sem abrigo arrisca gripe.
       if(s.cfg.thermalStress!==0){const dose=.025*max(0,(a.chill||0)-1)+.02*(a.thermalStress||0);if(dose>0)expose(s,a,'gripe',dose)}

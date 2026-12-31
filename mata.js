@@ -11,7 +11,7 @@ var Mata = (() => {
   'use strict';
   const { min, max, floor, exp, abs, round } = Math, FPM = 120, FECHA = .6, ABRE = .5, CRESCE = 16 * FPM, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
   // Até onde a moita vai em cada chão, com luz plena. Campo, savana e deserto ficam abertos pela seca, pelo solo e pelo pasto.
-  const TETO = { floresta: .85, selva: 1, bosque: .75, varzea: .7, pantano: .6, caatinga: .65, taiga: .45, savana: .35, campo: .25, praia: .1, deserto: .08, cume: .1, neve: .05 };
+  const TETO = { floresta: .85, selva: 1, bosque: .75, varzea: .7, pantano: .6, caatinga: .65, taiga: .45, savana: .35, campo: .25, praia: .1, deserto: .08, cume: .1, neve: .05, mangue: .8, turfeira: .3, 'mata-seca': .7, 'mata-umida': .9, estepe: .12, tundra: .08, 'campo-de-altitude': .15 };
   const on = s => !!s.world.novo && s.cfg.mata !== 0, tally = (s, k, n = 1) => { const t = s.tot ??= {}; t['mata_' + k] = (t['mata_' + k] || 0) + n };
   const teto = (W, c) => c.vegMax0 > 0 ? TETO[W.bioma(c.x, c.y)] ?? .3 : 0, luz = c => 1 - .75 * c.copa, alvo = (W, c) => c.tetoMoita * cl((luz(c) - .2) / .35);
   const viz = (W, c) => { const L = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) { const q = c.c + dc < 0 || c.c + dc >= W.cols ? null : W.cells[(c.r + dr) * W.cols + c.c + dc]; if (q) L.push(q) } return L };

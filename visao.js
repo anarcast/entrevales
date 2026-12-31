@@ -10,10 +10,10 @@
 var Visao = (() => {
   'use strict';
   const { min, max, floor, exp, hypot, abs, cos, sin, round } = Math, FPM = 120, ALCANCE = 260, RAIOS = 14, PASSO = 32, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
-  const K = { caatinga: .001, taiga: .003, bosque: .002, floresta: .004, varzea: .002, pantano: .003, selva: .009 }, FECHADO = .02, nivel = s => s.world.novo ? s.cfg.visao ?? 2 : 0, on = s => nivel(s) > 0, lugares = s => nivel(s) > 1;
+  const K = { caatinga: .001, taiga: .003, bosque: .002, floresta: .004, varzea: .002, pantano: .003, selva: .009, mangue: .007, 'mata-seca': .003, 'mata-umida': .007, turfeira: .001 }, FECHADO = .02, nivel = s => s.world.novo ? s.cfg.visao ?? 2 : 0, on = s => nivel(s) > 0, lugares = s => nivel(s) > 1;
   const tally = (s, k, n = 1) => { const t = s.tot ??= {}; t['ve_' + k] = (t['ve_' + k] || 0) + n };
   // Quanto o mato de um lote tampa, por px de olhar.
-  function mato(W, c) { const k = c.kBioma ??= K[W.bioma(c.x, c.y)] || 0; return c.fechado ? FECHADO : c.copa == null ? k : k * (.35 + .65 * c.copa) + .006 * max(0, (c.moita || 0) - .3) }
+  function mato(W, c) { let k = c.kBioma ??= K[W.bioma(c.x, c.y)] || 0; if (c.folha != null) k *= c.folha; return c.fechado ? FECHADO : c.copa == null ? k : k * (.35 + .65 * c.copa) + .006 * max(0, (c.moita || 0) - .3) }
   const luz = s => Life.isNight(s) ? floor(s.frame / (5 * FPM)) % 4 < 2 ? .25 : .4 : Life.isDusk(s) ? .7 : 1; // metade das noites tem lua
   function tempo(s, x, y) { if (typeof Climate === 'undefined' || !s.climate) return 1; const c = Climate.at(s, x, y); return c.event === 'tempestade' ? .4 : typeof Estacoes !== 'undefined' && Estacoes.neblina(s, x, y) ? .4 : c.rain > .75 ? .7 : 1 }
   // Quanto do olhar de p chega a q: 0 (não vê) a 1.

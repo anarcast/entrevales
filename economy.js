@@ -349,17 +349,17 @@ const Economy = (() => {
     if(s.frame%60===0)for(const c of W.caves.concat(W.funds))c.store=Technic.storeOf(s,c);
     // Mochila forrada ou revestida protege a comida que se leva no corpo.
     for(const a of s.agents){const p=PACKS.length?packOf(a):null,dry=p?GOODS[p].aff.dry||0:0;rot(a.stock,1-dry);rot(a.carry,1-dry)}
-    const fr=typeof Estacoes!=='undefined'&&Estacoes.on(s)?Estacoes.frio:()=>1; // neve e frio conservam o que está guardado
-    for(const c of W.caves)rot(c.stock,storageKeep(s,c)*fr(c));
-    for(const c of W.camps)rot(c.stock,KEEP[0]*.8*fr(c));
-    for(const f of W.funds)rot(f.stock,storageKeep(s,f)*fr(f));
+    const fr=typeof Estacoes!=='undefined'&&Estacoes.on(s)?Estacoes.frio:()=>1,gl=typeof BiomasNovos!=='undefined'&&BiomasNovos.on(s)?o=>BiomasNovos.guarda(s,o):()=>1; // neve e frio conservam o que está guardado
+    for(const c of W.caves)rot(c.stock,storageKeep(s,c)*fr(c)*gl(c));
+    for(const c of W.camps)rot(c.stock,KEEP[0]*.8*fr(c)*gl(c));
+    for(const f of W.funds)rot(f.stock,storageKeep(s,f)*fr(f)*gl(f));
     for(const w of s.works||[])if(w.consStock)rot(w.consStock,.8);
     if(typeof Estantes!=='undefined')Estantes.each(s,(bag,o)=>rot(bag,o.kind==='cave'||o.kind==='fund'?storageKeep(s,o):.8));
     animals(s,m);
   }
   const SPEC=n=>Nature.SPECIES[n.species]||{};
   function animals(s,m){
-    const W=s.world,rng=s.rng,VE=typeof Visao!=='undefined'&&Visao.on(s);
+    const W=s.world,rng=s.rng,VE=typeof Visao!=='undefined'&&Visao.on(s),FA=typeof Fauna!=='undefined'&&Fauna.on(s);
     for(const n of W.animals){
       if(n.dead)continue;
       if(n.hibernating)continue;
@@ -412,14 +412,14 @@ const Economy = (() => {
           // Espécie de ilha (tartaruga) só anda onde há ilha: o hábitat 'ilha' não é um nome de bioma.
           const isl=SPEC(n).island;if(isl&&W.island&&!W.island(tx,ty))continue;
           const c=W.cellAt(tx,ty),home=isl?1:SPEC(n).habitat?.includes(W.biome(tx,ty))?1:0;
-          const sc=(c?.veg||0)*(1.2-(n.food??.5))+.6*home+(mate?-G.herd*Math.hypot(tx-mate.x,ty-mate.y)/200:0)+.2*rng();
+          const sc=(c?.veg||0)*(1.2-(n.food??.5))+.6*home+(mate?-G.herd*Math.hypot(tx-mate.x,ty-mate.y)/200:0)+.2*rng()+(FA?Fauna.gosta(s,n,tx,ty):0);
           if(sc>bs){bs=sc;bx=tx;by=ty}
         }
         n.tx=bx;n.ty=by;
       }
       // Fuga: bichos selvagens que não são predadores correm de gente; os mais ousados deixam chegar mais perto.
       if(n.wild&&!SPEC(n).predator&&!SPEC(n).venom&&s.frame%10===n.id%10){
-        const fl=25+110*(1-(n.genes?.bold??.5));
+        const fl=(25+110*(1-(n.genes?.bold??.5)))*(FA?Fauna.foge(s,n):1);
         for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&(!VE||Visao.arisco(s,n,a))&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
       }
       if(typeof Combate!=='undefined')Combate.animal(s,n,bite);
@@ -485,7 +485,7 @@ const Economy = (() => {
       for(const [sp,target] of Object.entries(W.targets)){
         if(!target)continue;
         const n=W.animals.filter(x=>x.species===sp&&x.wild&&!x.dead).length;
-        if(n<2&&rng()<.04*(s.cfg.ecology??1))for(let pair=0;pair<2;pair++){
+        if(n<2&&rng()<.04*(s.cfg.ecology??1))if(typeof Fauna!=='undefined'&&Fauna.on(s))Fauna.chega(s,sp);else for(let pair=0;pair<2;pair++){
           for(let k=0;k<6;k++){
             const x=30+rng()*(W.w-60),y=50+rng()*(W.h-80);
             if(W.bank(x,y)>20&&(Nature.SPECIES[sp]?.island?(W.island?.(x,y)):Nature.HABITAT[sp]?.includes(W.biome(x,y)))&&!s.agents.some(a=>abs(a.x-x)<160&&abs(a.y-y)<160)){
