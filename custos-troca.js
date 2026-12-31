@@ -34,7 +34,9 @@ var CustosTroca=(()=>{
   }
   function pair(s,a,b){
     if(!on(s))return null;
-    const P=Custos.par(s,a,b),shared=typeof UnidadeConta!=='undefined'&&UnidadeConta.common(s,a,b);
+    const P=Custos.par(s,a,b);let shared=typeof UnidadeConta!=='undefined'&&UnidadeConta.common(s,a,b);
+    // Tabela da casa como ponto de partida comum (TC-8): os dois perto da mesma casa que grava preços começam o regateio mais perto. cfg.tabelaTroca=0 desliga.
+    if(!shared&&s.cfg.tabelaTroca!==0&&typeof Registro!=='undefined'&&Registro.casaComTabela){const h=Registro.casaComTabela(s,a);if(h&&h===Registro.casaComTabela(s,b)){shared=true;tally(s,'tabelaTrocaUsos')}}
     const frames=Math.min(72,Math.max(6,Math.ceil(Custos.fala(s,P,'troca',2)+(shared?0:12))));
     return {P,frames,ra:reserve(s,a),rb:reserve(s,b)};
   }
