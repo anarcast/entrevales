@@ -17,7 +17,7 @@ var MostraLugar = (() => {
     const x = typeof LugarFim !== 'undefined' ? LugarFim.ler(s, o) : null; if (x && !x.usam) L.push('gente: ninguém o usou para isso nos últimos 12 minutos'); return L.length ? 'Falta ' + e(L) + '.' : F.comodos.some(r => Object.keys(r.alvo || {}).length) ? 'Nada do que pediram para guardar aqui.' : 'Ninguém disse quanto se quer ter aqui.';
   }
   function manda(s, o, F) {
-    const d = F.dono, P = d?.tipo === 'pessoa' ? nome(s, d.id) : d ? 'o grupo ' + (s.groups?.find?.(g => g.id === d.id)?.name || d.id) : null, L = [P ? 'Dono: ' + P : 'Não tem dono reconhecido']; if (F.encarregado != null && F.encarregado !== d?.id) L.push('cuida: ' + nome(s, F.encarregado));
+    const d = F.dono, P = d?.tipo === 'pessoa' ? nome(s, d.id) : d ? 'o grupo ' + (s.groups?.find?.(g => g.id === d.id)?.name || d.id) : null, L = [P ? 'Dono: ' + P : 'Não tem dono reconhecido']; if (F.encarregado != null && F.encarregado !== d?.id) L.push('cuida: ' + nome(s, F.encarregado)); const M = typeof Mutirao !== 'undefined' ? Mutirao.texto(s, o) : ''; if (M) L.push(M[0].toLowerCase() + M.slice(1, -1));
     const abre = [...new Set(F.comodos.filter(r => r.ficha).map(r => r.ficha.publico ? 'qualquer um pega da estante' : r.ficha.grupo != null ? 'só o grupo pega da estante' : 'a estante é de ' + nome(s, r.ficha.dono)))]; return L.concat(abre).join('; ') + (o.kind === 'smithy' ? '; ' + (o.open ? 'gente de fora entra pagando uma parte' : 'fechada a quem é de fora') : '') + '.';
   }
   function rende(s, o, F) {

@@ -854,5 +854,5 @@ const Works = (() => {
     }
     return 1;
   }
-  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,pub,place,FUNCS,NEED,materialFor,improv,expectQ,progress,pay,tem:has,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
+  return {use,conceive,init,minute,options,label,finish,values,KINDS,DESIGNS,make,placeDry,pub,place,FUNCS,NEED,materialFor,improv,expectQ,progress,pay,tem:has,religiosity,plazaNet,mechanicalBonus,caisFator,capOf,crowdOf};
 })();
