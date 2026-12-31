@@ -892,7 +892,7 @@ const Analysis = (() => {
     const ignition=Object.entries(s.tot||{}).filter(([k])=>k.startsWith('ignite_')).map(([k,v])=>row(safe(k.replace(/^ignite_/,'').replace(/_/g,' ')),n(v)));
     const skill=live.filter(a=>Number.isFinite(a.fireSkill));
     const fireSkill=skill.length?skill.reduce((v,a)=>v+a.fireSkill,0)/skill.length:0;
-    const eventName={birth:'nascimento',death:'morte',grow:'crescimento',fire:'fogo',rule:'norma',group:'grupo',vote:'voto',ritual:'rito',betray:'ruptura',pact:'pacto',state:'Estado'};
+    const eventName={alarm:'alarme',birth:'nascimento',death:'morte',grow:'crescimento',fire:'fogo',rule:'norma',group:'grupo',vote:'voto',ritual:'rito',betray:'ruptura',pact:'pacto',state:'Estado'};
     const events=(s.events||[]).slice(-14).reverse().map(e=>`<div class="an-description">${e.frame!=null?minute(e.frame/120):'Agora'} · <b>${safe(eventName[e.type]||e.type||'evento')}</b> ${safe(e.text||'')}</div>`);
     const sums=k=>H.reduce((v,x)=>v+(x[k]||0),0);
     return `<div class="an-columns an-gap">

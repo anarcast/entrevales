@@ -719,6 +719,7 @@ const Social = (() => {
     }
     if(credit)return stock[r]||0;
     if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r),known);if(p>0)return known?min(p,stock[r]||0):p}
+    if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return c}
     if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return clamp(c,0,stock[r]||0)}
     if(ratio(a,f,r)+1e-8<f.quota.min)return 0;
     if(f.quota.cap>=1)return stock[r]||0;
@@ -733,6 +734,7 @@ const Social = (() => {
     ContasRacao.put(s,a,f,r,qty);
     if(typeof FundoVivido!=='undefined')FundoVivido.pos(s,a,f,r,qty);
     if(typeof Descontos!=='undefined')Descontos.entrou(s,f,r,qty);
+    if(typeof Faixa!=='undefined')Faixa.entrou(s,f,r,qty);
   }
   function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
@@ -2045,6 +2047,7 @@ const Social = (() => {
     if(typeof Custos!=='undefined'){Custos.conta(s,a,b);Custos.conta(s,b,a)}
     if(typeof Relig!=='undefined')Relig.meet(s,a,b);
     if(typeof Tecnicas!=='undefined')Tecnicas.meet(s,a,b);
+    if(typeof Faixa!=='undefined')Faixa.meet(s,a,b);
     gossip(s,a,b);
     // Cultura circula em cada encontro, e mais entre quem se parece.
     Life.influence(s,a,b);Life.influence(s,b,a);
@@ -2986,7 +2989,7 @@ const Social = (() => {
     }
     return n;
   }
-  return {use,ask,familiarity,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
+  return {usedFund,use,ask,familiarity,brigade,fundQuota,binds,init,join,update,decide,fulfill,allow,put,take,ratio,solve,access,used,claim,blocked,raidCost,raided,peaceOpportunity,redeem,delivered,role,
     minute,measure,report,rel,cheater,owner,describe,RULES,applies,bound,sideOf,repOf,sideName,groupName,ruleText,settleClause,rite:(s,t,ps)=>{Estratos.rite(s,t,ps);if(typeof Relig!=='undefined')Relig.rite(s,t,ps)},
     attackRate,designs,groupDesigns,endPact,gatherSite,ritualPull,ritual,buildProject,contributed,founded,sleepSite,nightWatch,carer,arsonTarget,arsonCost,arson,extinguished,
     exclusivePartner,mateUtility,mating,needOf,kindName,isIndividual,tie,observe,grudge,record,register,rule,hasRule,G,key2,imposePact,C,leaderOf,witnesses,vote,tally};

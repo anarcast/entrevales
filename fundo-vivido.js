@@ -139,6 +139,6 @@ var FundoVivido = (() => {
   }
   const metaPorPessoa = (s, f) => on(s) && f?.meta ? f.meta.porPessoa : 1.5;
   function summary(s) { const t = s.tot || {}; return { ofertas: +(t.vividoOferta || 0).toFixed(2), deCasa: +(t.vividoDeCasa || 0).toFixed(2), primeiras: t.vividoNovo || 0, metas: s.world.funds.filter(f => f.built && f.meta).map(f => f.meta.porPessoa), votos: t.metaVotos || 0, mudancas: t.metaMuda || 0 } }
-  return { on, pos, foi, conta, oferta, puxa, deixa, alvo, deseja, vota, minute, metaPorPessoa, summary };
+  return { on, pos, foi, conta, pesa, oferta, puxa, deixa, alvo, deseja, vota, minute, metaPorPessoa, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'FundoVivido', ordem: 264, mod: FundoVivido });

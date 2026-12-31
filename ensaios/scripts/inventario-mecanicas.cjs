@@ -10,6 +10,7 @@
      nunca       a opção nem chegou a ser considerada (portão anterior fechado) ou o objeto nunca existiu */
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
+const {moved: counterMoved, total: counterTotal} = require('./contadores-censo.cjs');
 const raiz = path.resolve(__dirname, '..', '..');
 const [, , pasta, preB, preC = '-', saida, pastaCen] = process.argv;
 const ler = p => p === '-' ? [] : fs.readdirSync(pasta).filter(f => p.split(',').some(q => f.startsWith(q)) && f.endsWith('.json') && f !== 'lista.json').map(f => JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')));
@@ -124,12 +125,12 @@ tabela('Crenças institucionais fortes (≥ 0,55)', [...cren].sort().map(k => [k
 tabela('Fatos que uma regra pode citar', ent(catalogo('cond.js', 'FACTS')), () => () => true, 'Vocabulário das condições ("quando"). Disponíveis sempre; aqui não há ocorrência a medir.');
 
 // ---------- 7. Contadores ----------
-const cnt = new Map(), add = (k, f) => { if (!/^(fin0?_|zz)/.test(k)) (cnt.get(k) || cnt.set(k, new Set()).get(k)).add(f) };
+const cnt = new Map(), families = new Set(), add = (k, f, family = false) => { if (!/^(fin0?_|zz)/.test(k)) { (cnt.get(k) || cnt.set(k, new Set()).get(k)).add(f); if(family)families.add(k); } };
 for (const f in src) { if (['analysis.js', 'app.js', 'editor.js', 'monitor.js', 'marcos.js', 'bancada.js', 'bateria.js', 'laboratorio.js'].includes(f)) continue; const t = src[f];
-  for (const m of t.matchAll(/tally\(s, ?'(\w+)'/g)) add(m[1], f);
+  for (const m of t.matchAll(/tally\(s,\s*'(\w+)'(\s*\+)?/g)) add(m[1], f, !!m[2]);
   for (const m of t.matchAll(/\b(?:t|T|tt|T\(s\)|s\.tot)\.(\w+) ?= ?\((?:t|T|tt|T\(s\)|s\.tot)\.\1 ?\|\| ?0\)/g)) add(m[1], f);
   for (const m of t.matchAll(/\(s\.tot ?\?\?= ?\{\}\)\.(\w+) ?=/g)) add(m[1], f) }
-const mov = (R, k) => quantas(R, r => Math.abs(r.tot?.[k] || 0) > 1e-9), porArq = {};
+const mov = (R, k) => quantas(R, r => counterMoved(r.tot,k,families.has(k))), porArq = {};
 for (const [k, fs_] of cnt) for (const f of fs_) (porArq[f] ??= []).push(k);
 w('\n## 7. Efeitos medidos por módulo (contadores `s.tot.*`)\n\nCada contador marca um efeito concreto de um mecanismo. **Parados** = nunca saíram do zero em nenhuma partida da base.\n\n| módulo | contadores | ativos na base | parados na base (✚ = voltou com as correções; ◦ = só em cenário) |\n|---|---:|---:|---|');
 let cT = 0, cA = 0, cV = 0, cE = 0;
@@ -151,7 +152,7 @@ const txt = '<!-- GERADO por ensaios/scripts/inventario-mecanicas.cjs; não edit
 if (saida) fs.writeFileSync(saida, txt); else process.stdout.write(txt);
 if (process.env.INVENTARIO_JSON) {
   // Resumo por partida e por módulo, para o mapa interativo.
-  const contador = {}; for (const [k, fs_] of cnt) for (const f of fs_) (contador[f] ??= {})[k] = { n: quantas(B, r => Math.abs(r.tot?.[k] || 0) > 1e-9), media: +(som(B, r => +r.tot?.[k] || 0) / Math.max(1, B.length)).toPrecision(3) };
+  const contador = {}; for (const [k, fs_] of cnt) for (const f of fs_) (contador[f] ??= {})[k] = { n: mov(B,k), media: +(som(B, r => counterTotal(r.tot,k,families.has(k))) / Math.max(1, B.length)).toPrecision(3), ...(families.has(k)?{familia:true}:{}) };
   const chaves = {}; for (const [k, fs_] of flags) for (const f of fs_) (chaves[f] ??= []).push(k);
   const tempo = {}; let tt = 0; for (const r of B) for (const k in r.tempo || {}) { tempo[k] = (tempo[k] || 0) + r.tempo[k]; tt += r.tempo[k] }
   for (const k in tempo) tempo[k] = +(100 * tempo[k] / Math.max(1, tt)).toFixed(2);
