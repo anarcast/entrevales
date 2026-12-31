@@ -18,13 +18,19 @@ const Reproducao=(()=>{
     }
     return cached.homes.get(a.cave)||Social.needOf(s,a);
   }
-  function pressure(s,a){
-    if(!active(s))return {reserve:1,stress:0};
+  function guardado(s,a){
     const food=s.econ.foodOf(a.cave.stock);
     // Reserva (R1-5, #510): conta também a comida que a pessoa leva consigo e o que o fundo guarda em seu nome, não só o abrigo. cfg.reproSemPortao=0 volta à conta antiga.
     let have=food;
     if(s.cfg.reproSemPortao!==0){have+=s.econ.foodOf(a.stock);for(const f of s.world.funds||[])if(f.built&&f.stock&&a.ledger?.[f.id]?.sum>0)have+=.3*min(a.ledger[f.id].sum,s.econ.foodOf(f.stock))}
-    const reserve=clamp(have/(2*need(s,a)));
+    return have;
+  }
+  // Meta de reserva: antes era sempre o dobro da necessidade da casa, e quase nenhuma casa chega lá (a prontidão média era 0,34 mesmo em tempo bom).
+  // Agora a pessoa compara com o que costuma ter: adia quando está pior do que o seu normal. O costume nunca passa do dobro da necessidade nem desce de um quarto disso, para a fome crônica não virar normal.
+  function meta(s,a){const cheia=2*need(s,a);return umaVez(s)&&a.reservaCostume!=null?max(.25*cheia,min(cheia,a.reservaCostume)):cheia}
+  function pressure(s,a){
+    if(!active(s))return {reserve:1,stress:0};
+    const reserve=clamp(guardado(s,a)/meta(s,a));
     const stress=clamp(.4*(a.thermalStress||0)+.12*(a.chill||0)+.25*(a.threat||0)+.25*(a.danger||0));
     return {reserve,stress};
   }
@@ -34,6 +40,11 @@ const Reproducao=(()=>{
     return p.reserve*(1-p.stress);
   }
   function libido(s,a){return active(s)?.15+.85*readiness(s,a):1}
+  // A mesma falta de comida era descontada até quatro vezes no caminho de ter um filho: na vontade de procurar par (duas), na aceitação e de novo na concepção.
+  // Agora cada decisão a pesa uma vez: quem procura par já pesa a comida em economy.js, quem aceita pesa em mateUtility, e depois de o casal decidir só o corpo conta (desnutrição, em life.js).
+  // cfg.reproUmaVez=0 volta à conta repetida e à meta fixa.
+  const umaVez=s=>s.cfg.reproUmaVez!==0;
+  function procura(s,a){return umaVez(s)?1:libido(s,a)}
   function unionAllowed(s,a,b){
     // Sem portão (R1-5): a prontidão dos dois pesa como custo da cláusula de exclusividade (ver social.js clauseValue); aqui só barra quem está em ruína (prontidão < .08).
     if(s.cfg.reproSemPortao!==0)return !active(s)||(readiness(s,a)>=.08&&readiness(s,b)>=.08);
@@ -43,12 +54,14 @@ const Reproducao=(()=>{
     if(!active(s))return 1;
     const ready=min(readiness(s,f),readiness(s,m));
     if(ready<(s.cfg.reproSemPortao!==0?.25:.5))stats(s).adiamentos++;
+    if(umaVez(s))return 1;
     // Adiar sob falta de reserva ou estresse elevado; o caso marginal mantém
     // espaço para erro de previsão e preferências do casal.
     if(s.cfg.reproSemPortao!==0)return max(.1,ready); // prontidão multiplica a chance, sem corte
     return ready<.5?0:ready;
   }
   function minute(s){
+    if(active(s)&&umaVez(s))for(const a of s.agents)if(a.adult&&a.cave){const g=guardado(s,a);a.reservaCostume=a.reservaCostume==null?g:.93*a.reservaCostume+.07*g} // uns quinze minutos de lembrança
     if(!active(s)||!s.cfg.evolve)return;
     for(const g of s.groups){
       if((g.reproVoteAt||0)>s.frame)continue;
@@ -92,6 +105,6 @@ const Reproducao=(()=>{
     }
   }
   function summary(s){return active(s)?{...stats(s)}:{}}
-  return {need,pressure,readiness,libido,unionAllowed,conception,minute,summary};
+  return {need,pressure,readiness,libido,procura,unionAllowed,conception,minute,summary};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'Reproducao',ordem:160,mod:Reproducao});
