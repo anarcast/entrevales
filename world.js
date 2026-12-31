@@ -502,14 +502,15 @@ function make(cfg){
   // Passos de quem anda deixam marca; com uso frequente surge uma trilha, sem uso ela some.
   function step(x,y,amt=1){const c=cellOf(x,y);traffic[c]+=amt}
   function roadMinute(threshold=40){
-    let changed=0,trails=0,built=0;
+    let changed=0,trails=0,built=0;const mudou=LD?[]:null;
     for(let c=0;c<N;c++){
       traffic[c]*=.93;
       if(road[c]>=2){built++;wear[c]=max(0,wear[c]-.002);continue}
-      if(road[c]===0&&traffic[c]>threshold&&pass[c]){road[c]=1;changed++}
-      else if(road[c]===1&&traffic[c]<threshold*.3){road[c]=0;changed++}
+      if(road[c]===0&&traffic[c]>threshold&&pass[c]){road[c]=1;changed++;mudou?.push(c)}
+      else if(road[c]===1&&traffic[c]<threshold*.3){road[c]=0;changed++;mudou?.push(c)}
       if(road[c]===1)trails++;
     }
+    if(mudou)for(const c of mudou)for(const v of [0,1,-1,gc,-gc,gc+1,gc-1,-gc+1,-gc-1])if(c+v>=0&&c+v<N)LD.celula(c+v);
     if(changed){version++;cache.clear()}
     return {trails,built,changed};
   }

@@ -23,7 +23,7 @@ var TerraMexida = (() => {
   // ---------- A altura mexida ----------
   function init(s) {
     if (!on(s)) return; const W = s.world, M = new Int8Array(W.cells.length); W.novo.G.mexe = (x, y) => M[W.cellAt(x, y).id]; s.terra = { M, monte: new Float32Array(W.cells.length), contido: new Float32Array(W.cells.length), pisado: new Map(), passos: [], cordas: [], serial: 0 };
-    W.ladeira.passos = s.terra.passos;
+    W.ladeira.passos = s.terra.passos; W.ladeira.zigue = true;
   }
   const conta = s => { let v = 0; const T = s.terra; for (let i = 0; i < T.M.length; i++) v += T.M[i] * CARGA + T.monte[i]; return v };
   function refaz(s, x, y, r = 64) { const W = s.world, L = W.ladeira, { gc, gr, GS } = W; for (let q = max(0, floor((y - r) / GS)); q <= min(gr - 1, floor((y + r) / GS)); q++) for (let p = max(0, floor((x - r) / GS)); p <= min(gc - 1, floor((x + r) / GS)); p++) L.refaz(q * gc + p, p * GS + GS / 2, q * GS + GS / 2); W.refaz(); (W.repinta ??= []).push([x - r, y - r, x + r, y + r]) }

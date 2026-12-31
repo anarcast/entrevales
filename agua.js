@@ -35,6 +35,13 @@ const Agua = (() => {
     return out;
   }
   // Ponto da margem mais próximo, procurando em 16 direções.
+  // Vala só leva água para baixo ou no nível (MV-19): o lote e o caminho até ele não podem ficar acima da margem de onde ela sai. Vale também depois de alguém mudar a altura do chão.
+  function desceAgua(s,src,c){
+    const W=s.world;if(!W.novo||s.cfg.terraMexida===0)return true;
+    const L=hypot(c.x-src.x,c.y-src.y)||1,D=(x,y)=>W.novo.degrauEm(x,y),at=d=>[src.x+(c.x-src.x)*d/L,src.y+(c.y-src.y)*d/L],nivel=max(D(src.x,src.y),D(...at(min(L,24))));
+    for(let d=24;d<L;d+=24)if(D(...at(d))>nivel)return false;
+    return D(c.x,c.y)<=nivel;
+  }
   function source(s,p){
     const W=s.world;let best=null,bd=1e9;
     for(let k=0;k<16;k++){
@@ -152,7 +159,7 @@ const Agua = (() => {
             const t=((c.x-src.x)*(cen.x-src.x)+(c.y-src.y)*(cen.y-src.y))/max(1,src.d*src.d);
             if(t<.5||t>1.2)continue;
             const px=src.x+t*(cen.x-src.x),py=src.y+t*(cen.y-src.y);
-            if(hypot(c.x-px,c.y-py)<55)near.push(c.uid)}
+            if(hypot(c.x-px,c.y-py)<55&&desceAgua(s,src,c))near.push(c.uid)}
           if(near.length>=3){
             const v=project(s)?ditchValue(s,a,ctx,src,near,segs):.5+.5*min(8,cells.length)/8+.7*min(1,(V.g||.3)*1.5)+.2*(a.strategy?.invent??.5)+.2*disc-.04*segs-ctx.work(.5)-.4*ctx.travel(src);
             ctx.consider({kind:'digditch',site:{x:src.x,y:src.y,kind:'spot',uid:'spotD'},plan:{src,cen,segs,cells:near},t:.5},v);
@@ -272,7 +279,7 @@ const Agua = (() => {
         const users=new Set();let irrigated=0;
         for(const uid of d.cells){
           const c=s.objects.get(uid);if(!c||c.canal||c.ditch&&c.ditch!==d.uid)continue;
-          const a=s.all[c.crop?.planter];const allowed=!a||a.dead||waterAllowed(s,a,d);
+          const a=s.all[c.crop?.planter];const sobe=!desceAgua(s,d.a,c),allowed=!sobe&&(!a||a.dead||waterAllowed(s,a,d));if(sobe)tally(s,'valaMorro');
           if(allowed){
             if(c.ditch!==d.uid){c.ditch=d.uid;c.irrig=(c.irrig||0)+IRR;c.fert+=IRR}
             irrigated++;if(a&&!a.dead)users.add(a);
