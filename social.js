@@ -936,7 +936,7 @@ const Social = (() => {
     for(const b of others){tie(a,b,.12);Life.influence(s,a,b,.6)}
     if(kind==='burn'||others.length)record(s,a,kind);
     if(kind==='ritual'){
-      a.lastRitual=s.frame;
+      a.lastRitual=s.frame;if(s.visualOn)s.visual('ato',{tipo:'rito',de:a.id,em:a.id,x0:a.x,y0:a.y,x1:a.x,y1:a.y});
       for(const [p,c,partner,side] of myClauses(s,a,'ritual')){p.last[side]=s.frame;observe(s,partner,a.id,true,.3)}
     }
     const r=rule(s,kind,a);if(r)tally(s,a,true,r);
@@ -1815,6 +1815,7 @@ const Social = (() => {
     return p;
   }
   function startPact(s,p,a,b){
+    if(s.visualOn)s.visual('ato',{tipo:'pacto',de:a.id,em:b.id,x0:a.x,y0:a.y,x1:b.x,y1:b.y});
     if(typeof ReifyPratica!=='undefined')ReifyPratica.signed(s,p,a,b);
     if(typeof FogoGuerra!=='undefined')FogoGuerra.formed(s,p,a,b);
     if(typeof Direito!=='undefined')Direito.pacto(s,p,a,b);
