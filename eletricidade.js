@@ -36,6 +36,6 @@ var Eletricidade = (() => {
     if (tem && typeof Pavor !== 'undefined' && Pavor.need(s, a) > .15) Works.conceive(s, a, 'dinamo', 'ao ver o giro acender faísca e querer luz à noite');
   }
   const summary = s => { const t = s.tot || {}; return { energizadoMin: t.eletMinEnerg || 0, luzMin: t.eletMinLuz || 0, lenha: +(t.eletLenha || 0).toFixed(2) } };
-  return { minute, options, luzes, summary, on, R_LUZ };
+  return { minute, options, luzes, summary, on, R_LUZ, fonte };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Eletricidade', ordem: 100, mod: Eletricidade });
