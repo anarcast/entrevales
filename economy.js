@@ -349,7 +349,7 @@ const Economy = (() => {
     if(s.frame%60===0)for(const c of W.caves.concat(W.funds))c.store=Technic.storeOf(s,c);
     // Mochila forrada ou revestida protege a comida que se leva no corpo.
     for(const a of s.agents){const p=PACKS.length?packOf(a):null,dry=p?GOODS[p].aff.dry||0:0;rot(a.stock,1-dry);rot(a.carry,1-dry)}
-    const fr=typeof Estacoes!=='undefined'&&Estacoes.on(s)?Estacoes.frio:()=>1,gl=typeof BiomasNovos!=='undefined'&&BiomasNovos.on(s)?o=>BiomasNovos.guarda(s,o):()=>1; // neve e frio conservam o que está guardado
+    const fr=typeof Estacoes!=='undefined'&&Estacoes.on(s)?Estacoes.frio:()=>1,gl=typeof BiomasNovos!=='undefined'&&BiomasNovos.on(s)?o=>BiomasNovos.guarda(s,o)*(typeof Despensa!=='undefined'?Despensa.guarda(s,o):1):()=>1; // neve e frio conservam o que está guardado
     for(const c of W.caves)rot(c.stock,storageKeep(s,c)*fr(c)*gl(c));
     for(const c of W.camps)rot(c.stock,KEEP[0]*.8*fr(c)*gl(c));
     for(const f of W.funds)rot(f.stock,storageKeep(s,f)*fr(f)*gl(f));
@@ -499,9 +499,9 @@ const Economy = (() => {
       for(const list of pens.values()){
         const loose=list[0].species==='cavalo'&&(s.cfg.cavalosCria??1)>0,pen=loose?list[0]:list[0].pen,sp=list[0].species;
         // Cavalo solto junto ao abrigo do dono (sem cercado) também cria, mais devagar; antes nenhum cavalo domado se reproduzia e todos morriam de velhice.
-        if(list.length>=2&&list.length<7&&(loose||pen.fence>0||pen.kind==='land')&&rng()<(loose?.06:.22)){
+        if(list.length>=2&&list.length<7&&(typeof Criacao==='undefined'||Criacao.cruza(s,sp))&&(loose||pen.fence>0||pen.kind==='land')&&rng()<(loose?.06:.22)){
           const b=Nature.makeAnimal(W.animals.length,sp,pen.x,pen.y,false,Nature.genesOf(rng,list[0].genes,list[1].genes));b.age=0;
-          b.pen=list[0].pen;b.tamer=list[0].tamer;b.born=s.frame;
+          b.pen=list[0].pen;b.tamer=list[0].tamer;b.born=s.frame;if(typeof Criacao!=='undefined')Criacao.nasce(s,b,[list[0],list[1]]);
           for(const [k,v] of list[0].claims)b.claims.set(k,v*.8);
           W.animals.push(b);s.register(b);
           s.emit('tame',null,'Nasceu '+Nature.animalName(b)+(loose?' junto ao abrigo':' no cercado')+(s.all[b.tamer]?' de '+s.all[b.tamer].name:'')+'.',1,pen.x,pen.y);
@@ -511,7 +511,7 @@ const Economy = (() => {
       for(const n of W.animals){
         if(n.dead||n.wild||!n.pen)continue;
         const sp=SPEC(n),who=s.all[n.tamer];if(!who||who.dead||!(sp.milk||sp.eggs||sp.wool))continue;
-        const young=n.born!=null&&s.frame-n.born<4*FPM?0:1;
+        const young=(n.born!=null&&s.frame-n.born<4*FPM?0:1)*(typeof Criacao!=='undefined'?Criacao.rende(s,n):1);
         if(sp.milk||sp.eggs){const k=sp.milk?'h':'e',x=(sp.milk?.35:.25)*young;if(x>0){CavernaUso.animalProduct(s,who,n.pen,k,x)}}
         // Lã: a ovelha é tosquiada aos poucos.
         if(sp.wool){const x=.12*young;if(x>0){CavernaUso.animalProduct(s,who,n.pen,'la',x)}}
@@ -855,7 +855,7 @@ const Economy = (() => {
       }
       const q=1+n.crew;
       const p=power(a,.6,1.4*tierMult(hspear))*sqrt(q)*c.hunting*sk(a,'h');
-      const chance=success(p,n.tough);
+      const chance=success(p,n.tough*(typeof ObrasLugar!=='undefined'?ObrasLugar.dureza(s,n):1));
       const SP=Nature.SPECIES[n.species]||{};
       const risk=(1-chance)*(SP.risk||0)*max(.1,1-.3*hspear)*V.f*1.2*(SP.venom?1.6:1)*(Comportamento.on(s)? .5+(Comportamento.prefs(a).riskAversion??.5):1);
       // Quem tem cercado poupa o cavalo bravo para domar, a menos que a fome aperte.
@@ -872,7 +872,7 @@ const Economy = (() => {
         const mates=W.animals.filter(x=>x.pen===tpen&&!x.dead&&x.species===n.species).length;
         if(mates>=7)continue;
         const breed=mates===1?1.4*V.m:mates>=2?.3*V.m:.15*V.m;
-        consider({kind:'tame',site:n,pen:tpen,t:.5*d},.55*sk(a,'h')/d*(.9+.1*a.solidarity)*(V.m*1.3+alive+breed)-work(.5*d)-.5*V.f-travel(n)-(SP.risk||0)*.6*(1-chance)+(SP.ride?2.4+.8*(a.strategy?.explore??.5):0));
+        consider({kind:'tame',site:n,pen:tpen,t:.5*d},.55*sk(a,'h')/d*(typeof Criacao!=='undefined'?Criacao.facil(s,a,n):1)*(.9+.1*a.solidarity)*(V.m*1.3+alive+breed)-work(.5*d)-.5*V.f-travel(n)-(SP.risk||0)*.6*(1-chance)+(SP.ride?2.4+.8*(a.strategy?.explore??.5):0));
       }
     }
     // Fabricação na caverna.
@@ -1410,7 +1410,7 @@ const Economy = (() => {
         const q=1+hunters.length;
         const p=power(a,t.t,1.4*tierMult(spear))*sqrt(q)*s.cfg.hunting*sk(a,'h');
         force=t.t;
-        if(s.rng()<success(p,n.tough)){
+        if(s.rng()<success(p,n.tough*(typeof ObrasLugar!=='undefined'?ObrasLugar.dureza(s,n):1))){
           n.hp-=1;(s.tot??={}).hit=(s.tot.hit||0)+1;if(s.visualOn)s.visual('golpe',typeof CombateVisual!=='undefined'&&CombateVisual.on(s)?CombateVisual.data(s,a,n,1,'caça','hunt'):{de:a.id,em:'b'+(n.uid??n.id??''),x0:a.x,y0:a.y,x1:n.x,y1:n.y,dano:3,motivo:'caça',morreu:false,tom:0});
           if(typeof Combate!=='undefined')Combate.noteStrike(s,a,n,100/(Nature.SPECIES[n.species]?.hp||1));
           if(n.hp<=0){
@@ -1423,7 +1423,7 @@ const Economy = (() => {
             s.emit('hunt',a.id,(q>1?a.name+' e mais '+(q-1)+' caçaram ':a.name+' caçou ')+Nature.animalName(n)+'.',got);
             if(!n.wild)Social.used(s,a,n,{got,kind:'slaughter'});
           }else a.detail='Feriu o animal, que fugiu.';
-        }else{
+        }else{if(typeof ObrasLugar!=="undefined")ObrasLugar.falhou(s,a);
           if(typeof CombateVisual!=='undefined')CombateVisual.miss(s,a,n,'hunt','caça');
           const SP=Nature.SPECIES[n.species]||{};
           if(SP.risk>0){
@@ -1447,7 +1447,7 @@ const Economy = (() => {
         // A isca é fruta ou, na falta dela, grão (o planejamento já conta os dois).
         const bait=stock(a,'f')>=.5?'f':stock(a,'g')>=.5?'g':'f';
         const fruit=use(a,bait,.5);m.input[bait]+=fruit;
-        if(fruit>.2&&s.rng()<min(.95,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1))){
+        if(fruit>.2&&s.rng()<min(.95,.55*sk(a,'h')/(Nature.SPECIES[n.species]?.difficulty||1)*(riding?1.5:1)*(typeof Criacao!=='undefined'?Criacao.facil(s,a,n):1))){
           if(t.pen.pending){const st=typeof Domar!=='undefined'?Domar.makeStake(s,a,t.pen):null;if(!st){a.detail='Faltou corda para prender o animal.';return 0}t.pen=st}
           n.wild=false;n.pen=t.pen;n.tamer=a.id;n.prey=null;
           Social.claim(s,a,n,2.2);Social.claim(s,a,t.pen,.6);
@@ -1858,7 +1858,7 @@ const Economy = (() => {
       const run=a.running?1.75:1;
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
       const tr0=t.travelled;
-      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(s.world.ladeira?Ladeira.anda(s,a,t):1)*(typeof PCD!=='undefined'?PCD.walk(a):1)*(typeof Velhice!=='undefined'?Velhice.speed(s,a):1);
+      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(s.world.ladeira?Ladeira.anda(s,a,t):1)*(typeof MarAberto!=='undefined'&&MarAberto.on(s)?MarAberto.passo(s,a,t):1)*(typeof PCD!=='undefined'?PCD.walk(a):1)*(typeof Velhice!=='undefined'?Velhice.speed(s,a):1);
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
       // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
       // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.

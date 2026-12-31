@@ -21,10 +21,12 @@ const Torre = (() => {
     const l = on(s) && s.torreN && Life.isNight(s) ? towers(s).filter(w => (w.lenha || 0) > .02) : [];
     s.torreCache = { f: s.frame, l }; return l;
   }
-  const over = (s, p) => lit(s).some(w => dist(w, p) < R);
+  // Do alto se vê mais longe (MV-32): cada degrau acima do lugar olhado soma 12% de alcance, até 60%.
+  const alcance = (s, w, p) => { const N = s.world.novo; return N && s.cfg.obrasLugar !== 0 ? R * (1 + min(.6, .12 * max(0, N.degrauEm(w.x, w.y) - N.degrauEm(p.x, p.y)))) : R };
+  const over = (s, p) => lit(s).some(w => dist(w, p) < alcance(s, w, p));
   // Fera prestes a morder (economy.js bite): alguém deu o aviso a tempo? Quanto mais longe da torre, menos se vê.
   function warns(s, beast) {
-    let miss = 1; for (const w of lit(s)) { const d = dist(w, beast); if (d < R) miss *= 1 - .7 * (1 - .6 * d / R); }
+    let miss = 1; for (const w of lit(s)) { const d = dist(w, beast); const r = alcance(s, w, beast); if (d < r) miss *= 1 - .7 * (1 - .6 * d / r); }
     if (miss === 1) return false;
     if (s.rng() < miss) { tally(s, 'torreFalhou'); return false; }
     tally(s, 'torreAviso'); return true;

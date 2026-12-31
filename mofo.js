@@ -23,7 +23,7 @@ const Mofo = (() => {
       const ex = exposure(c, s), rain = Climate.at(s, c.x, c.y).rain, wet = Math.max(0, (rain - .45) / .55);
       for (const k of GRAIN) {
         const st = c.stock[k] || 0; if (st < .05) continue;
-        const mold = .004 * wet * ex * st, rat = .0006 * ex * Math.max(0, st - 4), x = Math.min(st, mold + rat);
+        const mold = .004 * wet * ex * st, rat = (typeof Especies !== 'undefined' && Especies.on(s) ? 0 : .0006) * ex * Math.max(0, st - 4), x = Math.min(st, mold + rat);
         if (x <= 1e-6) continue;
         c.stock[k] -= x; s.acc.lost[k] = (s.acc.lost[k] || 0) + x;
         const t = T(s); t.mofoPerda = (t.mofoPerda || 0) + Math.min(x, mold); t.roedorPerda = (t.roedorPerda || 0) + Math.max(0, x - mold);
