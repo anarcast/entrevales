@@ -58,7 +58,7 @@ var Predio = (() => {
     if (a.designs.has('taipa') && rnd(s) < .006 * (s.cfg.innovation ?? 1) * (a.curiosity || .6)) { const b = escolhe(s, a, ctx.V, ctx.work); if (b) planeja(s, a, b) }
     // Subir mais um andar no que é seu.
     for (const w of s.works) {
-      const p = w.done && !w.dead && w.home === a.cave && w.owner === a.id && ler(w.type); if (!p || p.A >= 6 || aguenta(p.N) < 1 || p.N < pedra(p.A + 1, cre(s, a)) || !sabeSubir(a)) continue; const D = andarNovo(p.K); if (Works.expectQ && Object.entries(D.cost).some(([k, n]) => !Works.tem(a, k, n))) { continue }
+      const p = w.done && !w.dead && w.home === a.cave && (typeof Mutirao !== 'undefined' ? Mutirao.temParte(w, a.id) : w.owner === a.id) && ler(w.type); if (!p || p.A >= 6 || aguenta(p.N) < 1 || p.N < pedra(p.A + 1, cre(s, a)) || !sabeSubir(a)) continue; const D = andarNovo(p.K); if (Works.expectQ && Object.entries(D.cost).some(([k, n]) => !Works.tem(a, k, n))) { continue }
       const vagas = POR * p.K, H = 60, v = Valor.projeto(s, a, { fluxoPorMin: alivio(s, a, vagas, 0, F), vida: H, turnosFaltam: max(1, ceil(D.h / max(.6, a.capacity || 1))), custoMaterial: Object.entries(D.cost).reduce((x, [k, n]) => x + n * (ctx.V[k] ?? .1) * .45, 0) + ctx.work(1) * escada(s, a, p.A + 1, vagas, F.gente, Valor.horizonte(s, a, H)), custoTurno: ctx.work(D.h / max(1, ceil(D.h / max(.6, a.capacity || 1)))) + ctx.travel(a.cave) * .4 });
       ctx.consider({ kind: 'subirAndar', site: a.cave, obra: w, t: D.h }, v);
     }
@@ -77,13 +77,13 @@ var Predio = (() => {
   function finish(s, a, t) {
     const w = t.obra, p = w && !w.dead && w.home === a.cave && ler(w.type); if (!p) return 0; const D = andarNovo(p.K); if (Object.entries(D.cost).some(([k, n]) => !Works.tem(a, k, n))) { a.detail = 'Faltou material.'; return 0 }
     const q = Works.pay(s, a, D.cost, s.acc); a.exp.b = (a.exp.b || 0) + D.h; if (aguenta(p.N) < p.A + 1) { aprende(s, a, p, p.A + 1); a.detail = 'O andar novo não firmou: a base era fraca.'; s.emit('build', a.id, a.name + ' tentou subir um andar e a base não aguentou.', 1, w.x, w.y); return .1 }
-    w.q = ((w.q ?? 1) * p.A + q) / (p.A + 1); const S = salas(s, w); muda(w, p.A + 1, p.K, p.N); w.salas = S; salas(s, w); tally(s, 'subiu'); a.detail = 'Subiu mais um andar.'; s.emit('build', a.id, a.name + ' subiu a construção para ' + (p.A + 1) + ' andares.', 1, w.x, w.y); return 1;
+    w.q = ((w.q ?? 1) * p.A + q) / (p.A + 1); const S = salas(s, w); muda(w, p.A + 1, p.K, p.N); if (typeof Mutirao !== 'undefined') Mutirao.subiu(w, a, p.K); w.salas = S; salas(s, w); tally(s, 'subiu'); a.detail = 'Subiu mais um andar.'; s.emit('build', a.id, a.name + ' subiu a construção para ' + (p.A + 1) + ' andares.', 1, w.x, w.y); return 1;
   }
   const label = () => ['Subindo mais um andar', 'build'];
   // ---------- cômodos ----------
   const ANTIGAS = { palhoca: [1, 1], taipa: [1, 2], sobrado: [2, 2] }, forma = w => { const p = ler(w.type); return p ? [p.A, p.K] : ANTIGAS[w.type] || null };
   function salas(s, w) {
-    const f = on(s) && w?.kind === 'work' && !w.sala && w.done ? forma(w) : null; if (!f || f[0] * f[1] < 2) return null; const S = w.salas ??= []; for (let i = S.length; i < f[0] * f[1]; i++) S.push({ kind: 'work', sala: true, em: w, n: i, andar: floor(i / f[1]), uid: w.uid + '.' + (i + 1), done: true, get type() { return w.type }, get dead() { return w.dead }, get x() { return w.x }, get y() { return w.y }, get owner() { return w.owner }, get group() { return w.group } }); return S;
+    const f = on(s) && w?.kind === 'work' && !w.sala && w.done ? forma(w) : null; if (!f || f[0] * f[1] < 2) return null; const S = w.salas ??= []; for (let i = S.length; i < f[0] * f[1]; i++) S.push({ kind: 'work', sala: true, em: w, n: i, andar: floor(i / f[1]), uid: w.uid + '.' + (i + 1), done: true, get type() { return w.type }, get dead() { return w.dead }, get x() { return w.x }, get y() { return w.y }, get owner() { return typeof Mutirao !== 'undefined' ? Mutirao.dono(w, this.n) : w.owner }, get group() { return w.group } }); return S;
   }
   const nomeSala = (w, i) => { const [, K] = forma(w); return 'Cômodo ' + (i + 1) + (forma(w)[0] > 1 ? ' (' + (i < K ? 'térreo' : floor(i / K) + 'º andar') + ')' : '') };
   // Em que cômodo se faz um ato: no que já é disso; senão, num vago; senão, no de menos uso.
@@ -95,6 +95,6 @@ var Predio = (() => {
   function desenho(tipo) { const p = ler(tipo); if (!p) return null; const w = 16 + 9 * p.K, a = 9, y = -4, k = p.A + 'x' + p.K; return T[k] ??= { base: [[-w / 2, y, w, 4, '#7a7690']], corpo: Array.from({ length: p.A }, (_, i) => [[-w / 2 + 2, y - a * (i + 1), w - 4, a, i ? '#d6bd92' : '#c9a877'], ...Array.from({ length: p.K }, (_, j) => [round(-w / 2 + 6 + j * (w - 10) / p.K), y - a * (i + 1) + 3, 4, i ? 4 : 6, '#3d2420'])]).flat(), topo: [[-w / 2 - 1, y - a * p.A - 4, w + 2, 4, '#b8503a'], [-w / 2 + 3, y - a * p.A - 7, w - 6, 3, '#d0684c']] } }
   function texto(s, w) { const p = ler(w.type); if (!on(s) || !p) return ''; return plural(p.A, 'andar', 'andares') + ', ' + plural(p.K, 'cômodo', 'cômodos') + ' por andar; cabem mais ' + round(POR * p.A * p.K) + ' pessoas por aqui.' }
   const summary = s => Object.fromEntries(Object.entries(s.tot || {}).filter(([k]) => k.startsWith('pre_')).map(([k, v]) => [k.slice(4), v]));
-  return { on, KINDS, ler, chave, define, partes, aguenta, pedra, lotes, junta, escolhe, planeja, benefit, lugar, built, options, finish, label, salas, sala, nomeSala, forma, desenho, texto, summary };
+  return { on, KINDS, ler, chave, define, partes, aguenta, pedra, lotes, junta, falta, alivio, escolhe, planeja, benefit, lugar, built, options, finish, label, salas, sala, nomeSala, forma, desenho, texto, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Predio', ordem: 279, mod: Predio });

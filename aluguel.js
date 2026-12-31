@@ -15,7 +15,7 @@ const Aluguel = (() => {
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const L=s=>s.alug??={leases:[],serial:0};
   const foodOf=(s,a)=>s.econ.foodOf(a.stock);
-  function homes(s,l){return s.works.some(w=>w.done&&w.owner===l.id&&Works.DESIGNS[w.type]?.capBonus&&hypot(w.x-l.cave.x,w.y-l.cave.y)<70)}
+  function homes(s,l){return s.works.some(w=>w.done&&(w.owner===l.id||w.donos?.includes(l.id))&&Works.DESIGNS[w.type]?.capBonus&&hypot(w.x-l.cave.x,w.y-l.cave.y)<70)}
   function keeperHouse(s,x){return (s.arch?.houses||[]).find(h=>!h.dead&&h.keeper!=null&&!s.all[h.keeper]?.dead&&hypot(h.x-x.x,h.y-x.y)<650)}
   function move(s,a,to){
     const prev=a.cave;a.cave=to;
