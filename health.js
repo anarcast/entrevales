@@ -87,6 +87,8 @@ const Health = (() => {
     const age=a.age<5?1.5:a.age>50?1.4:1;
     return (1.35-.8*vig)*age*(1+.06*min(5,a.chill||0));
   }
+  const waterCrowd=(s,home)=>s.agents.filter(b=>abs(b.cave.x-home.x)<180&&abs(b.cave.y-home.y)<180).length;
+  const waterDose=(a,crowd,well=1)=>.004*max(0,crowd-8)*well*(a.climate?.biome==='pantano'?1.8:1);
   function expose(s,a,k,dose){
     if(!DIS[k]||a.dead)return false;
     prep(a);
@@ -146,9 +148,9 @@ const Health = (() => {
       else if((a.chill||0)>1)expose(s,a,'gripe',.02*a.chill);
       // Água: perto de onde muita gente vive, a água fica suja; um poço resolve.
       if(s.frame%(FPM*2)===0){
-        const crowd=s.agents.filter(b=>abs(b.cave.x-a.cave.x)<180&&abs(b.cave.y-a.cave.y)<180).length;
+        const crowd=waterCrowd(s,a.cave);
         const well=s.wellNear?.(a.cave,a)?.15:1;
-        if(crowd>8)expose(s,a,'disenteria',.004*(crowd-8)*well*(c?.biome==='pantano'?1.8:1));
+        if(crowd>8)expose(s,a,'disenteria',waterDose(a,crowd,well));
       }
       // Fome crônica sem variedade: carência.
       if(a.nut&&a.nut.vit<.25)expose(s,a,'carencia',.05*(.25-a.nut.vit)*4);
@@ -313,5 +315,5 @@ const Health = (() => {
     for(const k in best)V[k]=max(V[k]||0,(.15+.8*need*best[k])*exp(-stock(a,k)/2));
   }
   // Fé: quem está muito doente procura o templo; o efeito sobre a doença é só o do descanso e do ânimo.
-  return {init:(s,...r)=>{LEVE=s.cfg.nivelDoente??.025;return init(s,...r)},minute,expose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,get LEVE(){return LEVE},prep};
+  return {init:(s,...r)=>{LEVE=s.cfg.nivelDoente??.025;return init(s,...r)},minute,expose,suscept,waterCrowd,waterDose,wound,ate,options,label,finish,values,KINDS,DIS,METHODS,HERBS,efficacy,sick,doente,intensidade,get LEVE(){return LEVE},prep};
 })();

@@ -102,15 +102,16 @@ const Registro = (() => {
     const r1=(t.regN1||0)>=10?(t.regM1||0)/t.regN1:null;
     const effect=r0!=null&&r0>EPS&&r1!=null?clamp(1-r1/r0):.5;
     let sum=0;
+    const worth=c=>Number.isFinite(c?.promisedValue)?Math.max(0,c.promisedValue):.3*Vf;
     for(const p of ps){
       const side=Social.sideOf(p,a),other=side?Social.repOf(s,p,side==='a'?'b':'a'):null;
       const prior=other?1-Social.rel(a,other.id):.3;
       const risk=r0==null?prior:(r0*(t.regN0||0)+prior*10)/((t.regN0||0)+10);
-      const held=(p.unrepaired||[]).filter(d=>!side||d.side!==side).reduce((v,d)=>v+max(0,d.amount),0);
+      const held=(p.unrepaired||[]).filter(d=>!side||d.side!==side).reduce((v,d)=>v+max(0,d.amount)*worth(d.clause),0);
       const age=max(1,s.frame/FPM-(p.since||0));
       const obligations=side?(side==='a'?p.tb:p.ta):[...(p.ta||[]),...(p.tb||[])];
-      const stakes=(obligations||[]).filter(c=>c.verb==='do'||c.verb==='not').length;
-      sum+=effect*Vf*max(held/age,risk*stakes*.3);
+      const stakes=(obligations||[]).filter(c=>c.verb==='do'||c.verb==='not').reduce((v,c)=>v+worth(c),0);
+      sum+=effect*max(held/age,risk*stakes);
     }
     return sum;
   }
