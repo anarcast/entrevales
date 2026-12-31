@@ -598,7 +598,7 @@ const Polity = (() => {
         const best=P.settlements.filter(x=>x!==mine&&x.n>=2&&Math.hypot(x.x-a.x,x.y-a.y)>260).sort((x,y)=>y.prosper-x.prosper)[0];
         if(best&&best.prosper>mine.prosper+.15){
           const ties=[...a.ties.entries()].filter(([j])=>mine.caves.includes(s.all[j]?.cave)).reduce((v,[,w])=>v+w,0);
-          ctx.consider({kind:'migrate',site:{x:best.x,y:best.y,kind:'spot'},dest:best,t:.8},2*(best.prosper-mine.prosper)-.25*ties-.2+(typeof Regras!=='undefined'?.5*Regras.migrantBias(s,a):0)-ctx.work(.8));
+          ctx.consider({kind:'migrate',site:{x:best.x,y:best.y,kind:'spot'},dest:best,t:.8},2*(best.prosper-mine.prosper)-.25*ties-.2+(typeof Regras!=='undefined'?.5*Regras.migrantBias(s,a):0)-ctx.work(.8)-(typeof RelevoPoder!=='undefined'?RelevoPoder.mudar(s,a,best):0));
         }
       }
     }

@@ -45,6 +45,7 @@ var Encosta = (() => {
     for (const c of W.cells) { const z = S.baixo.get(c.id); if (!(c.neve >= 2.4) || !z || z.dh < 2 || !z.b.arable) continue; const K = Climate.at(s, c.x, c.y), som = s.agents.some(a => a.task?.phase === 'work' && abs(a.x - c.x) < 140 && abs(a.y - c.y) < 140); if (raiz(c) > .5 || s.rng() > (K.temp > .28 ? .08 : 0) + (som ? .03 : 0)) continue; const v = c.neve - .5; c.neve = .5; z.b.neve = min(3, (z.b.neve || 0) + v); tally(s, 'avalanches'); atinge(s, z.b, 10 + 14 * s.rng(), 'avalanche'); s.emit('destroy', null, 'Uma avalanche desceu a encosta.', 0, z.b.x, z.b.y) }
   }
   function desliza(s, c, b) {
+    { const donos = []; for (const q of [c, b]) if (q.crop && s.all[q.crop.planter]) donos.push(s.all[q.crop.planter]); if (typeof RelevoPoder!=='undefined') RelevoPoder.deslizou(s, c, b, donos) }
     c.racha = false; tally(s, 'deslizou'); const x = tira(c, .25 * c.fert); if (b.arable) ganha(b, x); else noLeito(s, -1, x); for (const q of [c, b]) { if (q.crop) { Lavoura.lost?.(s, q.crop.planter); q.crop = null } q.patamar = 0; q.moita = 0; if (q.veg) q.veg *= .3 }
     if (b.arable && typeof TerraMexida !== 'undefined' && TerraMexida.on(s)) TerraMexida.move(s, c, b); s.emit('destroy', null, 'Uma encosta sem raiz desceu com a chuva.', 0, c.x, c.y); atinge(s, b, 8 + 16 * s.rng(), 'deslizamento'); atinge(s, c, 4 + 8 * s.rng(), 'deslizamento');
   }

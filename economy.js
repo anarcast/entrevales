@@ -1672,6 +1672,7 @@ const Economy = (() => {
     if(typeof EscritaRelatos!=='undefined')EscritaRelatos.after(s,a,t,got);
     if(typeof InfoBusca!=='undefined')InfoBusca.after(s,a,t,got);
     if(typeof Danos!=='undefined')Danos.after(s,a,t,got);
+    if(typeof RelevoPoder!=='undefined')RelevoPoder.after(s,a,t,got);
     m.labor+=t.t||0;
     a.lastGot=got;
     // Especialização: a prática acumulada melhora o rendimento naquela atividade.
