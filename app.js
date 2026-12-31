@@ -285,8 +285,8 @@ function render(now,alpha){
       }else if(o.removed){Props.stump(ctx,o)}
       else if(o.burning>0){Art.draw(ctx,o.type==='fruit'?'fruit':'wood',o.x,o.y,o.variant,0,0);Props.flames(ctx,o.x,o.y,now)}
       else if(o.regrow>0){Art.draw(ctx,o.regrow<8*FPM?'sapling':'stump',o.x,o.y,o.variant);if(o.burnt){ctx.fillStyle='#2a2228aa';ctx.fillRect(o.x-6,o.y-3,12,4)}}
-      else if(o.type==='fruit')Art.draw(ctx,'fruit',o.x,o.y,o.variant,0,o.stock/o.max);
-      else Art.draw(ctx,'wood',o.x,o.y,o.variant);
+      else if(o.type==='fruit')Art.draw(ctx,'fruit',o.x+Efeitos.g.tremor(o.uid,now),o.y,o.variant,0,o.stock/o.max);
+      else Art.draw(ctx,'wood',o.x+Efeitos.g.tremor(o.uid,now),o.y,o.variant);
       if(overlay)claimFlag(o,o.y-30);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='deposit'){
@@ -297,7 +297,7 @@ function render(now,alpha){
       if(hover===o||pinned===o)ring(o.x,o.y,12,'#ffe07a');
     }else if(it.kind==='rock'){
       if(o.removed)continue;
-      if(o.stock>.05)Props.ore(ctx,o);else{ctx.fillStyle='#6e687e';ctx.fillRect(o.x-6,o.y-3,12,3)}
+      if(o.stock>.05){Props.ore(ctx,o);Efeitos.g.rachadura(ctx,o)}else{ctx.fillStyle='#6e687e';ctx.fillRect(o.x-6,o.y-3,12,3)}
       if(overlay)claimFlag(o,o.y-22);
       if(hover===o||pinned===o)ring(o.x,o.y,14,'#ffe07a');
     }else if(it.kind==='work'){
