@@ -109,7 +109,7 @@ const Agro = (() => {
           // A crença sobre misturar decide; a dúvida dá um pequeno bônus de experimentar.
           if(P.mix)exp0*=1+a.mixB+.6*(a.curiosity||.6)/sqrt(1+a.mixN);
           // Trabalho: escala na monocultura, mais trabalho na mistura; arado e enxada aliviam.
-          const t=min(1.2,(.3+(P.mix?.17:.13)*n)*(plow?.6:1)*(hoe?.85:1));
+          const t=min(1.2,(.3+(P.mix?.17:.13)*n)*(plow?.6:1)*(hoe?.85:1)*(typeof Mata!=='undefined'?1+cells.reduce((v,x)=>v+Mata.limpa(s,x),0)/n:1));
           const seedCost=Object.entries(need).reduce((v,[k,x])=>v+x*(ctx.V[k]||.3),0);
           // Valor da roça na escala das outras tarefas (R1-4, #509): o teto de .6*log1p(x)*2 (~1,95) ficava abaixo da média (~3) e quase ninguém plantava.
           // Agora o valor é max(1,2·log1p(x), .8·x), com a saciedade aplicada ao estoque futuro (comida já guardada) e não à safra inteira. cfg.roca=0 volta à fórmula antiga.

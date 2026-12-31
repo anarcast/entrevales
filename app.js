@@ -203,6 +203,7 @@ function render(now,alpha){
     if(!inView(c.x,c.y))continue;
     if(c.crop||c.tilled>0)Props.soil(ctx,c);
     if(c.crop)items.push({kind:'crop',o:c,y:c.y+12});
+    if(c.moita>.12)Mata.desenha(c,b=>items.push({kind:'decor',o:b,y:b.y}));
     if(c.fence>0)items.push({kind:'fence',o:c,y:c.y+18});
     if(overlay)claimFlag(c);
     if(hover===c||pinned===c){ctx.strokeStyle='#ffe07a';ctx.lineWidth=1;ctx.strokeRect(c.x-24,c.y-24,48,48)}
@@ -933,7 +934,7 @@ function describe(o,dica=false){
   }
   const fruit=o.type==='fruit';
   return {head:`<h3>${mark(fruit?'apple':'wood')} ${fruit?'Árvore frutífera':'Pinheiro'}</h3>`,
-    body:(o.removed?`<p class="subtle">${o.burnt?'Queimada':'Derrubada'}. Árvores não voltam sozinhas: só cresce outra aqui se alguém plantar uma muda ou semente.</p>`:o.regrow>0?`<p class="subtle">Muda plantada${o.planter!=null?' por '+who(o.planter):''}. Fica adulta em ${fmt(o.regrow/FPM,1)} min.</p>`:
+    body:(o.removed?`<p class="subtle">${o.burnt?'Queimada':'Derrubada'}. ${typeof Mata!=='undefined'&&Mata.on(sim)?'Pode brotar outra se a moita voltar e houver árvore viva por perto, ou se alguém plantar.':'Árvores não voltam sozinhas: só cresce outra aqui se alguém plantar uma muda ou semente.'}</p>`:o.regrow>0?`<p class="subtle">${o.brotou&&o.planter==null?'Muda que nasceu sozinha':'Muda plantada'}${o.planter!=null?' por '+who(o.planter):''}. Fica adulta em ${fmt(o.regrow/FPM,1)} min.</p>`:
     `${line(fruit?'Frutas':'Madeira',fmt(o.stock)+' / '+o.max)}${line('Coletando agora',o.crew||0)}
     <p class="subtle">${fruit?'Produz frutas por safra, com variação sazonal.':'A madeira acaba quando a árvore cai. Ela só volta se alguém replantar.'}</p>`)+claimInfo(o)};
 }function showPin(){

@@ -39,6 +39,7 @@ const Fogo = (() => {
     let m = MUL[L] || 1;
     if (c && blocked(s, c)) { if (L < 4) { T(s).fireBlocked = (T(s).fireBlocked || 0) + 1; return 0 } m *= .25 }
     if (c && c.vegMax > 0) m *= .4 + .6 * Math.min(1, (c.veg || 0) / c.vegMax);
+    if (typeof Mata !== 'undefined') m *= Mata.fogo(s, c); // moita fechada leva o fogo mais longe (MV-10)
     return m;
   }
   function summary(s) { const t = T(s); return { focos: s.fires?.length || 0, niveis: (s.fires || []).reduce((o, f) => (o[level(s, f)]++, o), [0, 0, 0, 0, 0]), barrados: t.fireBlocked || 0 } }
