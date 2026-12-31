@@ -32,7 +32,7 @@ const CavernaUso=(()=>{
     if(!bedPerson(a))return true;
     if((a.sleepDenied?.get(c.uid)||0)>s.frame)return false;
     if(interior(a,c)&&a.dentro?.caverna!==c&&typeof Dentro!=='undefined'&&Dentro.gente(s,c).filter(b=>b!==a&&!b.dead&&bedPerson(b)&&!b.dentro?.nivel).length>=Dentro.vagas(c))return false;
-    return s.agents.filter(b=>b!==a&&!b.dead&&bedPerson(b)&&b.task?.kind==='sleep'&&b.task.site===c).length<beds(c);
+    return s.agents.filter(b=>b!==a&&!b.dead&&bedPerson(b)&&b.task?.kind==='sleep'&&b.task.site===c).length+(typeof Pouso!=='undefined'?Pouso.reservados(s,a,c):0)<beds(c);
   }
   function sleepDenied(s,a,t){
     const c=t.site;if(!on(s)||t.kind!=='sleep'||!interior(a,c)||a.preso===c||!(mouth(a,c)||c.dead||c.closed||c.status==='hibernating'))return false;
@@ -211,6 +211,6 @@ const CavernaUso=(()=>{
   function defended(s,a,c,h){if(on(s)&&c?.kind==='cave'&&(inside(a,c)||mouth(a,c))&&seen(a,c)>=2)Social.claim(s,a,c,.12*h)}
   const KINDS=new Set(['cavePickup','prepareCave']);
   const label=(s,a,t)=>[t.kind==='prepareCave'?'Preparando abrigo':'Pegando bens da pilha','build'];
-  return {on,shelterFlow,sleepBenefit,preparationValue,enabled,inside,interior,bind,sleepDenied,upgradeQuote,payUpgrade,available,localBag,capacity,caveCapacity,externalCapacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
+  return {on,near,beds,bedPerson,shelterFlow,sleepBenefit,preparationValue,enabled,inside,interior,bind,sleepDenied,upgradeQuote,payUpgrade,available,localBag,capacity,caveCapacity,externalCapacity,cost,room,handRoom,handoff,animalProduct,canSleep,canSettle,canClaim,init,minute,options,finish,settle,deathPile,deposited,defended,KINDS,label};
 })();
 (globalThis.EntrevalesMods??=[]).push({nome:'CavernaUso',ordem:100,mod:CavernaUso});

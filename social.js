@@ -240,6 +240,7 @@ const Social = (() => {
   function access(s,a,obj,mode){
     const out={cost:0,resist:0,owner:null};
     if(!obj)return out;
+    if(obj.convite&&mode!=='raid'&&Pouso.convidado(s,a,obj))return out; // chamado para dormir ali (pouso.js)
     const guards=new Set(obj.guards||[]);
     if(obj.kind==='tree'||obj.kind==='rock'||obj.kind==='deposit'){for(const g of s.world.cellAt(obj.x,obj.y).guards)guards.add(g)}
     for(const g of guards)if(!g.dead&&blocks(s,g,a,obj,mode))out.resist+=g.strength*(1+.35*(s.econ.toolTier(g,'spear'))+.16*(1-Math.exp(-(g.exp?.guard||0)/6)))*(g.task?.h?min(1.2,.5+g.task.h):1)*(typeof Vigia!=='undefined'?Vigia.alert(s,g,obj):1);
@@ -906,6 +907,7 @@ const Social = (() => {
       }
     }
     if(best===a.cave&&a.cave.camp&&typeof Urbano!=='undefined'&&Urbano.lodge){const L=Urbano.lodge(s,a);if(L)best=L}
+    if(best?.convite)Pouso.chega(s,a,best);
     return best;
   }
   // Vigia noturna: quem se comprometeu a proteger o fundo, ou segue a norma de vigiar, às vezes passa a noite de guarda.
