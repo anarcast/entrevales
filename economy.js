@@ -608,9 +608,11 @@ const Economy = (() => {
     wearUnit(s,a,k,amount);
   }
   function effortCost(a,t,force=0,q=1){return a.appetite*(.23+.23*t+.31*t*t+.68*force/sqrt(q))}
+  // A reserva distante continua sendo patrimônio, mas não pode alimentar a próxima tarefa.
+  function foodHere(a){const local=CavernaUso.localBag(a);return foodOf(a.stock)+(local?foodOf(local):0)}
   function values(s,a){
     // A reserva conta por boca: quem sustenta filhos precisa de mais para se sentir seguro.
-    const c=s.cfg,hunger=1-a.energy/100,fd=(foodOf(a.stock)+foodOf(a.cave.stock))/(a.household||1);
+    const c=s.cfg,hunger=1-a.energy/100,fd=foodHere(a)/(a.household||1);
     const fv=(.16+2.3*exp(-fd/2.8)+2*hunger)*c.utility+11*hunger**6;
     // Fome de proteína: quanto mais baixa a proteína recente, mais carne e peixe valem (o corpo cobra em força, não só em energia).
     const hungerP=a.nut?clamp((.7-a.nut.prot)/.7):0,wantP=1+1.6*hungerP*(s.cfg.proteinNeed??1);
@@ -676,7 +678,7 @@ const Economy = (() => {
     Comportamento.begin(s,a);
     Valor.iniciarEscolha(s,a);
     const V=values(s,a);a.lastV=V;
-    const fd=foodOf(a.stock)+foodOf(a.cave.stock);
+    const fd=foodHere(a);
     const costF=.44+.68*c.utility*(1-a.energy/100);
     const work=(t,force=0,q=1)=>(costF*(effortCost(a,t,force,q)-effortCost(a,0))+a.effort*c.disutility*(.28*t+.15*t*t))*(a.drudgery||1)*(a.burnedUntil>s.frame?1.67:1)*(a.panicUntil>s.frame?1.5:1);
     // Obrigações e proibições de conduta (pactos e normas) entram no valor de cada opção.
