@@ -193,11 +193,11 @@ var Potes = (() => {
     jfi: () => ler('contribuir[quem propôs e teve o pedido aceito, conforme o esforço que os colegas viram]')
   };
   const conselho = (s, f) => s.cfg.councils === 0 || s.cfg.councils === false ? null : s.cons?.F?.[f.id] || null;
-  function regimes(s, f) { // {bem: regime} com 'resto', como conselhos.js regimeFor
+  function regimes(s, f, prova = true) { // {bem: regime} com 'resto', como conselhos.js regimeFor; prova=false deixa de fora o que está só em teste
     const C = conselho(s, f); if (!C) return { resto: 'livre' };
     const R = { resto: C.regime }; if (s.cfg.regimePorBem === 0 || C.forced) return R;
     for (const k in C.goodRegimes || {}) if (C.goodRegimes[k]) R[k] = C.goodRegimes[k];
-    if (C.trial) R[C.trial.good] = C.trial.regime;
+    if (prova && C.trial) R[C.trial.good] = C.trial.regime;
     for (const k in R) if (k !== 'resto' && R[k] === R.resto) delete R[k];
     return R;
   }

@@ -733,7 +733,7 @@ function pactsAbout(o){
   const list=sim.pacts.filter(p=>!p.misunderstood&&p.ta.concat(p.tb).some(c=>c.obj===o.uid));
   return list.length?'<div class="infoLine"><span>Acordos sobre isto</span></div>'+list.slice(0,3).map(p=>`<p class="subtle">• ${esc(p.label)}</p>`).join(''):'';
 }
-function describe(o){
+function describe(o,dica=false){
   if(!o)return '';
   if(o.type==='agent'){
     const pacts=sim.pacts.filter(p=>Social.sideOf(p,o));
@@ -844,10 +844,11 @@ function describe(o){
     const linked=sim.agents.filter(a=>a.fund===o.id).length;
     const sleeping=sim.agents.filter(a=>a.task?.kind==='sleep'&&a.task.site===o).length;
     const CC=typeof Conselhos!=='undefined'?Conselhos.of(sim,o):null;
-    const cons=CC?line('Regime de coordenação',Conselhos.NOME[CC.regime]+' · '+CC.mem.size+' membros')+line('Coesão · sobrecarga informacional',pc(Math.min(1,CC.cohesion))+' · '+fmt(CC.load,2))+(CC.regime==='plano'&&CC.planner!=null?line('Planejador',who(CC.planner)+(CC.entrenched?' (entrincheirado)':'')):'')+(CC.regime==='jfi'&&CC.iter?line('Iteração participativa',CC.iter+' rodadas · desajuste '+pc(Math.min(1,CC.resid||0))):'')+(CC.fed!=null?line('Federado com','fundo '+(CC.fed+1)+(CC.delegate!=null?' · delegado '+who(CC.delegate):'')):'')+'<p class="subtle">O regime sai do voto dos membros quando há coesão e língua comum. Muita gente para pouca informação favorece delegar.</p>':'';
-    const goodCoord=CC&&sim.cfg.regimePorBem!==0&&!CC.forced?Object.entries(CC.goodRegimes||{}).map(([k,r])=>
+    const mostra=CC&&typeof FundoMostra!=='undefined'&&FundoMostra.on(sim);
+    const cons=mostra?line('Membros',CC.mem.size)+line('Coesão · sobrecarga informacional',pc(Math.min(1,CC.cohesion))+' · '+fmt(CC.load,2))+(CC.fed!=null?line('Federado com','fundo '+(CC.fed+1)+(CC.delegate!=null?' · delegado '+who(CC.delegate):'')):'')+(dica?'':FundoMostra.painel(sim,o)):CC?line('Regime de coordenação',Conselhos.NOME[CC.regime]+' · '+CC.mem.size+' membros')+line('Coesão · sobrecarga informacional',pc(Math.min(1,CC.cohesion))+' · '+fmt(CC.load,2))+(CC.regime==='plano'&&CC.planner!=null?line('Planejador',who(CC.planner)+(CC.entrenched?' (entrincheirado)':'')):'')+(CC.regime==='jfi'&&CC.iter?line('Iteração participativa',CC.iter+' rodadas · desajuste '+pc(Math.min(1,CC.resid||0))):'')+(CC.fed!=null?line('Federado com','fundo '+(CC.fed+1)+(CC.delegate!=null?' · delegado '+who(CC.delegate):'')):'')+'<p class="subtle">O regime sai do voto dos membros quando há coesão e língua comum. Muita gente para pouca informação favorece delegar.</p>':'';
+    const goodCoord=CC&&!mostra&&sim.cfg.regimePorBem!==0&&!CC.forced?Object.entries(CC.goodRegimes||{}).map(([k,r])=>
       line(Economy.GOODS[k]?.name||k,Conselhos.NOME[r])).join(''):'';
-    const trial=CC&&sim.cfg.regimePorBem!==0&&!CC.forced&&CC.trial?
+    const trial=CC&&!mostra&&sim.cfg.regimePorBem!==0&&!CC.forced&&CC.trial?
       line('Experimento em andamento',(Economy.GOODS[CC.trial.good]?.name||CC.trial.good)+' · '+Conselhos.NOME[CC.trial.regime]+' · '+Math.max(0,Math.ceil((CC.trial.until-sim.frame)/120))+' min'):'';
     return {head:`<h3>${mark('build')} Fundo comum ${o.id+1}</h3>`,
     body:`${line('Pessoas ligadas a ele',linked)}${cons}${goodCoord}${trial}<p class="subtle">A ligação vem de depósitos, ajuda na construção, pactos e de conviver com quem o usa.</p>
@@ -862,7 +863,7 @@ function describe(o){
     <hr>${line('Saque máximo',pc(o.quota.cap))}${line('Contribuição mínima',pc(o.quota.min))}
     ${line('Grupo que mais o usa',g?`<span style="color:${groupColor(g.id)}">●</span> ${esc(g.name)} · liderança ${who(g.leader)}`:'nenhum')}
     ${top?`<p class="subtle">Principais contribuintes recentes: ${top}</p>`:''}
-    ${line('Vigias agora',o.guards.size)}${typeof Potes!=='undefined'?Potes.noFundo(sim,o):''}${pactsAbout(o)}`};
+    ${line('Vigias agora',o.guards.size)}${!dica&&typeof Potes!=='undefined'?Potes.noFundo(sim,o):''}${pactsAbout(o)}`};
   }
   if(o.kind==='plot'){
     const kn=sim.agents.map(a=>a.know?.get(o.id)).filter(Boolean);
@@ -938,7 +939,7 @@ $('pin').onclick=e=>{
 function showTip(sx,sy){
   const tip=$('tooltip');
   if(!hover||hover===pinned){tip.hidden=true;return}
-  const d=describe(hover);
+  const d=describe(hover,true);
   tip.innerHTML=(hover.type==='agent'?d.head+'</div>':d.head)+(hover.type==='agent'?`${(t=>t?`<p class="subtle"><b>${esc(t)}</b></p>`:'')([Aparencia.texto(sim,hover),Corpo.texto(sim,hover)].filter(Boolean).join(' · '))}<p class="subtle">${esc(hover.detail||'')}</p><div class="energy"><div style="width:${hover.energy}%"></div></div><p class="subtle">Em mãos: ${goodsLabel(hover.stock)}</p>`:d.body);
   tip.hidden=false;
   const w=tip.offsetWidth,h=tip.offsetHeight;

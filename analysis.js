@@ -690,7 +690,7 @@ const Analysis = (() => {
     let fundRows='';
     try{
       const sm=typeof Conselhos!=='undefined'?Conselhos.summary(s):null;
-      fundRows=(sm?.funds||[]).map(f=>`<tr><td>Fundo ${f.id+1}</td><td>${safe(Conselhos.NOME[f.regime]||f.regime)}</td><td>${f.n}</td><td>${n(f.load,2)}</td><td>${n(f.cap,1)}</td><td>${n(f.coes,2)}</td><td>${f.planner!=null?safe(nm(s,f.planner)):'–'}</td><td>${f.entrenched?'sim':'não'}</td><td>${f.fed?'sim':'não'}</td></tr>`).join('');
+      fundRows=(sm?.funds||[]).map(f=>`<tr><td>Fundo ${f.id+1}</td><td>${safe(typeof FundoMostra!=='undefined'&&FundoMostra.on(s)?FundoMostra.rotulo(s,s.cons.F[f.id]):Conselhos.NOME[f.regime]||f.regime)}</td><td>${f.n}</td><td>${n(f.load,2)}</td><td>${n(f.cap,1)}</td><td>${n(f.coes,2)}</td><td>${f.planner!=null?safe(nm(s,f.planner)):'–'}</td><td>${f.entrenched?'sim':'não'}</td><td>${f.fed?'sim':'não'}</td></tr>`).join('');
     }catch(e){fundRows=''}
     let sys='';
     try{const x=typeof Conselhos!=='undefined'&&s.cons?Conselhos.system(s):null;if(x)sys=row('Predominante desde o início',safe(x.predominante))+row('Integração (o que circula ÷ o que se produz)',pct(x.integracao,0))+row('Participação de intermediários na troca',pct(x.intermediacao,0))+row('Fundos coordenados',pct(x.fundosCoordenados,0))+row('Minutos com meio de troca',pct(x.moeda,0))}catch(e){}
