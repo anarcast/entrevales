@@ -24,6 +24,8 @@ for (let i = 0; i < 4; i++) {
   s.world.animals.length = 0; arma({ x: c.x + 300, y: c.y }, 'aberto'); s.frame += 31 * 120; A.minute(s);
 }
 assert(A.esperado(a, 'caverna') > 2 * A.esperado(a, 'aberto'), 'a escolha passa para a caverna');
+// Ouvir aproxima a expectativa, sem igualar ao que o outro viveu.
+const antes = A.esperado(b, 'caverna'); A.ouve(b, a); assert(A.esperado(b, 'caverna') > antes && A.esperado(b, 'caverna') < A.esperado(a, 'caverna'), 'ouvido pesa menos que o vivido');
 // Quem não foi avisado se fere; a marca e o aviso protegem.
 s.world.animals.length = 0; const chao = { x: c.x + 300, y: c.y + 100 };
 for (const x of s.agents) if (x !== a) { x.x = 0; x.y = 0 }
