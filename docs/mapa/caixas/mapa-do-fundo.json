@@ -1,10 +1,10 @@
 {
-  "nome": "O mapa de quem planeja",
+  "nome": "Mapa do fundo",
   "texto": "Membros de um fundo lembram o que viram em cada pedaço de terra e contam uns aos outros, com data e autor; há quem esconda um achado bom. Quem planeja manda buscar, construir e crescer pelo que alguém viu, e pede que vão ver o que falta no mapa. Notícia velha gera viagem perdida (mapa-fundo.js).",
   "dentro": "s:terra",
   "tarefas": [
     739
   ],
-  "autor": "claude4",
-  "estado": "pronto"
+  "autor": "gemini, claude4",
+  "estado": "feito"
 }

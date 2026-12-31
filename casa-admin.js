@@ -36,12 +36,13 @@ var CasaAdmin = (() => {
   const cabe = (s, p) => p.escrita > s.frame - 40 * FPM ? 30 : 8;
   function poe(s, p, a, n) {
     const sinais = cabe(s, p) === 8, v = sinais ? Object.fromEntries(Object.entries(n.v).map(([k, q]) => [k, q > 2 ? Math.round(q / 2) * 2 : q])) : { ...n.v };
-    p.notas.delete(n.k); p.notas.set(n.k, { ...n, v, h: n.h + 1, por: a.id }); if (a.writing_system) p.escrita = s.frame;
+    p.notas.delete(n.k); p.notas.set(n.k, { ...n, leu: null, v, h: n.h + 1, por: a.id }); if (a.writing_system) p.escrita = s.frame;
     while (p.notas.size > cabe(s, p)) { p.notas.delete(p.notas.keys().next().value); p.perde++; conta(s, 'admNotaSemLugar') } conta(s, 'admNotas');
   }
   // Ler: cada notícia vira o que já existe na cabeça da pessoa (relato, mapa, queixa ouvida), nunca um número somado.
   function le(s, a, f, C, p) {
     let n = 0; const cuida = MapaFundo.guia(s, f, C) === a; for (const x of p.notas.values()) {
+      if (x.leu?.has(a.id)) continue; (x.leu ??= new Set()).add(a.id);
       if (x.k === 'fundo') { const v = Relatos.report(a, 'fundo:' + f.id); if (!v || v.frame < x.f) { Relatos.remember(s, a, 'fundo:' + f.id, x.v, { author: x.autor, frame: x.f, hops: x.h, via: x.por, source: 'tabuleta:' + p.uid }); n++ } }
       else if (x.k.startsWith('lugar:')) { const b = +x.k.slice(6), v = a.vistos?.get(b); if (a.id !== x.por && (!v || v.f < x.f)) { (a.vistos ??= new Map()).set(b, { ...x.r, via: x.por, h: x.h }); n++ } }
       else if (cuida && x.k.startsWith('falta:') && typeof Cabeca !== 'undefined') { const [, k, id] = x.k.split(':'), O = (a.cabeca ??= { ouvi: new Map(), rende: {}, feito: [] }).ouvi, key = f.id + '|' + k, M = O.get(key) || new Map(); if ((M.get(+id) ?? -1) < x.f) { M.set(+id, x.f); O.set(key, M); n++; conta(s, 'admQueixaOuvida') } }
