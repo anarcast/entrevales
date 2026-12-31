@@ -721,6 +721,7 @@ const Analysis = (() => {
       <section class="an-block an-gap"><h3>Fundos e coordenação</h3>
         ${fundRows?`<div class="an-funds"><table><thead><tr><th style="text-align:left">Fundo</th><th>Regime</th><th>Membros</th><th>Carga</th><th>Capacidade</th><th>Coesão</th><th>Planejador</th><th>Entrincheirado</th><th>Federado</th></tr></thead><tbody>${fundRows}</tbody></table></div>`:help('Ainda não há fundo com regime de coordenação.')}
         ${sys}</section>
+      ${typeof Potes!=='undefined'?Potes.analise(s,{help,safe}):''}
       <section class="an-block an-gap"><div class="an-head"><h3>Linha do tempo dos marcos</h3>${catSelect}</div>
         ${log.length?log.map(x=>{const d=Marcos.DEF.find(y=>y.id===x.id);return `<div class="an-description">${when(x.frame)} · <b>${safe(d.name)}</b> ${x.ev}${x.detail?' · '+safe(x.detail):''}</div>`}).join(''):help('Nenhum marco ainda.')}</section>`;
   }

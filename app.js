@@ -862,7 +862,7 @@ function describe(o){
     <hr>${line('Saque máximo',pc(o.quota.cap))}${line('Contribuição mínima',pc(o.quota.min))}
     ${line('Grupo que mais o usa',g?`<span style="color:${groupColor(g.id)}">●</span> ${esc(g.name)} · liderança ${who(g.leader)}`:'nenhum')}
     ${top?`<p class="subtle">Principais contribuintes recentes: ${top}</p>`:''}
-    ${line('Vigias agora',o.guards.size)}${pactsAbout(o)}`};
+    ${line('Vigias agora',o.guards.size)}${typeof Potes!=='undefined'?Potes.noFundo(sim,o):''}${pactsAbout(o)}`};
   }
   if(o.kind==='plot'){
     const kn=sim.agents.map(a=>a.know?.get(o.id)).filter(Boolean);
