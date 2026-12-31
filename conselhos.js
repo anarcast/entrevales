@@ -224,6 +224,7 @@ const Conselhos = (() => {
       const p = politica(s) && pauta(a);
       if (p) for (const b of ms) v += b.viveu?.[p] || 0;
       if (C.grudged?.has(a.id)) v *= .3;
+      if (C.naoPlaneja && DoisCargos.fora(s, C, a)) v *= .3;
       if (v > bv) { bv = v; best = a }
     }
     return best;
@@ -401,6 +402,7 @@ const Conselhos = (() => {
     const P0 = !chegou && regime === 'plano' && C.planner != null && typeof PedidoLevado !== 'undefined' && PedidoLevado.on(s) ? s.all[C.planner] : null;
     if (P0 && P0 !== a) { PedidoLevado.envia(s, P0, a, f.id, good, !!C.writtenPlan?.record, () => order(s, a, f, good, support, n, delegated, mandate, C, regime, true)); return }
     a.planOrder = { good, support, contributors: n, delegated, mandate, fund: f.id, planned: regime, until: s.frame + FPM + 2 };
+    if (regime === 'plano' && C.dois?.peso) a.planOrder.support *= DoisCargos.peso(s, C, a); // quem reconhece mais o chefe ouve menos o planejador
     if (typeof Encargo !== 'undefined' && Encargo.on(s)) { const P = regime === 'plano' ? s.all[C.planner] : null; Encargo.escreve(s, a, a.planOrder, { modo: regime === 'plano' ? 'plano' : 'jfi', quem: P?.id ?? null, falta: Encargo.faltaDe(s, f, C, good, P) }) }
     if (typeof MapaFundo !== 'undefined') { const l = MapaFundo.lugar(s, C, a, good); if (l) a.planOrder.lugar = l } // RF-22: onde buscar, pelo que alguém viu
     s.cons.stats.orders++;
@@ -411,6 +413,7 @@ const Conselhos = (() => {
     let P = C.planner != null ? s.all[C.planner] : null;
     if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false; C.agendaEm = s.frame + AGENDA }
     else P = diverge(s, f, C, ms, P);
+    if (P && typeof DoisCargos !== 'undefined') P = DoisCargos.passa(s, f, C, ms, P); // RF-23: o chefe da partilha e o planejador podem brigar
     if (!P) return;
     C.tenure++;
     if(typeof ConsultaFundo!=='undefined')ConsultaFundo.schedule(s,P,f,C);
