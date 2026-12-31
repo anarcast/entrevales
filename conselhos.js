@@ -497,7 +497,7 @@ const Conselhos = (() => {
     const usedKeys=writing?writing.keys:K;
     const baseStock=writing?Relatos.stock(s,leader,f):null;
     if(writing){
-      C.alloc.clear();ms=writing.people;C.price={...writing.prices};
+      C.alloc.clear();ms=writing.people;C.price=typeof Rodadas!=='undefined'&&Rodadas.mais(s)&&!writing.record?{...C.price,...writing.prices}:{...writing.prices};
       C.writtenJfi={people:new Set(ms.map(a=>a.id)),keys:new Set(usedKeys),record:writing.record,until:s.frame+FPM+2};
       if(!writing.record?.site&&!writing.priceHouse)fedPrice=null;
       if(!usedKeys.length||!ms.length)return;
@@ -506,6 +506,9 @@ const Conselhos = (() => {
     const R = typeof Rodadas !== 'undefined' && Rodadas.on(s) ? Rodadas : null;
     if (R && !writing) { const P = R.presentes(s, f, ms); if (!P) { R.tally(s, 'vazia'); return } ms = P }
     const voltas = R ? R.paciencia(s, ms) : 6;
+    const oral = R && (!writing || R.mais(s) && !writing.record); // com registro escrito, cada registro é uma rodada; cara a cara, a conversa segue
+    if (oral && !R.conta(s, C, ms)) for (const k of usedKeys) if (writing?.prices[k] == null) C.price[k] = max(.1, lam(s, k));
+    const antes = {};
     for (const k of usedKeys) { C.price[k] ??= max(.1, lam(s, k)); if (fedPrice?.[k]) C.price[k] = .5 * (C.price[k] + fedPrice[k]) }
     // Nota de esforço dada pelos colegas: amizade infla a nota; a média é normalizada (teto contra inflação).
     let rsum = 0;
@@ -517,7 +520,7 @@ const Conselhos = (() => {
     const rmean = rsum / ms.length || 1;
     let resid = 1, it = 0, choice = new Map(), S = {}, D = {};
     for (it = 0; it < voltas; it++) {
-      if (R) R.gasta(s, ms);
+      if (R) R.gasta(s, R.falam(s, ms, it));
       for (const k of K) { S[k] = .3 * (reportsOn(s)?Relatos.qty(s,observer,f,k):f.stock[k] || 0); D[k] = 0 }
       for (const a of ms) {
         let best = null, bv = 0;
@@ -544,13 +547,16 @@ const Conselhos = (() => {
       for (const k of usedKeys) {
         const ex = (D[k] - S[k]) / max(eps, D[k] + S[k]);
         resid += abs(ex);
-        C.price[k] = clamp(C.price[k] * (1 + .4 * ex), .02, 50);
+        C.price[k] = clamp(C.price[k] * (1 + (R ? R.muda(s, C, antes, k, .4 * ex, it) : .4 * ex)), .02, 50);
       }
       resid /= usedKeys.length;
-      if (resid < .08||writing) { it++; break }
+      if (resid < .08||writing&&!oral) { it++; break }
     }
-    // Racionamento proporcional do que ainda sobra de excesso.
-    for (const k of usedKeys) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
+    // Não fechou: vota-se como cortar (rodadas.js). Sem voto, racionamento proporcional do que ainda sobra de excesso.
+    const eleito = oral && resid >= .08 ? R.vota(s, f, C, ms, usedKeys, S, D) : null;
+    if (oral) R.fim(s, C, ms, antes, resid < .08);
+    if (eleito) { for (const [id, q] of eleito) if (C.alloc.has(id)) C.alloc.set(id, q) }
+    else for (const k of usedKeys) if (D[k] > S[k] && D[k] > eps) for (const q of C.alloc.values()) if (q[k]) q[k] *= S[k] / D[k];
     St.jfiRounds += it; St.jfiResidual += resid;
     if (R) { R.tally(s, 'planos'); if (resid >= .08) R.tally(s, 'aberto') }
     C.iter = it; C.resid = resid;
