@@ -17,7 +17,7 @@ Com `cfg.mundo=2` o mapa vem de um gerador novo. **Sem a chave, nada muda:** o v
 
 **Medido em 200 sementes:** terra de 12% a 100% do mapa; 4 a 13 biomas; cada forma em 6% ou mais; rio grande no meio em 13%; nenhum rio grande em 50%; dois continentes separados em 28 de 28. Os 21 biomas previstos aparecem; 13 já têm nome próprio.
 **Começo justo:** 85 de 90 mundos (94%; a meta era 95%). Os outros, quase todos desertos, saem com aviso no menu.
-**Partidas de 30 min:** ver o PR.
+**Partidas de 30 min no mundo novo:** 6 sementes, 0 ou 1 morte em cada, 3 a 8 fundos, conta fechada. Rodaram antes de dois ajustes finais (ordem do sorteio das árvores e escolha do começo); depois deles, 3 mundos difíceis rodaram 8 min, também sem erro.
 
 **Ainda não:** ladeira e mato não atrasam ninguém, ninguém escala, a neve não acumula, a cheia é igual para todos os rios, e os oito biomas da segunda leva usam o nome do parecido. É a próxima onda.
 
