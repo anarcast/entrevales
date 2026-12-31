@@ -49,17 +49,16 @@ const Agua = (() => {
   }
   const stakeDitch=(s,a,d)=>{let n=0;for(const uid of d.cells){const c=s.objects.get(uid);if(c&&mine(a,c))n++}return min(1,n/4)};
   // Estimar a disenteria ambiental evitada: health.js expõe a cada dois minutos e o poço reduz a dose em 85%.
-  function wellFlow(s,a,site,crowd,ctx,existing=null){
-    let flow=0;
+  function wellFlow(s,a,site,ctx,existing=null){
+    let flow=0;const crowdByHome=new Map();
     const kin0=clamp(a.solidarity*(s.cfg.collective??1)),kin=existing&&typeof Zelo!=='undefined'?Zelo.peso(s,a,existing,kin0):kin0;
     for(const b of s.agents){
-      if(b.dead||dist(b.cave,site)>=220||!waterAllowed(s,b,site))continue;
-      if(existing?wells(s).some(w=>w!==existing&&w.q>.35&&dist(w,b.cave)<220&&waterAllowed(s,b,w)):s.wellNear?.(b.cave,b))continue;
-      let dose=.004*max(0,crowd-8)*(b.climate?.biome==='pantano'?1.8:1);
+      if(b.dead||dist(b.cave,site)>=220||!waterAllowed(s,b,site)||(existing?.excl?.get(b.id)||0)>s.frame)continue;
+      if(existing?wells(s).some(w=>w!==existing&&w.q>.35&&dist(w,b.cave)<220&&!(w.excl?.get(b.id)>s.frame)&&waterAllowed(s,b,w)):s.wellNear?.(b.cave,b))continue;
+      if(!crowdByHome.has(b.cave))crowdByHome.set(b.cave,Health.waterCrowd(s,b.cave));
+      let dose=Health.waterDose(b,crowdByHome.get(b.cave));
       if(b.immune?.disenteria>s.frame)dose*=.08;
-      const vigor=clamp(b.energy/80)*clamp((b.hp??100)/100);
-      const susceptibility=(1.35-.8*vigor)*(b.age<5?1.5:b.age>50?1.4:1)*(1+.06*min(5,b.chill||0));
-      const exposure=dose*susceptibility*(s.cfg.disease??1);
+      const exposure=dose*Health.suscept(b)*(s.cfg.disease??1);
       const avoided=(Math.exp(-.15*exposure)-Math.exp(-exposure))/2;
       const severity=.12+.3*min(1,dose),duration=min(12,severity/max(.015,b.course?.disenteria?.d||.025));
       const burden=.5*severity*duration*(6/34*(ctx.V.f||.3)+.45*max(.1,b.vAvg||1));
@@ -114,7 +113,7 @@ const Agua = (() => {
         const risk=min(1,.004*max(0,crowd-8)*60+ill/max(1,crowd));
         // Madeira é obrigatória (2 tábuas); a pedra só revestiria e não entra no custo.
         const q=clamp(1.1-W.bank(site.x,site.y)/500,.25,1);
-        const v=project(s)?Valor.projeto(s,a,{fluxoPorMin:wellFlow(s,a,site,crowd,ctx),vida:wellLife(s,q,stone>=1,crowd),custoMaterial:2*(V.w||.3)+(stone>=1?(V.s||.3):0),custoTurno:ctx.work(.6)+.4*ctx.travel(site)}):.55+.6*min(1,(crowd-6)/8)+.8*sick+.7*risk+.25*(a.solidarity??.5)+.25*disc-.25*(V.w||.3)-ctx.work(.6)-.4*ctx.travel(site);
+        const v=project(s)?Valor.projeto(s,a,{fluxoPorMin:wellFlow(s,a,site,ctx),vida:wellLife(s,q,stone>=1,crowd),custoMaterial:2*(V.w||.3)+(stone>=1?(V.s||.3):0),custoTurno:ctx.work(.6)+.4*ctx.travel(site)}):.55+.6*min(1,(crowd-6)/8)+.8*sick+.7*risk+.25*(a.solidarity??.5)+.25*disc-.25*(V.w||.3)-ctx.work(.6)-.4*ctx.travel(site);
         ctx.consider({kind:'digwell',site,t:.6},v);
       }
     }
@@ -132,7 +131,7 @@ const Agua = (() => {
       if(project(s)){
         const people=s.agents.filter(b=>!b.dead&&dist(b.cave,w)<220).length,H=Valor.horizonte(s,a);
         const life=max(0,min(H,wellLife(s,min(w.q0,w.q+.3),w.lined,people))-min(H,wellLife(s,w.q,w.lined,people)));
-        value=Valor.projeto(s,a,{fluxoPorMin:wellFlow(s,a,w,people,ctx,w),vida:life,custoTurno:ctx.work(.3)+.4*ctx.travel(w)});
+        value=Valor.projeto(s,a,{fluxoPorMin:wellFlow(s,a,w,ctx,w),vida:life,custoTurno:ctx.work(.3)+.4*ctx.travel(w)});
       }
       ctx.consider({kind:'tendwell',site:w,t:.3},value);
     }
