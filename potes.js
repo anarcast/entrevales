@@ -225,7 +225,7 @@ var Potes = (() => {
       acerta: [...new Set([so && 'olhar', temFicha && 'valor', usa.has('plano') && 'ordem', usa.has('jfi') && 'proposta', usa.has('jfi') && 'valor'].filter(Boolean))],
       faz: so ? 'costume' : C.entrenched ? 'delegado' : 'todos', aplica: usa.has('plano') ? 'delegado' : so ? 'costume' : 'todos',
       guarda: 'todos', prova: anotado ? 'registro' : so && !(f.quota?.min > 0) ? 'vista' : 'memoria',
-      fora: C?.fed != null ? temFicha ? 'encaixe,conta' : 'encaixe' : 'fechado', mira: 'hoje', responde: 'pessoa', dentro: so && !(f.quota?.min > 0) ? 'aberto' : 'mora', sair: 'nada'
+      fora: C?.fed != null ? temFicha ? 'encaixe,conta' : 'encaixe' : 'fechado', mira: 'hoje', responde: 'pessoa', dentro: C?.porta?.regra === 'aceito' ? 'aceito' : so && !(f.quota?.min > 0) ? 'aberto' : 'mora', sair: 'nada'
     });
     x.sai = so ? L : { op: 'dentro', a: [regra, L] };
     if (falhou.size) x.avisos = [...falhou].map(r => 'o grupo votou por ' + { fichas: 'fichas de trabalho, mas não há nenhuma anotada', plano: 'um planejador, mas não há ordem que valha agora', jfi: 'propostas em rodadas, mas não há acordo que valha agora' }[r] + '; enquanto isso, vale a regra de quem chega antes');
