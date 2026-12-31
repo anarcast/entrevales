@@ -35,8 +35,8 @@ var Despensa = (() => {
   }
   const tem = (a, k) => (a.stock[k] || 0) + (a.cave?.stock?.[k] || 0);
   function options(s, a, x) {
-    if (!on(s) || !a.adult || a.pregnant || !a.cave || a.cave.despensa) return; let k = a.ideiaGuarda; if (!k && a.jeitos) for (const q in a.jeitos) if (a.jeitos[q] > .15 && (!k || a.jeitos[q] > a.jeitos[k])) k = q; if (!k) return; const J = JEITOS[k]; if (tem(a, 'w') < J.w || tem(a, 's') < J.s) return;
-    const espera = a.jeitos?.[k] ?? .3, evita = .035 * (a.cave.estrago || 0) * espera * min(20, J.vida) * (x.V.f || .5); x.consider({ kind: 'fazerDespensa', site: a.cave, jeito: k, t: J.t }, evita + .25 * (a.strategy?.invent ?? .5) - J.w * x.V.w - J.s * x.V.s - x.work(J.t) - x.travel(a.cave));
+    if (!on(s) || !a.adult || a.pregnant || !a.cave || a.cave.despensa) return; let k = a.ideiaGuarda; if (!k && a.jeitos) for (const q in a.jeitos) if (a.jeitos[q] > .15 && (!k || a.jeitos[q] > a.jeitos[k])) k = q; if (!k) return; const J = JEITOS[k];
+    const espera = a.jeitos?.[k] ?? .3, evita = .035 * (a.cave.estrago || 0) * espera * min(20, J.vida) * (x.V.f || .5); if (tem(a, 'w') < J.w || tem(a, 's') < J.s) { Querer.falta(s, a, { w: J.w, s: J.s }, evita + .25 * (a.strategy?.invent ?? .5) - x.work(J.t)); return } x.consider({ kind: 'fazerDespensa', site: a.cave, jeito: k, t: J.t }, evita + .25 * (a.strategy?.invent ?? .5) - J.w * x.V.w - J.s * x.V.s - x.work(J.t) - x.travel(a.cave));
   }
   function finish(s, a, t) {
     const J = JEITOS[t.jeito], h = a.cave; if (!h || h.despensa || tem(a, 'w') < J.w || tem(a, 's') < J.s) return 0; for (const k of ['w', 's']) if (J[k]) { const q = s.econ.draw(a.stock, k, J[k]); if (q < J[k]) s.econ.draw(h.stock, k, J[k] - q); s.acc.input[k] += J[k] }
