@@ -184,11 +184,28 @@ const Conselhos = (() => {
     return U;
   }
 
+  // RF-23 (#740): quem quer o cargo defende o assunto que mais sente, e cada um pesa o quanto sente o mesmo. cfg.politicaFundo=0: só prestígio e laço.
+  const politica = s => s.cfg.politicaFundo !== 0 && typeof Objetivos !== 'undefined' && Objetivos.on(s), AGENDA = 4 * FPM;
+  const pauta = a => { let k = null, v = .15; for (const t in a.viveu || {}) if (a.viveu[t] > v) { v = a.viveu[t]; k = t } return k };
+  // Divergência: a maioria sente outra coisa que o planejador e prefere quem a defende; a troca não precisa de flagrante.
+  function diverge(s, f, C, ms, P) {
+    if (!politica(s) || s.frame < (C.agendaEm ?? 0)) return P;
+    C.agendaEm = s.frame + AGENDA;
+    const N = candidate(s, C, ms), nova = N && pauta(N), velha = pauta(P);
+    if (!N || N === P || !nova || nova === velha) return P;
+    const querem = ms.filter(b => (b.viveu?.[nova] || 0) > (velha ? b.viveu?.[velha] || 0 : 0) + .1).length;
+    if (querem * 2 <= ms.length) return P;
+    C.planner = N.id; C.tenure = 0; C.skimmed = 0; C.entrenched = false; s.cons.stats.agendaSwaps = (s.cons.stats.agendaSwaps || 0) + 1;
+    event(s, N, N.name + ' passou a planejar o fundo ' + f.id + ' no lugar de ' + P.name + ': ' + querem + ' de ' + ms.length + ' queriam cuidar de ' + Objetivos.ASSUNTO[nova].nome + '.');
+    return N;
+  }
   function candidate(s, C, ms) {
     let best = null, bv = -1;
     for (const a of ms) {
       let v = .4 * (a.civic || 0) + .3 * (a.tenure || 0) + .2 * (a.traits?.discipline ?? .5);
       for (const b of ms) if (b !== a) v += max(0, rel(b, a));
+      const p = politica(s) && pauta(a);
+      if (p) for (const b of ms) v += b.viveu?.[p] || 0;
       if (C.grudged?.has(a.id)) v *= .3;
       if (v > bv) { bv = v; best = a }
     }
@@ -372,7 +389,8 @@ const Conselhos = (() => {
   function runPlan(s, f, C, ms, scope=null) {
     const St = s.cons.stats;
     let P = C.planner != null ? s.all[C.planner] : null;
-    if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false }
+    if (!P || P.dead || !ms.includes(P)) { P = candidate(s, C, ms); C.planner = P?.id ?? null; C.tenure = 0; C.skimmed = 0; C.entrenched = false; C.agendaEm = s.frame + AGENDA }
+    else P = diverge(s, f, C, ms, P);
     if (!P) return;
     C.tenure++;
     if(typeof ConsultaFundo!=='undefined')ConsultaFundo.schedule(s,P,f,C);

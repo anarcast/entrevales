@@ -1,0 +1,2 @@
+
+rio {"cvFim":8,"cvAfastou":8,"cvLonge":3,"cvMorto":5} err 9.320322291728189e-14
