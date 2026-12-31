@@ -1,0 +1,10 @@
+{
+  "nome": "Búfalo, camelo, lhama, porco, jacaré, rato e mosquito",
+  "texto": "Cada bicho muda uma escolha: carne de grupo, carga no seco, carga na serra, criação que come resto, perigo na beira da água, grão que some e febre perto de água parada (especies.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    933
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

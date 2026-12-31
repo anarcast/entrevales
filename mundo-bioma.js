@@ -11,7 +11,7 @@ var Mundo = (() => {
   const ROTULO = { varzea: 'várzea', pantano: 'pântano', cume: 'cume rochoso', 'mata-seca': 'mata seca', 'mata-umida': 'mata úmida', 'campo-de-altitude': 'campo de altitude' };
   const FAMILIA = { mar: 'campo', lago: 'varzea', praia: 'campo', varzea: 'varzea', pantano: 'pantano', floresta: 'floresta', bosque: 'floresta', campo: 'campo', selva: 'selva', savana: 'savana', caatinga: 'savana', deserto: 'deserto', taiga: 'taiga', neve: 'taiga', cume: 'serra', mangue: 'pantano', turfeira: 'pantano', 'mata-seca': 'savana', 'mata-umida': 'floresta', estepe: 'campo', tundra: 'taiga', 'campo-de-altitude': 'serra' };
   // Segunda leva (MV-27): até lá, cada um atende pelo nome do parecido.
-  const DEPOIS = { mangue: 'pantano', turfeira: 'pantano', 'mata-seca': 'savana', 'mata-umida': 'floresta', estepe: 'campo', tundra: 'neve', 'campo-de-altitude': 'campo' };
+  const DEPOIS = {}; // biomas que ainda valem por outro; os sete da segunda leva já têm conteúdo próprio (biomas-novos.js, MV-27)
   const SOLOS = ['raso e pedregoso', 'arenoso', 'argiloso', 'lama de rio', 'terra preta', 'comum'];
 
   function clima(G, P, seed) {
@@ -72,7 +72,7 @@ var Mundo = (() => {
     // Boca de caverna: em face de barranco, de preferência alta.
     const gruta = (x, y) => { const d = deg(x, y); let v = 0; for (const [a, b] of MundoAgua.VIZ) v = max(v, deg(x + a * 28, y + b * 28) - d); return .5 * v + .3 * eS(x, y) + 4 * G.decl[c(x, y)] };
     // Começo justo (seção 11): a menos de 500 px, água doce, comida de dois tipos, lenha e chão plano.
-    const COMIDA = { floresta: 1, varzea: 1.2, campo: .8, selva: 1.1, savana: .6, bosque: 1, pantano: .6, praia: .5, taiga: .35, caatinga: .35, cume: .05, neve: .02, deserto: .06, lago: .4 }, notas = new Map();
+    const COMIDA = { floresta: 1, varzea: 1.2, campo: .8, selva: 1.1, savana: .6, bosque: 1, pantano: .6, praia: .5, taiga: .35, caatinga: .35, cume: .05, neve: .02, deserto: .06, lago: .4, mangue: .8, turfeira: .3, 'mata-seca': .7, 'mata-umida': .9, estepe: .5, tundra: .12, 'campo-de-altitude': .4 }, notas = new Map();
     function olha(x, y) { const k = c(x, y); let r = notas.get(k); if (r) return r; const tipos = new Map(); let comida = 0, lenha = 0, terra = 0, seco = 0; for (let a = 0; a < 12; a++) for (const d of [130, 270, 420]) { const X = x + d * cos(a * .5236), Y = y + d * .85 * sin(a * .5236); if (X < 0 || Y < 0 || X > w || Y > h || Q.seaBank(X, Y) < 0) continue; terra++; const b = bioma(X, Y); comida += COMIDA[b] || 0; lenha += (MATA[b] || [0])[0]; tipos.set(b, (tipos.get(b) || 0) + 1) } let agua = max(0, Q.fresh(x, y)); if (agua > 300) agua = 1e4; let alt = 0; for (const [a, b] of MundoAgua.VIZ) alt = max(alt, abs(deg(x + a * 60, y + b * 60) - deg(x, y))); r = { agua, comida: comida / 36, lenha: lenha / 36, terra: terra / 36, tipos: [...tipos].filter(([b, n]) => n > 1 && (COMIDA[b] || 0) > .3).length, alt, frio: tS(x, y) < .16 }; notas.set(k, r); return r }
     const nota = r => (r.agua > 300 ? -1.2 : r.agua < 30 ? .1 : .5 - r.agua / 900) + 1.1 * min(1, r.comida) + .6 * min(.5, r.lenha) + .12 * min(3, r.tipos) + .3 * r.terra - .22 * max(0, r.alt - 1) - (r.frio ? .7 : 0);
     const chao = (x, y) => Q.bank(x, y) > 40 && x > 130 && y > 130 && x < w - 130 && y < h - 130;
@@ -88,7 +88,7 @@ var Mundo = (() => {
     return { ...Q, G, plano: P, degrauEm, grau, MATA, FERT, raso, bankFundo, pedregoso, gruta, pousa, pontosDePartida, aviso, olha, nota, fracTerra: total / G.N, bioma, biome, relevo, elev: (x, y) => cl(.22 + .62 * eS(x, y)), alt, deg, moist: umS, temp: (x, y) => cl(tS(x, y)), chuvaMedia: cS, solo: (x, y) => SOLOS[G.solo[c(x, y)]], declive: (x, y) => G.decl[c(x, y)], massa: (x, y) => M.de[c(x, y)], terras: terras.map(t => ({ ...t, parte: t.n / total })), islands: ilhas, island: (x, y) => { const k = M.de[c(x, y)]; return k >= 0 && porMassa.has(k) }, islandOf, lakes: G.lagos, rios: G.rios, fords: MundoAgua.vaus(G, seed, cfg) };
   }
   // Árvores por bioma: chance de vingar e parte que dá fruta.
-  const MATA = { floresta: [1, .27], varzea: [.6, .62], campo: [.22, .5], cume: [.03, .1], selva: [1, .5], pantano: [.55, .3], taiga: [.75, .07], savana: [.16, .35], deserto: [.02, .5], praia: [.04, .5], bosque: [.5, .42], caatinga: [.14, .45], neve: [.05, .03], lago: [0, 0], mar: [0, 0] };
+  const MATA = { floresta: [1, .27], varzea: [.6, .62], campo: [.22, .5], cume: [.03, .1], selva: [1, .5], pantano: [.55, .3], taiga: [.75, .07], savana: [.16, .35], deserto: [.02, .5], praia: [.04, .5], bosque: [.5, .42], caatinga: [.14, .45], neve: [.05, .03], mangue: [.8, .05], turfeira: [.08, .05], 'mata-seca': [.65, .3], 'mata-umida': [1, .15], estepe: [.03, .2], tundra: [.01, 0], 'campo-de-altitude': [.05, .1], lago: [0, 0], mar: [0, 0] };
   // Quanto cada solo soma ao rendimento do lote.
   const FERT = { 'raso e pedregoso': -.35, arenoso: -.22, argiloso: .05, 'lama de rio': .2, 'terra preta': .3, comum: 0 };
   const nome = b => ROTULO[b] || b;
