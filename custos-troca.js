@@ -88,6 +88,7 @@ var CustosTroca=(()=>{
     const x=Math.round(fa*k),y=Math.round(fb*k),wa=a.wait||0,wb=b.wait||0;
     a.wait=Math.max(wa,x);b.wait=Math.max(wb,y);
     if(typeof CustosPainel!=='undefined')CustosPainel.time(s,a,b,a.wait-wa,b.wait-wb,kind);
+    if(typeof LivroTempo!=='undefined'){LivroTempo.fala(s,a,a.wait-wa);LivroTempo.fala(s,b,b.wait-wb)}
     tally(s,'busyFrames',x+y);tally(s,'busyEvents');
   }
   function gift(s,a,p,n){
