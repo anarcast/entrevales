@@ -16,6 +16,8 @@ var Arapuca = (() => {
   const saber = (a, l) => (a.arapucaSaber ??= { aberto: { t: 0, a: 0 }, caverna: { t: 0, a: 0 } })[l];
   const esperado = (a, l) => { const k = saber(a, l); return (1 + k.a) / (10 + k.t) };
   function anota(a, l, pegou, peso = 1) { const k = saber(a, l); k.t += peso; if (pegou) k.a += peso }
+  // Quem ouve aproxima o que sabe do que o outro viveu; o ouvido pesa menos que o vivido (um quinto da diferença).
+  function ouve(b, a) { for (const l of ['aberto', 'caverna']) { const x = saber(a, l), y = saber(b, l); y.t += .2 * max(0, x.t - y.t); y.a += .2 * max(0, x.a - y.a) } }
   const ve = (s, x, y, r = 200) => s.agents.filter(a => !a.dead && a.adult && hypot(a.x - x, a.y - y) < r);
   const conhece = (p, a) => p.marcada || p.dono === a.id || p.sabe.has(a.id);
   const ursos = s => (s.world.animals || []).filter(urso);
@@ -70,7 +72,7 @@ var Arapuca = (() => {
       const p = l[i], dono = s.all[p.dono];
       // Avisar: quem mora junto ou é do grupo e está perto do dono fica sabendo, e ouve o que ele já aprendeu.
       if (dono && !dono.dead && (dono.solidarity ?? .5) > .2) for (const b of s.agents)
-        if (b !== dono && !b.dead && dist(b, dono) < 40 && (b.cave === dono.cave || dono.group >= 0 && b.group === dono.group)) p.sabe.add(b.id);
+        if (b !== dono && !b.dead && dist(b, dono) < 40 && (b.cave === dono.cave || dono.group >= 0 && b.group === dono.group || (dono.ties.get(b.id) || 0) > .5)) { if (!p.sabe.has(b.id)) ouve(b, dono); p.sabe.add(b.id) }
       const n = ursos(s).find(n => dist(n, p) < PERTO);
       if (n) {
         p.quase = true;
@@ -93,6 +95,6 @@ var Arapuca = (() => {
   }
   const summary = s => { const t = s.tot || {}; return { abertas: t.arapucaArmada_aberto || 0, naCaverna: t.arapucaArmada_caverna || 0, ursosAbertos: t.arapucaUrso_aberto || 0, ursosNaCaverna: t.arapucaUrso_caverna || 0, feridos: t.arapucaFerido || 0, marcadas: t.arapucaMarcada || 0 } };
   const KINDS = new Set(['armarUrso']);
-  return { KINDS, on, options, finish, label, minute, lugares, esperado, anota, summary };
+  return { KINDS, on, options, finish, label, minute, lugares, esperado, anota, ouve, summary };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'arapuca', ordem: 134, mod: Arapuca });
