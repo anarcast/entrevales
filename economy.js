@@ -566,10 +566,10 @@ const Economy = (() => {
   // Desgaste de um bem unitário em uso: soma ao desgaste da unidade; ao passar de 1, uma unidade inteira quebra.
   function wearUnit(s,a,k,amount){
     const box=a.stock[k]>=1?a.stock:CavernaUso.localBag(a)?.[k]>=1?a.cave.stock:null;if(!box)return 0;
-    const w=wearOf(box);w[k]=(w[k]||0)+amount;let broke=0;
+    const w=wearOf(box);if(a.livro&&typeof ContaHoras!=='undefined'&&ContaHoras.on(s)){const e=a.livro,d=e.desgaste??={};d[k]=(d[k]||0)+min(amount,max(0,box[k]-(w[k]||0)))}w[k]=(w[k]||0)+amount;let broke=0;
     while(w[k]>=1&&box[k]>=1){w[k]-=1;box[k]-=1;s.acc.input[k]+=1;broke++}
     if(broke&&s.rng()<.35)s.emit('tool',a.id,a.name+' quebrou '+(GOODS[k].name.startsWith('tocha')?'a ':'')+word(k)+'.',0);
-    return broke;
+    if(broke&&a.livro&&typeof ContaHoras!=='undefined'&&ContaHoras.on(s)){const d=a.livro.quebras??={};d[k]=(d[k]||0)+broke}return broke;
   }
   function wornOf(b,k){return WEAR.get(b)?.[k]||0}
   // Numa troca (marca.js): o desgaste dos estoques de quem deu que ficaram sem nenhuma peça vai para o estoque de quem recebeu.
@@ -1693,6 +1693,7 @@ const Economy = (() => {
         const y=src?draw(src,r,x):0;a.carry[r]+=y;n+=y;p.goods[r]=y;
       }
       if(n<EPS)continue;
+      if(a.livro?.destino)a.livro.destino.push({tipo:p.to.kind,id:p.to.id,goods:{...p.goods}});
       const target=p.to.kind==='agent'?p.to.cave:p.to;
       const far=!CavernaUso.on(s)&&dist(a,target)>300;
       a.queue.push(task(s,a,{kind:'deliver',to:p.to,site:null,parcel:p,dur:far?34:14,dest:far?null:spot(s,a,target)}));
@@ -1958,7 +1959,7 @@ const Economy = (() => {
     if(t.elapsed<t.dur)return;
     if(pursuing&&!t.shot&&!t.prepaid&&!t.site.dead&&typeof ArmasDistancia!=='undefined'&&ArmasDistancia.launch(s,a,t))return;
     release(s,a,t);a.task=null;
-    if(t.main){const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;if(a.livro)a.livro.got=lg1;
+    if(t.main){const antes=a.livro&&typeof ContaHoras!=='undefined'&&ContaHoras.on(s)?{...s.acc.input}:null;const lg0=a.lastGot;a.lastGot=null;const f=finishMain(s,a,t);if(antes&&a.livro){a.livro.insumos={};a.livro.destino=[];for(const k of KEYS){const n=s.acc.input[k]-antes[k]-(a.livro.quebras?.[k]||0);if(n>0)a.livro.insumos[k]=n}}const lg1=a.lastGot;if(lg1==null)a.lastGot=lg0;if(a.livro)a.livro.got=lg1;
       // Contador genérico de desfecho (#209, CONTADORES_CEGOS): fin_<tipo> = conclusões; fin0_<tipo> = conclusões sem ganho (got<=0). Atenção: nem todo 0 é falha
       // (finishMain devolve 'force', então o ganho vem de a.lastGot, gravado no fim dele; ex.: muster longe do ponto de reunião, deveres de posto, tarefas cujo ganho não é um bem). Só contador: nada decide por ele.
       {const T=s.tot??={},k='fin_'+t.kind;T[k]=(T[k]||0)+1;if(!(lg1>0)){const k0='fin0_'+t.kind;T[k0]=(T[k0]||0)+1}}
