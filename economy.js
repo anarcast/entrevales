@@ -1493,6 +1493,7 @@ const Economy = (() => {
       const cap=Social.allow(s,a,obj,t.r);
       got=draw(obj.stock,t.r,min(cap,FOOD.includes(t.r)?2.45:1.7,free()));
       a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);if(typeof FundoVivido!=='undefined')FundoVivido.foi(s,a,obj,t.r,got);
+      if(got<.05&&typeof Tecnicas!=='undefined'){Tecnicas.aperto(s,a,'viagem');Tecnicas.aperto(s,a,'erro',.5)}
       if(got>0)Social.take(s,a,obj,t.r,got);
       if(typeof Relatos!=='undefined')Relatos.finish(s,a,obj,t,got);
       s.emit('take',a.id,'',got);
@@ -1687,7 +1688,7 @@ const Economy = (() => {
     for(const k of KEYS)if(a.production[k]>EPS)m.flows.own+=max(0,a.production[k]-(plan.shared[k]||0));
     // Medidor (Roemer, PLANO_ACORDADO fase 0): o que cada um produz e come, em comida, como média móvel.
     {let pf=0;for(const k of FOOD)pf+=(a.production[k]||0)*(GOODS[k].food||0);a.outE=(a.outE||0)*.95+.05*pf}
-    for(const M of s.mods)M.turno?.(s,a); // produção deste turno, antes de zerar (#262)
+    for(const M of s.mods)M.turno?.(s,a,t); // produção deste turno, antes de zerar (#262)
     a.production=bag();
     // Alimentação: repõe o esforço e parte da energia perdida. Carne rende mais.
     let need=effortCost(a,(t.t||0)+a.extra,force,a.q)*(a.adult?1:.35+.5*a.dev.body)*(a.pregnant?1.35:1)*(a.lactating>s.frame?((a.alloUntil||0)>s.frame?1.04:1.2):1);
@@ -1742,7 +1743,7 @@ const Economy = (() => {
     }
   }
   function finishAux(s,a,t){
-    const m=s.acc;
+    const m=s.acc;if(typeof Tecnicas!=='undefined')Tecnicas.costume(s,a,t);
     if(t.kind==='deliver'){
       const p=t.parcel,isFund=p.to.kind==='fund';
       if(p.to.dead||(isFund&&!p.to.built)){
