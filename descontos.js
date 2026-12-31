@@ -20,6 +20,7 @@ var Descontos = (() => {
   const frac = a => (typeof Health !== 'undefined' ? Health.sick(a) : 0) >= .3 || (a.pcd || 0) >= .3 || Life.senescence(a) >= .3;
   const escreve = (s, a, f) => s.cons?.F?.[f.id]?.planner === a.id || (s.knowledge?.records || []).some(r => r.kind === 'ledger' && r.fund === f.id && (r.author ?? r.holder) === a.id && !r.destroyed);
   const vigia = (a, f) => !!f.guards?.has(a);
+  const papel = (s, a, f, p) => typeof PapelFundo !== 'undefined' && PapelFundo.tem(s, a, f, p);
   const FIM = {
     semente: { nome: 'semente para plantar', bem: (s, k) => semente(k), dono: () => false },
     conserto: { nome: 'madeira para o conserto', bem: (s, k) => k === 'w', dono: () => false },
@@ -27,14 +28,19 @@ var Descontos = (() => {
     seca: { nome: 'reserva para quando faltar', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a, f) => !!f.aflicao },
     contas: { nome: 'parte de quem cuida das contas', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a, f) => escreve(s, a, f) },
     cuidado: { nome: 'parte de quem não pode trabalhar', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a) => frac(a) },
-    guarda: { nome: 'parte de quem vigia', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a, f) => vigia(a, f) }
-  }, FINS = Object.keys(FIM);
+    guarda: { nome: 'parte de quem vigia', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a, f) => vigia(a, f) || papel(s, a, f, 'guarda') },
+    // Só entram na votação com papelfundo.js ligado (#727).
+    forja: { nome: 'parte de quem trabalha na oficina', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a, f) => papel(s, a, f, 'forja') },
+    rito: { nome: 'parte de quem conduz o rito', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a, f) => papel(s, a, f, 'rito') },
+    luta: { nome: 'parte de quem está na tropa', bem: (s, k) => s.econ.FOOD.includes(k), dono: (s, a, f) => papel(s, a, f, 'luta') }
+  }, FINS = ['semente', 'conserto', 'obra', 'seca', 'contas', 'cuidado', 'guarda'];
+  const fins = s => typeof PapelFundo !== 'undefined' && PapelFundo.on(s) ? [...FINS, ...PapelFundo.fins(s)] : FINS;
   const usam = (s, f) => s.agents.filter(a => !a.dead && a.adult && (a.fund === f.id || f.group >= 0 && a.group === f.group));
   // ---------- a marca ----------
   const marcado = (f, k) => { let n = 0; for (const t in f.separado || {}) n += f.separado[t][k] || 0; return n };
   const tem = (f, fim, k) => f?.separado?.[fim]?.[k] || 0;
   function entrou(s, f, k, q) {
-    if (!on(s) || !f.desconto) return; const L = FINS.filter(t => f.desconto[t] && FIM[t].bem(s, k)); if (!L.length) return;
+    if (!on(s) || !f.desconto) return; const L = fins(s).filter(t => f.desconto[t] && FIM[t].bem(s, k)); if (!L.length) return;
     const soma = L.reduce((v, t) => v + f.desconto[t].parte, 0), esc = soma > 1 ? 1 / soma : 1;
     for (const t of L) { const x = q * f.desconto[t].parte * esc, S = (f.separado ??= {})[t] ??= {}; S[k] = (S[k] || 0) + x; tally(s, 'separou', x) }
   }
@@ -48,7 +54,7 @@ var Descontos = (() => {
   // Depois de uma retirada: o que passou do que era livre sai da marca de quem tirou.
   function saiu(s, a, f, k) {
     if (!on(s) || !f.separado) return; let falta = marcado(f, k) - (f.stock[k] || 0); if (falta <= 1e-9) return;
-    for (const t of FINS) if (falta > 1e-9 && FIM[t].dono(s, a, f)) falta -= gasta(s, f, t, k, falta);
+    for (const t of fins(s)) if (falta > 1e-9 && FIM[t].dono(s, a, f)) falta -= gasta(s, f, t, k, falta);
   }
   // Estrago e saque também levam a parte separada: a marca nunca passa do que existe.
   function ajusta(f) { for (const t in f.separado || {}) for (const k in f.separado[t]) { const m = marcado(f, k), h = max(0, f.stock[k] || 0); if (m > h + 1e-9) f.separado[t][k] *= h / m } }
@@ -62,6 +68,7 @@ var Descontos = (() => {
     if (f?.built) {
       if ((f.madeira ?? 1) < .6 && dist(a, f) < 300) dor('conserto', 1 - f.madeira);
       if (vigia(a, f)) dor('guarda', comida(s, a) < 2 ? 1 : .4); else dor('guarda', min(1, (f.attacks || 0) / 3) * .7);
+      if (typeof PapelFundo !== 'undefined') for (const p of PapelFundo.fins(s)) if (papel(s, a, f, p)) dor(p, comida(s, a) < 2 ? 1 : .4);
       if (escreve(s, a, f)) dor('contas', comida(s, a) < 2 ? 1 : .5);
       if ((s.works || []).some(w => !w.dead && !w.done && w.fund === f.id && w.builders?.has(a.id) && s.frame - w.born > 2 * FPM)) dor('obra', 1);
     }
@@ -75,9 +82,9 @@ var Descontos = (() => {
   function reuniao(s, f) {
     const M = usam(s, f), P = M.filter(a => !a.dentro && dist(a, f) < 260); if (P.length < max(3, .4 * M.length)) return; const D = f.desconto || {};
     // Primeiro o que venceu; senão, a falta mais sentida que ainda não tem parte.
-    let t = FINS.find(x => D[x] && s.frame >= D[x].rever), quem = null; const sente = (a, x) => a.sentiu?.[x] || 0;
+    const F = fins(s); let t = F.find(x => D[x] && s.frame >= D[x].rever), quem = null; const sente = (a, x) => a.sentiu?.[x] || 0;
     if (t) quem = P.reduce((x, y) => sente(y, t) > sente(x, t) ? y : x);
-    else { let m = .3; for (const a of P) for (const x of FINS) if (!D[x] && sente(a, x) > m && !(f.recusou?.[x] > s.frame)) { m = sente(a, x); t = x; quem = a } }
+    else { let m = .3; for (const a of P) for (const x of F) if (!D[x] && sente(a, x) > m && !(f.recusou?.[x] > s.frame)) { m = sente(a, x); t = x; quem = a } }
     if (!t) return;
     const parte = round(20 * clamp(.05 + .3 * sente(quem, t), .05, .35)) / 20, sim = P.filter(v => voto(s, v, f, t, quem) > 0).length; tally(s, 'voto');
     for (const a of P) a.busyUntil = max(a.busyUntil || 0, s.frame + 20); // a reunião toma tempo
@@ -113,7 +120,7 @@ var Descontos = (() => {
   const label = () => ['Buscando semente no fundo', 'plant'];
   // Conserto: a madeira separada substitui a de quem conserta. Devolve quanto pagou.
   function madeira(s, f, n) { if (!on(s) || tem(f, 'conserto', 'w') < n || (f.stock.w || 0) < n) return 0; const x = s.econ.draw(f.stock, 'w', n); gasta(s, f, 'conserto', 'w', x); return x }
-  const texto = (s, f) => FINS.filter(t => f.desconto?.[t]).map(t => ({ nome: FIM[t].nome, parte: f.desconto[t].parte, tem: Object.values(f.separado?.[t] || {}).reduce((v, x) => v + x, 0), votos: f.desconto[t].sim + ' de ' + f.desconto[t].votos }));
+  const texto = (s, f) => fins(s).filter(t => f.desconto?.[t]).map(t => ({ nome: FIM[t].nome, parte: f.desconto[t].parte, tem: Object.values(f.separado?.[t] || {}).reduce((v, x) => v + x, 0), votos: f.desconto[t].sim + ' de ' + f.desconto[t].votos }));
   function summary(s) { const o = {}; for (const k in s.tot || {}) if (k.startsWith('desc_')) o[k.slice(5)] = +s.tot[k].toFixed(2); o.fundos = s.world.funds.filter(f => f.built && f.desconto && Object.keys(f.desconto).length).map(f => Object.entries(f.desconto).map(([t, d]) => t + ' ' + round(100 * d.parte) + '%').join(' + ')); return o }
   return { KINDS, FIM, on, entrou, livre, saiu, tem, gasta, madeira, voto, reuniao, sentir, minute, options, finish, label, texto, summary };
 })();

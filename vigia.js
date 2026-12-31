@@ -73,12 +73,12 @@ const Vigia = (() => {
     const W = s.world, V = ctx.V, Tmax = stamina(a);
     const strangers = at => { let n = 0; for (const b of s.agents) if (b !== a && !b.dead && b.adult && near(b, at, 200) && !ally(a, b)) n++; return n; };
     const beasts = (at, test, r = 120) => { let n = 0; for (const w of W.animals) if (!w.dead && w.wild && test(Nature.SPECIES[w.species] || {}) && near(w, at, r) && near(w, a, 380)) n++; return n; };
-    const offer = (site, what, value, signs) => {
-      if (value <= .05 || signs <= 0) return;
+    const offer = (site, what, value, signs, paga = 0) => { // paga: quinhão de quem vigia o fundo (papelfundo.js)
+      if ((value <= .05 || signs <= 0) && paga <= 0) return;
       // Perda esperada por minuto sem ninguém ali × atenção; o que passa do ciclo comum de uma tarefa custa o que a pessoa faria nele (a.vAvg). Fica a duração que mais vale.
       const save = value * (1 - exp(-signs)) * covered(s, a, site) * alert(s, Object.assign(Object.create(a), { x: site.x, y: site.y }), site), go = ctx.travel(site);
       let best = 0, T = 0;
-      for (const x of Tmax > 1.2 ? [1, (1 + Tmax) / 2, Tmax] : [Tmax]) { const v = save * x - ctx.work(.2 * x) - go - max(0, a.vAvg ?? .5) * max(0, x / CICLO - 1); if (v > best) { best = v; T = x; } }
+      for (const x of Tmax > 1.2 ? [1, (1 + Tmax) / 2, Tmax] : [Tmax]) { const v = paga + save * x - ctx.work(.2 * x) - go - max(0, a.vAvg ?? .5) * max(0, x / CICLO - 1); if (v > best) { best = v; T = x; } }
       if (T) ctx.consider({ kind: 'guard', site, h: .2 * T, t: .2 * T, claim: what !== 'fundo', watch: round(T * FPM), what }, best);
     };
     // Roça: o quarteirão mais valioso (lotes a até 120 px) entre os da pessoa e dos seus; a cerca já segura o bicho, não o ladrão.
@@ -104,7 +104,7 @@ const Vigia = (() => {
     const f = a.fund != null ? W.funds[a.fund] : null;
     if (f?.built && !(f.wall > 0) && near(f, a, 420)) {
       const n = max(1, s.agents.filter(b => !b.dead && b.fund === f.id).length);
-      offer(f, 'fundo', ctx.gain('f', (typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.food(s,a,f):s.econ.foodOf(f.stock)) * (1 / n + .15 * a.solidarity)), .05 * min(5, s.pol?.recentRaids || 0) + .1 * min(3, f.attacks || 0) + .015 * strangers(f));
+      offer(f, 'fundo', ctx.gain('f', (typeof Relatos!=='undefined'&&Relatos.on(s)?Relatos.food(s,a,f):s.econ.foodOf(f.stock)) * (1 / n + .15 * a.solidarity)), .05 * min(5, s.pol?.recentRaids || 0) + .1 * min(3, f.attacks || 0) + .015 * strangers(f), typeof PapelFundo !== 'undefined' ? PapelFundo.motivo(s, a, f, ctx) : 0);
     }
   }
   // Começo do turno (economy.js choose): a tarefa dura o turno, não a fração de hora de trabalho.
