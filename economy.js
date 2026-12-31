@@ -358,7 +358,7 @@ const Economy = (() => {
   }
   const SPEC=n=>Nature.SPECIES[n.species]||{};
   function animals(s,m){
-    const W=s.world,rng=s.rng;
+    const W=s.world,rng=s.rng,VE=typeof Visao!=='undefined'&&Visao.on(s);
     for(const n of W.animals){
       if(n.dead)continue;
       if(n.hibernating)continue;
@@ -386,6 +386,7 @@ const Economy = (() => {
         }
         for(const a of s.agents){
           const d=dist(a,n);if(d>=bd)continue;
+          if(VE&&!Visao.fera(s,n,a))continue;
           if(night&&(toolTier(a,'torch')&&d<90||s.cfg.fireTactics!==0&&Fogueiras.lightAt(s,a,n)))continue;
           if(s.walled?.(a))continue;
           if(a.dentro&&Dentro.escondida(a,n))continue; // CV-4: quem está na caverna não é presa de fera comum
@@ -418,7 +419,7 @@ const Economy = (() => {
       // Fuga: bichos selvagens que não são predadores correm de gente; os mais ousados deixam chegar mais perto.
       if(n.wild&&!SPEC(n).predator&&!SPEC(n).venom&&s.frame%10===n.id%10){
         const fl=25+110*(1-(n.genes?.bold??.5));
-        for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
+        for(const a of s.agents){if(abs(a.x-n.x)<fl&&abs(a.y-n.y)<fl&&a.adult&&(!VE||Visao.arisco(s,n,a))&&!(a.task?.kind==='tame'&&a.task.site===n)&&!(a.task?.kind==='hunt'&&a.task.site===n&&s.rng()<.85)){const g=Math.atan2(n.y-a.y,n.x-a.x);n.tx=clamp(n.x+Math.cos(g)*120,20,W.w-20);n.ty=clamp(n.y+Math.sin(g)*120,40,W.h-20);n.fleeing=20;break}}
       }
       if(typeof Combate!=='undefined')Combate.animal(s,n,bite);
       if(n.dead)continue;
@@ -758,14 +759,15 @@ const Economy = (() => {
     };
     // Árvores: as melhores de cada tipo segundo distância, estoque e companhia.
     const locations={f:null,w:null},metric={f:Infinity,w:Infinity};
+    const VE=typeof Visao!=='undefined'&&Visao.on(s),VL=VE&&Visao.lugares(s); // mundo novo: só o que a pessoa viu ou ouviu contar
     for(const site of W.trees){
-      if(site.stock<.08||site.regrow>0||site.burning>0||site.removed)continue;
+      if(VL?!Visao.sabe(s,a,site)||(site.type==='fruit'?Visao.espera(s,a,site)<.08:site.stock<.08||site.regrow>0||site.removed):site.stock<.08||site.regrow>0||site.burning>0||site.removed)continue;
       const r=site.type==='fruit'?'f':'w';
       const dx=a.x-site.x,dy=a.y-site.y;
       if(max(abs(dx),abs(dy))>metric[r]+130)continue;
       const n=site.crew,distance=sqrt(dx*dx+dy*dy);
-      const rank=distance+.09*dist(a.cave,site)+41*max(0,1.9-site.stock/(n+1))
-        -min(120,c.collective*42)*(n>0&&site.stock>=2.5*(n+1)?1:0)+(a.usage.get(site.uid)||0)*-6;
+      const est=VL?Visao.espera(s,a,site):site.stock,rank=distance+.09*dist(a.cave,site)+41*max(0,1.9-est/(n+1))
+        -min(120,c.collective*42)*(n>0&&est>=2.5*(n+1)?1:0)+(a.usage.get(site.uid)||0)*-6;
       if(rank<metric[r]){locations[r]=site;metric[r]=rank}
     }
     for(const r of ['f','w']){
@@ -773,7 +775,7 @@ const Economy = (() => {
       const q=1+site.crew,acc=access(site),interest=.91+.18*rng();
       const axe=tierMult(toolTier(a,'axe'));
       for(const t of times){
-        const out=min(free,site.stock/q,harvest(s,a,r,t,axe,q));
+        const out=min(free,(VL?Visao.espera(s,a,site):site.stock)/q,harvest(s,a,r,t,axe,q));
         const v=acc.chance*interest*gain(r,out)*keep(r)-work(t)-travel(site)-acc.cost;
         consider({kind:'gather',site,r,t,acc},v);
       }
@@ -833,6 +835,7 @@ const Economy = (() => {
     for(const n of W.animals){
       if(n.dead)continue;
       const d=dist(a,n);if(d>380)continue;
+      if(VE&&n.wild&&!Visao.sabeBicho(s,a,n))continue;
       if(!n.wild){
         if(n.pen&&free>1){
           // Abater é trocar o que o bicho daria vivo (cria, leite, ovos, tração) pela carne de agora.
@@ -1984,11 +1987,11 @@ const Economy = (() => {
     const list=s.agents.slice(),n=list.length,start=n?s.frame%n:0;
     for(let i=0;i<n;i++)tick(s,list[(start+i)%n]);
     // Desempenho (mesmo resultado): a lista de feras soltas é montada uma vez por subpasso, na mesma ordem.
-    const preds=[];for(const w of s.world.animals)if(!w.dead&&w.wild&&Nature.SPECIES[w.species]?.predator)preds.push(w);
+    const VEP=typeof Visao!=='undefined'&&Visao.on(s),preds=[];for(const w of s.world.animals)if(!w.dead&&w.wild&&Nature.SPECIES[w.species]?.predator)preds.push(w);
     for(const a of s.agents){
       m.gross+=a.capacity/FPM;
       a.danger=max(0,(a.danger||0)*.999);
-      if((s.frame+a.id)%4===0)for(const w of preds)if(abs(w.x-a.x)<120&&dist(w,a)<120){a.danger=min(1,(a.danger||0)+.04)}
+      if((s.frame+a.id)%4===0)for(const w of preds)if(abs(w.x-a.x)<120&&dist(w,a)<120&&(!VEP||Visao.nota1(s,a,w))){a.danger=min(1,(a.danger||0)+.04)}
     }
     if(s.frame%FPM===0){
       m.tick=s.tick;

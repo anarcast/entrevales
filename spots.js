@@ -16,11 +16,12 @@ const Spots = (() => {
   const key=d=>d._k;
   function knows(s,a,d){
     if(s.cfg.spots===0||!a||!d)return true;
+    if(typeof Visao!=='undefined'&&Visao.on(s))return Visao.sabeJazida(s,a,d);
     if(hypot(a.cave.x-d.x,a.cave.y-d.y)<HOME)return true;
     return !!a.spots?.has(key(d));
   }
   function minute(s){
-    if(s.cfg.spots===0||s.tick%3!==0)return;
+    if(s.cfg.spots===0||s.tick%3!==0||typeof Visao!=='undefined'&&Visao.on(s))return;
     const D=s.world.deposits||[];
     for(const a of s.agents){
       if(a.dead||!a.adult)continue;

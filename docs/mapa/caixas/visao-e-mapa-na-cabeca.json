@@ -1,0 +1,8 @@
+{
+  "nome": "Enxergar e mapa na cabeça",
+  "texto": "Cada pessoa só conta com o lugar, a fruta, a jazida e o bicho que viu ou de que ouviu falar. Morro e mato escondem; noite e tempestade encurtam a vista. Fera também precisa ver, ouvir ou farejar a presa. Fumaça mostra onde há gente e serve de marco; machado se ouve de longe; longe do conhecido dá para errar o rumo (visao.js).",
+  "dentro": "s:terra",
+  "tarefas": [913, 914, 915],
+  "estado": "feito",
+  "autor": "claude4"
+}
