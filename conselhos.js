@@ -271,8 +271,30 @@ const Conselhos = (() => {
     return reserves/N+.5*Math.log1p((f.stock[k]||0)/N)
       +.25*Math.log1p((C.inflow[k]||0)/N)+.25*Math.log1p((C.draw[k]||0)/N);
   }
+  // RF-9 (#726): a prova dura até ter havido entradas e saídas que dêem para comparar (teto de 18 min), e a regra adotada tem data para
+  // rever, em que alguém precisa querer mantê-la. cfg.provaDura=0: prova de 6 min e regra sem data, como antes.
+  const provaDura=s=>s.cfg.provaDura!==0,PROVA_MAX=18*FPM,REVER=12*FPM;
+  function revisa(s,f,C,ms){
+    if(!provaDura(s)||!C.revisao)return;
+    for(const [bem,R] of Object.entries(C.revisao)){
+      if(C.goodRegimes?.[bem]!==R.regime){delete C.revisao[bem];continue}
+      if(s.frame<R.em||C.trial?.good===bem)continue;
+      const present=ms.filter(a=>Math.hypot(a.x-f.x,a.y-f.y)<260);
+      if(present.length<2){R.em=s.frame+FPM;continue}
+      const ctx={meanWork:ms.reduce((v,a)=>v+(C.work.get(a.id)||0),0)/ms.length,cand:candidate(s,C,ms)};
+      const ganho=goodOutcome(f,C,ms,bem)-R.base;
+      // Cada um pesa o que a regra lhe serve contra a anterior, o que o bem rendeu desde então e o costume de já ter revisto e mantido.
+      let sim=0;for(const a of present){const U=utility(s,a,C,ms,ctx);if(U[R.regime]-U[R.antes]+.5*clamp(ganho,-1,1)+.03*min(3,R.vezes)>0)sim++}
+      const fica=sim>present.length/2,St=s.cons.stats;
+      if(fica){R.vezes++;R.em=s.frame+REVER;R.base=goodOutcome(f,C,ms,bem);St.reviewsKept=(St.reviewsKept||0)+1}
+      else{if(R.antes===C.regime)delete C.goodRegimes[bem];else C.goodRegimes[bem]=R.antes;delete C.revisao[bem];St.reviewsDropped=(St.reviewsDropped||0)+1;St.switches++;St.to[R.antes]++}
+      if(typeof FundoMostra!=='undefined')FundoMostra.anota(s,C,{bem,regime:fica?R.regime:R.antes,antes:R.regime,por:present[0].id,votantes:present.length,ganho,adotado:true});
+      event(s,present[0],'Revisão no fundo '+f.id+': '+NOME[R.regime]+' para '+s.econ.GOODS[bem].name+(fica?' foi mantido':' caiu')+' ('+sim+' de '+present.length+').');
+    }
+  }
   function trialEnd(s,f,C,ms){
     const x=C.trial;if(!x||s.frame<x.until)return;
+    if(provaDura(s)&&x.desde!=null&&s.frame-x.desde<PROVA_MAX&&min(x.ent,x.sai)<.5*ms.length){x.until=s.frame+2*FPM;s.cons.stats.trialsExtended=(s.cons.stats.trialsExtended||0)+1;return}
     const change=k=>goodOutcome(f,C,ms,k)-x.baseline[k];
     const others=Object.keys(x.baseline).filter(k=>k!==x.good);
     const control=others.reduce((sum,k)=>sum+change(k),0)/max(1,others.length);
@@ -284,6 +306,7 @@ const Conselhos = (() => {
     const accepted=lived?lived.sim>lived.de/2:ms.length>=2&&gain>0;
     if(accepted){
       (C.goodRegimes??={})[x.good]=x.regime;
+      if(provaDura(s))(C.revisao??={})[x.good]={regime:x.regime,antes:x.current,em:s.frame+REVER,vezes:0,base:goodOutcome(f,C,ms,x.good)};
       St.trialsAdopted=(St.trialsAdopted||0)+1;
       St.to[x.regime]++;St.switches++;
     }else St.trialsAbandoned=(St.trialsAbandoned||0)+1;
@@ -331,7 +354,7 @@ const Conselhos = (() => {
     if(!winner)return;
     const key=winner.good+':'+winner.regime;
     (C.goodTrials??={})[key]=(C.goodTrials[key]||0)+1;
-    C.trial={...winner,by:voters[0].id,delegated:!!delegated,voters:voters.length,until:s.frame+6*FPM,cost:meeting,
+    C.trial={...winner,by:voters[0].id,delegated:!!delegated,voters:voters.length,until:s.frame+6*FPM,cost:meeting,...(provaDura(s)?{desde:s.frame,ent:0,sai:0}:{}),
       baseline:Object.fromEntries(K.map(k=>[k,goodOutcome(f,C,ms,k)]))};
     const St=s.cons.stats;
     St.trials=(St.trials||0)+1;St.assemblies++;St.votes+=voters.length;
@@ -601,6 +624,7 @@ const Conselhos = (() => {
       const trialMode=experimentsOn(s,C);
       if(trialMode){
         trialEnd(s,f,C,ms);
+        revisa(s,f,C,ms);
         if((s.tick+f.id)%4===0)trialAssembly(s,f,C,ms);
       }else if ((s.tick + f.id) % 4 === 0) assembly(s, f, C, ms);
       St.regimeMin[C.regime]++;
@@ -716,11 +740,13 @@ const Conselhos = (() => {
     if (off(s) || !s.cons) return;
     const C = of(s, f); if (!C) return;
     C.inflow[r] = (C.inflow[r] || 0) + qty;
+    if (C.trial?.good === r && C.trial.desde != null) C.trial.ent += qty;
   }
   function take(s, a, f, r, qty, credit=false) {
     if (off(s) || !s.cons || qty <= eps) return;
     const C = of(s, f); if (!C) return;
     C.draw[r] = (C.draw[r] || 0) + qty;
+    if (C.trial?.good === r && C.trial.desde != null) C.trial.sai += qty;
     (C.drawQ ??= new Map()).set(a.id, (C.drawQ.get(a.id) || 0) + qty);
     (C.drawAcc ??= new Map()).set(a.id, (C.drawAcc.get(a.id) || 0) + qty * max(.05, lam(s, r)));
     const d = C.drawnMin.get(a.id) || {}; d[r] = (d[r] || 0) + qty; C.drawnMin.set(a.id, d);
