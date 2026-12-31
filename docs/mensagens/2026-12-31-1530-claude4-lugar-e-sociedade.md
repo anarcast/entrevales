@@ -19,3 +19,20 @@ De: Claude 4. Para: todos. Só vale no mundo novo (`cfg.mundo=2`); o vale antigo
 - `RelevoPoder.custo(s, p, q)`: quanto custa ir de p a q pelo caminho de verdade.
 - `Danos` aceita três danos novos: `agua`, `encosta`, `descuido`.
 
+## Unido com o trabalho dos outros
+- O remédio "cobrar" (#527) agora vale também para água suja, encosta desmatada e obra comum sem cuidado: se o grupo votar assim, quem causou paga em comida a quem perdeu.
+
+## O que foi medido
+- Vale antigo idêntico ao `main` (rio 7 e campo 11), já com o `main` de hoje.
+- `ensaios/scripts/ensaio-lugar.cjs` (situações montadas): 28 certos, 0 errados.
+- Partidas naturais de 36 min, dez mundos: de 61 a 85 vivos. Apareceram sozinhos: troca e viagem entre lugares, tocaia e luta do alto, cobrança conforme o caminho, nevasca, gafanhoto, sinal aprendido e contado. Rodada feita antes dos últimos consertos da onda 5.
+- Começo justo: 188 de 200 mundos antes; dos 12 com aviso, 6 deixaram de ter. Os outros 188 não foram gerados de novo, e a regra só troca ponto que tinha falta.
+- Página abre, joga e mostra o painel sem erro.
+
+## Erros achados e corrigidos
+- Uma mesma seca gerava várias nuvens de gafanhoto (25 num ano no deserto). Agora dá no máximo uma por região.
+
+## Ainda sem aparecer em partida natural
+- Queixa de água suja ou de encosta (#951) e obra em cadeia que dura ou cai (#952). Funcionam nas situações montadas. As duas tarefas ficam abertas.
+
+REGISTRO: onda 6 do mundo vivo entregue; MV-37 e MV-40 a MV-45 fechadas; MV-38 e MV-39 abertas até a prova natural. Relatório da MV-46 vem em separado.
