@@ -19,7 +19,7 @@ const MoinhoTempo = (() => {
   function setup(w) { w.corte ??= 1; w.madeira ??= 1; w.giro ??= 0; w.giroA ??= 0; return w; }
   function flow(s, w) {
     if (!s.climate) return 1;
-    const r = Climate.regionAt(s, w.x, w.y); return clamp((.35 + .9 * r.rain) * (r.event === 'seca' ? .45 : 1), 0, 1.15);
+    const r = Climate.regionAt(s, w.x, w.y); return clamp((.35 + .9 * r.rain) * (r.event === 'seca' ? .45 : 1) * (w.aguaF ?? 1), 0, 1.15);
   }
   const tended = (s, w) => w.moleiroAte > s.frame && s.all[w.moleiro] && !s.all[w.moleiro].dead;
   const runs = (s, w) => !on(s) || !w.quebrado && flow(s, w) >= STOP;
@@ -97,7 +97,7 @@ const MoinhoTempo = (() => {
   // Estado do moinho em palavras, para o painel do mapa.
   function describe(s, w) {
     if (!on(s) || !mill(w)) return null; setup(w);
-    return { estado: w.quebrado ? (w.quebrado === 'cheia' ? 'quebrado pela cheia' : 'quebrado, madeira podre') : flow(s, w) < STOP ? 'parado por falta de água' : 'girando', agua: flow(s, w), corte: w.corte, madeira: w.madeira, moleiro: tended(s, w) ? w.moleiro : null };
+    return { estado: w.quebrado ? (w.quebrado === 'cheia' ? 'quebrado pela cheia' : w.quebrado === 'fogo' ? 'queimado' : 'quebrado, madeira podre') : flow(s, w) < STOP ? 'parado por falta de água' : 'girando', agua: flow(s, w), corte: w.corte, madeira: w.madeira, moleiro: tended(s, w) ? w.moleiro : null };
   }
   function summary(s) { const t = s.tot || {}, L = (s.works || []).filter(mill); return { moinhos: L.length, girando: L.filter(w => runs(s, w)).length, quebras: t.moinhoQuebra || 0, reparos: t.moinhoReparo || 0, picadas: t.moinhoPicada || 0, turnos: t.moinhoTurno || 0, minParado: t.moinhoParado || 0 }; }
   return { KINDS, minute, options, finish, label, summary, runs, time, yields, cut, used, describe, flow, power };
