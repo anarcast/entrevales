@@ -1664,7 +1664,7 @@ const Economy = (() => {
       if(a.lodge&&obj&&typeof Urbano!=='undefined')Urbano.lodged(s,a,obj);
       if(a.adult===false&&s.agents.some(b=>b.adult&&dist(b,a)<40))a.protectedNow=true;
     }
-    if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach});
+    if(a.lastObj&&got>0)Social.used(s,a,a.lastObj,{got,kind:t.kind,breach:t.breach,goods:a.production});
     s.labAction?.(a,t,got);
     Comportamento.learned(s,a,t,got);
     Valor.avancar(s,a,t,got);

@@ -61,6 +61,34 @@ const Lands = (() => {
     l.def=d;l.defT=s.frame;return d;
   }
   const strict=l=>l.rules.noEntry?1.25:l.rules.excl?1:l.rules.fee?.5:.35;
+  // Um turno real ergue até três trechos e consome meia unidade por trecho, inclusive quando muda de altura.
+  function fenceStep(l,wood,stone){
+    const copy={...l,fence:{...l.fence,h:l.fence.h.slice()}},rest={w:wood,s:stone},material={w:0,s:0};let n=0;
+    for(let k=0;k<3;k++){
+      const i=nextSeg(copy);if(i<0)break;
+      const key=copy.fence.h[i]<1?'w':'s';if(rest[key]<.5)break;
+      rest[key]-=.5;material[key]+=.5;copy.fence.h[i]++;copy.fence.next=(i+1)%copy.fence.h.length;n++;
+    }
+    return {n,material,stats:fenceStat(copy)};
+  }
+  // O mesmo multiplicador de resistência que access() aplica. A abertura continua atravessável.
+  const fenceFear=(l,d,fs)=>d*strict(l)*(1+.7*fs.mean*fs.frac)*(fs.mean<1.5&&fs.frac>.5?1.15:1);
+  function fenceAvoided(s,l,fs,target){
+    const d=defense(s,l),power=l.lossN>0?l.lossPower/l.lossN:1;
+    const before=.8*fenceFear(l,d,fs),after=.8*fenceFear(l,d,target);
+    return max(0,1-(power+.66*before+.09)/(power+.66*after+.09));
+  }
+  function fenceLossFlow(s,l,ctx,fs,target,stake){
+    const observed=Object.entries(l.lossSeen||{}).reduce((sum,[k,n])=>sum+ctx.gain(k,.04*n),0);
+    const risk=observed+.04*(l.contested?.4:0)*stake;
+    return risk*fenceAvoided(s,l,fs,target);
+  }
+  function witnessLoss(s,l,a,info,obj){
+    if(!Valor.on(s)||!info.goods||!owners(s,l).some(b=>dist(b,obj)<240))return;
+    const goods=Object.entries(info.goods).filter(([k,n])=>n>0&&s.econ.GOODS[k]);if(!goods.length)return;
+    const loss=l.lossSeen??={};for(const [k,n] of goods)loss[k]=(loss[k]||0)+n;
+    l.lossN=(l.lossN||0)+1;l.lossPower=(l.lossPower||0)+max(.1,a.strength||1);
+  }
   // ---------- Valor esperado de um fundo na terra ----------
   // O que um fundo traz e já existe no mundo: a comida guardada nele apodrece menos que na toca (`KEEP[nível]`, que cai a cada
   // depósito de madeira). Ganho = comida que os de dentro guardam em casa × taxa de estrago × quanto o fundo estraga a menos
@@ -184,18 +212,11 @@ const Lands = (() => {
           let left=0;l.fence.h.forEach((x,i)=>{if(!gapAt(l).includes(i))left+=3-x});
           let v=rate*horizon*stake*(1-P)/max(1,left)-ctx.work(.45)-.5*ctx.travel(l)-(h<1?.45*(V.w||.3):.6*(V.s||.3));
           if(Valor.on(s)){
-            // A próxima altura de todos os trechos é o próximo ganho utilizável.
-            const segments=l.fence.h.filter((x,i)=>!gapAt(l).includes(i));
-            const target=segments.map(x=>max(x,h+1));
-            const remaining=target.reduce((n,x,i)=>n+x-segments[i],0);
-            const turns=max(1,ceil(remaining/3)); // finish ergue até três trechos por ação
-            const protection=target.reduce((n,x)=>n+x,0)/max(1,fs.n)/3;
-            const res=h<1?'w':'s',material=.5*remaining;
-            const available=h<1?wood:stone;
-            const chance=min(1,(available+12*(a.rate?.[res]||0))/max(.5,material));
+            const step=fenceStep(l,wood,stone);
+            const material=Object.entries(step.material).reduce((sum,[k,n])=>sum+n*(V[k]||.3),0);
             const members=max(1,g?.members.length||1);
             const partilha=l.owner===a.id?1:(1+(members-1)*clamp(a.solidarity*(s.cfg.collective??1)))/members;
-            v=Valor.projeto(s,a,{fluxoPorMin:rate*stake*max(0,protection-P),turnosFaltam:turns,custoMaterial:material*(V[res]||.3),chanceTerminar:chance,partilha,custoTurno:ctx.work(.45)+.5*ctx.travel(l)});
+            v=Valor.projeto(s,a,{fluxoPorMin:fenceLossFlow(s,l,ctx,fs,step.stats,stake),custoMaterial:material,partilha,custoTurno:ctx.work(.45)+.5*ctx.travel(l)});
           }
           // Terra que pode virar fundo: a cerca também é o primeiro passo dele; o ganho do fundo se reparte entre degraus e depósitos.
           if(s.cfg.fenceFund!==false&&!s.cfg.fundOff&&(l.group!=null||l.commons||l.recog<.4)&&(l.fund!=null||!s.world.funds.some(g=>g.built&&dist(g,l)<240))){
@@ -379,7 +400,7 @@ const Lands = (() => {
       // Dever do dono (normasdono.js): passagem à noite ou a quem está fraco.
       if(typeof NormasDono!=='undefined'&&NormasDono.passa(s,a,l))continue;
       const fs=fenceStat(l),d=defense(s,l);
-      const fear=d*strict(l)*(1+.7*fs.mean*fs.frac)*(fs.mean<1.5&&fs.frac>.5?1.15:1);
+      const fear=fenceFear(l,d,fs);
       // Muro baixo e incompleto se pula; a abertura continua passando.
       out.resist+=.8*fear;
       if(l.rules.fee)out.cost+=l.rules.fee*.9;
@@ -398,6 +419,7 @@ const Lands = (() => {
       if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
       if(typeof NormasDono!=='undefined'&&NormasDono.passa(s,a,l)){NormasDono.passou(s,a,l);continue}
       l.intr=min(6,l.intr+1);tally(s,'landTrespass');
+      witnessLoss(s,l,a,info,obj);
       const owner=s.all[l.owner],pago0=l.paid;
       if(l.rules.fee&&owner&&!owner.dead){
         const fee=l.rules.fee;
@@ -435,7 +457,7 @@ const Lands = (() => {
         // Dentro do fundo a grama some: o chão é pisado e varrido.
         for(const c of s.world.cells)if(abs(c.x-l.x)<l.r&&hypot(c.x-l.x,c.y-l.y)<l.r&&(c.veg>0||c.vegMax>0)){c.veg=0;c.vegMax=0}
       }
-      l.intr*=.96;
+      l.intr*=.96;if(l.lossSeen){for(const k of Object.keys(l.lossSeen)){l.lossSeen[k]*=.96;if(l.lossSeen[k]<1e-8)delete l.lossSeen[k]}l.lossN*=.96;l.lossPower*=.96}
       for(const [id,f] of l.det)if(s.frame-f>8*FPM)l.det.delete(id);
       // Reconhecimento: quantos de fora, entre os que estão por perto, recuam diante da defesa.
       let near=0;for(const b of s.agents)if(b.adult&&dist(b,l)<l.r+260&&!insider(s,l,b))near++;
@@ -465,5 +487,5 @@ const Lands = (() => {
       cercadas:L.filter(l=>l.fenced).length,comRegra:L.filter(l=>Object.keys(l.rules).length).length,
       tamanhos:SIZES.map((z,i)=>z.k+':'+(t['landSize'+i]||0)).join(' '),invasoes:t.landTrespass||0,recuos:t.landDeter||0,taxas:+(t.landFeeUnits||0).toFixed(1)};
   }
-  return {waterAllowed,waterPreferred,waterDisputes,gapAt,KINDS,SIZES,fundValue,wetSeg,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,openPoint,nseg,live,owners};
+  return {waterAllowed,waterPreferred,waterDisputes,gapAt,KINDS,SIZES,fundValue,wetSeg,RULES,HNAME,init,options,finish,label,access,used,target,minute,summary,at,insider,defense,fenceStat,fenceStep,fenceLossFlow,witnessLoss,openPoint,nseg,live,owners};
 })();
