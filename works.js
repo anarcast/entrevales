@@ -346,7 +346,7 @@ const Works = (() => {
   // Obras coletivas: começar um projeto ou contribuir com material e trabalho.
   const collectiveValueOn=s=>Valor.on(s)&&s.cfg.valorColetiva!==0;
   // Benefits in pub cover a visit/day, except plaza and mill which already cover four days.
-  function collectiveProject(s,a,ctx,type,site,B,w,task){
+  function collectiveProject(s,a,ctx,type,site,B,w,task,mais=0){
     const D=DESIGNS[type],level=w?w.level+1:type==='muro'?(site.wall||0)+1:1;
     let deliveries=0,material=0;
     for(const [k,n] of Object.entries(D.cost)){
@@ -363,6 +363,7 @@ const Works = (() => {
     }
     // R2-5 M6: promessas firmes de trabalho (promessa.js) contam como ajuda certa.
     if(typeof Promessa!=='undefined')helpers+=Promessa.sure(s,a,w,site,type);
+    if(typeof ContaLarga!=='undefined')helpers+=mais+ContaLarga.ajuda(s,a,w); // TC-17: quem disse sim à obra
     const total=max(1,deliveries+labor+(w?0:1));
     const turns=max(1,total/helpers);
     const chance0=clamp((helpers/total)*2+(w?progress(w):0)),chance=typeof TempoRegime!=='undefined'?TempoRegime.confia(s,a,chance0,1-1/helpers):chance0;
@@ -374,7 +375,8 @@ const Works = (() => {
   }
   function proposeFound(s,a,ctx,task,B){
     if(collectiveValueOn(s)){
-      if(B>0)ctx.consider(task,collectiveProject(s,a,ctx,task.design,task.at||task.site,B,null,task));
+      const conta=(b,mais)=>collectiveProject(s,a,ctx,task.design,task.at||task.site,b,null,task,mais);
+      if(B>0)ctx.consider(task,(typeof ContaLarga!=='undefined'?ContaLarga.proposta(s,a,task,B,conta):null)??conta(B,0));
     }else if(B>.4)ctx.consider(task,B*1.4-ctx.work(.3)-ctx.travel(task.design==='ponte'?task.at:task.site));
   }
   function collective(s,a,ctx){
@@ -410,7 +412,7 @@ const Works = (() => {
     for(const w of open){
       const D=DESIGNS[w.type];
       // R2-5: um turno pago por um patrono (patrocinio.js) vale a comida esperada, mesmo para quem pouco quer a obra.
-      const B=pub(s,a,w.type,w,ctx),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid>0))continue;
+      const B=pub(s,a,w.type,w,ctx)+(typeof ContaLarga!=='undefined'?ContaLarga.extra(s,a,w):0),paid=w.patron&&typeof Patrocinio!=='undefined'?Patrocinio.bonus(s,a,w,min(.8,hOf(w)*(w.level+1)-w.prog.h),ctx):0;const want=B>(collectiveValueOn(s)?0:.05);if(!want&&!(paid>0))continue;
       // O que falta, e o que eu posso pôr.
       let give=null,gv=0;
       for(const [k,n] of Object.entries(D.cost)){const lack=n*(w.level+1)-w.paid[k];const mine=CavernaUso.available(a,k);if(lack>.05&&mine>.2){const x=min(lack,mine,3);if(x>gv){gv=x;give=k}}}
@@ -706,7 +708,7 @@ const Works = (() => {
       const open=s.works.some(w=>!w.done&&w.type===t.design&&dist(w,at)<200);
       if(open)return 0;
       const w=make(s,t.design,at.x,at.y,{fund:at.kind==='fund'?at.id:null,starter:a.id,level:t.design==='muro'?(at.wall||0):0,group:a.group,...(at.center?{center:at.center,via:at.via,cgroup:at.cgroup}:{})});
-      w.builders.set(a.id,.3);
+      w.builders.set(a.id,.3);if(typeof ContaLarga!=='undefined')ContaLarga.comecou(s,a,w);
       if(D.capital){CapitalColetivo.started(s,a,w,t);return 1}
       if(t.design==='praca'||t.design==='casacomercio'){const ps=plazaSite(s,at);if(!ps){w.done=true;w.dead=true;s.works.splice(s.works.indexOf(w),1);s.objects.delete(w.uid);return 0}w.x=ps.x;w.y=ps.y}
       if(at.center){const T=s.tot??={};T.obraSemFundo=(T.obraSemFundo||0)+1;T['obraSemFundo_'+at.via]=(T['obraSemFundo_'+at.via]||0)+1}

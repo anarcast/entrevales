@@ -1,0 +1,10 @@
+{
+  "nome": "Conta do que não dá lucro",
+  "texto": "Quem propõe uma ponte, um muro, um templo ou uma praça ouve o que os outros ganhariam. Se só compensa somando os outros, quem ganha decide junto, no menor lugar que contém o efeito. A obra ainda pode ser recusada nas duas contas (conta-larga.js).",
+  "dentro": "s:obras",
+  "tarefas": [
+    801
+  ],
+  "autor": "claude4",
+  "estado": "parte"
+}

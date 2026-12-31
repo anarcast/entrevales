@@ -956,7 +956,7 @@ const Analysis = (() => {
       if(tab===10){area.innerHTML=statesTab(s);drawStates(area,s);return}
       if(tab===11){area.innerHTML=typeof Monitor!=='undefined'?Monitor.panel(s,{row,help,pct,n,safe}):help('Módulo monitor.js ausente.');return}
       if(tab===12){
-        if(typeof CustosPainel!=='undefined'&&CustosPainel.on(s)){area.innerHTML=CustosPainel.panel(s,{row,help,pct,n,safe})+(typeof TempoRegime!=='undefined'?TempoRegime.painel(s,{help,n,safe}):'')+(typeof LivroTempo!=='undefined'?LivroTempo.painel(s,{row,help,pct,n,safe}):'');return}
+        if(typeof CustosPainel!=='undefined'&&CustosPainel.on(s)){area.innerHTML=CustosPainel.panel(s,{row,help,pct,n,safe})+(typeof TempoRegime!=='undefined'?TempoRegime.painel(s,{help,n,safe}):'')+(typeof LivroTempo!=='undefined'?LivroTempo.painel(s,{row,help,pct,n,safe}):'')+(typeof ContaLarga!=='undefined'?ContaLarga.painel(s,{help,safe}):'');return}
         // Circulação e trocas (SPEC §30.4, #53): rosca de integração econômica (dentro × entre grupos) e conhecidos × estranhos, a partir de s.tot.circ*.
         const T=s.tot||{},pc=(x,y)=>x+y>0?Math.round(100*x/(x+y))+'%':'—',f=x=>(x||0).toFixed(1).replace('.',',');
         const rows=[['Dentro do grupo',T.circIntraN,T.circIntraV],['Entre grupos',T.circInterN,T.circInterV],['Sem grupo (um dos dois)',T.circSemN,T.circSemV],['Entre conhecidos',T.circConhN,T.circConhV],['Entre estranhos',T.circEstrN,T.circEstrV]];
