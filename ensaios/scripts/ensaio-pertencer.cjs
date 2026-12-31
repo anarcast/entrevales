@@ -17,6 +17,9 @@ s.frame += 120; const v = P.votam(s, f, C, todos), r = id => C.porta.pedidos.get
 assert(v.includes(amigo) && !v.includes(mau) && !v.includes(neutro), 'aceita o chegado: ' + [r(amigo.id), r(mau.id), r(neutro.id)]);
 assert(r(mau.id) === 'recusado' && r(neutro.id) === 'espera', 'recusa e espera: ' + [r(mau.id), r(neutro.id)]);
 s.frame += 9 * 120; assert(P.votam(s, f, C, todos).includes(neutro), 'sem resposta, vale aceito');
+// Expulsão: quem pesa e tem má fama perde o voto; doente é poupado.
+C.porta.dentro.add(mau.id); C.porta.pedidos.delete(mau.id); C.shareDraw.set(d.id, 0); mau.energy = 30; s.frame = C.porta.em; assert(P.votam(s, f, C, todos).includes(mau), 'com fome é ouvido e fica');
+mau.energy = 90; mau.wound = 0; mau.ills = {}; s.frame = C.porta.em; assert(!P.votam(s, f, C, todos).includes(mau) && s.tot.dentro_expulso === 1, 'expulso');
 s.cfg.pertencer = 0; assert(P.votam(s, f, C, todos) === todos, 'desligado');
 s.cfg.pertencer = 1; roda(12 * 120); assert(err < 1e-8, 'conservação ' + err);
 console.log('porta do fundo: OK', JSON.stringify(Object.fromEntries(Object.entries(s.tot).filter(([k]) => k.startsWith('dentro_')))), 'erro', err.toExponential(1));
