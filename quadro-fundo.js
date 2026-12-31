@@ -48,7 +48,7 @@ var QuadroFundo = (() => {
   function objetivos(s, f) {
     if (typeof Objetivos === 'undefined' || !Objetivos.on(s) || !f.objetivos?.length) return []; const U = usam(s, f), v = Objetivos.vez(s, f);
     return f.objetivos.map(o => { const D = Objetivos.ASSUNTO[o.assunto], m = Objetivos.media(U, o.assunto), anda = o.inicio > o.alvo ? max(0, min(1, (o.inicio - m) / (o.inicio - o.alvo))) : 1, defende = U.filter(a => o.sabem.has(a.id) && (a.viveu?.[o.assunto] || 0) >= .15).map(a => a.name), nisso = U.filter(a => o.sabem.has(a.id) && a.task && D.atos.has(a.task.kind)).map(a => a.name);
-      return { quer: D.nome, agora: o === v, defende, falta: 1 - anda, nisso, prazo: max(0, (o.ate - s.frame) / FPM) } });
+      return { caminho: typeof Passos !== 'undefined' ? Passos.texto(s, o) : '', quer: D.nome, agora: o === v, defende, falta: 1 - anda, nisso, prazo: max(0, (o.ate - s.frame) / FPM) } });
   }
   function pedidos(s, f) { const M = {}; for (const a of s.agents) { const p = a.planOrder; if (!a.dead && p?.fund === f.id && p.until > s.frame) (M[p.good] ??= []).push(a.name + (typeof Encargo !== 'undefined' && Encargo.responde(s) && p.modo ? (e => e && e !== 'aceito' ? ' (' + ({ negociado: 'depois', recusado: 'recusou', esquecido: 'esqueceu' })[e] + ')' : '')(a.encargos?.get(p.fund + '|' + p.good + '|' + p.modo)?.estado) : '')) } return Object.entries(M).map(([k, L]) => (s.econ.GOODS[k]?.name || k) + ' a ' + lista(L)) }
   function ler(s, f) {
@@ -60,7 +60,7 @@ var QuadroFundo = (() => {
   function painel(s, f) {
     if (!on(s)) return ''; const x = ler(s, f), p = (k, t) => `<p class="subtle"><b>${seguro(k)}:</b> ${seguro(Maiu(t))}.</p>`;
     return x.linhas.map(l => p(...l)).join('') + (x.dito ? p('Pela regra, quem pode tirar', x.dito) : '') + (x.feito ? p('O que se fez', x.feito) : '') +
-      (x.objetivos.length ? '<div class="infoLine"><span>Quadro de objetivos</span></div>' + x.objetivos.map(o => p(Maiu(o.quer) + (o.agora ? ' (agora)' : ''), 'falta ' + pct(o.falta) + ', até daqui a ' + ceil(o.prazo) + ' min. ' + (o.defende.length ? (o.defende.length > 1 ? 'Defendem: ' : 'Defende: ') + lista(o.defende) : 'Ninguém o sente agora') + (o.nisso.length ? '. Fazendo agora: ' + lista(o.nisso) : '. Ninguém nisso agora'))).join('') : '') + (x.pedidos.length ? p('Pedido neste minuto', x.pedidos.join('; ')) : '') + '<hr>';
+      (x.objetivos.length ? '<div class="infoLine"><span>Quadro de objetivos</span></div>' + x.objetivos.map(o => p(Maiu(o.quer) + (o.agora ? ' (agora)' : ''), 'falta ' + pct(o.falta) + ', até daqui a ' + ceil(o.prazo) + ' min. ' + (o.defende.length ? (o.defende.length > 1 ? 'Defendem: ' : 'Defende: ') + lista(o.defende) : 'Ninguém o sente agora') + (o.nisso.length ? '. Fazendo agora: ' + lista(o.nisso) : '. Ninguém nisso agora')) + (o.caminho ? p(o.caminho.slice(0, o.caminho.indexOf(':')), o.caminho.slice(o.caminho.indexOf(':') + 2)) : '')).join('') : '') + (x.pedidos.length ? p('Pedido neste minuto', x.pedidos.join('; ')) : '') + '<hr>';
   }
   return { on, anota, come, obras, mudou, feito, objetivos, pedidos, ler, painel };
 })();

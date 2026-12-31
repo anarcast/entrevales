@@ -291,5 +291,5 @@ const Ferraria = (() => {
       taxas:+(t.ferTaxa||0).toFixed(2),reparos:t.ferTend||0,financiadasPatrao:t.ferFundedPatron||0,financiadasFundo:t.ferFundedCommon||0,
       usuariosDistintos:new Set(smithies(s).flatMap(m=>[...m.users.keys()])).size};
   }
-  return {KINDS,init,options,finish,label,minute,summary,smithies,forgeAt,near,access,sitePlan};
+  return {ORE,FUEL,FQ,KINDS,init,options,finish,label,minute,summary,smithies,forgeAt,near,access,sitePlan};
 })();
