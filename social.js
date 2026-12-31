@@ -730,6 +730,7 @@ const Social = (() => {
     a.given+=qty*.5;
     if(typeof Conselhos!=='undefined')Conselhos.put(s,a,f,r,qty);
     ContasRacao.put(s,a,f,r,qty);
+    if(typeof FundoVivido!=='undefined')FundoVivido.pos(s,a,f,r,qty);
   }
   function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
@@ -2506,7 +2507,7 @@ const Social = (() => {
       }
     }
     if(![...applicable.values()].some(r=>r.kind==='deposit')&&!myClauses(s,a,'deposit').length)
-      offerFood(s,a,myFund,plan,parcels,add);
+      if(typeof FundoVivido!=='undefined'&&FundoVivido.on(s))FundoVivido.oferta(s,a,myFund,plan,parcels,add);else offerFood(s,a,myFund,plan,parcels,add);
     plan.parcels=[...parcels.values()];
     disposition(s,a);
     return plan;
