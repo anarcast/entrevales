@@ -1165,7 +1165,7 @@ const Economy = (() => {
     const boat=typeof Barco!=='undefined'?Barco.level(s,a)>0:(a.stock.cn||0)+(a.cave?.stock.cn||0)+(s.cfg.barcoVela!==0?(a.stock.vl||0)+(a.cave?.stock.vl||0):0)>=1;
     // À noite sem tocha a pessoa enxerga pouco: tropeça mais e serpenteia (a tocha ajuda só um pouco).
     const dark=Life.isNight(s)?(toolTier(a,'torch')?.35:1):0;
-    return {boat,avoid:true,miss:fresh?0:clamp(.04+.3*(1-att)+.25*dark,0,.6),wobble:.35+.9*wan+1.2*dark,seed:a.id*7.31+(s.frame>>7)*.37,
+    return {boat,pesado:!!s.world.ladeira&&Ladeira.pesado(s,a),avoid:true,miss:fresh?0:clamp(.04+.3*(1-att)+.25*dark,0,.6),wobble:.35+.9*wan+1.2*dark,seed:a.id*7.31+(s.frame>>7)*.37,
       ignore:site&&(site.kind==='tree'||site.kind==='rock')?site:null,rng:s.rng};
   }
   function route(s,a,t,to,fresh=false){
@@ -1854,7 +1854,7 @@ const Economy = (() => {
       const run=a.running?1.75:1;
       const ride=typeof Cavalaria!=='undefined'?Cavalaria.ride(s,a,cart<1):1;
       const tr0=t.travelled;
-      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(typeof PCD!=='undefined'?PCD.walk(a):1)*(typeof Velhice!=='undefined'?Velhice.speed(s,a):1);
+      t.travelled+=SPEED*s.world.speedAt(a.x,a.y)*cart*(a.pace??1)*packSlow*tired*run*ride*(s.world.ladeira?Ladeira.anda(s,a,t):1)*(typeof PCD!=='undefined'?PCD.walk(a):1)*(typeof Velhice!=='undefined'?Velhice.speed(s,a):1);
       // Fôlego: correr gasta depressa e custa comida (entra como esforço extra); andar recupera devagar.
       // Custo calórico da carga (SPEC §25.3, #76): cada unidade levada além de 1 nas mãos custa .0004 de esforço por passo, a metade na estrada; a mesma carga
       // cobra mais fora dela. cfg.loadEnergy=0 desliga. s.tot.cargaEsforco soma o esforço extra.

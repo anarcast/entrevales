@@ -251,14 +251,15 @@ function make(cfg){
   // 0 terreno, 1 trilha (uso), 2 calçada (pedra, polity.js), 3 pavimentada (pedra e argila, vias.js; SPEC §25.4: 2,20/1,75 da calçada).
   const ROADSPEED=[1,1.05,1.3,1.63];
   const cellOf=(x,y)=>min(gr-1,max(0,floor(y/GS)))*gc+min(gc-1,max(0,floor(x/GS)));
-  const speedAt=(x,y)=>{const c=cellOf(x,y);return ROADSPEED[road[c]]*slow[c]};
+  const speedAt=(x,y)=>{const c=cellOf(x,y);return ROADSPEED[road[c]]*slow[c]*(LD&&!road[c]?LD.chao[c]:1)};
+  const LD=G&&cfg.ladeira!==0&&typeof Ladeira!=='undefined'?Ladeira.monta(G,GS,gc,gr,road):null; // mundo novo: custo do chão e da ladeira (MV-8)
   const dry=G?(x,y)=>bank(x,y)>2||raso(x,y)||onBridge(x,y,2)||onFord(x,y):(x,y)=>bank(x,y)>2||onBridge(x,y,2)||onFord(x,y);
   // Distância de viagem estimada: em linha reta se não há rio no meio; senão, pelo melhor ponto de travessia.
   const CROSS=crossings();
   function reach(a,b,boat=false){
     const d=hypot(a.x-b.x,a.y-b.y);
     if(landOf(a.x,a.y)!==landOf(b.x,b.y))return boat?(boat===2?d*.95+60:d*1.35+60):d*8;
-    if(G)return desvio(a,b,d);
+    if(G)return desvio(a,b,d)+(LD&&d>=34?LD.olho(a,b,d):0);
     if(side(a.x,a.y)===side(b.x,b.y))return d;
     let best=1e9;for(const c of CROSS){if(c.closed)continue;const v=hypot(a.x-c.x,a.y-c.y)+hypot(c.x-b.x,c.y-b.y)+(c.slow-1)*70;if(v<best)best=v}
     return min(best,d*6);
@@ -293,7 +294,7 @@ function make(cfg){
   function nearestPass(c){if(pass[c])return c;const p=c%gc,q=floor(c/gc);for(let rr=1;rr<6;rr++)for(let dq=-rr;dq<=rr;dq++)for(let dp=-rr;dp<=rr;dp++){const P=p+dp,Q=q+dq;if(P<0||Q<0||P>=gc||Q>=gr)continue;const k=Q*gc+P;if(pass[k])return k}return c}
   // A*: minimiza o tempo de viagem; trilhas e estradas encurtam o tempo.
   const gS=new Float32Array(N),from=new Int32Array(N),stamp=new Int32Array(N);let run=0;
-  function astar(s0,t0,boat){
+  function astar(s0,t0,boat,pesado){
     run++;const heap=[],push=(c,f)=>{heap.push([f,c]);let i=heap.length-1;while(i>0){const j=(i-1)>>1;if(heap[j][0]<=heap[i][0])break;[heap[i],heap[j]]=[heap[j],heap[i]];i=j}};
     const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r2=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r2<heap.length&&heap[r2][0]<heap[m][0])m=r2;if(m===i)break;[heap[i],heap[m]]=[heap[m],heap[i]];i=m}}return top};
     const tp=t0%gc,tq=floor(t0/gc),H=c=>hypot(c%gc-tp,floor(c/gc)-tq)/1.3;
@@ -305,8 +306,8 @@ function make(cfg){
         if(!dp&&!dq)continue;const P=p+dp,Q=q+dq;if(P<0||Q<0||P>=gc||Q>=gr)continue;
         const k=Q*gc+P,ok=x=>pass[x]||boat&&wet[x];if(!ok(k))continue;
         if(dp&&dq&&(!ok(q*gc+P)||!ok(Q*gc+p)))continue;
-        const sp=x=>pass[x]?ROADSPEED[road[x]]*slow[x]:.8;
-        const step=(dp&&dq?1.4142:1)*2/(sp(c)+sp(k));
+        const sp=x=>pass[x]?ROADSPEED[road[x]]*slow[x]*(LD&&!road[x]?LD.chao[x]:1):.8;
+        const step=(dp&&dq?1.4142:1)*2/(sp(c)+sp(k))+(LD&&pass[c]&&pass[k]?LD.custo[c*9+(dq+1)*3+dp+1]+(pesado?LD.barranco[c*9+(dq+1)*3+dp+1]:0):0);
         const g=g0+step;
         if(stamp[k]===run&&gS[k]<=g)continue;
         stamp[k]=run;gS[k]=g;from[k]=c;push(k,g+H(k));
@@ -325,10 +326,10 @@ function make(cfg){
     for(let rr=1;rr<6&&best<0;rr++)for(let dq=-rr;dq<=rr;dq++)for(let dp=-rr;dp<=rr;dp++){const P=p+dp,Q=q+dq;if(P<0||Q<0||P>=gc||Q>=gr)continue;const k=Q*gc+P;if(!pass[k]&&!wet[k])continue;const d=hypot(P*GS+GS/2-a.x,Q*GS+GS/2-a.y);if(d<bd){bd=d;best=k}}
     return best<0?c:best;
   }
-  function cells(a,b,boat=false){
-    const s0=startCell(a,boat),t0=nearestPass(cellOf(b.x,b.y)),key=(s0*N+t0)*2+(boat?1:0);
+  function cells(a,b,boat=false,pesado=false){
+    const s0=startCell(a,boat),t0=nearestPass(cellOf(b.x,b.y)),key=(s0*N+t0)*4+(boat?1:0)+(pesado?2:0);
     let c=cache.get(key);
-    if(c===undefined){c=astar(s0,t0,boat);if(cache.size>6000)cache.clear();cache.set(key,c)}
+    if(c===undefined){c=astar(s0,t0,boat,pesado);if(cache.size>6000)cache.clear();cache.set(key,c)}
     return c;
   }
   // Massas de terra ligadas a pé (com pontes e vaus): ilhas e margens isoladas ficam em componentes diferentes.
@@ -409,7 +410,7 @@ function make(cfg){
   //   opts.wobble, opts.seed: o trajeto serpenteia um pouco, como gente andando, em vez de seguir a reta exata;
   //   opts.ignore: objeto de destino, que não conta como obstáculo; opts.rng: gerador de acaso.
   function walk(a,b0,opts){
-    const path=route0(a,b0,!!opts?.boat);
+    const path=route0(a,b0,!!opts?.boat,!!LD&&!!opts?.pesado);
     if(!opts||path.stuck)return finish(path.p,path.stuck,a);
     let p=path.p;
     // Meandro: pontos intermediários com pequeno desvio lateral contínuo (ondulação suave, não ruído).
@@ -465,13 +466,13 @@ function make(cfg){
     fn.points=p;
     return fn;
   }
-  function route0(a,b0,boat=false){
+  function route0(a,b0,boat=false,pesado=false){
     let p=[{x:a.x,y:a.y}];
     const b=shore(a,b0);
     const d0=hypot(a.x-b.x,a.y-b.y);
     // Perto e sem água no meio: em linha reta. Caso contrário, pela grade.
     const straight=d0<40&&(G?segDry(a,b):side(a.x,a.y)===side(b.x,b.y))&&dry((a.x+b.x)/2,(a.y+b.y)/2);
-    const cs=straight?null:cells(a,b,boat);
+    const cs=straight?null:cells(a,b,boat,pesado);
     // Sem caminho por terra, pontes ou vaus: não há como chegar.
     if(!straight&&!cs)return {p,stuck:true};
     if(cs&&cs.length>2){
@@ -480,12 +481,14 @@ function make(cfg){
       const pts=[{x:a.x,y:a.y,r:-1}];
       for(let j=1;j<cs.length-1;j++){const c=cs[j];pts.push({x:(c%gc)*GS+GS/2,y:floor(c/gc)*GS+GS/2,r:road[c]})}
       pts.push({x:b.x,y:b.y,r:-1});
-      let i=0;
+      if(LD){pts[0].v=0;for(let j=1;j<pts.length;j++)pts[j].v=pts[j-1].v+LD.reta(pts[j-1],pts[j],speedAt,pesado)}
+      let i=0;if(LD&&segDry(a,b)&&LD.reta(a,b,speedAt,pesado)<=pts.at(-1).v)i=pts.length; // a reta inteira já é o melhor
       while(i<pts.length-1){
         let j=min(pts.length-1,i+8);
         for(;j>i+1;j--){
           let ok=segDry(pts[i],pts[j]);
           for(let k=i+1;ok&&k<j;k++)if(pts[k].r!==pts[i+1].r)ok=false;
+          if(ok&&LD&&LD.reta(pts[i],pts[j],speedAt,pesado)>(pts[j].v-pts[i].v)*1.02+1)ok=false; // não corta por cima do morro que a busca contornou
           if(ok)break;
         }
         if(j<pts.length-1)p.push({x:pts[j].x,y:pts[j].y});
@@ -560,7 +563,7 @@ function make(cfg){
     GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,distRio,outraMargem,aoLongo,travessias,travessiaPerto,lugarPonte,beiras,cabeceira,
     blockAt,nearObstacles:nearOb,resetObstacles:()=>{obIndex=null},
     seaBank,island,islandOf,islands,fresh,near:near_,wet:(x,y)=>near_(x,y,-3),landOf,removeBridge,addFund,anchors,ocean:oceanOn};
-  if(G)Object.assign(api,{novo:G,bioma:G.bioma,relevo:G.relevo,alt:G.alt,deg:G.deg,solo:G.solo,pedregoso:G.pedregoso,bankFundo:G.bankFundo,lagoDe:G.lagoDe,raso,rios:G.rios,plano:G.plano,aviso:G.aviso(anchors),vau});
+  if(G)Object.assign(api,{novo:G,bioma:G.bioma,relevo:G.relevo,alt:G.alt,deg:G.deg,solo:G.solo,pedregoso:G.pedregoso,bankFundo:G.bankFundo,lagoDe:G.lagoDe,raso,rios:G.rios,plano:G.plano,aviso:G.aviso(anchors),vau,ladeira:LD});
   return api;
 }
 // Cores de chão de cada bioma: base e manchas.
