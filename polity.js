@@ -107,6 +107,7 @@ const Polity = (() => {
   // Apuração conforme o modo do grupo naquele domínio.
   function tally(s,g,domain,yes,n,ballots){
     const gov=g?.gov?.[domain],mode=gov?.mode||'assembleia';
+    if(s.visualOn&&ballots)for(const [id,sim] of ballots){const v=s.all[id];if(v&&!v.dead)s.visual('ato',{tipo:'voto',sim,de:id,em:id,x0:v.x,y0:v.y,x1:v.x,y1:v.y})}
     if(typeof DividaVoto!=='undefined')yes=DividaVoto.sway(s,g,yes,ballots);
     let ok;
     if(mode==='chefe'){const h=gov.holders[0];ok=ballots?.has(h)?ballots.get(h)&&yes>=n*.2:yes>=n*.5}
@@ -777,7 +778,7 @@ const Polity = (() => {
         // Ensino pago: uma ponta (o pagamento); canal próprio para não ser dividido por dois como o escambo (#180).
         s.acc.flows.teach+=paid;
       }
-      Technic.learn(s,l,r,t,false,'ensino');learned(s,l,t);s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;
+      Technic.learn(s,l,r,t,false,'ensino');learned(s,l,t);if(s.visualOn)s.visual('ato',{tipo:'ensino',de:t.id,em:l.id,x0:t.x,y0:t.y,x1:l.x,y1:l.y});s.pol.taught++;s.acc.taught=(s.acc.taught||0)+1;
       Social.tie(t,l,.3);
       if(s.rng()<.3)s.emit('trade',t.id,t.name+' ensinou '+l.name+' a fazer '+s.econ.GOODS[r.out].name+(paid?' em troca de '+fmt(paid)+' em bens':'')+'.',paid);
       return true;

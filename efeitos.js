@@ -17,7 +17,7 @@ var Efeitos = (() => {
     const golpeados = new Map(), atacantes = new Map(), pares = new Map(), corpos = [], martelos = new Map(), tiros = [];
     // Convívio (AN-9, #672): no máximo um sinal por pessoa; d = {tipo, de, em, x0, y0, x1, y1}.
     const atos = new Map();
-    const DURA = { troca: 1100, dadiva: 1200, tributo: 1200, conversa: 900, confusa: 1100 };
+    const DURA = { troca: 1100, dadiva: 1200, tributo: 1200, conversa: 900, confusa: 1100, pacto: 1500, voto: 1600, ensino: 1400, rito: 1500 };
     function ato(d, now) {
       if (!teto() || !DURA[d.tipo] || ![d.x0, d.y0, d.x1, d.y1].every(Number.isFinite)) return;
       const antes = atos.get(d.de);
@@ -37,6 +37,10 @@ var Efeitos = (() => {
         if (d.tipo === 'troca') { const p = em(f), q = em(1 - f); r(p.x - 3, p.y - 3, 6, 6, '#3b2f20'); r(p.x - 2, p.y - 2, 4, 4, '#8fd3ff'); r(q.x - 3, q.y + 1, 6, 6, '#3b2f20'); r(q.x - 2, q.y + 2, 4, 4, '#ffb05a') }
         else if (d.tipo === 'dadiva') { const p = em(f); r(p.x - 4, p.y - 3, 8, 7, '#3b2f20'); r(p.x - 3, p.y - 2, 6, 5, '#ff8fb3'); r(p.x - 1, p.y - 2, 2, 5, '#fff3c4'); r(p.x - 3, p.y - 6, 2, 3, '#fff3c4'); r(p.x + 1, p.y - 6, 2, 3, '#fff3c4') }
         else if (d.tipo === 'tributo') { const p = em(f); r(p.x - 3, p.y - 4, 6, 8, '#3b2f20'); r(p.x - 2, p.y - 3, 4, 6, '#ffd35a'); r(d.x1 - 5, d.y1 - 30, 10, 2, '#ffd35a'); r(d.x1 - 5, d.y1 - 33, 2, 3, '#ffd35a'); r(d.x1 - 1, d.y1 - 34, 2, 4, '#ffd35a'); r(d.x1 + 3, d.y1 - 33, 2, 3, '#ffd35a') }
+        else if (d.tipo === 'pacto') { const x = (d.x0 + d.x1) / 2, y = (d.y0 + d.y1) / 2 - 30, k = 5 * Math.max(0, 1 - f * 2.5); r(x - 8 - k, y - 1, 8, 6, '#3b2f20'); r(x - 7 - k, y, 7, 4, '#e8b48c'); r(x + k, y - 1, 8, 6, '#3b2f20'); r(x + k, y, 7, 4, '#c98d63'); if (f > .4) r(x - 1, y - 6, 3, 3, '#ffd35a') }
+        else if (d.tipo === 'voto') { const x = d.x0 - 3, y = d.y0 - 30 - (d.sim ? 6 * Math.min(1, f * 3) : 0); r(x - 1, y - 1, 8, 10, '#3b2f20'); r(x, y, 6, 4, d.sim ? '#8fd36a' : '#e0604a'); r(x + 2, y + 4, 2, 4, '#e8b48c'); if (d.sim) r(x, y - 3, 1, 3, '#e8b48c'), r(x + 2, y - 4, 1, 4, '#e8b48c'), r(x + 4, y - 3, 1, 3, '#e8b48c') }
+        else if (d.tipo === 'ensino') { const p = em(f), q = em(Math.max(0, f - .18)); r(p.x - 2, p.y - 2, 4, 4, '#fff0a0'); r(q.x - 1, q.y - 1, 2, 2, '#ffd35a'); r(d.x0 - 5, d.y0 - 30, 10, 7, '#3b2f20'); r(d.x0 - 4, d.y0 - 29, 3, 5, '#fff8e6'); r(d.x0 + 1, d.y0 - 29, 3, 5, '#fff8e6') }
+        else if (d.tipo === 'rito') { const y = d.y0 - 30, b = Math.floor(f * 8) % 2; r(d.x0 - 4, y + 4, 8, 3, '#3b2f20'); r(d.x0 - 3, y - 1 - b, 6, 6 + b, '#ff8a3c'); r(d.x0 - 1, y + 1, 2, 3, '#fff0a0'); r(d.x0 - 8, y - 4 - b * 2, 2, 2, '#fff0a0'); r(d.x0 + 6, y - 6 + b * 2, 2, 2, '#fff0a0') }
         else { const x = d.x0 - 8, y = d.y0 - 34; r(x - 1, y - 1, 18, 11, '#3b2f20'); r(x, y, 16, 9, '#fff8e6'); r(x + 4, y + 10, 3, 3, '#3b2f20');
           if (d.tipo === 'confusa') { r(x + 6, y + 1, 4, 1, '#b3432b'); r(x + 9, y + 2, 1, 2, '#b3432b'); r(x + 7, y + 4, 2, 1, '#b3432b'); r(x + 7, y + 6, 2, 2, '#b3432b') }
           else for (let i = 0; i < 3; i++) r(x + 3 + i * 4, y + 4, 2, 2, '#3b2f20') }
