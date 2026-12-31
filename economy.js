@@ -928,7 +928,7 @@ const Economy = (() => {
         if(n>.035){
           const task={kind:'fund',site,r,t,n};
           if(report)task.relatoFrame=Relatos.report(a,'fundo:'+site.id)?.frame;
-          consider(task,gain(r,n)-work(t)-travel(site)*.63);
+          consider(task,gain(r,n)-work(t)-travel(site)*.63-(typeof FundoVivido!=='undefined'?FundoVivido.deixa(s,a,site,r,n):0));
         }
         if(known-possible>.12)unauthorized.push([site,r]);
       }
@@ -1492,7 +1492,7 @@ const Economy = (() => {
     }else if(t.kind==='fund'){
       const cap=Social.allow(s,a,obj,t.r);
       got=draw(obj.stock,t.r,min(cap,FOOD.includes(t.r)?2.45:1.7,free()));
-      a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);
+      a.stock[t.r]+=got;m.flows.common+=got;FundoGrupo.drawn(s,obj,t.r,got);if(typeof FundoVivido!=='undefined')FundoVivido.foi(s,a,obj,t.r,got);
       if(got>0)Social.take(s,a,obj,t.r,got);
       if(typeof Relatos!=='undefined')Relatos.finish(s,a,obj,t,got);
       s.emit('take',a.id,'',got);
