@@ -167,11 +167,12 @@ const CapitalColetivo=(()=>{
     if(s.works.some(w=>capital(w.type)&&!w.done&&!w.dead&&w.starter===a.id))return;
     if(!Ferraria.near(s,a,420)&&benefit(s,a,'ferrariaColetiva',a.cave,ctx.V)>.15){
       const plan=Ferraria.sitePlan(s,a);
-      if(plan)propose(s,a,ctx,'ferrariaColetiva',{x:plan.x,y:plan.y,uid:'spotCapital',kind:'spot'});
+      const site=plan&&{x:plan.x,y:plan.y,uid:'spotCapital',kind:'spot'};
+      if(site)propose(s,a,ctx,'ferrariaColetiva',typeof LugarObra!=='undefined'?LugarObra.escolhe(s,a,'ferrariaColetiva',site):site); // CO-18
     }
     if(!s.arch?.houses.some(h=>!h.dead&&dist(h,a.cave)<650)&&benefit(s,a,'arquivoColetivo',a.cave,ctx.V)>.08){
       const site={x:a.cave.x+35,y:a.cave.y+20,uid:'spotCapital',kind:'spot'};
-      if(s.world.bank(site.x,site.y)>=30)propose(s,a,ctx,'arquivoColetivo',site);
+      if(s.world.bank(site.x,site.y)>=30)propose(s,a,ctx,'arquivoColetivo',typeof LugarObra!=='undefined'?LugarObra.escolhe(s,a,'arquivoColetivo',site):site);
     }
     if(a.designs?.has('silo')&&!a.cave.silo&&benefit(s,a,'siloColetivo',a.cave,ctx.V)>0)
       propose(s,a,ctx,'siloColetivo',a.cave,a.cave.uid);
