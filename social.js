@@ -890,7 +890,7 @@ const Social = (() => {
       for(const c of s.world.caves){
         if(!CavernaUso.canSleep(s,a,c)||dist(a,c)>480)continue;
         const rights=access(s,a,c);if(rights.resist>.1)continue;
-        const v=.25+.08*c.level-dist(a,c)/1000-rights.cost;
+        const v=.25+.08*c.level-dist(a,c)/1000-rights.cost+CavernaUso.sleepBenefit(s,a,c);
         if(v>bv){best=c;bv=v}
       }
     }
