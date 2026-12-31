@@ -1,0 +1,6 @@
+cena: OK
+socorro: OK {"semente":"a1","minutos":40,"vivos":71,"minComDoisFundos":34,"minUmComSobraOutroSem":2} erro 8.3e-14
+cena: OK
+socorro: OK {"semente":"campo","minutos":40,"vivos":76,"minComDoisFundos":36,"minUmComSobraOutroSem":0} erro 9.4e-14
+cena: OK
+socorro: OK {"semente":"rio","minutos":40,"vivos":70,"minComDoisFundos":32,"minUmComSobraOutroSem":3} erro 7.3e-14
