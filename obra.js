@@ -28,6 +28,7 @@ var Obra = (() => {
     silo: { base: postes([-9, -3, 4, 10], 0, 8), corpo: [[-12, -11, 24, 3, MAD], [-10, -18, 20, 7, TAIPA], [-10, -25, 20, 7, TAIPA]], topo: telhado(26, -25, 3, 4, PAL) },
     ferrariaColetiva: { base: fiada(-17, -4, 34, 4, 4, PED2), corpo: [[-17, -13, 11, 9, '#8c7f78'], [6, -13, 11, 9, '#8c7f78'], [-17, -21, 34, 8, '#8c7f78'], [-5, -7, 10, 7, '#e8742a']], topo: [[-19, -27, 38, 6, '#6b4a37'], [8, -35, 4, 9, PED2]] },
     arquivoColetivo: casa(28, 12, BAR, TEL), panela: { base: fiada(-8, -3, 16, 3, 3, PED2), corpo: [[-6, -9, 12, 6, '#8a4a2a']], topo: [[-7, -11, 14, 2, '#b8683a']] },
+    caldeira: { base: fiada(-10, -5, 20, 5, 3, PED2), corpo: [[-9, -13, 18, 8, '#9a5a3c'], [-4, -7, 8, 6, '#1e1218']], topo: [[-8, -16, 16, 3, PED], [3, -32, 4, 16, PED2]] },
     fornalha: { base: fiada(-9, -5, 18, 5, 3, PED2), corpo: [[-8, -12, 16, 7, PED2], [-3, -6, 6, 6, '#1e1218']], topo: [[-7, -15, 14, 3, PED], [-3, -21, 6, 6, PED2]] },
     decantador: { base: fiada(-11, -3, 22, 3, 3, PED2), corpo: [[-10, -12, 6, 9, BAR], [-3, -14, 6, 11, BAR], [4, -11, 6, 8, BAR]], topo: [[-10, -13, 6, 1, '#e0b48a'], [4, -12, 6, 1, '#e0b48a']] },
     poco: { base: fiada(-9, -5, 18, 5, 3, PED2), corpo: [...fiada(-9, -9, 18, 4, 3, PED), [-5, -8, 10, 3, AGUA]], topo: [...postes([-7, 7], -9, 10), [-9, -21, 19, 3, MAD]] },
