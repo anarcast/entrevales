@@ -1344,6 +1344,7 @@ const Economy = (() => {
         const axe=tierMult(toolTier(a,'axe'));
         got=draw(obj,'stock',min(free(),harvest(s,a,t.r,t.t,axe,a.q)));
         produce(s,a,t.r,got);
+        if(s.visualOn&&got>0&&(obj.kind==='tree'||obj.kind==='rock'))s.visual('lasca',{em:obj.uid,x:obj.x,y:obj.y,res:t.r});
         if(t.r==='w'&&typeof Resina!=='undefined')Resina.collect(s,a,obj,got);
         if(axe)wearTool(s,a,'axe',t.r==='w'?.06:.02);
         if(a.q>1){m.collectors++;if(a.q>2&&s.rng()<.2)s.events.push({tick:s.tick,frame:s.frame,type:obj.type,agent:a.id,text:a.name+' e mais '+(a.q-1)+' coletaram '+word(t.r)+' em grupo.'})}

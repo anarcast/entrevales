@@ -117,10 +117,40 @@ var Efeitos = (() => {
         solta(now,x+dir*(8+i),y-7,vx,vy,smoke?570:340,colors[i%2],smoke?2:1,1);
       }
     }
+    // AN-6 (#669): lascas e tremor a cada coleta numa árvore ou pedra; d = {em, x, y, res}. Lasca na cor do material (madeira ou pedra).
+    const tremores = new Map();
+    function lasca(d, now) {
+      const n = teto(); if (!n || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;
+      const pedra = d.res === 's', cores = pedra ? ['#b9b4c6', '#8a8498', '#e7e3ee'] : ['#b98a52', '#8d6a3c', '#d9b27a'];
+      tremores.set(d.em, { t0: now }); if (tremores.size > 256) tremores.delete(tremores.keys().next().value);
+      for (let i = 0; i < Math.max(1, Math.round(3 * MULT[n])); i++) {
+        const a = Math.PI * (1 + Math.random()), v = 14 + 26 * Math.random();
+        solta(now, d.x + (Math.random() - .5) * 8, d.y - (pedra ? 8 : 14), Math.cos(a) * v, Math.sin(a) * v, 350 + 350 * Math.random(), cores[i % 3], Math.random() < .3 ? 2 : 1, 1);
+      }
+    }
+    // Deslocamento horizontal da árvore que acabou de levar machadada (0 sem movimento reduzido ou sem golpe).
+    function tremor(id, now) {
+      const h = tremores.get(id); if (!h) return 0;
+      const t = (now - h.t0) / 420; if (t < 0) return 0; if (t >= 1) { tremores.delete(id); return 0 }
+      return reduz() ? 0 : Math.round(2 * Math.sin(t * 22) * (1 - t));
+    }
+    // Rachadura da pedra pelo que resta de fato (stock/max): 3 etapas, linhas escuras fixas por jazida (sem sorteio) e pedrinhas no chão quando quase acabou.
+    function rachadura(ctx, o) {
+      if (!teto() || !(o.max > 0)) return;
+      const f = Math.max(0, o.stock / o.max), etapa = f < .2 ? 3 : f < .45 ? 2 : f < .75 ? 1 : 0; if (!etapa) return;
+      const x = Math.round(o.x), y = Math.round(o.y), v = (o.variant || 0) % 3, R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h) };
+      const L = [[-3, -12, 1, 4], [-2, -9, 2, 1], [-1, -8, 1, 3]];
+      for (const [a, b, w, h] of L) R(a + v, b, w, h, '#1d1a26');
+      if (etapa >= 2) for (const [a, b, w, h] of [[3, -13, 1, 3], [4, -10, 2, 1], [5, -9, 1, 4], [-7, -7, 3, 1]]) R(a - v, b, w, h, '#1d1a26');
+      if (etapa >= 3) {
+        for (const [a, b, w, h] of [[-9, -4, 2, 2], [8, -3, 3, 2], [1, -2, 2, 1], [-5, -1, 2, 1]]) R(a, b, w, h, '#8a8498');
+        for (const [a, b, w, h] of [[0, -14, 1, 6], [-6, -11, 4, 1]]) R(a, b, w, h, '#1d1a26');
+      }
+    }
     function coletar(s, now) {
       if (!s.vis || !s.vis.length) return;
       if (!teto()) { s.vis.length = 0; return; }
-      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now);else if(v.t==='ato')ato(v.d,now);else if(v.t==='queda')corpos.push({x:v.d.x,y:v.d.y,tom:v.d.tom,dir:v.d.dir,t0:now})}
+      for (const v of s.vis){if(v.t==='tiro')tiro(v.d,now);else if(v.t==='golpe')golpe(v.d,now);else if(v.t==='ato')ato(v.d,now);else if(v.t==='lasca')lasca(v.d,now);else if(v.t==='queda')corpos.push({x:v.d.x,y:v.d.y,tom:v.d.tom,dir:v.d.dir,t0:now})}
       s.vis.length = 0;
     }
     function desenhar(ctx, now, dentro) {
@@ -163,7 +193,7 @@ var Efeitos = (() => {
       }
       ctx.globalAlpha = 1;
     }
-    return { golpe, ato, tiro, recuo, investida, martelo, oficio, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
+    return { lasca, tremor, rachadura, golpe, ato, tiro, recuo, investida, martelo, oficio, coletar, desenhar, desenharCorpos, get nivel() { return nivel; }, set nivel(v) { nivel = v; }, st, teto };
   }
   const g = nova();
   function alternar() {
