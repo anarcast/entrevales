@@ -7,7 +7,7 @@
                   "extra":true liga a sonda-extra.cjs (só lê); "sombra":true confere os atalhos de desempenho (#183);
                   "ficha":{...} é copiada para o cabeçalho (id, bloco, issues, commit)
    Um processo = uma partida; para paralelizar, abra vários processos (cada um usa cerca de 300 a 500 MB).
-   Funil gravado por tipo de ação: n = vezes avaliada, max = maior valor, perto = vezes a menos de .5 da melhor até ali,
+   Funil gravado por tipo de ação: n = vezes avaliada, max = maior valor, perto = vezes a menos de .5 da melhor até ali, pertoFinal = a até .5 da melhor final,
    ini = tarefas iniciadas, fim/fim0 = concluídas / concluídas sem ganho (s.tot.fin_* e fin0_*). */
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
@@ -58,11 +58,16 @@ const parar = op.parar ? fn(op.parar) : null;
 const choques = (op.choques || []).map(c => ({ em: c.em, fn: CHOQUES[c.fn] || fn(c.fn), feito: false }));
 
 const acao = {}, pacto = {}, inicios = {}, assinados = {}, normas = {}, eventos = {}, fluxos = {}, somas = {}, serie = [], tempo = {};
-let topo = -1e9, ultA = null, ultF = -1;
+let topo = -1e9, ultA = null, ultF = -1, pendingOptions = [];
+function finishOptions(){
+  const best = pendingOptions.reduce((n,entry)=>Math.max(n,entry[1]),.035);
+  for(const [row,value] of pendingOptions)if(value>=best-.5)row.pertoFinal++;
+  pendingOptions=[];
+}
 s.probe = (a, k, v) => {
-  if (a !== ultA || s.frame !== ultF) { ultA = a; ultF = s.frame; topo = -1e9 }
-  const o = acao[k] ??= { n: 0, max: -1e9, soma: 0, pos: 0, perto: 0 };
-  o.n++; o.soma += v; if (v > o.max) o.max = v; if (v > 0) o.pos++; if (v > topo - .5) o.perto++; if (v > topo) topo = v;
+  if (a !== ultA || s.frame !== ultF) { finishOptions(); ultA = a; ultF = s.frame; topo = -1e9 }
+  const o = acao[k] ??= { n: 0, max: -1e9, soma: 0, pos: 0, perto: 0, pertoFinal: 0 };
+  o.n++; o.soma += v; if (v > o.max) o.max = v; if (v > 0) o.pos++; if (v > topo - .5) o.perto++; if (v > topo) topo = v; if(Number.isFinite(v))pendingOptions.push([o,v]);
 };
 s.probePact = (k, ok, ua, ub) => { X?.pacto(ok); const o = pacto[k] ??= { n: 0, ok: 0, pos: 0, ambos: -1e9 }, m = Math.min(ua, ub); o.n++; if (ok) o.ok++; if (m > 0) o.pos++; if (m > o.ambos) o.ambos = m };
 const ultT = new Map(); let serial = s.pactSerial || 0, evF = 0, errMax = 0, motivo = 'fim', hist = 0;
@@ -120,6 +125,7 @@ const obras = {}; for (const w of s.works || []) { const k = w.kind || w.type ||
 const disp = {}; for (const d of s.tech?.devices || []) disp[d.type] = (disp[d.type] || 0) + 1;
 const crencas = {}; for (const a of s.agents) for (const k in a.instBelief || {}) { const c = k.split(':')[0]; crencas[c] = Math.max(crencas[c] || 0, a.instBelief[k].s || 0) }
 const num = o => { const r = {}; for (const k in o || {}) if (typeof o[k] === 'number' && Number.isFinite(o[k])) r[k] = +o[k].toFixed(4); return r };
+finishOptions();
 for (const o of Object.values(acao)) { o.media = +(o.soma / o.n).toFixed(3); o.max = +o.max.toFixed(3); delete o.soma }
 for (const o of Object.values(pacto)) o.ambos = +o.ambos.toFixed(3);
 const digital = [s.agents.length, s.agents.reduce((v, a) => v + a.x + a.y, 0), s.agents.reduce((v, a) => v + a.energy, 0), s.pacts.length, s.frame].map(x => +x.toFixed(6)).join('|');
