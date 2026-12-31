@@ -21,6 +21,7 @@ var MarAberto = (() => {
     let v = vela ? .8 + .55 * forca * cos(d - vento) + .2 * q : 1; { const e = 40, gx = W.novo.seaBank(a.x + e, a.y) - W.novo.seaBank(a.x - e, a.y), gy = W.novo.seaBank(a.x, a.y + e) - W.novo.seaBank(a.x, a.y - e), g = hypot(gx, gy) || 1; if (sb > -260) v *= 1 + (vela ? .1 : .25) * (cos(d) * -gy / g + sin(d) * gx / g) }
     if (sb < -170) { const limpo = Climate.at(s, a.x, a.y).rain < .5, rumo = cl(.45 + .5 * q + (Life.isNight(s) && limpo ? .12 : 0) - (limpo ? 0 : .15), .3, 1); v *= rumo; if (rumo < .8) tally(s, 'semTerra') }
     const K = Climate.at(s, a.x, a.y); if (K.event === 'tempestade' && s.rng() < .0012 * (1.3 - q)) { let x = 0; for (const k in a.carry) if (a.carry[k] > 0 && !(s.econ.GOODS[k]?.unit)) { const y = .4 * a.carry[k]; a.carry[k] -= y; s.acc.lost[k] = (s.acc.lost[k] || 0) + y; x += y } a.stamina = max(0, (a.stamina ?? 100) - 30); if (x > .1) { tally(s, 'cargaNoMar', x); s.emit('destroy', a.id, a.name + ' perdeu carga no mar com a tempestade.', x, a.x, a.y) } }
+    if (typeof LugaresRaros!=='undefined') v *= LugaresRaros.encalha(s, a);
     return cl(v, .3, 1.7);
   }
   function minute(s) {

@@ -268,7 +268,7 @@ const Estado = (() => {
     const v=site.kind==='agent'?site:site.kind==='cave'?site.owner:null;
     if(!v||v.dead)return 0;
     const st=stateOf(s,v);if(!st)return 0;
-    const enf=enforcement(s,st);
+    const enf=enforcement(s,st)*(typeof RelevoPoder!=='undefined'?RelevoPoder.protege(s,st,v):1); // longe por caminho ruim, a proteção chega menos (MV-37)
     // Policial do próprio Estado não ataca os súditos; súdito não ataca súdito; de fora, teme a resposta.
     if(a.enforcer===st.id)return -1.2*(.5+enf);
     if(isSubject(s,st,a)||a.id===st.ruler)return -.7*enf;
@@ -312,7 +312,7 @@ const Estado = (() => {
           if(!a.adult)continue;
           const f=foodOf(s,a);if(f<=4)continue;
           const w=wOf(a)/mW;
-          const due=eff*w*(f-4)*.5*alcance;
+          const due=eff*w*(f-4)*.5*alcance*(typeof RelevoPoder!=='undefined'?RelevoPoder.cobra(s,st,a):1);
           if(typeof UnidadeConta!=='undefined'&&UnidadeConta.on(s))a.unidadeTributo={id:st.id,due,unit:UnidadeConta.quote(s,'state',st.id,due)};
           const marks=ContasRacao.payTax(s,a,'state',st.id,due);
           const x=take(s,a,R,due-marks,st.id);got+=x;a.taxPaid=(a.taxPaid||0)+x+marks;

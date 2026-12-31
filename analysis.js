@@ -971,7 +971,7 @@ const Analysis = (() => {
       if(tab===16){area.innerHTML=redes(s);return}
       if(tab===17){area.innerHTML=typeof Saber!=='undefined'?Saber.panel(s,{help,safe}):help('Módulo saber.js ausente.');return} // S16 (#327)
       if(tab===18){area.innerHTML=typeof ContasIdade!=='undefined'?ContasIdade.panel(s,{help,n,pct,row}):help('Módulo contas-idade.js ausente.');return} // #262
-      if(tab===19){area.innerHTML=typeof Panorama!=='undefined'?Panorama.panel(s,{help,n}):help('Módulo panorama.js ausente.');return} // #565
+      if(tab===19){area.innerHTML=typeof Panorama!=='undefined'?(typeof PovosLugar!=='undefined'?PovosLugar.painel(s,{help,safe}):'')+Panorama.panel(s,{help,n}):help('Módulo panorama.js ausente.');return} // #565
       if(tab===20){if(typeof Panorama!=='undefined')Panorama.comparar(area,s,previous,{help,n,safe,plot});else area.innerHTML=help('Módulo panorama.js ausente.');return} // #565
       if(tab>=5){area.innerHTML=[s=>ecology(s)+(typeof MoinhoUso!=='undefined'?MoinhoUso.panel(s,{help,n,safe}):''),polity,languages,s=>material(s)+(typeof CavernasPainel!=='undefined'?CavernasPainel.panel(s,{help,n,safe}):''),s=>typeof Regras!=='undefined'?Regras.panel(s,{row,help,pct,n,safe}):''][tab-5](s);return}
       const index=indices[tab],[title,explanation,series,limit]=indicators[index];

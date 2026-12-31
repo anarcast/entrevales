@@ -50,7 +50,7 @@ var Fauna = (() => {
   const foge = (s, n) => { if (!on(s)) return 1; let b = 0; for (const o of s.world.animals) if (o !== n && !o.dead && o.species === n.species && abs(o.x - n.x) < 90 && abs(o.y - n.y) < 90 && ++b > 5) break; return (.75 + 1.1 * (s.fauna.medo[n.species] || 0)) * (1 + .06 * b) };
   // ---------- Rastro ----------
   function rastro(s) {
-    const W = s.world; for (const n of W.animals) if (!n.dead && n.wild && !SP(n).small && n.walking && W.bank(n.x, n.y) > 4) { const c = W.cellAt(n.x, n.y), K = Climate.at(s, n.x, n.y); c.rastro = { n, em: s.frame, ate: s.frame + FPM * (c.neve > .5 ? 8 : c.lama > s.frame || K.rain > .5 && K.rain < .7 ? 5 : K.rain > .75 ? 1 : 2.5) } }
+    const W = s.world; for (const n of W.animals) if (!n.dead && n.wild && !SP(n).small && n.walking && W.bank(n.x, n.y) > 4 && !(typeof LugaresRaros !== 'undefined' && LugaresRaros.some(s, n))) { const c = W.cellAt(n.x, n.y), K = Climate.at(s, n.x, n.y); c.rastro = { n, em: s.frame, ate: s.frame + FPM * (c.neve > .5 ? 8 : c.lama > s.frame || K.rain > .5 && K.rain < .7 ? 5 : K.rain > .75 ? 1 : 2.5) } }
     for (const a of s.agents) { if (!a.adult || a.dentro) continue; const r = W.cellAt(a.x, a.y).rastro; if (!r || r.ate < s.frame || r.n.dead || a.bichos?.has(r.n)) continue; const pr = 1 - Math.exp(-(a.exp?.h || 0) / 6); if (s.rng() < .05 + .5 * pr * (a.traits?.attention ?? .6)) { if (hypot(r.n.x - a.x, r.n.y - a.y) < 420) { (a.bichos ??= new Map()).set(r.n, s.frame); tally(s, 'rastroLido') } } }
   }
   // ---------- Toca ----------

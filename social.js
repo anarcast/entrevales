@@ -251,6 +251,7 @@ const Social = (() => {
       if(pledged)out.resist+=.72*g.strength*(1+.35*s.econ.toolTier(g,'spear')+.16*(1-Math.exp(-(g.exp?.guard||0)/6)));
     }
     if(mode!=='raid'&&typeof Vigia!=='undefined')out.resist+=Vigia.extra(s,a,obj,g=>blocks(s,g,a,obj,mode));
+    if(typeof LutaLugar!=='undefined'&&out.resist>0)out.resist*=1+LutaLugar.casa(s,a,obj);
     if(s.caesN&&typeof Caes!=='undefined')out.resist+=Caes.resist(s,a,obj);
     if(mode==='raid'&&s.torreN&&typeof Torre!=='undefined')out.resist+=Torre.wakes(s,a,obj,g=>blocks(s,g,a,obj,mode));
     if(obj.kind==='plot'&&obj.fence>0&&out.resist>0)out.resist+=.3*obj.fence;
@@ -1986,6 +1987,7 @@ const Social = (() => {
     }
     tie(a,b,.25);observe(s,a,b.id,true,.3);observe(s,b,a.id,true,.3);
     if(typeof Polity!=='undefined')Polity.traded(s,a,b,r1,pay.kind==='good'?pay.r:pay.kind,got);
+    if(typeof ComercioLugar!=='undefined')ComercioLugar.trocou(s,a,b,r1,pay.kind==='good'?pay.r:null,got);
     if(text&&(s.rng()<.35))s.emit('trade',a.id,text,got);else if(text)s.emit('trade',a.id,'',got);
     if(typeof CustosPainel!=='undefined')CustosPainel.flow(s,'troca',a,b,tradeVolume);
     if(best.tx){CustosTroca.made(s,a,b,best.tx);return best.tx}

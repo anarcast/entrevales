@@ -22,6 +22,7 @@ const Danos=(()=>{
   function note(s,ato,vitima,valor,autor){
     if(!on(s)||!vitima||vitima.dead)return;
     (s.danos??=[]).push({ato,f:s.frame,vitima:vitima.id,grupo:vitima.group??-1,valor,autor:autor?.id??-1});
+    if(autor&&TEXTO[ato])cobra(s,autor,ato,vitima);
   }
   function after(s,a,t,got){
     if(!ACTS.has(t.kind))return;
@@ -79,10 +80,12 @@ const Danos=(()=>{
     // Sem dano repartido não há juízo comum: a parcela multiplica o resto.
     return clamp((.3+.7*parcela)*(.3*parcela+.22*igual+.17*horizonte+.13*perto+.11*(laco/pares)+.07*pequeno));
   }
-  const NOME={raid:'saquear',assault:'agredir',burn:'atear fogo'};
+  const NOME={raid:'saquear',assault:'agredir',burn:'atear fogo',agua:'sujar a água de quem mora rio abaixo',encosta:'desmatar encosta',descuido:'usar obra comum sem cuidar dela'};
+  const TEXTO={agua:{proibir:'Cavar fossa em vez de sujar o rio',reparar:'Reparar quem recebeu água suja',cobrar:'Quem suja o rio compensa quem bebe dele'},encosta:{proibir:'Não desmatar encosta',reparar:'Reparar quem perdeu com a encosta que desceu',cobrar:'Quem desmata a encosta compensa quem perdeu com ela'},descuido:{proibir:'Cuidar das obras de que se serve',reparar:'Reparar quem cuidou da obra sozinho',cobrar:'Quem usa a obra sem cuidar compensa quem cuida'}}; // danos do lugar (MV-38 e MV-39)
   // Quando o ato proibido fica liberado: saque a quem passa fome, agressão a quem foi atacado. Fogo não tem exceção.
   const EXCECAO={raid:{cond:{type:'need'},texto:'salvo quem passa fome'},assault:{cond:{type:'attacked',of:'self'},texto:'salvo quem foi atacado'}};
   function clauseFor(remedio,ato,dentro){
+    if(TEXTO[ato]){if(remedio==='reparar'||remedio==='cobrar')return {verb:'do',act:'compensate',tgt:{type:'any'},cond:{type:'always'},window:6};return ato==='encosta'?{verb:'not',act:'clear',tgt:{type:'any'},cond:{type:'always'},window:6}:{verb:'do',act:ato==='agua'?'fossa':'cuidarObra',tgt:{type:'any'},cond:{type:'always'},window:6}}
     if(remedio==='proibir'||remedio==='condicao')return {verb:'not',act:ato,tgt:{type:ato==='burn'?'any':dentro?'ingroup':'outsider'},cond:{type:'always'},window:6};
     return {verb:'do',act:'compensate',tgt:{type:'any'},cond:ato==='burn'?{type:'fire'}:{type:'attacked',of:'group'},window:6};
   }
@@ -115,7 +118,7 @@ const Danos=(()=>{
     if(!remedio){t.danoRejeitadas=(t.danoRejeitadas||0)+1;return}
     const clause=clauseFor(remedio,ato,dentro),taxa=remedio==='cobrar'?max(.3,min(3,meus.reduce((v,d)=>v+d.valor,0)/meus.length)):0;
     const exc=remedio==='condicao'?EXCECAO[ato]:null;
-    const label=taxa?'Quem '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir')+' gente do grupo paga '+taxa.toFixed(1).replace('.',',')+' de comida à vítima':(remedio!=='reparar'?'Não '+NOME[ato]+(clause.tgt.type==='ingroup'?' gente do grupo':clause.tgt.type==='outsider'?' gente de fora':'')+(exc?', '+exc.texto:''):'Reparar o dano quando alguém '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir'));
+    const label=TEXTO[ato]?TEXTO[ato][remedio]+(taxa?' (paga '+taxa.toFixed(1).replace('.',',')+' de comida)':''):taxa?'Quem '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir')+' gente do grupo paga '+taxa.toFixed(1).replace('.',',')+' de comida à vítima':(remedio!=='reparar'?'Não '+NOME[ato]+(clause.tgt.type==='ingroup'?' gente do grupo':clause.tgt.type==='outsider'?' gente de fora':'')+(exc?', '+exc.texto:''):'Reparar o dano quando alguém '+(ato==='burn'?'atear fogo':ato==='raid'?'saquear':'agredir'));
     const sig='dano-'+remedio+'-'+ato+'-'+clause.tgt.type;
     (s.composedDefs??={})[sig]??={clause,label};
     const r=Social.register(s,'composed',0,true,{scope:g.id,clause,label,danoKey:key,danoAto:ato,visto:s.frame});

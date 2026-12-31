@@ -1,0 +1,10 @@
+{
+  "nome": "Custo de sair e de alcançar",
+  "texto": "Quem governa cobra e protege menos onde o caminho até a casa é ruim; quem tem lugar bom e fácil por perto escapa de parte da cobrança. Em chão plano nada muda (relevo-poder.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    950
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}

@@ -36,7 +36,7 @@ const Conduct = (() => {
     mendbridge:'consertar pontes',plan:'planejar obras',monument:'erguer monumentos',compensate:'compensar',migrate:'migrar',buildarchive:'erguer casas de tabuletas',
     archive:'cuidar das tabuletas',found:'fundar obras coletivas',rite:'ir aos ritos',plaza:'visitar praças',adorn:'ornamentar obras',roam:'vagar',
     tinker:'mexer em engenhos',plant:'plantar',harvest:'colher plantações',cook:'cozinhar',
-    consign:'deixar mercadoria em consignação',skim:'desviar o que guarda',audit:'prestar contas',keepgoods:'guardar mercadoria alheia',duty:'cumprir turno em posto'
+    consign:'deixar mercadoria em consignação',skim:'desviar o que guarda',fossa:'cavar fossa',cuidarObra:'cuidar de obra comum',levarLonge:'levar bens para longe',audit:'prestar contas',keepgoods:'guardar mercadoria alheia',duty:'cumprir turno em posto'
   };
   for(const k in MORE)if(!ACTS[k])ACTS[k]=MORE[k];
   // Famílias: uma cláusula sobre a família vale para qualquer tarefa dela (ex.: "construir" cobre fundar, contribuir, erguer forja...).
@@ -401,7 +401,8 @@ const Conduct = (() => {
     s.acc.assaults=(s.acc.assaults||0)+1;s.violence??={assaults:0,deaths:0,why:{}};s.violence.assaults++;s.violence.why[why]=(s.violence.why[why]||0)+1;
     const pa=a.strength*(1+.35*s.econ.toolTier(a,'spear'))*(1+.28*(1-Math.exp(-(a.exp?.violence||0)/6))),pb=v.strength*(1+.35*s.econ.toolTier(v,'spear'))*(1+.28*(1-Math.exp(-(v.exp?.violence||0)/6)));
     const helpers=s.agents.filter(x=>x!==v&&x!==a&&x.adult&&!x.dead&&dist(x,v)<70&&(Life.kin(x,v)||(x.group>=0&&x.group===v.group))).length;
-    const win=s.rng()<pa/(pa+pb*(1+.4*helpers)+.1);
+    const chao=typeof LutaLugar!=='undefined'?LutaLugar.fator(s,a,v,true):1; // altura e tocaia (MV-41)
+    const win=s.rng()<chao*pa/(chao*pa+pb*(1+.4*helpers)+.1);
     attacked(s,a,v,v);
     if(typeof Combate!=='undefined')Combate.noteHit(s,v,a);
     if(win){

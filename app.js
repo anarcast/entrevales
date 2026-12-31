@@ -200,6 +200,8 @@ function render(now,alpha){
   }
   if(world.repinta?.length&&typeof MundoPinta!=='undefined'){const g=ground.getContext('2d');for(const r of world.repinta.splice(0))MundoPinta.pedaco(g,world,...r)}
   if(typeof TerraMexida!=='undefined')TerraMexida.desenha(ctx,sim,(x,y)=>inView(x,y,40));
+  if(typeof LugaresRaros!=='undefined')LugaresRaros.desenha(ctx,sim,(x,y)=>inView(x,y,80));
+  if(typeof Desastres!=='undefined')Desastres.desenha(ctx,sim,(x,y)=>inView(x,y,460));
   if(typeof ObrasLugar!=='undefined')ObrasLugar.desenha(ctx,sim,(x,y)=>inView(x,y,60));
   if(typeof FogoMata!=='undefined')FogoMata.desenha(ctx,sim,(x,y)=>inView(x,y,40));
   if(typeof Fauna!=='undefined')Fauna.desenha(ctx,sim,(x,y)=>inView(x,y,40));

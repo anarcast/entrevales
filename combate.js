@@ -66,7 +66,7 @@ const Combate = (() => {
   }
   function willing(s, a, opponent, role, wounded) {
     if (!able(a)) return false;
-    const ratio = power(s, a) / Math.max(.05, power(s, opponent,a));
+    const ratio = power(s, a) * (typeof LutaLugar!=='undefined' && opponent.kind === 'agent' ? LutaLugar.fator(s, a, opponent) : 1) / Math.max(.05, power(s, opponent,a));
     const bold = clamp(a.boldness ?? 1, .4, 1.6);
     const threshold = role === 'defender' ? .98 - .28 * bold : (wounded ? .92 : .68) - .24 * bold;
     return ratio >= threshold + (wounded ? .12 : 0);

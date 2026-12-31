@@ -1,0 +1,10 @@
+{
+  "nome": "Mundos prontos no menu",
+  "texto": "Deserto, serra, ilha, dois continentes, inverno longo e delta. Só mudam o lugar (menu-mundo.js).",
+  "dentro": "s:terra",
+  "tarefas": [
+    958
+  ],
+  "estado": "feito",
+  "autor": "claude4"
+}
