@@ -132,7 +132,7 @@ const CapitalColetivo=(()=>{
   }
   function contributions(s,a,ctx,w){
     if(!enabled(s,w.type)||!w.capital||dist(a,w)>700)return;
-    const D=Works.DESIGNS[w.type],v=projection(s,a,ctx,w.type,w,w,.25);
+    const D=Works.DESIGNS[w.type],v0=projection(s,a,ctx,w.type,w,w,.25),v=v0>0&&typeof Zelo!=='undefined'?v0*Zelo.fe(s,a,w):v0;
     const fund=w.capital.approved?s.world.funds[w.capital.fund]:null;
     const eligible=fund?.built&&(a.fund===fund.id||a.group>=0&&a.group===fund.group);
     for(const [k,q] of Object.entries(D.cost)){

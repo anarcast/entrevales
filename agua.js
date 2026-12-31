@@ -51,7 +51,7 @@ const Agua = (() => {
   // Estimar a disenteria ambiental evitada: health.js expõe a cada dois minutos e o poço reduz a dose em 85%.
   function wellFlow(s,a,site,crowd,ctx,existing=null){
     let flow=0;
-    const kin=clamp(a.solidarity*(s.cfg.collective??1));
+    const kin0=clamp(a.solidarity*(s.cfg.collective??1)),kin=existing&&typeof Zelo!=='undefined'?Zelo.peso(s,a,existing,kin0):kin0;
     for(const b of s.agents){
       if(b.dead||dist(b.cave,site)>=220||!waterAllowed(s,b,site))continue;
       if(existing?wells(s).some(w=>w!==existing&&w.q>.35&&dist(w,b.cave)<220&&waterAllowed(s,b,w)):s.wellNear?.(b.cave,b))continue;
@@ -69,9 +69,9 @@ const Agua = (() => {
   }
   const wellLife=(s,q,lined,users)=>max(0,q-.35)/((lined?.0015:.003)+((s.cfg.wellRules??1)>0?.0003*min(30,users*1.5):0));
   // A vala acrescenta .3 à fertilidade. Só lotes cultivados ou reivindicados por agricultores entram no fluxo esperado.
-  function ditchFlow(s,a,uids,ctx){
+  function ditchFlow(s,a,uids,ctx,d=null){
     const goods={};
-    const kin=clamp(a.solidarity*(s.cfg.collective??1));
+    const kin0=clamp(a.solidarity*(s.cfg.collective??1)),kin=d&&typeof Zelo!=='undefined'?Zelo.peso(s,a,d,kin0):kin0;
     for(const uid of uids){
       const c=s.objects.get(uid);if(!c||c.canal)continue;
       const cr=c.crop,owner=cr?s.all[cr.planter]:null;
@@ -142,7 +142,7 @@ const Agua = (() => {
       const cen={x:cells.reduce((v,c)=>v+c.x,0)/cells.length,y:cells.reduce((v,c)=>v+c.y,0)/cells.length};
       const open=ditches(s).find(d=>!d.built&&dist(d.b,cen)<200);
       if(open){
-        if(wood>=.4)ctx.consider({kind:'digditch',site:open.cur(),ditch:open,t:.5},project(s)?ditchValue(s,a,ctx,open.cur(),open.cells,open.n-open.done):.6+.4*min(8,cells.length)/8*(1+open.done/open.n)+.7*min(1,(V.g||.3)*1.5)+.2*(a.solidarity??.5)-ctx.work(.5)-.4*ctx.travel(open.cur()));
+        if(wood>=.4)ctx.consider({kind:'digditch',site:open.cur(),ditch:open,t:.5},project(s)?ditchValue(s,a,ctx,open.cur(),open.cells,open.n-open.done)*(typeof Zelo!=='undefined'?Zelo.fe(s,a,open):1):.6+.4*min(8,cells.length)/8*(1+open.done/open.n)+.7*min(1,(V.g||.3)*1.5)+.2*(a.solidarity??.5)-ctx.work(.5)-.4*ctx.travel(open.cur()));
       }else if(!ditches(s).some(d=>dist(d.b,cen)<200||d.cells.some(uid=>cells.some(c=>c.uid===uid)))&&wood>=.8){
         const src=source(s,cen);
         if(src&&src.d>=70&&src.d<=520){
@@ -167,7 +167,7 @@ const Agua = (() => {
       const stake=stakeDitch(s,a,d);if(stake<=0)continue;
       const rate=.012*(1-.4*(d.lined||0)/max(1,d.n)),H=Valor.horizonte(s,a);
       const life=max(0,min(H,(1-max(0,d.silt-.4))/rate)-min(H,(1-d.silt)/rate));
-      ctx.consider({kind:'cleanditch',site:d,t:.4},project(s)?Valor.projeto(s,a,{fluxoPorMin:ditchFlow(s,a,d.cells,ctx),vida:life,custoTurno:ctx.work(.4)+.4*ctx.travel(d)}):.1+.6*d.silt+.5*stake+.2*(d.owner===a.id?1:0)-ctx.work(.4)-.4*ctx.travel(d));
+      ctx.consider({kind:'cleanditch',site:d,t:.4},project(s)?Valor.projeto(s,a,{fluxoPorMin:ditchFlow(s,a,d.cells,ctx,d),vida:life,custoTurno:ctx.work(.4)+.4*ctx.travel(d)}):.1+.6*d.silt+.5*stake+.2*(d.owner===a.id?1:0)-ctx.work(.4)-.4*ctx.travel(d));
     }
   }
   function applyIrrigation(s,d){
@@ -195,7 +195,7 @@ const Agua = (() => {
       const w=t.site;if(!w||w.dead)return 0;
       w.q=min(w.q0,w.q+.3);w.users.set(a.id,s.frame);tally(s,'watTend');
       // Retorno e informação: quem cuida entra na lista de cuidadores (base do zelador) e volta a ser admitido.
-      (w.tends??=new Map()).set(a.id,s.frame);w.excl?.delete(a.id);w.warn?.delete(a.id);a.detail='Limpou o poço.';return 1;
+      (w.tends??=new Map()).set(a.id,s.frame);w.excl?.delete(a.id);w.warn?.delete(a.id);a.detail='Limpou o poço.';if(typeof Zelo!=='undefined')Zelo.fez(s,a,w);return 1;
     }
     if(t.kind==='digditch'){
       let d=t.ditch;
@@ -227,7 +227,7 @@ const Agua = (() => {
     }
     if(t.kind==='cleanditch'){
       const d=t.site;if(!d||d.dead)return 0;
-      d.silt=max(0,d.silt-.4);d.users.set(a.id,s.frame);if(bridge(s))(d.tends??=new Map()).set(a.id,s.frame);tally(s,'watClean');a.detail='Limpou a vala.';return 1;
+      d.silt=max(0,d.silt-.4);d.users.set(a.id,s.frame);if(bridge(s))(d.tends??=new Map()).set(a.id,s.frame);tally(s,'watClean');a.detail='Limpou a vala.';if(typeof Zelo!=='undefined')Zelo.fez(s,a,d);return 1;
     }
     return 0;
   }
