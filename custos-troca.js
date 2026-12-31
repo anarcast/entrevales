@@ -70,6 +70,8 @@ var CustosTroca=(()=>{
     const da=actualLoss(s,b,plan.cA),db=actualLoss(s,a,plan.cB);
     if(plan.cA.frames){tally(s,'ct4Conferencias');tally(s,'ct4QuadrosConferir',plan.cA.frames);Custos.viu(s,a,b,'troca',da<=plan.cA.recover+EPS)}
     if(plan.cB.frames){tally(s,'ct4Conferencias');tally(s,'ct4QuadrosConferir',plan.cB.frames);Custos.viu(s,b,a,'troca',db<=plan.cB.recover+EPS)}
+    // O exame acontece dentro da conversa da troca: sai do tempo de combinar e vai para o de conferir.
+    if(typeof TempoRegime!=='undefined')for(const [x,n] of [[a,plan.cA.frames],[b,plan.cB.frames]])if(n){TempoRegime.ato(s,x,'medir',n);TempoRegime.ato(s,x,'preco',-n)}
     const ok=ua-da>0&&ub-db>0;
     Custos.falou(s,a,b,'troca',ok);
     if(!ok)tally(s,'ct4TrocasRecusadasConferencia');
@@ -88,7 +90,7 @@ var CustosTroca=(()=>{
     const x=Math.round(fa*k),y=Math.round(fb*k),wa=a.wait||0,wb=b.wait||0;
     a.wait=Math.max(wa,x);b.wait=Math.max(wb,y);
     if(typeof CustosPainel!=='undefined')CustosPainel.time(s,a,b,a.wait-wa,b.wait-wb,kind);
-    if(typeof LivroTempo!=='undefined'){LivroTempo.fala(s,a,a.wait-wa);LivroTempo.fala(s,b,b.wait-wb)}
+    if(typeof LivroTempo!=='undefined'){LivroTempo.fala(s,a,a.wait-wa,kind);LivroTempo.fala(s,b,b.wait-wb,kind)}
     tally(s,'busyFrames',x+y);tally(s,'busyEvents');
   }
   function gift(s,a,p,n){

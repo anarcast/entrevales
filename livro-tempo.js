@@ -45,6 +45,7 @@ var LivroTempo = (() => {
     if (e.adulto) for (const k of rende) { // o que nasce junto divide o tempo por igual; a escolha fica dita aqui
       const B = L.bem[k] ??= { n: 0, q: 0, un: 0 }; B.n++; B.q += q / rende.length; B.un += e.bens[k]; T.bens[k] = (T.bens[k] || 0) + q / rende.length;
     }
+    if (typeof TempoRegime !== 'undefined') TempoRegime.linha(s, a, e);
     L.linhas.push(e); if (L.linhas.length > GUARDA) L.linhas.splice(0, L.linhas.length - GUARDA);
   }
   function sai(s, a, t) {
@@ -57,8 +58,8 @@ var LivroTempo = (() => {
   const fim = (s, a) => { if (a.livro?.acabou != null) fecha(s, a, 'feita') };
   function fez(s, a, k, n) { const e = a.livro; if (e && n > 0 && on(s)) (e.bens ??= {})[k] = (e.bens[k] || 0) + n }
   // Ficou parado conversando n quadros, no meio de uma tarefa ou entre duas.
-  function fala(s, a, n) {
-    if (!on(s) || !(n > 0)) return; const e = a.livro;
+  function fala(s, a, n, tipo) {
+    if (!on(s) || !(n > 0)) return; if (typeof TempoRegime !== 'undefined') TempoRegime.fala(s, a, n, tipo); const e = a.livro;
     if (e && e.acabou == null) { e.fala += n; if (e.chegou == null) e.falaIr += n } else livro(s).solto += n;
   }
   function minute(s) { if (on(s)) for (const a of s.all) if (a.livro && (a.dead || a.livro.acabou != null)) fecha(s, a, a.dead ? 'largada' : undefined) }

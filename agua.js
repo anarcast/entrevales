@@ -91,7 +91,8 @@ const Agua = (() => {
   }
   function ditchValue(s,a,ctx,site,uids,left){
     const turns=max(1,ceil(left/2)),wood=.4*left,stone=min(.2*left,have(a,'s'));
-    const chance=min(1,(have(a,'w')+Valor.horizonte(s,a)*(a.rate?.w||0))/max(.4,wood));
+    // Vala comprida: do que passa de um dia de serviço, conta-se com os outros (RF-25).
+    const chance0=min(1,(have(a,'w')+Valor.horizonte(s,a)*(a.rate?.w||0))/max(.4,wood)),chance=typeof TempoRegime!=='undefined'?TempoRegime.confia(s,a,chance0,1-1/turns):chance0;
     return Valor.projeto(s,a,{fluxoPorMin:ditchFlow(s,a,uids,ctx),vida:1/.012,turnosFaltam:turns,chanceTerminar:chance,
       custoMaterial:wood*(ctx.V.w||.3)+stone*(ctx.V.s||.3),custoTurno:ctx.work(.5)+.4*ctx.travel(site)});
   }

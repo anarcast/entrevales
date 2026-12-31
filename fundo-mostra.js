@@ -28,8 +28,10 @@ var FundoMostra = (() => {
   function origem(s, C, k) {
     const d = (C.decisoes || []).filter(x => x.adotado && (k === 'resto' ? x.bem == null : x.bem === k)).at(-1);
     if (!d) return C.forced ? 'foi fixada na configuração da partida' : 'vale desde que o fundo existe; ninguém a votou';
-    return dita(s, d);
+    return dita(s, d) + porque(d);
   }
+  // RF-25: o que os que viveram a prova sentiram.
+  const porque = d => { const v = d.vivido; if (!v) return ''; const t = v.tempo / FPM * 100; return '; ' + v.sim + ' de ' + v.de + ' acharam a vida melhor na prova' + (Math.abs(t) >= .2 ? ' (' + (t < 0 ? 'menos ' : 'mais ') + num(Math.abs(t)) + ' minutos em cada 100 lidando com os outros)' : '') };
   const dita = (s, d) => (d.delegado ? nome(s, d.por) + ' decidiu em nome dos outros' : (d.votantes || 1) + ' pessoas presentes votaram') + ', ' + faz(s, d.frame);
   function voltaram(s, C, R) {
     if (C.forced || s.cfg.regimePorBem === 0) return '';
@@ -80,7 +82,7 @@ var FundoMostra = (() => {
   function painel(s, f) {
     const x = on(s) ? ler(s, f) : null; if (!x) return '';
     return x.linhas.map(([k, t]) => `<p class="subtle"><b>${seguro(k)}:</b> ${seguro(Maiu(t))}.</p>`).join('') +
-      x.bens.map(b => `<p class="subtle"><b>${seguro(Maiu(b.bem))}</b> · quem pode tirar: ${seguro(b.direito)}. <b>De onde vem a regra:</b> ${b.prova ? 'está em prova; antes valia ' + seguro(b.antes) : seguro(b.desde)}. <i>Parece: ${seguro(b.nome)}.</i></p>`).join('') + x.avisos.map(a => `<p class="subtle">⚠ ${seguro(Maiu(a))}.</p>`).join('');
+      x.bens.map(b => `<p class="subtle"><b>${seguro(Maiu(b.bem))}</b> · quem pode tirar: ${seguro(b.direito)}. <b>De onde vem a regra:</b> ${b.prova ? 'está em prova; antes valia ' + seguro(b.antes) : seguro(b.desde)}. <i>Parece: ${seguro(b.nome)}.</i></p>`).join('') + x.avisos.map(a => `<p class="subtle">⚠ ${seguro(Maiu(a))}.</p>`).join('') + (typeof TempoRegime !== 'undefined' ? TempoRegime.noFundo(s, f) : '');
   }
   return { on, anota, adotados, bensCom, rotulo, ler, painel, bem };
 })();

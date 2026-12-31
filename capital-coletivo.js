@@ -7,6 +7,7 @@ const CapitalColetivo=(()=>{
   const tally=(s,k,n=1)=>{const t=s.tot??={};t[k]=(t[k]||0)+n};
   const dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
   const have=(a,k)=>CavernaUso.available(a,k);
+  const conf=(s,a,c,dep)=>typeof TempoRegime!=='undefined'?TempoRegime.confia(s,a,c,dep):c; // RF-25: medo de depender dos outros
   const capital=type=>!!Works.DESIGNS[type]?.capital;
   const enabled=(s,type)=>type==='ferrariaColetiva'?s.cfg.ferraria!==0:type==='arquivoColetivo'?s.cfg.registro!==0:s.cfg.silo!==0;
   const openNear=(s,type,p,r=160)=>on(s)&&s.works.some(w=>w.type===type&&!w.dead&&!w.done&&dist(w,p)<r);
@@ -52,7 +53,7 @@ const CapitalColetivo=(()=>{
     const progress=w?Works.progress(w):0;
     const flux=benefit(s,a,type,site,ctx.V);
     return Valor.projeto(s,a,{fluxoPorMin:flux,turnosFaltam:max(1,turns/helpers),custoMaterial:missing/helpers,
-      chanceTerminar:clamp(.55+.25*helpers/turns+.2*progress),custoTurno:ctx.work(t)+ctx.travel(site)});
+      chanceTerminar:conf(s,a,clamp(.55+.25*helpers/turns+.2*progress),1-1/helpers),custoTurno:ctx.work(t)+ctx.travel(site)});
   }
   function vote(s,w){
     const C=w.capital,f=C.fund!=null?s.world.funds[C.fund]:null;
