@@ -112,6 +112,24 @@ const FundoGrupo = (() => {
     const raids = .1 * (f.attacks || 0) * min(3, food) * .2; // f.attacks decai 10% por minuto: a taxa é um décimo dele
     return project(s)?Valor.projeto(s,a,{fluxoPorMin:(rot+raids)*(V.f||.3),turnosFaltam:turns,partilha:kin}):kin*(rot+raids)*h*(V.f||.3)/turns;
   }
+  // O que resta de um fundo que acaba vai a quem ainda o usa, em vez de sumir (#763, 1ª parte). Quem usa: quem tem o fundo como seu (a.fund) ou deixou
+  // depósito nele, vivo e a menos de SERVIDO px; cada um recebe em proporção a 1 + o que depositou. Bem em unidades inteiras vai a quem tem a maior parcela,
+  // uma por vez; a fração que não fecha uma unidade continua indo para acc.lost. Sem ninguém por perto, nada muda (some como antes). cfg.fundoResto=0 desliga.
+  function partilha(s, f) {
+    const gente = s.agents.filter(b => !b.dead && dist(b, f) < SERVIDO && (b.fund === f.id || (f.depositors?.get(b.id) || 0) > 0));
+    if (!gente.length) return 0;
+    const peso = gente.map(b => 1 + (f.depositors?.get(b.id) || 0)), tot = peso.reduce((x, y) => x + y, 0);
+    let dado = 0;
+    for (const k in f.stock) {
+      const q = f.stock[k]; if (!(q > 0)) continue;
+      const inteiro = !!s.econ.GOODS[k]?.tool;
+      if (!inteiro) { gente.forEach((b, i) => { const x = q * peso[i] / tot; b.stock[k] = (b.stock[k] || 0) + x }); f.stock[k] = 0; dado += q; continue }
+      let n = Math.floor(q + 1e-9); const ordem = gente.map((b, i) => [i, peso[i]]).sort((x, y) => y[1] - x[1]);
+      for (let j = 0; n > 0; j++, n--) { gente[ordem[j % ordem.length][0]].stock[k] += 1; f.stock[k] -= 1; dado += 1 }
+    }
+    const T = s.tot ??= {}; T.fundoRestoPartilhado = (T.fundoRestoPartilhado || 0) + dado; T.fundoRestoGente = (T.fundoRestoGente || 0) + gente.length;
+    return dado;
+  }
   function minute(s) {
     if (!on(s)) return;
     for (const f of s.world.funds) {
@@ -127,12 +145,13 @@ const FundoGrupo = (() => {
         f.ocioso = !fica && dep < .1 && s.econ.foodOf(f.stock) < .5 ? (f.ocioso || 0) + 1 : 0;
         if (f.ocioso < OCIOSO + 5 * f.level) continue;
       }
+      const sobra = s.cfg.fundoResto === 0 ? 0 : partilha(s, f);
       for (const k in f.stock) if (f.stock[k] > 0) { s.acc.lost[k] = (s.acc.lost[k] || 0) + f.stock[k]; f.stock[k] = 0 }
       f.built = false; f.level = 0; f.ocioso = 0; f.madeira = 1; f.uso = 0; f.progress = { w: 0, s: 0, h: 0 }; f.builders.clear(); f.landUid = null; l.fund = null; l.dead = true;
       for (const b of s.agents) if (b.fund === f.id) b.fund = null;
       tally(s, 'fundoAbandonado'); s.emit('build', null, 'O fundo comum ' + (f.id + 1) + ' foi abandonado: ninguém cuidou do depósito.', 1, f.x, f.y);
     }
   }
-  return { options, minute, mark, ahead, drawn, repair, served, open, spoilMul, guardFence, fenceValue, on };
+  return { partilha, options, minute, mark, ahead, drawn, repair, served, open, spoilMul, guardFence, fenceValue, on };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'FundoGrupo', ordem: 100, mod: FundoGrupo });
