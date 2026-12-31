@@ -56,6 +56,16 @@ function make(cfg){
   // quando o rio ou a lagoa já estão mais perto: o mínimo não muda.
   const seaFloorCut=oceanOn?260*SK+islands.reduce((v,I)=>max(v,I.rx+260*SK),0)+1:0;
   const bank=(x,y)=>{const m=min(rbank(x,y),lakeBank(x,y));if(min(x,w-x,y,h-y)-seaFloorCut>=m)return m;return min(m,seaBank(x,y))};
+  // Desempenho (mesmo resultado que bank(x,y)<t): responde sem raiz quando a água está claramente longe. A folga de 1 px cobre o arredondamento.
+  const near_=(x,y,t)=>{
+    if(OS>1)return bank(x,y)<t; // o atalho de bank não conta oceanScale>1; aqui vale o mesmo número dele
+    if(rbank(x,y)<t)return true;
+    for(const l of lakes){
+      const m=min(l.rx,l.ry),k=1+t/m;if(abs(x-l.x)>l.rx*k+1||abs(y-l.y)>l.ry*k+1)continue;
+      const dx=(x-l.x)/l.rx,dy=(y-l.y)/l.ry;if((Math.sqrt(dx*dx+dy*dy)-1)*m<t)return true;
+    }
+    return min(x,w-x,y,h-y)-seaFloorCut<t&&seaBank(x,y)<t;
+  };
   const er=random(cfg.seed+'relevo'),elevN=field(er,w,h,260*K/1.6),elevM=field(er,w,h,90),moistN=field(er,w,h,300*K/1.6),tempN=field(er,w,h,420*K/1.6);
   const elev=(x,y)=>.72*elevN(x,y)+.28*elevM(x,y)-.22*max(0,1-max(0,bank(x,y))/420);
   const moist=(x,y)=>1.25*(moistN(x,y)-.5)+.5+.25*max(0,1-max(0,bank(x,y))/300);
@@ -509,7 +519,7 @@ function make(cfg){
   const api={lugares:escassas?starts.length:caves.length,cellEnv,w,h,K,trees,funds,caves,starts,camps:[],paths,bridges,fords,flood,isFlooded:()=>flooded,water,decor,bank,river,size,onBridge,onFord,walk,poly,pools,seed:cfg.seed,biome,elev,moist,temp,lakes,
     GS,gc,gr,pass,road,traffic,cellOf,speedAt,step,roadMinute,buildRoad:build,ROADSPEED,reach,dry,shore,side,addBridge,slow,
     blockAt,nearObstacles:nearOb,resetObstacles:()=>{obIndex=null},
-    seaBank,island,islandOf,islands,fresh,wet:(x,y)=>bank(x,y)<-3,landOf,removeBridge,addFund,anchors,ocean:oceanOn};
+    seaBank,island,islandOf,islands,fresh,near:near_,wet:(x,y)=>near_(x,y,-3),landOf,removeBridge,addFund,anchors,ocean:oceanOn};
   return api;
 }
 // Cores de chão de cada bioma: base e manchas.
