@@ -376,6 +376,8 @@ const Lands = (() => {
     if(waterPreferred(s,a,obj))return out;
     for(const l of waterBridge(s)&&waterObject(obj)?waterTerritories(s,obj):at(s,obj.x,obj.y)){
       if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
+      // Dever do dono (normasdono.js): passagem à noite ou a quem está fraco.
+      if(typeof NormasDono!=='undefined'&&NormasDono.passa(s,a,l))continue;
       const fs=fenceStat(l),d=defense(s,l);
       const fear=d*strict(l)*(1+.7*fs.mean*fs.frac)*(fs.mean<1.5&&fs.frac>.5?1.15:1);
       // Muro baixo e incompleto se pula; a abertura continua passando.
@@ -394,6 +396,7 @@ const Lands = (() => {
     if(waterPreferred(s,a,obj))return;
     for(const l of waterBridge(s)&&waterObject(obj)?waterTerritories(s,obj):at(s,obj.x,obj.y)){
       if(l.fund!=null&&!(waterBridge(s)&&waterObject(obj))||obj.kind==='fund'||insider(s,l,a))continue;
+      if(typeof NormasDono!=='undefined'&&NormasDono.passa(s,a,l)){NormasDono.passou(s,a,l);continue}
       l.intr=min(6,l.intr+1);tally(s,'landTrespass');
       const owner=s.all[l.owner],pago0=l.paid;
       if(l.rules.fee&&owner&&!owner.dead){
