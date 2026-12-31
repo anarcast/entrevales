@@ -116,6 +116,7 @@ const Social = (() => {
     s.acc.gossip++;tie(a,b,.08);
     Conduct.share(s,a,b);
     if(typeof Spots!=='undefined')Spots.tell(s,a,b);
+    if(typeof Visao!=='undefined')Visao.conta(s,a,b);
     if(typeof Gruta!=='undefined')Gruta.tell(s,a,b);
     if(typeof ContaLarga!=='undefined')ContaLarga.conversa(s,a,b);
     if(typeof Zelo!=='undefined')Zelo.conversa(s,a,b);
