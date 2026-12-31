@@ -730,6 +730,7 @@ const Social = (() => {
     a.given+=qty*.5;
     if(typeof Conselhos!=='undefined')Conselhos.put(s,a,f,r,qty);
     ContasRacao.put(s,a,f,r,qty);
+    if(typeof FundoVivido!=='undefined')FundoVivido.pos(s,a,f,r,qty);
   }
   function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
@@ -1914,7 +1915,7 @@ const Social = (() => {
     }
     if(!best){if(port)SacraCirculacao.rejected(s,port);return false}
     const {r1,q1,pay,q2}=best;
-    if(best.tx&&!CustosTroca.confirm(s,a,b,best.tx,best.ua,best.ub)){if(port)SacraCirculacao.rejected(s,port);return best.tx}
+    if(best.tx&&!CustosTroca.confirm(s,a,b,best.tx,best.ua,best.ub)){if(typeof Tecnicas!=='undefined'){Tecnicas.aperto(s,a,'disputa');Tecnicas.aperto(s,b,'disputa')}if(port)SacraCirculacao.rejected(s,port);return best.tx}
     const got=s.econ.use(a,r1,q1);b.stock[r1]+=got;
     if(mk)Marca.sold(s,a,b,r1,got);
     let text,barterFrames=30,tradeVolume=got;
@@ -2040,6 +2041,7 @@ const Social = (() => {
     if(typeof Moral!=='undefined')Moral.meet(s,a,b);
     if(typeof Custos!=='undefined'){Custos.conta(s,a,b);Custos.conta(s,b,a)}
     if(typeof Relig!=='undefined')Relig.meet(s,a,b);
+    if(typeof Tecnicas!=='undefined')Tecnicas.meet(s,a,b);
     gossip(s,a,b);
     // Cultura circula em cada encontro, e mais entre quem se parece.
     Life.influence(s,a,b);Life.influence(s,b,a);
@@ -2432,7 +2434,7 @@ const Social = (() => {
           s.acc.violations++;Polity.offense(s,a,partner,a);
           grudge(partner,a.id,.5);
           if(!p.misses)s.events.push({tick:s.tick,frame:s.frame,type:'betray',agent:a.id,text:a.name+' rompeu a promessa '+(isIndividual(p)?'a '+partner.name:'do acordo entre '+sideName(s,p,'a')+' e '+sideName(s,p,'b'))+'.'});
-          settleClause(p,side,c,a.id,false);
+          settleClause(p,side,c,a.id,false);if(typeof Tecnicas!=='undefined')Tecnicas.aperto(s,repOf(s,p,side==='a'?'b':'a'),'calote');
         }
       }
     }
@@ -2506,7 +2508,7 @@ const Social = (() => {
       }
     }
     if(![...applicable.values()].some(r=>r.kind==='deposit')&&!myClauses(s,a,'deposit').length)
-      offerFood(s,a,myFund,plan,parcels,add);
+      if(typeof FundoVivido!=='undefined'&&FundoVivido.on(s))FundoVivido.oferta(s,a,myFund,plan,parcels,add);else offerFood(s,a,myFund,plan,parcels,add);
     plan.parcels=[...parcels.values()];
     disposition(s,a);
     return plan;
@@ -2546,7 +2548,7 @@ const Social = (() => {
     tally(s,a,ok,pl.rule||null);
     if(pl.pact){
       const p=pl.pact,partner=repOf(s,p,pl.side==='a'?'b':'a');
-      settleClause(p,pl.side,pl.clause,a.id,ok);
+      settleClause(p,pl.side,pl.clause,a.id,ok);if(!ok&&typeof Tecnicas!=='undefined')Tecnicas.aperto(s,partner,'calote');
       if(ok){
         p.last[pl.side]=s.frame;
         if(partner){observe(s,partner,a.id,true,.8);tie(a,partner,isIndividual(p)?.2:.05)}
