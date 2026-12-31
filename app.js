@@ -380,6 +380,7 @@ function render(now,alpha){
   floaters=floaters.filter(f=>now-f.start<1300);
   weather(now,view,end);
   night(now,alpha,view,end);
+  if(typeof MostraLugar!=='undefined')MostraLugar.desenha(ctx,sim,inView,now);
   MarcasMapa.draw(ctx,sim,cam.z,(x,y)=>inView(x,y,20));
   drawMini(alpha);
 }
@@ -937,9 +938,9 @@ function describe(o,dica=false){
 }function showPin(){
   const pin=$('pin');
   if(!pinned){pin.hidden=true;return}
-  const d=describe(pinned);
+  const d=describe(pinned),dentroHtml=typeof MostraLugar!=='undefined'?MostraLugar.painel(sim,pinned,esc):'';
   const close=`<button data-unpin aria-label="Fechar">${icon('close',16)}</button></div>`;
-  pin.innerHTML=(pinned.type==='agent'?d.head+close:`<div class="avatar">${d.head}${close}`)+d.body+Lugares.painel(sim,pinned,esc)+UnidadeConta.painel(sim,pinned,esc)+CustosPainel.property(sim,pinned,esc)+
+  pin.innerHTML=(pinned.type==='agent'?d.head+close:`<div class="avatar">${d.head}${close}`)+(dentroHtml||'')+d.body+(dentroHtml?'':Lugares.painel(sim,pinned,esc))+UnidadeConta.painel(sim,pinned,esc)+CustosPainel.property(sim,pinned,esc)+
     (pinned.type==='agent'?`<button class="follow" data-follow>${following?'Parar de seguir':'Seguir com a câmera'}</button>`:'');
   pin.hidden=false;
 }
