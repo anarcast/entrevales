@@ -36,6 +36,8 @@ const Works = (() => {
     // Moinho d'água (#392): mói mais rápido e rende mais (moinho.js); fica na margem do rio.
     moinhoVento:{name:'moinho de vento',parts:[['girar',8],['esmagar',4]],h:5,home:true},
     // Caldeira a vapor (#49, forca-motriz.js): argila que contém, pedra que segura o fogo e madeira que gira; só pensa nela quem já tem fornalha. cfg.vapor=0 desliga.
+    // Dínamo (#49, eletricidade.js): converte a força de um moinho ou caldeira vizinhos em luz de noite. cfg.eletricidade=0 desliga.
+    dinamo:{name:'dínamo',parts:[['girar',6],['conter',3],['prender',2]],h:4,home:true},
     caldeira:{name:'caldeira a vapor',parts:[['conter',6],['segurar fogo',4],['girar',4]],h:5,home:true},
     moinho:{name:'moinho',parts:[['girar',8],['esmagar',6]],h:5,collective:true},
     // Torre de vigia (S7, #318): vista noturna e aviso; efeito, lenha e valor em torre.js.
@@ -285,6 +287,7 @@ const Works = (() => {
       case 'poco':return .25+(bio==='deserto'?1.2:bio==='savana'?.6:0)+(a.ills?.disenteria?1:0)+.04*s.agents.filter(b=>dist(b.cave,a.cave)<180).length;
       case 'carroca':return .25+.09*min(12,a.hauls)+(W.road[W.cellOf(a.cave.x,a.cave.y)]?.3:0)+(a.mount?2:0);
       case 'moinhoVento':return ForcaMotriz.worth(s,a);
+      case 'dinamo':return s.cfg.eletricidade===0||!(s.works||[]).some(w=>w.done&&!w.dead&&['moinho','moinhoVento','caldeira'].includes(w.type)&&dist(w,a.cave)<260)?0:.5*(typeof Pavor!=='undefined'?Pavor.need(s,a):0)*3;
       case 'caldeira':return s.cfg.vapor===0||!homeWork(s,a,'fornalha')?0:.8*ForcaMotriz.worth(s,a);
       case 'moinho':return .35+.12*min(8,s.agents.filter(b=>!b.dead&&dist(b,a.cave)<240).length)+(s.world.biome(a.cave.x,a.cave.y)==='campo'?.25:0);
       case 'escavacao':{
