@@ -873,6 +873,7 @@ function describe(o,dica=false){
     ${o.shelter<Economy.SHELTER_UP.length?`<p class="subtle">Próxima melhoria: madeira ${fmt(o.sprog.w)}/${Economy.SHELTER_UP[o.shelter].w} · pedra ${fmt(o.sprog.s)}/${Economy.SHELTER_UP[o.shelter].s} · trabalho ${fmt(o.sprog.h)}/${Economy.SHELTER_UP[o.shelter].h} h</p>`:''}
     <p class="subtle">À noite, protege mais quanto mais gente dorme ali e quanto mais gente vigia.</p>
     ${line('Conchas oferecidas',fmt(o.offerings||0))}
+    ${typeof TomaFundo!=='undefined'&&TomaFundo.texto(sim,o)?line('Quem manda no fundo',TomaFundo.texto(sim,o)):''}
     ${typeof Descontos!=='undefined'?Descontos.texto(sim,o).map(d=>line('Separa '+Math.round(100*d.parte)+'%: '+d.nome,fmt(d.tem,1)+' guardado · '+d.votos+' votos')).join(''):''}
     ${typeof Objetivos!=='undefined'&&!(typeof QuadroFundo!=='undefined'&&QuadroFundo.on(sim)&&!dica)?Objetivos.texto(sim,o).map(x=>line(x[0],esc(x[1]))).join(''):''}
     ${typeof Cabeca!=='undefined'?Cabeca.texto(sim,o).map(x=>line(x[0],x[1])).join(''):''}

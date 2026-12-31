@@ -1,0 +1,6 @@
+cena: OK
+lugar no fundo: OK {"semente":"a1","minutos":40,"vivos":75,"lugar_passaSim":8,"lugar_passou":4} erro 9.9e-14
+cena: OK
+lugar no fundo: OK {"semente":"campo","minutos":40,"vivos":75,"lugar_passaSim":13,"lugar_passaNao":1,"lugar_passou":4} erro 7.1e-14
+cena: OK
+lugar no fundo: OK {"semente":"rio","minutos":40,"vivos":68,"lugar_passaSim":10,"lugar_passou":2} erro 7.2e-14

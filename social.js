@@ -516,7 +516,7 @@ const Social = (() => {
         const def=kind==='composed'?s.composedDefs?.[rk]:null;
         if(kind==='composed'&&!def)return;
         const r=register(s,kind,frac,true,{convention:key,prevalence:fraction,res:rk,scope,...(def?{label:def.label,clause:def.clause}:{})});
-        if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0)for(const id of voters)Reify.bumpCRED(s.all[id],'rule:'+kind);
+        if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0)for(const id of voters)Reify.bumpCRED(s.all[id],Reify.chaveRegra(s,{kind,scope}));
         // Uma norma geral absorve as normas iguais de grupos.
         if(scope==null)s.rules=s.rules.filter(x=>x===r||!(x.convention===key&&x.scope!=null));
         s.events.push({tick:s.tick,frame:s.frame,type:'rule',agent:null,text:'Nova norma · '+ruleText(s,r)});
@@ -585,7 +585,7 @@ const Social = (() => {
     // (reify.js) nas chaves que o portão consulta, só para quem a regra alcança (todos, ou os membros do grupo de escopo).
     // Depois o valor sobe ou cai com a experiência, como qualquer outro.
     const seedBelief=(kind,scope)=>{
-      const keys=['rule:'+kind];
+      const keys=[typeof Reify!=='undefined'?Reify.chaveRegra(s,{kind,scope}):'rule:'+kind];
       if(['deposit','guard','fundcap','fundmin','access'].includes(kind))for(const f of s.world.funds)keys.push('fund:'+f.id);
       if(kind==='aid')keys.push('pact:aid');
       if(kind==='give')keys.push('pact:share');
@@ -687,6 +687,7 @@ const Social = (() => {
     a.trust=.9*a.trust+.1*(+ok);
     disposition(s,a);
     if(r){
+      if(typeof Reify!=='undefined')Reify.viveu(s,a,r,ok);
       r.due++;r.support=(r.mass*r.support+(+ok))/(r.mass+1);r.mass=min(40,r.mass+1);
       const prior=r.initial?4:1;
       r.opinion=(r.mass*r.support+prior*(r.initial?.65:.55))/(r.mass+prior);
@@ -728,13 +729,16 @@ const Social = (() => {
     if(credit)return R('credito',stock[r]||0);
     if(f.portaSaiu?.size&&typeof Pertencer!=='undefined'){const d=Pertencer.devido(s,f,a,r,stock);if(d!=null)return R('saida',d)}
     if(typeof Previdencia!=='undefined'){const p=Previdencia.racao(s,a,f,r,usedFund(s,a,f,r),known);if(p>0)return R('previdencia',known?min(p,stock[r]||0):p)}
-    if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return R('entrada',c)}
-    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return R('conselho',clamp(c,0,stock[r]||0))}
-    if(ratio(a,f,r)+1e-8<f.quota.min)return R('cota_minima',0);
+    const papel=typeof PapelFundo!=='undefined'?PapelFundo.direito(s,a,f,r):0,P=v=>{a._papel=f.id+':'+r;return R('papel',min(v,stock[r]||0))}; // quinhão por papel (#727)
+    if(a._papel===f.id+':'+r)a._papel=null;
+    if(f.entrada&&typeof Faixa!=='undefined'){const c=Faixa.teto(s,a,f,r,stock);if(c!=null)return papel>c?P(papel):R('entrada',c)}
+    if(typeof Conselhos!=='undefined'){const c=Conselhos.allow(s,a,f,r,known);if(c!=null)return papel>c?P(papel):R('conselho',clamp(c,0,stock[r]||0))}
+    if(ratio(a,f,r)+1e-8<f.quota.min)return papel>0?P(papel):R('cota_minima',0);
     if(f.quota.cap>=1)return R('livre',stock[r]||0);
     const drawn=usedFund(s,a,f,r);
     R('cota',0);
-    return clamp(((stock[r]||0)+drawn)*f.quota.cap-drawn,0,stock[r]||0);
+    const cota=clamp(((stock[r]||0)+drawn)*f.quota.cap-drawn,0,stock[r]||0);
+    return papel>cota?P(papel):cota;
   }
   function put(s,a,f,r,qty){
     decay(s,a);const z=led(a,f).sum;z[r]=(z[r]||0)+qty;
@@ -744,11 +748,14 @@ const Social = (() => {
     ContasRacao.put(s,a,f,r,qty);
     if(typeof FundoVivido!=='undefined')FundoVivido.pos(s,a,f,r,qty);
     if(typeof Descontos!=='undefined')Descontos.entrou(s,f,r,qty);
+    if(typeof TomaFundo!=='undefined')TomaFundo.entrou(s,a,f,r,qty);
     if(typeof Faixa!=='undefined')Faixa.entrou(s,f,r,qty);
   }
   function take(s,a,f,r,qty,credit=false){
     if(qty<=1e-8)return;
     decay(s,a);
+    const papel=a._papel===f.id+':'+r;if(papel)a._papel=null; // quinhão por papel (#727)
+    if(!credit&&f.separado&&typeof PapelFundo!=='undefined')PapelFundo.tirou(s,a,f,r,qty);
     if(typeof Descontos!=='undefined')Descontos.saiu(s,a,f,r);
     const drawn=usedFund(s,a,f,r)+qty;
     led(a,f).drawn[r].push({frame:s.frame,qty});
@@ -762,7 +769,7 @@ const Social = (() => {
     }
     ContasRacao.take(s,a,f,r,qty,credit);
     if(typeof Reify!=='undefined'&&s.cfg.reifyReform!==0&&a.task?.kind==='fund'&&a.energy<40&&Economy.FOOD.includes(r))Reify.bumpCRED(a,'fund:'+f.id);
-    const legal=credit||direito||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
+    const legal=credit||direito||papel||!f.accessRule||ratio(a,f,r)+1e-8>=f.quota.min&&drawn<=(f.stock[r]+drawn)*f.quota.cap+1e-8;
     if(typeof ReifyRegimes!=='undefined')ReifyRegimes.partilha(s,a,f,r,qty,legal,credit);
     if(legal&&a.task?.kind!=='raid'&&typeof CustosPainel!=='undefined')CustosPainel.flow(s,'partilha',a,f,qty);
     if(typeof QuadroFundo!=='undefined')QuadroFundo.anota(s,a,f,r,qty,legal);
@@ -1173,6 +1180,7 @@ const Social = (() => {
 
   // ---------- Mortes ----------
   function death(s,a,cause,killer){
+    const viuvo=typeof Casamento!=='undefined'?Casamento.daCaverna(s,a):null; // antes de os pactos acabarem
     const regs=s.arch?.houses.length?s.pacts.filter(p=>p.reg&&(p.a===a.id||p.b===a.id)):null;
     for(let i=s.pacts.length-1;i>=0;i--){
       const p=s.pacts[i];
@@ -1186,7 +1194,8 @@ const Social = (() => {
     for(const uid of a.claims){
       const o=s.objects.get(uid);if(!o?.claims)continue;
       const v=o.claims.get(a.id)||0;o.claims.delete(a.id);
-      if(heir&&v>0){o.claims.set(heir.id,(o.claims.get(heir.id)||0)+v*.8);heir.claims.add(uid)}
+      const quem=o.kind==='cave'&&viuvo||heir;if(quem===viuvo&&viuvo)(s.tot??={}).herdaCaverna=(s.tot.herdaCaverna||0)+1;
+      if(quem&&v>0){o.claims.set(quem.id,(o.claims.get(quem.id)||0)+v*.8);quem.claims.add(uid)}
     }
     Estratos.inherit(s,a,heir);
     if(typeof Direito!=='undefined')Direito.herda(s,a,heir);
@@ -1579,7 +1588,7 @@ const Social = (() => {
       if(s.rng()<.5){sign={...sign,b:false};confusedBeliever=a}
       else{sign={...sign,a:false};confusedBeliever=b}
     }
-    if(CR)Custos.falou(s,a,b,pick.d.kind,sign.a&&sign.b);
+    if(CR){Custos.conversa(s,CR,pick.d.kind,pick.tx,sign.a&&sign.b);Custos.falou(s,a,b,pick.d.kind,sign.a&&sign.b)}
     if(!(sign.a&&sign.b)){
       // Um lado pode interpretar um assentimento unilateral como acordo mútuo.
       // Só quem assentiu age conforme o pacto que acredita existir.
@@ -1605,7 +1614,9 @@ const Social = (() => {
 
   // Pedido dirigido (sustento.js): a foi até b para tratar só de um assunto; a negociação é a mesma de um encontro.
   function ask(s,a,b,only){
-    const p=propose(s,a,b,null,only);if(!p)return null;
+    s.falaPar=null;const p=propose(s,a,b,null,only),fala=typeof Custos!=='undefined'?Custos.gastou(s):0;
+    if(fala)CustosTroca.hold(s,a,b,fala,fala,'pactos'); // #646: pedir também leva o tempo de se entender
+    if(!p)return null;
     stipulate(s,p,a,b);s.pacts.push(p);startPact(s,p,a,b);return p;
   }
   // ---------- Pactos com grupos ----------
@@ -2129,9 +2140,9 @@ const Social = (() => {
     // O mesmo par pode somar pactos de tipos diferentes (socorro e proteção, por exemplo), até três.
     const had=new Set(s.pacts.filter(p=>isIndividual(p)&&((p.a===a.id&&p.b===b.id)||(p.a===b.id&&p.b===a.id))).map(p=>p.kind));
     if(count(a)>=4||count(b)>=4||had.size>=3)return;
-    const p=propose(s,a,b,had);
-    if(!p)return;
-    hold(20,typeof CustosPainel!=='undefined'?CustosPainel.pactKind(p):'pactos');
+    s.falaPar=null;const p=propose(s,a,b,had),fala=typeof Custos!=='undefined'?Custos.gastou(s):0; // #646: as rodadas de fato usadas
+    if(!p){if(fala)hold(fala);return}
+    hold(fala||20,typeof CustosPainel!=='undefined'?CustosPainel.pactKind(p):'pactos');
     stipulate(s,p,a,b);
     s.pacts.push(p);
     startPact(s,p,a,b);

@@ -1,0 +1,6 @@
+cena: OK
+tomar o fundo: OK {"semente":"a1","minutos":40,"vivos":73} erro 8.7e-14
+cena: OK
+tomar o fundo: OK {"semente":"campo","minutos":40,"vivos":76} erro 9.2e-14
+cena: OK
+tomar o fundo: OK {"semente":"rio","minutos":40,"vivos":67} erro 7.3e-14

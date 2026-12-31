@@ -31,12 +31,12 @@ const MoinhoTempo = (() => {
     return .45 / max(.2, power(s, w)) * (1 + .5 * q);
   }
   const yields = (s, w) => on(s) ? 1 + .25 * setup(w).corte : 1.25;
-  const cut = (s, w, a) => on(s) && tended(s, w) && w.moleiro !== a.id ? CUT : 0;
+  const cut = (s, w, a) => on(s) && tended(s, w) && w.moleiro !== a.id ? CUT + (typeof PesoMoinho !== 'undefined' ? PesoMoinho.conta(s, w, a) : 0) : 0; // o que o freguês espera deixar ali
   function used(s, w, a, out, n) {
     if (!on(s)) return;
     setup(w); w.corte = max(0, w.corte - .02 * n); w.giroA += n;
     if(typeof ContaHoras!=='undefined')ContaHoras.capitalUse(s,a,w,'obra',w.type);
-    const c = cut(s, w, a); if (c) tally(s, 'moinhoMoleiroGanho', s.econ.give(a, s.all[w.moleiro], out, n * c));
+    const c = tended(s, w) && w.moleiro !== a.id ? CUT + (typeof PesoMoinho !== 'undefined' ? PesoMoinho.pesa(s, w, a) : 0) : 0; if (c) tally(s, 'moinhoMoleiroGanho', s.econ.give(a, s.all[w.moleiro], out, n * c));
   }
   function breakDown(s, w, why) { w.quebrado = why; tally(s, 'moinhoQuebra'); tally(s, 'moinhoQuebra_' + why); s.emit('destroy', null, why === 'cheia' ? 'A cheia quebrou a roda do moinho.' : 'A madeira do moinho apodreceu e a roda parou.', 1, w.x, w.y); }
   function minute(s) {
@@ -74,7 +74,7 @@ const MoinhoTempo = (() => {
       if ((w.quebrado || w.madeira < .35) && own(a, 'w') >= WOOD) ctx.consider({ kind: 'repararmoinho', site: w, t: 1.2 }, v * (w.quebrado ? 1 : 1 - w.madeira) - ctx.work(1.2) - go - WOOD * (ctx.V.w || 0) * .6 + (typeof NormasDono !== 'undefined' ? NormasDono.zelo(s, a, w) : 0));
       if (w.quebrado) continue;
       if (w.corte < .5 && own(a, 's') >= STONE) ctx.consider({ kind: 'picarmo', site: w, t: .6 }, v * .7 * (1 - w.corte) - ctx.work(.6) - go - STONE * (ctx.V.s || 0) * .6);
-      if (!tended(s, w) && runs(s, w) && w.giro > 0 && !Life.isNight(s)) {
+      if (!tended(s, w) && !(typeof PesoMoinho !== 'undefined' && PesoMoinho.barrado(s, w, a)) && runs(s, w) && w.giro > 0 && !Life.isNight(s)) {
         const lose = s.climate?.flood ? .05 * .65 * SHIFT * (1.4 - w.madeira) : 0;
         ctx.consider({ kind: 'moleiro', site: w, t: SHIFT }, v * (.2 + lose) + (out ? ctx.gain(out, w.giro * SHIFT * CUT) : 0) - ctx.work(SHIFT, .3) - go);
       }

@@ -1,0 +1,6 @@
+cena: OK
+grão e guarda: OK {"semente":"a1","minutos":40,"vivos":71} erro 8.3e-14
+cena: OK
+grão e guarda: OK {"semente":"campo","minutos":40,"vivos":76} erro 9.4e-14
+cena: OK
+grão e guarda: OK {"semente":"rio","minutos":40,"vivos":70} erro 7.3e-14

@@ -23,7 +23,7 @@ const Conduct = (() => {
     build:'construir',pave:'calçar caminhos',fund:'retirar do fundo',feast:'oferecer banquete',ritual:'comparecer às oferendas',
     extinguish:'apagar incêndios',market:'ir ao mercado',fence:'cercar',tame:'domesticar',collect:'recolher armadilhas',install:'instalar armadilhas',formPact:'buscar pactos',
     craft:'fabricar',cook:'cozinhar',repair:'consertar',process:'beneficiar materiais',fertilize:'adubar',compost:'compostar',contribute:'contribuir com obras',
-    cavePickup:'pegar o que está guardado em caverna',settle:'tomar vaga em caverna',mineCave:'minerar em caverna',tampar:'tampar caverna',cavar:'desobstruir caverna',escorar:'escorar galeria',armarUrso:'armar armadilha de urso',hospedar:'dar pouso',
+    cavePickup:'pegar o que está guardado em caverna',settle:'tomar vaga em caverna',mineCave:'minerar em caverna',tampar:'tampar caverna',cavar:'desobstruir caverna',escorar:'escorar galeria',armarUrso:'armar armadilha de urso',hospedar:'dar pouso',dividirPoco:'dividir o cuidado do poço',combinarSocorro:'combinar socorro entre fundos',tomarFundo:'tomar o fundo comum',cobrarFundo:'buscar a parte de quem tomou o fundo',devolverFundo:'devolver comida ao fundo',tirarMeu:'tirar do fundo o que é seu',combinarGrao:'combinar quem põe e quem guarda',porGrao:'pôr no fundo a comida do trato',receberGuarda:'receber pela guarda do fundo',levarSocorro:'levar socorro a outro fundo',entregarSocorro:'entregar socorro a outro fundo',queixarFumo:'reclamar da fumaça',
     treat:'tratar doentes',rest:'descansar',redistribute:'redistribuir do fundo',attend:'ir a banquetes',repay:'retribuir banquetes',construct:'construir obras'
   };
   // Universalização (SPEC §18.4): toda tarefa que algum módulo cria (o `kind` da opção) pode ser sujeito de uma cláusula de conduta.
@@ -32,7 +32,7 @@ const Conduct = (() => {
     digwell:'cavar poços',tendwell:'cuidar de poços',digditch:'cavar valas',cleanditch:'limpar valas',trainhorse:'treinar cavalos',fletch:'fabricar flechas',
     capture:'capturar',setpot:'pôr a panela no fogo',stove:'montar fogão',muster:'convocar tropas',march:'marchar',buildsmithy:'erguer forjas',smelt:'fundir minério',
     forge:'forjar',tendsmithy:'cuidar da forja',digore:'extrair minério',buildfire:'acender fogueiras comuns',feedfire:'alimentar fogueiras',relight:'reacender fogueiras',
-    claimland:'tomar terra',landrule:'ditar regra de terra',fenceland:'cercar terra',placebox:'pôr caixas',commonize:'tornar terra comum',foundfund:'fundar fundos',
+    claimland:'tomar terra',landrule:'ditar regra de terra',reverRegra:'rever a regra da terra',cobrarUso:'cobrar pelo uso de uma obra',prometerCuidar:'prometer conservar uma obra',pedirPassagem:'pedir para usar a terra',fenceland:'cercar terra',placebox:'pôr caixas',commonize:'tornar terra comum',foundfund:'fundar fundos',
     mendbridge:'consertar pontes',plan:'planejar obras',monument:'erguer monumentos',compensate:'compensar',migrate:'migrar',buildarchive:'erguer casas de tabuletas',
     archive:'cuidar das tabuletas',found:'fundar obras coletivas',rite:'ir aos ritos',plaza:'visitar praças',adorn:'ornamentar obras',roam:'vagar',
     tinker:'mexer em engenhos',plant:'plantar',harvest:'colher plantações',cook:'cozinhar',
@@ -320,8 +320,8 @@ const Conduct = (() => {
       const n=normOf(r);if(!n||!Social.applies(r,a))continue;
       if(n.c.verb==='may'){pode.push(r.cond?{...n.c,cond:r.cond}:n.c);continue} // permissão: não é dever, só abre exceção à proibição
       if(typeof Faccoes!=='undefined'&&Faccoes.overruled(s,a,r))continue;
-      // Pressão social mais o peso interno da norma (culpa, vergonha), que existe mesmo sem ninguém olhando.
-      out.push({c:r.cond?{...n.c,cond:r.cond}:n.c,ctx:{rule:r},stake:(s.cfg.pressure*(.25+.6*(r.opinion??.55))+(typeof Regras!=='undefined'?Regras.guilt(s,a,r):0))*(typeof Regras!=='undefined'?Regras.conditional(s,a):1)});
+      // Pressão social, na medida em que a pessoa tem a regra por real (#579), mais o peso interno da norma (culpa, vergonha), que existe mesmo sem ninguém olhando.
+      out.push({c:r.cond?{...n.c,cond:r.cond}:n.c,ctx:{rule:r},stake:(s.cfg.pressure*(.25+.6*(r.opinion??.55))*(typeof Reify!=='undefined'?Reify.peso(s,a,r):1)+(typeof Regras!=='undefined'?Regras.guilt(s,a,r):0))*(typeof Regras!=='undefined'?Regras.conditional(s,a):1)});
     }
     // Exceção (may): enquanto a condição vale, a proibição do mesmo ato não se aplica a quem decide.
     if(pode.length)return out.filter(it=>!(it.ctx.rule&&it.c.verb==='not'&&pode.some(m=>m.act===it.c.act&&condActive(s,a,m,it.ctx))));

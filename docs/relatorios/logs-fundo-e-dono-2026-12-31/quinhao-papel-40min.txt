@@ -1,0 +1,6 @@
+cena: OK
+quinhão por papel: OK {"semente":"a1","minutos":40,"vivos":73,"minutosComRegra":{"contas":11},"minSem":168} erro 9.9e-14
+cena: OK
+quinhão por papel: OK {"semente":"campo","minutos":40,"vivos":74,"minutosComRegra":{},"minSem":198} erro 7.1e-14
+cena: OK
+quinhão por papel: OK {"semente":"rio","minutos":40,"vivos":69,"minutosComRegra":{},"minSem":158} erro 8.1e-14
