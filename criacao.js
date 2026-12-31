@@ -1,5 +1,7 @@
 /* criacao.js — Domesticar aos poucos, e planta que melhora com os anos (MV-34, #941; docs/planos/SPEC_MUNDO_VIVO_E_SOBREVIVENCIA.md §31). Só no mundo novo (cfg.mundo=2). cfg.criacao=0 desliga.
      CONHECER   quem passa tempo perto de um bando sem atacar aprende o jeito do bicho (a.trato). Caçar daquele bando desfaz.
+     CUIDAR     ato de seguir o bando, espantar fera e abrir capim. Ensina depressa e já serve: quem conhece o bicho o caça melhor e o amansa com menos tentativas.
+     FILHOTE    quem acha uma cria pode levá-la viva para junto de casa em vez de matá-la. Cresce mansa com quem a criou.
      AMANSAR    economy.js já amansa; aqui a chance passa a depender de quem conhece o bicho e do quanto ele já é manso.
      GERAÇÕES   filhote de cercado herda mansidão dos pais e, às vezes, um pouco mais. Bicho mais manso dá mais leite, ovo e lã, e foge menos.
      NÃO DÁ     em cada mundo, algumas espécies não cruzam presas. Só se descobre tentando.
@@ -9,6 +11,7 @@
 var Criacao = (() => {
   'use strict';
   const { min, max, abs, hypot, exp } = Math, FPM = 120, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, on = s => !!s.world.novo && s.cfg.criacao !== 0, tally = (s, k, n = 1) => { const t = s.tot ??= {}; t['dm_' + k] = (t['dm_' + k] || 0) + n };
+  const KINDS = new Set(['conviver', 'adotar']), SP = n => Nature.SPECIES[n.species] || {};
   function init(s) { if (!on(s)) return; const r = World.random(s.cfg.seed + 'cruza'), N = new Set(); for (const k of Object.keys(Nature.SPECIES).sort()) if (Nature.SPECIES[k].tame && !['cabra', 'ave'].includes(k) && r() < .28) N.add(k); s.criacao = { naoCruza: N, desde: null, maior: 0 } }
   const manso = n => n.manso || 0, saber = (a, sp) => a.trato?.[sp] || 0;
   // Multiplica a chance de amansar: 0,35 para quem nunca viu de perto, até 1,5 para quem conhece bem um bicho já manso ou filhote.
@@ -22,8 +25,21 @@ var Criacao = (() => {
     // Cria de bicho fugido no mato herda parte da mansidão.
     for (const n of A) if (!n.dead && n.wild && n.age === 0 && n.manso == null) { let m = 0, k = 0; for (const o of A) if (o !== n && !o.dead && o.species === n.species && o.manso && abs(o.x - n.x) < 60) { m += o.manso; k++ } n.manso = k ? .6 * m / k : 0 }
   }
+  // O que um bicho manso vale para esta pessoa, na mesma conta com que economy.js pesa amansar.
+  const vivo = (V, n) => { const P = SP(n); return V.m * 1.3 + (P.milk ? .5 * V.m : 0) + (P.eggs ? .45 * V.m : 0) + (P.wool ? .3 * V.m : 0) + (P.draft ? .35 * (V.w + V.s) : 0) + (P.ride ? 2.4 + .9 * V.m : 0) };
+  function options(s, a, x) {
+    if (!on(s) || a.energy < 40 || !(a.adult || a.age > 9) || a.pregnant || Life.isNight(s)) return; let m = null, md = 280, f = null, fd = 280; for (const n of s.world.animals) { if (n.dead || !n.wild || n.cao || !SP(n).tame || SP(n).predator || abs(n.x - a.x) > 280 || abs(n.y - a.y) > 280 || typeof Visao !== 'undefined' && Visao.on(s) && !Visao.sabeBicho(s, a, n)) continue; const d = hypot(n.x - a.x, n.y - a.y); if (d < md && saber(a, n.species) < .95) { md = d; m = n } if (d < fd && a.adult && n.age < 3) { fd = d; f = n } }
+    // Cuidar do bando: a parte da chance de amansar que se ganha, vezes o que o bicho renderia, mais o gosto de descobrir.
+    if (m && s.frame - (a.conviveu ?? -1e9) > 2 * FPM) { const T = saber(a, m.species), d = SP(m).difficulty || 1, sobe = .75 * .22 * (1 - T); x.consider({ kind: 'conviver', site: m, t: .4 }, .55 / d * sobe * vivo(x.V, m) * 2 + .3 * (a.curiosity ?? .8) * (1 - T) - x.work(.4) * .5 - x.travel(m) - (SP(m).risk || 0) * .3) }
+    if (f && a.cave && !a.cave.camp && !s.world.animals.some(n => !n.dead && n.criadoPor === a.id && n.age < 9)) x.consider({ kind: 'adotar', site: f, t: .3 }, .6 * vivo(x.V, f) + .3 * (a.solidarity ?? .5) - .5 * x.V.f - x.work(.3) - x.travel(f) - (SP(f).risk || 0) * .4);
+  }
+  function finish(s, a, t) {
+    const n = t.site, T = a.trato ??= {}; if (n.dead || !n.wild || hypot(n.x - a.x, n.y - a.y) > 110) return 0; if (t.kind === 'conviver') { a.conviveu = s.frame; T[n.species] = min(1, (T[n.species] || 0) + .22 * (1 - (T[n.species] || 0))); for (const w of s.world.animals) if (!w.dead && w.wild && SP(w).predator && hypot(w.x - n.x, w.y - n.y) < 170) { w.fleeing = 30; tally(s, 'espantouFera') } const c = s.world.cellAt(n.x, n.y); if (c.moita > .1) { c.moita *= .93; c.veg = min(c.vegMax ?? 1, (c.veg || 0) + .02) } tally(s, 'conviveu'); a.detail = 'Passou um tempo junto do bando de ' + SP(n).name + '.'; return 1 }
+    if (s.rng() > .55 + .4 * saber(a, n.species) - .12 * (SP(n).difficulty || 1)) { n.fleeing = 30; tally(s, 'filhoteFugiu'); return 0 } n.wild = false; n.pen = a.cave; n.tamer = a.id; n.prey = null; n.criadoPor = a.id; n.toca = null; n.manso = max(manso(n), .15); T[n.species] = min(1, (T[n.species] || 0) + .2); Social.claim(s, a, n, 2.2); s.tot.tame = (s.tot.tame || 0) + 1; tally(s, 'filhotes'); s.emit('tame', a.id, a.name + ' levou para casa ' + Nature.animalName(n) + ' ainda filhote.', 1); a.detail = 'Levou um filhote para criar.'; return 1;
+  }
+  const label = (s, a, t) => t.kind === 'adotar' ? ['Pegando um filhote para criar', 'meat'] : ['Junto do bando, aprendendo o bicho', 'walk'];
   // Semente escolhida: a melhor árvore de fruta que a pessoa vê por perto passa seu tamanho adiante.
   function muda(s, a, t) { if (!on(s) || t.type !== 'fruit') return; let b = 0; for (const u of s.world.trees) if (u !== t && u.type === 'fruit' && !u.removed && abs(u.x - a.cave.x) < 260 && abs(u.y - a.cave.y) < 260) b = max(b, u.linha || 0); t.linha = cl(b + .05 + .06 * (s.rng() - .4), 0, .8); t.max *= 1 + t.linha; tally(s, 'mudas'); s.tot.dm_linhaMax = max(s.tot.dm_linhaMax || 0, t.linha) }
-  return { on, init, minute, facil, cruza, rende, nasce, muda, manso };
+  return { on, KINDS, options, finish, label, init, minute, facil, cruza, rende, nasce, muda, manso };
 })();
 (globalThis.EntrevalesMods ??= []).push({ nome: 'Criacao', ordem: 106, mod: Criacao });
