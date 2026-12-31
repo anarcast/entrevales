@@ -46,6 +46,7 @@ var LivroTempo = (() => {
       const B = L.bem[k] ??= { n: 0, q: 0, un: 0 }; B.n++; B.q += q / rende.length; B.un += e.bens[k]; T.bens[k] = (T.bens[k] || 0) + q / rende.length;
     }
     if (typeof TempoRegime !== 'undefined') TempoRegime.linha(s, a, e);
+    if (typeof Caderno !== 'undefined') Caderno.linha(s, a, e, !!Object.keys(T.bens).length);
     L.linhas.push(e); if (L.linhas.length > GUARDA) L.linhas.splice(0, L.linhas.length - GUARDA);
   }
   function sai(s, a, t) {

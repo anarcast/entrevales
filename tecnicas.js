@@ -48,7 +48,7 @@ var Tecnicas = (() => {
       // Ensinar: quem faz e quem quer (sente o aperto), entre próximos ou de quem é generoso. Toma o tempo dos dois.
       if (f.grau >= 3 && f.porque && (!g || g.grau < 2 || !g.porque) && sente(l, d) > .5 && livre(s, t) && livre(s, l) && Social.rel(t, l.id) + (t.solidarity || 0) > .7) {
         const falta = d.passos.filter(p => !g?.passos.includes(p)), sai = falta.filter(() => s.rng() < .75 * lang), k = 30 + 15 * falta.length;
-        a.busyUntil = max(a.busyUntil || 0, s.frame + k); b.busyUntil = max(b.busyUntil || 0, s.frame + k); tally(s, 'aulas'); tally(s, 'tempo', 2 * k / FPM);
+        a.busyUntil = max(a.busyUntil || 0, s.frame + k); b.busyUntil = max(b.busyUntil || 0, s.frame + k); tally(s, 'aulas'); tally(s, 'tempo', 2 * k / FPM); if (typeof Caderno !== 'undefined') for (const x of [t, l]) Caderno.gasto(s, x, id, k / FPM);
         const n = aprende(s, l, id, 'ensino', { grau: 2, passos: sai, versao: f.versao, de: t.id }); if (n.grau >= 2) n.porque = true; f.uso = s.frame; return;
       }
       // Contar de passagem: chega só parte do que o outro sabe, sem o porquê.
@@ -60,7 +60,7 @@ var Tecnicas = (() => {
       if (!d.vem.length || sente(a, d) < 1 || sente(b, d) < 1 || grau(a, d.id) >= 2 || grau(b, d.id) >= 2 || !base(d, v => max(grau(a, v), grau(b, v)))) continue;
       if (s.rng() >= .04 * (a.curiosity || .5) * (b.curiosity || .5)) continue;
       const k = 60; a.busyUntil = max(a.busyUntil || 0, s.frame + k); b.busyUntil = max(b.busyUntil || 0, s.frame + k); tally(s, 'tempo', 2 * k / FPM);
-      descobre(s, a, d, 'reflexao'); aprende(s, b, d.id, 'reflexao', { grau: 2, porque: true }); return;
+      descobre(s, a, d, 'reflexao'); if (typeof Caderno !== 'undefined') for (const x of [a, b]) Caderno.gasto(s, x, d.id, k / FPM); aprende(s, b, d.id, 'reflexao', { grau: 2, porque: true }); return;
     }
   }
   // ---------- atos ----------
@@ -85,17 +85,17 @@ var Tecnicas = (() => {
   function finish(s, a, t) {
     if (!on(s)) return 0;
     if (t.kind === 'lerTec') { const m = S(s).manuais.find(m => m.id === t.manual); if (!m || !manualVale(s, m)) return 0; const f = aprende(s, a, m.tec, 'leitura', { grau: 2, passos: m.passos, versao: m.versao, de: m.autor, porque: true }), r = row(s, m.tec);
-      if (r.congelada && f.grau >= 2) { r.congelada = false; tally(s, 'redescoberta') } tally(s, 'tempo', t.t); a.detail = 'Estudou como se faz: ' + DEFS.get(m.tec).nome + '.'; return 1 }
+      if (r.congelada && f.grau >= 2) { r.congelada = false; tally(s, 'redescoberta') } tally(s, 'tempo', t.t); if (typeof Caderno !== 'undefined') Caderno.gasto(s, a, m.tec, t.t); a.detail = 'Estudou como se faz: ' + DEFS.get(m.tec).nome + '.'; return 1 }
     const f = ficha(a, t.tec), d = DEFS.get(t.tec); if (!f || !d) return 0;
     if (t.kind === 'gravarTec') { if (f.grau < 3 || CavernaUso.available(a, 'a') < .1) return 0; s.acc.input.a += s.econ.use(a, 'a', .1);
-      S(s).manuais.push({ id: S(s).serial++, tec: t.tec, versao: { ...f.versao }, passos: [...f.passos], autor: a.id, casa: t.site, nasceu: s.frame, ate: s.frame + 1e4 }); tally(s, 'manuais'); tally(s, 'tempo', t.t); a.detail = 'Gravou em argila: ' + d.nome + '.'; return 1 }
+      S(s).manuais.push({ id: S(s).serial++, tec: t.tec, versao: { ...f.versao }, passos: [...f.passos], autor: a.id, casa: t.site, nasceu: s.frame, ate: s.frame + 1e4 }); tally(s, 'manuais'); tally(s, 'tempo', t.t); if (typeof Caderno !== 'undefined') Caderno.gasto(s, a, t.tec, t.t); a.detail = 'Gravou em argila: ' + d.nome + '.'; return 1 }
     if (f.grau < 2) return 0;
     usou(s, a, t.tec, t.t); a.detail = 'Praticou: ' + d.nome + '.'; return 1;
   }
   // Uso com tempo gasto: chamado aqui e pelos módulos que executam os passos de uma técnica.
   function usou(s, a, id, tempo) {
     const f = ficha(a, id), d = DEFS.get(id), r = row(s, id); if (!on(s) || !f || !d || !(tempo > 0)) return; const ap = sente(a, d);
-    f.usos++; f.uso = s.frame; tally(s, 'usos'); tally(s, 'tempo', tempo); f.antes ??= ap;
+    f.usos++; f.uso = s.frame; if (typeof Caderno !== 'undefined') Caderno.gasto(s, a, id, tempo, true); tally(s, 'usos'); tally(s, 'tempo', tempo); f.antes ??= ap;
     // De quatro em quatro usos compara com antes: o palpite sobe se o aperto caiu, desce se não, e uma troca que não ajudou é desfeita.
     if (f.usos % 4 === 0) {
       const corta = f.antes > .1 ? max(-1, min(1, 1 - ap / f.antes)) : 0; f.palpite = max(0, min(1, .7 * f.palpite + .3 * (.5 + .5 * corta) * (corta > 0 ? 1 : .5)));
@@ -142,7 +142,7 @@ var Tecnicas = (() => {
       for (const d of DEFS.values()) {
         if (grau(a, d.id) >= 2 && ficha(a, d.id).porque) continue; const ap = sente(a, d); if (ap < 1 || !base(d, v => grau(a, v))) continue;
         const hab = a.tecCostume?.[d.id] || 0, porta = hab >= 12 ? 'costume' : 'aperto'; // a chance nasce em aperto 1 e cresce com ele
-        if (s.rng() < 1 - exp(-(porta === 'costume' ? .02 : .004 * (ap - 1)) * (a.curiosity || .5))) { a.busyUntil = max(a.busyUntil || 0, s.frame + 60); tally(s, 'tempo', .5); descobre(s, a, d, porta); break }
+        if (s.rng() < 1 - exp(-(porta === 'costume' ? .02 : .004 * (ap - 1)) * (a.curiosity || .5))) { a.busyUntil = max(a.busyUntil || 0, s.frame + 60); tally(s, 'tempo', .5); if (typeof Caderno !== 'undefined') Caderno.gasto(s, a, d.id, .5); descobre(s, a, d, porta); break }
       }
     }
     for (const id in S(s).rows) { const r = S(s).rows[id], q = quem[id] || [0, 0];
