@@ -1,0 +1,6 @@
+cena: OK
+cobrar pelo uso: OK {"semente":"a1","minutos":40,"vivos":71,"pocos":0,"oficinas":0,"pontes":0} erro 8.3e-14
+cena: OK
+cobrar pelo uso: OK {"semente":"campo","minutos":40,"vivos":76,"pocos":0,"oficinas":0,"pontes":0} erro 9.4e-14
+cena: OK
+cobrar pelo uso: OK {"semente":"rio","minutos":40,"vivos":70,"pocos":0,"oficinas":0,"pontes":0} erro 7.3e-14
