@@ -1,7 +1,10 @@
 {
-  "nome": "Mapa do fundo",
-  "texto": "Juntar o que cada um viu do mundo para decidir onde buscar, construir e expandir. O conselho com mapa existe e não aconteceu em 30 partidas.",
+  "nome": "O mapa de quem planeja",
+  "texto": "Membros de um fundo lembram o que viram em cada pedaço de terra e contam uns aos outros, com data e autor; há quem esconda um achado bom. Quem planeja manda buscar, construir e crescer pelo que alguém viu, e pede que vão ver o que falta no mapa. Notícia velha gera viagem perdida (mapa-fundo.js).",
   "dentro": "s:terra",
-  "tarefas": [],
-  "autor": "gemini, claude4"
+  "tarefas": [
+    739
+  ],
+  "autor": "claude4",
+  "estado": "pronto"
 }

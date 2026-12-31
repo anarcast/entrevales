@@ -43,6 +43,7 @@ const Ferraria = (() => {
   function sitePlan(s,a){
     const W=s.world;let dep=null,bd=520;
     for(const d of W.deposits||[])if(ORE[d.res]&&d.stock>d.max*.15){const dd=dist(a.cave,d);if(dd<bd){bd=dd;dep=d}}
+    const doMapa=typeof MapaFundo!=='undefined'?MapaFundo.minerio(s,a,ORE):undefined;if(doMapa){dep=doMapa;bd=dist(a.cave,dep)} // RF-22: minério pelo que se ouviu
     if(!dep)for(const d of W.deposits||[])if(ORE[d.res]&&d.stock>.6){const dd=dist(a.cave,d);if(dd<900&&(!dep||dd<dist(a.cave,dep)))dep=d}
     for(let k=0;k<8;k++){
       const ang=s.rng()*6.283,r=70+s.rng()*50;
